@@ -1,0 +1,341 @@
+import { useMemo, useState } from "react";
+import { Search, Star, Wand2 } from "lucide-react";
+import {
+  Button,
+  Input,
+  SectionCard,
+  SegmentedControl,
+  StatusPill,
+} from "@/design-system/components";
+import { CompactFeatureControl } from "@/components/FeatureToggleRow";
+import {
+  AbilityIcon,
+  ChampionAvatar,
+  ItemIcon,
+  RuneBadge,
+} from "@/components/LoLAssets";
+import {
+  CHAMPIONS_DB,
+  ITEMS_DB,
+  RUNES_DB,
+  STATIC_KNOWLEDGE_META,
+} from "@/data/knowledgeBase";
+import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
+import { getActiveAccount, useAppStore } from "@/stores/appStore";
+
+export const GuidesPage = () => {
+  const [tab, setTab] = useState<"champions" | "items" | "runes">("champions");
+  const [search, setSearch] = useState("");
+  const [selectedChampId, setSelectedChampId] = useState(103);
+  const [customBuildNote, setCustomBuildNote] = useState("");
+  const [savedBuilds, setSavedBuilds] = useState<Array<{ champ: string; note: string }>>([
+    { champ: "阿狸", note: "卢登 -> 影焰 -> 金身，对阵劫提前出探索者护臂" },
+  ]);
+
+  const account = useAppStore(getActiveAccount);
+  const updateActiveAccount = useAppStore((s) => s.updateActiveAccount);
+  const pushToast = useAppStore((s) => s.pushToast);
+
+  const guideFeature = FEATURE_REGISTRY.find((f) => f.id === "guides.encyclopedia")!;
+
+  const filteredChamps = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return CHAMPIONS_DB;
+    return CHAMPIONS_DB.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        c.title.toLowerCase().includes(q) ||
+        c.key.toLowerCase().includes(q) ||
+        c.roles.some((r) => r.toLowerCase().includes(q)),
+    );
+  }, [search]);
+
+  const selectedChamp = CHAMPIONS_DB.find((c) => c.id === selectedChampId) ?? CHAMPIONS_DB[0];
+  const isFav = account.favoriteChampions.includes(selectedChamp.id);
+
+  return (
+    <div className="space-y-3">
+      <SectionCard
+        title="英雄攻略、装备与符文百科"
+        description={`${STATIC_KNOWLEDGE_META.source} · 版本 ${STATIC_KNOWLEDGE_META.patch}`}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-2">
+            <SegmentedControl
+              value={tab}
+              onChange={setTab}
+              options={[
+                { value: "champions", label: "英雄攻略", badge: CHAMPIONS_DB.length },
+                { value: "items", label: "装备百科", badge: ITEMS_DB.length },
+                { value: "runes", label: "符文库", badge: RUNES_DB.length },
+              ]}
+            />
+            <CompactFeatureControl feature={guideFeature} />
+          </div>
+        }
+      >
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[var(--sg-ink-2)]" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="搜索英雄中文/英文名、装备属性或基石符文..."
+            className="pl-9"
+          />
+        </div>
+      </SectionCard>
+
+      {tab === "champions" ? (
+        <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
+          <SectionCard title="英雄列表">
+            <div className="space-y-1.5">
+              {filteredChamps.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setSelectedChampId(c.id)}
+                  className={`flex w-full items-center justify-between gap-2 rounded-[12px] border px-2.5 py-2 text-left transition ${
+                    c.id === selectedChamp.id
+                      ? "border-[var(--sg-blue)] bg-[var(--sg-blue-soft)]"
+                      : "border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] hover:bg-[var(--sg-row-hover)]"
+                  }`}
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <ChampionAvatar champRef={c.key} name={c.name} size="md" />
+                    <div className="min-w-0">
+                      <div className="truncate text-[13px] font-semibold text-[var(--sg-ink-0)]">
+                        {c.name} · {c.title}
+                      </div>
+                      <div className="text-[11px] text-[var(--sg-ink-2)]">
+                        {c.roles.join(" / ")} · {c.damageType}
+                      </div>
+                    </div>
+                  </div>
+                  {account.favoriteChampions.includes(c.id) ? (
+                    <Star className="h-3.5 w-3.5 shrink-0 fill-current text-[var(--sg-warning)]" />
+                  ) : null}
+                </button>
+              ))}
+            </div>
+          </SectionCard>
+
+          <div className="space-y-3">
+            <SectionCard
+              title={`${selectedChamp.name} · ${selectedChamp.title}`}
+              description={selectedChamp.patchNotes}
+              headerAction={
+                <div className="flex items-center gap-2">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() =>
+                      pushToast({
+                        tone: "info",
+                        title: `已预载 ${selectedChamp.name} 符文与出装方案`,
+                        detail: "启动游戏进入选人阶段后将提示是否同步至客户端配置页。",
+                      })
+                    }
+                  >
+                    <Wand2 className="h-3.5 w-3.5" /> 预载符文出装
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={isFav ? "primary" : "secondary"}
+                    onClick={() => {
+                      updateActiveAccount((a) => ({
+                        ...a,
+                        favoriteChampions: isFav
+                          ? a.favoriteChampions.filter((id) => id !== selectedChamp.id)
+                          : [...a.favoriteChampions, selectedChamp.id],
+                      }));
+                    }}
+                  >
+                    <Star className="h-3.5 w-3.5" /> {isFav ? "已收藏" : "收藏"}
+                  </Button>
+                </div>
+              }
+            >
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] p-3">
+                <div className="flex items-center gap-3">
+                  <ChampionAvatar champRef={selectedChamp.key} name={selectedChamp.name} size="xl" rounded="square" />
+                  <div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[15px] font-bold text-[var(--sg-ink-0)]">
+                        {selectedChamp.title} {selectedChamp.name}
+                      </span>
+                      <StatusPill tone="blue">{selectedChamp.roles.join(" / ")}</StatusPill>
+                      <StatusPill tone="neutral">{selectedChamp.damageType} 输出</StatusPill>
+                    </div>
+                    <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[var(--sg-ink-2)]">
+                      <span>大乱斗平衡：输出 {selectedChamp.aramModifier.damageDealtPct}% · 承伤 {selectedChamp.aramModifier.damageTakenPct}%</span>
+                      <span>· 加点：{selectedChamp.recommendedBuilds.skillOrder}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid gap-3 md:grid-cols-2">
+                <div className="rounded-[14px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] p-3.5">
+                  <div className="text-[13px] font-semibold">推荐出装图标路径</div>
+                  <div className="mt-2.5 space-y-2 text-[12px]">
+                    <div className="flex items-center gap-2">
+                      <span className="w-10 shrink-0 text-[var(--sg-ink-2)]">出门</span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {selectedChamp.recommendedBuilds.starter.map((it) => (
+                          <div key={it} className="inline-flex items-center gap-1 rounded-[8px] bg-[var(--sg-glass-bg-strong)] px-1.5 py-1">
+                            <ItemIcon itemRef={it} size="xs" />
+                            <span className="text-[11px]">{it}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="w-10 shrink-0 text-[var(--sg-ink-2)]">核心</span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {selectedChamp.recommendedBuilds.core.map((it, idx) => (
+                          <div key={it} className="inline-flex items-center gap-1">
+                            {idx > 0 ? <span className="text-[10px] text-[var(--sg-ink-2)]">→</span> : null}
+                            <div className="inline-flex items-center gap-1 rounded-[8px] border border-[var(--sg-blue)]/25 bg-[var(--sg-glass-bg-strong)] px-1.5 py-1">
+                              <ItemIcon itemRef={it} size="xs" />
+                              <span className="text-[11px] font-medium">{it}</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="w-10 shrink-0 text-[var(--sg-ink-2)]">备选</span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {selectedChamp.recommendedBuilds.situational.map((it) => (
+                          <div key={it} className="inline-flex items-center gap-1 rounded-[8px] bg-[var(--sg-glass-bg-strong)] px-1.5 py-1">
+                            <ItemIcon itemRef={it} size="xs" />
+                            <span className="text-[11px]">{it}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rounded-[14px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] p-3.5">
+                  <div className="text-[13px] font-semibold">推荐符文与克制搭档</div>
+                  <div className="mt-2.5 space-y-2 text-[12px]">
+                    <div className="flex items-center gap-2 rounded-[10px] bg-[var(--sg-glass-bg-strong)] px-2.5 py-1.5">
+                      <RuneBadge runeRef={selectedChamp.recommendedRunes.primaryTree} size="sm" />
+                      <RuneBadge runeRef={selectedChamp.recommendedRunes.keystone} size="md" />
+                      <div className="min-w-0">
+                        <div className="font-semibold text-[var(--sg-ink-0)]">
+                          {selectedChamp.recommendedRunes.primaryTree} · {selectedChamp.recommendedRunes.keystone}
+                        </div>
+                        <div className="truncate text-[11px] text-[var(--sg-ink-2)]">
+                          {selectedChamp.recommendedRunes.subRunes.join(" / ")} · 副系 {selectedChamp.recommendedRunes.secondaryTree}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[11px] text-[var(--sg-danger)]">难打克制：</span>
+                      {selectedChamp.counters.map((cName) => (
+                        <span key={cName} className="inline-flex items-center gap-1 rounded-full bg-[var(--sg-danger-soft)] px-2 py-0.5 text-[11px] text-[var(--sg-danger)]">
+                          <ChampionAvatar champRef={cName} name={cName} size="xs" /> {cName}
+                        </span>
+                      ))}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[11px] text-[var(--sg-success)]">推荐搭档：</span>
+                      {selectedChamp.synergies.map((sName) => (
+                        <span key={sName} className="inline-flex items-center gap-1 rounded-full bg-[var(--sg-success-soft)] px-2 py-0.5 text-[11px] text-[var(--sg-success)]">
+                          <ChampionAvatar champRef={sName} name={sName} size="xs" /> {sName}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-3 grid gap-2 md:grid-cols-5">
+                {selectedChamp.spells.map((sp) => (
+                  <div key={sp.slot} className="rounded-[12px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] p-2.5 text-[11px]">
+                    <div className="flex items-center gap-2 font-semibold text-[var(--sg-blue-deep)]">
+                      <AbilityIcon champKey={selectedChamp.key} slot={sp.slot} name={sp.name} size="md" />
+                      <span className="leading-tight">{sp.name}</span>
+                    </div>
+                    <p className="mt-1.5 leading-relaxed text-[var(--sg-ink-1)]">{sp.summary}</p>
+                  </div>
+                ))}
+              </div>
+            </SectionCard>
+
+            <SectionCard title="个人自定义出装备忘">
+              <div className="mb-2.5 flex gap-2">
+                <Input
+                  value={customBuildNote}
+                  onChange={(e) => setCustomBuildNote(e.target.value)}
+                  placeholder={`为 ${selectedChamp.name} 记录一套个人备选出装或对线思路...`}
+                />
+                <Button
+                  variant="primary"
+                  onClick={() => {
+                    if (!customBuildNote.trim()) return;
+                    setSavedBuilds((prev) => [{ champ: selectedChamp.name, note: customBuildNote.trim() }, ...prev]);
+                    setCustomBuildNote("");
+                    pushToast({ tone: "success", title: "已保存个人出装思路" });
+                  }}
+                >
+                  保存方案
+                </Button>
+              </div>
+              <div className="space-y-1.5">
+                {savedBuilds.map((b, idx) => (
+                  <div key={idx} className="flex items-center justify-between rounded-[12px] border border-[var(--sg-glass-stroke)] px-3 py-2 text-[12px]">
+                    <span><strong>[{b.champ}]</strong> {b.note}</span>
+                  </div>
+                ))}
+              </div>
+            </SectionCard>
+          </div>
+        </div>
+      ) : null}
+
+      {tab === "items" ? (
+        <SectionCard title="装备属性与合成百科">
+          <div className="grid gap-3 md:grid-cols-2">
+            {ITEMS_DB.filter((i) => !search.trim() || i.name.includes(search) || i.stats.includes(search)).map((item) => (
+              <div key={item.id} className="flex items-start gap-3 rounded-[14px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] p-3.5">
+                <ItemIcon itemRef={item.id} size="lg" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[14px] font-semibold">{item.name}</span>
+                    <StatusPill tone="warning">{item.gold} 金币</StatusPill>
+                  </div>
+                  <div className="mt-1 text-[12px] text-[var(--sg-blue-deep)]">{item.stats}</div>
+                  <div className="mt-1.5 text-[11px] text-[var(--sg-ink-2)]">
+                    合成配件：{item.buildsFrom.join(" + ")}
+                  </div>
+                  <p className="mt-1 text-[12px] text-[var(--sg-ink-1)]">{item.note}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </SectionCard>
+      ) : null}
+
+      {tab === "runes" ? (
+        <SectionCard title="核心基石符文百科">
+          <div className="grid gap-3 md:grid-cols-3">
+            {RUNES_DB.filter((r) => !search.trim() || r.name.includes(search) || r.summary.includes(search)).map((r) => (
+              <div key={r.id} className="rounded-[14px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <RuneBadge runeRef={r.id} size="md" />
+                    <span className="text-[14px] font-semibold">{r.name}</span>
+                  </div>
+                  <StatusPill tone="blue">{r.tree}</StatusPill>
+                </div>
+                <p className="mt-2 text-[12px] leading-relaxed text-[var(--sg-ink-1)]">{r.summary}</p>
+              </div>
+            ))}
+          </div>
+        </SectionCard>
+      ) : null}
+    </div>
+  );
+};

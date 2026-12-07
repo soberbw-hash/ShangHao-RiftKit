@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "com.shanghao.lol-assistant",
+  "name": "上号 · 英雄联盟助手",
+  "englishName": "ShangHao League Assistant",
+  "category": "game-assistant",
+  "summary": "与上号视觉统一的独立英雄联盟国服战绩、对局先知、攻略、性能诊断与开黑战报助手。",
+  "publisher": "ShangHao Tools",
+  "appVersion": "0.1.0",
+  "platform": "windows",
+  "arch": "x86_64",
+  "minHostProtocolVersion": "1.0",
+  "maxHostProtocolVersion": "1.0",
+  "productId": "com.shanghao.lol-assistant",
+  "pipeName": "\\\\.\\pipe\\ShangHao.Toolbox.LoL.v1",
+  "updateFeedUrl": "https://releases.shanghao.local/lol-assistant/latest-manifest.json",
+  "declaredCapabilities": [
+    "window.show",
+    "window.focus",
+    "navigation.openPage",
+    "theme.sync",
+    "update.check",
+    "host.roomContext",
+    "host.authorizedTranscript"
+  ],
+  "requiredPermissions": [
+    "local-client-readonly",
+    "local-sqlite-appdata"
+  ],
+  "signatureAlg": "Ed25519",
+  "publicKeyHint": "sh-lol-pub-v1"
+}

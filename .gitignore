@@ -1,0 +1,47 @@
+# 依赖与构建产物
+node_modules/
+dist/
+dist-ssr/
+src-tauri/target/
+artifacts/
+coverage/
+*.tsbuildinfo
+
+# 环境变量
+.env
+.env.*
+!.env.example
+
+# 密钥、证书与私钥
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+*.keystore
+id_rsa*
+id_ed25519*
+
+# 本地数据库与用户数据
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# 本地运行配置
+*.local.json
+*.local.yaml
+*.local.yml
+.env.local
+
+# 日志与缓存
+*.log
+logs/
+.cache/
+.temp/
+.tmp/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini

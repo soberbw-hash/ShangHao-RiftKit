@@ -1,0 +1,283 @@
+import type {
+  ChampionArchetype,
+  GameModeId,
+  HorseTierRule,
+  LaneRole,
+  MatchParticipantStats,
+  PlayerScoreResult,
+  ScoreBreakdownItem,
+} from "@/types/domain";
+
+export const SCORING_RULE_VERSION = "sh-lol-score-v1.2.0";
+
+export const DEFAULT_HORSE_TIERS: HorseTierRule[] = [
+  { id: "tongtian", label: "通天代", minScore: 92, color: "#9333ea", description: "近期数据极为突出（纯趣味称号，非代练认定）" },
+  { id: "xiaodai", label: "小代", minScore: 84, color: "#18b66a", description: "稳定凯瑞全场，节奏压制力强" },
+  { id: "shang", label: "上等马", minScore: 73, color: "#4da3ff", description: "稳定高于均值，对线团战可靠" },
+  { id: "zhong", label: "中等马", minScore: 58, color: "#64748b", description: "发挥中规中矩，偶有起伏" },
+  { id: "xia", label: "下等马", minScore: 44, color: "#f59e0b", description: "近期状态偏低，建议稳健发育" },
+  { id: "niuma", label: "牛马", minScore: 0, color: "#ef4444", description: "近期连续受挫，注意调整心态与站位" },
+];
+
+interface RoleWeights {
+  kdaWeight: number;
+  kpWeight: number;
+  dmgShareWeight: number;
+  tankWeight: number;
+  utilWeight: number;
+  econWeight: number;
+  visionWeight: number;
+}
+
+const ROLE_WEIGHT_TABLE: Record<LaneRole, RoleWeights> = {
+  TOP: { kdaWeight: 0.24, kpWeight: 0.16, dmgShareWeight: 0.2, tankWeight: 0.16, utilWeight: 0.04, econWeight: 0.14, visionWeight: 0.06 },
+  JUNGLE: { kdaWeight: 0.24, kpWeight: 0.24, dmgShareWeight: 0.16, tankWeight: 0.1, utilWeight: 0.06, econWeight: 0.1, visionWeight: 0.1 },
+  MID: { kdaWeight: 0.28, kpWeight: 0.2, dmgShareWeight: 0.26, tankWeight: 0.02, utilWeight: 0.04, econWeight: 0.14, visionWeight: 0.06 },
+  ADC: { kdaWeight: 0.26, kpWeight: 0.18, dmgShareWeight: 0.3, tankWeight: 0.02, utilWeight: 0.02, econWeight: 0.18, visionWeight: 0.04 },
+  SUPPORT: { kdaWeight: 0.18, kpWeight: 0.28, dmgShareWeight: 0.08, tankWeight: 0.1, utilWeight: 0.18, econWeight: 0.02, visionWeight: 0.16 },
+  FLEX: { kdaWeight: 0.25, kpWeight: 0.22, dmgShareWeight: 0.22, tankWeight: 0.08, utilWeight: 0.06, econWeight: 0.11, visionWeight: 0.06 },
+};
+
+const ARCHETYPE_BONUS: Record<ChampionArchetype, { tankMul: number; utilMul: number; dmgMul: number }> = {
+  tank: { tankMul: 1.35, utilMul: 1.15, dmgMul: 0.8 },
+  fighter: { tankMul: 1.15, utilMul: 0.95, dmgMul: 1.05 },
+  assassin: { tankMul: 0.75, utilMul: 0.85, dmgMul: 1.2 },
+  mage: { tankMul: 0.75, utilMul: 1.0, dmgMul: 1.15 },
+  marksman: { tankMul: 0.7, utilMul: 0.85, dmgMul: 1.25 },
+  support: { tankMul: 1.0, utilMul: 1.4, dmgMul: 0.75 },
+};
+
+const MODE_BASELINE: Record<GameModeId, { csPerMinTarget: number; visionPerMinTarget: number; minValidSec: number }> = {
+  ranked_solo: { csPerMinTarget: 7.2, visionPerMinTarget: 1.1, minValidSec: 300 },
+  ranked_flex: { csPerMinTarget: 7.0, visionPerMinTarget: 1.0, minValidSec: 300 },
+  normal: { csPerMinTarget: 6.5, visionPerMinTarget: 0.9, minValidSec: 300 },
+  aram: { csPerMinTarget: 3.5, visionPerMinTarget: 0.15, minValidSec: 240 },
+  aram_hex: { csPerMinTarget: 3.5, visionPerMinTarget: 0.15, minValidSec: 240 },
+  arena: { csPerMinTarget: 0.1, visionPerMinTarget: 0.05, minValidSec: 180 },
+  urf: { csPerMinTarget: 5.5, visionPerMinTarget: 0.4, minValidSec: 240 },
+};
+
+function clamp(v: number, min: number, max: number): number {
+  if (!Number.isFinite(v)) return min;
+  return Math.max(min, Math.min(max, v));
+}
+
+function safeDiv(num: number, den: number, fallback = 0): number {
+  if (!Number.isFinite(num) || !Number.isFinite(den) || den <= 0) return fallback;
+  return num / den;
+}
+
+export function resolveHorseTier(score: number, rules: HorseTierRule[] = DEFAULT_HORSE_TIERS): HorseTierRule {
+  const sorted = [...rules].sort((a, b) => b.minScore - a.minScore);
+  for (const rule of sorted) {
+    if (score >= rule.minScore) return rule;
+  }
+  return sorted[sorted.length - 1] ?? DEFAULT_HORSE_TIERS[3];
+}
+
+/**
+ * 确定性单局评分引擎（纯函数）
+ * 处理 0 死亡、除零/NaN、短局/重开、辅助/坦克职责差异、缺字段重归一与启发式可信度提示。
+ */
+export function scoreSingleMatch(
+  m: MatchParticipantStats,
+  tierRules: HorseTierRule[] = DEFAULT_HORSE_TIERS,
+): PlayerScoreResult {
+  const baseline = MODE_BASELINE[m.mode] ?? MODE_BASELINE.ranked_solo;
+  const durationMin = Math.max(1, safeDiv(m.durationSec, 60, 1));
+  const isShortGame = m.durationSec < baseline.minValidSec;
+
+  if (isShortGame) {
+    return {
+      score: 60,
+      confidence: 0.2,
+      ruleVersion: SCORING_RULE_VERSION,
+      tierLabel: "重开/短局",
+      isShortGame: true,
+      heuristicNotice: "对局时长不足有效阈值，按短局/重开保护不纳入极端扣分。",
+      breakdown: [{ label: "短局保护", delta: 0, detail: `时长 ${Math.round(m.durationSec)}s < ${baseline.minValidSec}s` }],
+    };
+  }
+
+  const weights = { ...ROLE_WEIGHT_TABLE[m.role ?? "FLEX"] };
+  const arch = ARCHETYPE_BONUS[m.archetype ?? "fighter"];
+  const breakdown: ScoreBreakdownItem[] = [];
+
+  // 1. KDA 标准化（0 死亡采用 0.65 分母上限修正并封顶，防止 1/0/2 虚高到 100）
+  const effectiveDeaths = m.deaths === 0 ? 0.85 : m.deaths;
+  const rawKda = (m.kills + m.assists * 0.72) / effectiveDeaths;
+  const kdaFactor = clamp(rawKda / 5.5, 0, 1.25);
+
+  // 2. 参团率（缺队内总击杀时降权并重归一）
+  const hasTeamKills = m.teamKills > 0;
+  const kp = hasTeamKills ? clamp((m.kills + m.assists) / m.teamKills, 0, 1) : 0;
+  const kpFactor = hasTeamKills ? clamp(kp / 0.68, 0, 1.2) : 0;
+  if (!hasTeamKills) weights.kpWeight = 0;
+
+  // 3. 输出占比
+  const hasTeamDmg = m.teamDamage > 0;
+  const dmgShare = hasTeamDmg ? clamp(m.damageDealt / m.teamDamage, 0, 0.55) : 0;
+  const dmgFactor = hasTeamDmg ? clamp((dmgShare * arch.dmgMul) / 0.25, 0, 1.25) : 0;
+  if (!hasTeamDmg) weights.dmgShareWeight = 0;
+
+  // 4. 承伤耐力（坦克/战士加权）
+  const dmgTakenPerMin = safeDiv(m.damageTaken, durationMin, 0);
+  const tankFactor = clamp((dmgTakenPerMin * arch.tankMul) / 1150, 0, 1.2);
+
+  // 5. 治疗/护盾/控制功能性（辅助与功能英雄重要指标）
+  const utilityScore = (m.healingDone + m.shieldDone) / 9000 + m.ccScore / 35;
+  const utilFactor = clamp((utilityScore * arch.utilMul) / 1.4, 0, 1.25);
+
+  // 6. 经济与补刀转化
+  const csPerMin = safeDiv(m.cs, durationMin, 0);
+  const goldPerMin = safeDiv(m.gold, durationMin, 0);
+  const econFactor =
+    m.mode === "arena"
+      ? clamp(goldPerMin / 450, 0, 1.15)
+      : clamp(0.55 * (csPerMin / baseline.csPerMinTarget) + 0.45 * (goldPerMin / 430), 0, 1.2);
+
+  // 7. 视野控制
+  const visionPerMin = safeDiv(m.visionScore, durationMin, 0);
+  const visionFactor =
+    m.mode === "aram" || m.mode === "aram_hex" || m.mode === "arena"
+      ? 0.75
+      : clamp(visionPerMin / (m.role === "SUPPORT" ? baseline.visionPerMinTarget * 1.45 : baseline.visionPerMinTarget), 0, 1.2);
+
+  // 缺失字段重归一
+  const activeWeightSum =
+    weights.kdaWeight +
+    weights.kpWeight +
+    weights.dmgShareWeight +
+    weights.tankWeight +
+    weights.utilWeight +
+    weights.econWeight +
+    weights.visionWeight;
+
+  const norm = activeWeightSum > 0 ? 1 / activeWeightSum : 1;
+  const composite =
+    (kdaFactor * weights.kdaWeight +
+      kpFactor * weights.kpWeight +
+      dmgFactor * weights.dmgShareWeight +
+      tankFactor * weights.tankWeight +
+      utilFactor * weights.utilWeight +
+      econFactor * weights.econWeight +
+      visionFactor * weights.visionWeight) *
+    norm;
+
+  let baseScore = 38 + composite * 46;
+
+  // 胜负与零死/多杀/一血微调
+  if (m.win) {
+    baseScore += 5.5;
+    breakdown.push({ label: "胜利加成", delta: 5.5, detail: "对局获胜" });
+  } else {
+    baseScore -= 2.0;
+    breakdown.push({ label: "败局韧性修正", delta: -2.0, detail: "败方不压制高光个人表现" });
+  }
+
+  if (m.deaths === 0 && m.kills + m.assists >= 4) {
+    baseScore += 3.5;
+    breakdown.push({ label: "完美生存", delta: 3.5, detail: "零阵亡且有效参团" });
+  }
+  if (m.firstBlood) {
+    baseScore += 1.5;
+    breakdown.push({ label: "一血突破", delta: 1.5, detail: "拿到一血" });
+  }
+  if ((m.multiKillMax ?? 0) >= 3) {
+    const bonus = Math.min(5, (m.multiKillMax! - 2) * 1.6);
+    baseScore += bonus;
+    breakdown.push({ label: "团战收割", delta: Number(bonus.toFixed(1)), detail: `最高 ${m.multiKillMax} 连杀` });
+  }
+
+  const finalScore = Number(clamp(baseScore, 15, 99.5).toFixed(1));
+  const missingPenalty = (hasTeamKills ? 0 : 0.15) + (hasTeamDmg ? 0 : 0.15);
+  const confidence = Number(clamp(0.92 - missingPenalty, 0.35, 0.96).toFixed(2));
+  const tier = resolveHorseTier(finalScore, tierRules);
+
+  breakdown.unshift(
+    { label: "KDA 效率", delta: Number((kdaFactor * weights.kdaWeight * norm * 46).toFixed(1)), detail: `${m.kills}/${m.deaths}/${m.assists}` },
+    { label: "参团与职能贡献", delta: Number(((kpFactor * weights.kpWeight + utilFactor * weights.utilWeight) * norm * 46).toFixed(1)), detail: `参团 ${(kp * 100).toFixed(0)}% · 控/奶/盾贡献` },
+    { label: "输出与承伤转化", delta: Number(((dmgFactor * weights.dmgShareWeight + tankFactor * weights.tankWeight) * norm * 46).toFixed(1)), detail: `输出占比 ${(dmgShare * 100).toFixed(1)}% · 承伤 ${Math.round(dmgTakenPerMin)}/分` },
+  );
+
+  return {
+    score: finalScore,
+    confidence,
+    ruleVersion: SCORING_RULE_VERSION,
+    tierLabel: tier.label,
+    isShortGame: false,
+    heuristicNotice: "基于本地启发式多角色权重计算，仅作参考，不代表官方隐藏分或代练判定。",
+    breakdown,
+  };
+}
+
+/**
+ * 聚合多场对局：小样本回归均值修正（样本数 < 5 时向基线 65 平滑收缩）
+ */
+export function aggregatePlayerScore(
+  matches: MatchParticipantStats[],
+  tierRules: HorseTierRule[] = DEFAULT_HORSE_TIERS,
+): {
+  avgScore: number;
+  adjustedScore: number;
+  winRate: number;
+  avgKda: string;
+  sampleCount: number;
+  validCount: number;
+  confidence: number;
+  tier: HorseTierRule;
+  streak: { type: "win" | "loss" | "none"; count: number };
+} {
+  if (matches.length === 0) {
+    return {
+      avgScore: 0,
+      adjustedScore: 0,
+      winRate: 0,
+      avgKda: "0.0 / 0.0 / 0.0",
+      sampleCount: 0,
+      validCount: 0,
+      confidence: 0,
+      tier: { id: "nodata", label: "暂无数据", minScore: 0, color: "#78879a", description: "受隐私保护或暂无有效场次" },
+      streak: { type: "none", count: 0 },
+    };
+  }
+
+  const valid = matches.filter((m) => {
+    const minSec = (MODE_BASELINE[m.mode] ?? MODE_BASELINE.ranked_solo).minValidSec;
+    return m.durationSec >= minSec;
+  });
+
+  const target = valid.length > 0 ? valid : matches;
+  const scores = target.map((m) => scoreSingleMatch(m, tierRules));
+  const rawAvg = scores.reduce((acc, s) => acc + s.score, 0) / scores.length;
+
+  // 贝叶斯小样本平滑：prior=65, k=3
+  const k = 3;
+  const adjusted = Number(((rawAvg * target.length + 65 * k) / (target.length + k)).toFixed(1));
+  const wins = target.filter((m) => m.win).length;
+  const winRate = Number(((wins / target.length) * 100).toFixed(1));
+
+  const sumK = target.reduce((a, b) => a + b.kills, 0);
+  const sumD = target.reduce((a, b) => a + b.deaths, 0);
+  const sumA = target.reduce((a, b) => a + b.assists, 0);
+
+  let streakCount = 0;
+  const firstWin = target[0].win;
+  for (const item of target) {
+    if (item.win === firstWin) streakCount++;
+    else break;
+  }
+
+  const confidence = Number(clamp(target.length / 10, 0.25, 0.95).toFixed(2));
+  return {
+    avgScore: Number(rawAvg.toFixed(1)),
+    adjustedScore: adjusted,
+    winRate,
+    avgKda: `${(sumK / target.length).toFixed(1)} / ${(sumD / target.length).toFixed(1)} / ${(sumA / target.length).toFixed(1)}`,
+    sampleCount: matches.length,
+    validCount: valid.length,
+    confidence,
+    tier: resolveHorseTier(adjusted, tierRules),
+    streak: { type: firstWin ? "win" : "loss", count: streakCount },
+  };
+}
