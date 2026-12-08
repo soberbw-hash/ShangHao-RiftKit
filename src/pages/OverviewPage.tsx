@@ -1,61 +1,106 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
-  Activity,
   ArrowRight,
-  BookOpen,
   Eye,
   EyeOff,
   FolderSearch,
+  Link2,
   RefreshCw,
   ShieldCheck,
-  Sparkles,
-  Wifi,
+  Users,
   Zap,
 } from "lucide-react";
-import { Button, EmptyState, IconButton, InfoHint, Input, SectionCard, Select, StatusPill } from "@/design-system/components";
-import { CompactFeatureControl } from "@/components/FeatureToggleRow";
+import {
+  Button,
+  IconButton,
+  InfoHint,
+  Input,
+  SectionCard,
+  SegmentedControl,
+  Select,
+  StatusPill,
+  Switch,
+} from "@/design-system/components";
 import { ChampionAvatar, RankCrestBadge } from "@/components/LoLAssets";
-import { FEATURE_REGISTRY, resolveFeatureRuntimeState, runtimeStateLabel } from "@/features/registry/featureRegistry";
 import { aggregatePlayerScore } from "@/features/scoring/engine";
+import { desktopBridge } from "@/services/bridge";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 import type { ClientPhase } from "@/types/domain";
 
 export const OverviewPage = () => {
   const clientStatus = useAppStore((s) => s.clientStatus);
+  const clientAvailability = useAppStore((s) => s.clientAvailability);
+  const friendsLive = useAppStore((s) => s.friendsLive);
   const hostContext = useAppStore((s) => s.hostContext);
   const cachedMatches = useAppStore((s) => s.cachedMatches);
   const isMatchesSandboxSample = useAppStore((s) => s.isMatchesSandboxSample);
-  const devPreviewMatchesEnabled = useAppStore((s) => s.devPreviewMatchesEnabled);
-  const pinnedFeatures = useAppStore((s) => s.pinnedFeatures);
   const customClientPath = useAppStore((s) => s.customClientPath);
   const account = useAppStore(getActiveAccount);
 
   const navigate = useAppStore((s) => s.navigate);
+  const setPrimaryAndTab = useAppStore((s) => s.setPrimaryAndTab);
   const refreshClientStatus = useAppStore((s) => s.refreshClientStatus);
   const setCustomClientPath = useAppStore((s) => s.setCustomClientPath);
   const setPreviewPhase = useAppStore((s) => s.setPreviewPhase);
+  const setClientAvailability = useAppStore((s) => s.setClientAvailability);
   const setDevPreviewMatchesEnabled = useAppStore((s) => s.setDevPreviewMatchesEnabled);
-  const refreshMatches = useAppStore((s) => s.refreshMatches);
+  const updateActiveAccount = useAppStore((s) => s.updateActiveAccount);
   const pushToast = useAppStore((s) => s.pushToast);
 
   const [pathDraft, setPathDraft] = useState(customClientPath);
 
-  useEffect(() => {
-    void refreshMatches();
-  }, [devPreviewMatchesEnabled, refreshMatches]);
+  const recentMatches = cachedMatches.slice(0, 5);
+  const stats = aggregatePlayerScore(recentMatches, account.horseTiers);
 
-  const enabledCount = Object.values(account.featureToggles).filter(Boolean).length;
-  const overviewFeature = FEATURE_REGISTRY.find((f) => f.id === "overview.clientMonitor")!;
-  const stats = aggregatePlayerScore(cachedMatches, account.horseTiers);
-  const pinnedDefs = FEATURE_REGISTRY.filter((f) => pinnedFeatures.includes(f.id));
+  const toggleProphetBool = (
+    key: "autoAccept" | "autoBan" | "autoPick",
+    next: boolean,
+    label: string,
+  ) => {
+    updateActiveAccount((a) => ({
+      ...a,
+      prophetConfig: { ...a.prophetConfig, [key]: next },
+    }));
+    pushToast({
+      tone: next ? "success" : "info",
+      title: `${label}已${next ? "开启" : "关闭"}`,
+    });
+  };
+
+  const toggleAutoRunes = (next: boolean) => {
+    updateActiveAccount((a) => ({
+      ...a,
+      featureToggles: { ...a.featureToggles, "auto.presets": next },
+    }));
+    pushToast({
+      tone: next ? "success" : "info",
+      title: `选人自动符文/预设已${next ? "开启" : "关闭"}`,
+    });
+  };
 
   return (
     <div className="space-y-3">
+      {/* 1. 客户端连接状态 + 隐身状态切换 + 上号车队联动 */}
       <SectionCard
         title="运行概览"
-        description="独立运行无需上号账号；未启动游戏时可正常使用缓存战绩、攻略百科、个性化与训练场。"
+        description="独立运行可用全部战绩与攻略能力；启动游戏或连接上号主程序后自动进入实时联动状态。"
         headerAction={
           <div className="flex flex-wrap items-center gap-2">
+            <SegmentedControl
+              value={clientAvailability}
+              onChange={(mode) => {
+                void setClientAvailability(mode);
+                pushToast({
+                  tone: "info",
+                  title: `客户端聊天状态切换为：${mode === "chat" ? "在线" : mode === "away" ? "离开" : "离线隐身"}`,
+                });
+              }}
+              options={[
+                { value: "chat", label: "在线" },
+                { value: "away", label: "离开" },
+                { value: "offline", label: "隐身" },
+              ]}
+            />
             {clientStatus.runtimeSource === "preview-sandbox" ? (
               <Select
                 aria-label="预览沙盒切换客户端阶段"
@@ -63,12 +108,12 @@ export const OverviewPage = () => {
                 onChange={(e) => void setPreviewPhase(e.target.value as ClientPhase)}
                 className="h-8 text-[12px]"
               >
-                <option value="stopped">沙盒：客户端未启动</option>
-                <option value="lobby">沙盒：大厅空闲</option>
+                <option value="stopped">沙盒：未启动</option>
+                <option value="lobby">沙盒：大厅在线</option>
                 <option value="ready-check">沙盒：匹配就绪</option>
-                <option value="champ-select">沙盒：英雄选择中</option>
-                <option value="in-game">沙盒：对局进行中</option>
-                <option value="post-game">沙盒：结算画面</option>
+                <option value="champ-select">沙盒：选人阶段</option>
+                <option value="in-game">沙盒：对局中</option>
+                <option value="post-game">沙盒：结算</option>
               </Select>
             ) : null}
             <Button
@@ -81,120 +126,100 @@ export const OverviewPage = () => {
             >
               <RefreshCw className="h-3.5 w-3.5" /> 探测客户端
             </Button>
-            <CompactFeatureControl feature={overviewFeature} />
           </div>
         }
       >
-        <div className="grid gap-3 md:grid-cols-3">
-          <div className="rounded-[16px] bg-[var(--sg-glass-bg-soft)] p-3.5">
-            <div className="flex h-6 items-center justify-between text-[12px] text-[var(--sg-ink-2)]">
-              <span>召唤师与大区</span>
+        <div className="grid gap-3 md:grid-cols-2">
+          <div className="rounded-[12px] bg-[var(--sg-glass-bg-soft)] p-3.5">
+            <div className="flex items-center justify-between text-[12px] text-[var(--sg-ink-2)]">
+              <span>国服客户端状态</span>
               <StatusPill tone={clientStatus.summonerName ? "success" : "neutral"}>
                 {clientStatus.region}
               </StatusPill>
             </div>
-            <div className="mt-1.5 flex h-8 items-center truncate text-[16px] font-semibold text-[var(--sg-ink-0)]">
-              {clientStatus.summonerName
-                ? `${clientStatus.summonerName} #${clientStatus.summonerTag ?? "CN"}`
-                : clientStatus.installPath
-                  ? "客户端待机（未启动游戏）"
-                  : "未识别游戏安装目录"}
-            </div>
-            <div className="mt-1 flex h-4 items-center truncate text-[12px] text-[var(--sg-ink-2)]">
-              {clientStatus.installPath ?? "启动游戏或指定目录后自动连接"}
+            <div className="mt-2 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <div className="truncate text-[16px] font-semibold text-[var(--sg-ink-0)]">
+                  {clientStatus.summonerName
+                    ? `${clientStatus.summonerName} #${clientStatus.summonerTag ?? "CN"}`
+                    : clientStatus.installPath
+                      ? "客户端待机（未启动游戏）"
+                      : "未识别游戏安装目录"}
+                </div>
+                <div className="mt-0.5 truncate text-[12px] text-[var(--sg-ink-2)]">
+                  {clientStatus.installPath ?? "启动游戏或指定目录后自动连接"}
+                </div>
+              </div>
+              {clientStatus.rankedTier ? (
+                <RankCrestBadge tierText={clientStatus.rankedTier} lp={clientStatus.rankedLp} compact />
+              ) : null}
             </div>
           </div>
 
-          <div className="rounded-[16px] bg-[var(--sg-glass-bg-soft)] p-3.5">
-            <div className="flex h-6 items-center justify-between text-[12px] text-[var(--sg-ink-2)]">
-              <span className="inline-flex items-center gap-1">
-                近期战绩摘要
-                <InfoHint text="未开局默认为空；右上角小眼睛可在开发期切换演示样本。" />
+          <div className="rounded-[12px] bg-[var(--sg-glass-bg-soft)] p-3.5">
+            <div className="flex items-center justify-between text-[12px] text-[var(--sg-ink-2)]">
+              <span className="inline-flex items-center gap-1.5">
+                <Users className="h-3.5 w-3.5 text-[var(--sg-blue)]" /> 上号开黑车队联动
               </span>
-              {isMatchesSandboxSample ? (
-                <IconButton
-                  size="xs"
-                  onClick={() => setDevPreviewMatchesEnabled(false)}
-                  title="清空开发演示样本"
-                  aria-label="清空预览样本"
-                  className="bg-[var(--sg-blue-soft)] text-[var(--sg-blue-deep)]"
-                >
-                  <EyeOff className="h-3.5 w-3.5" />
-                </IconButton>
-              ) : stats.sampleCount === 0 ? (
-                <IconButton
-                  size="xs"
-                  onClick={() => setDevPreviewMatchesEnabled(true)}
-                  title="加载开发预览样本（正式版移除）"
-                  aria-label="预览战绩样本"
-                >
-                  <Eye className="h-3.5 w-3.5" />
-                </IconButton>
-              ) : (
-                <StatusPill tone="success">本地缓存</StatusPill>
-              )}
+              <StatusPill tone={hostContext.connected ? "success" : "neutral"} dot>
+                {hostContext.connected ? `已联机 · ${hostContext.members.length} 人` : "独立运行"}
+              </StatusPill>
             </div>
-            {stats.sampleCount === 0 ? (
-              <>
-                <div className="mt-1.5 flex h-8 items-center justify-between gap-2">
-                  <span className="text-[16px] font-semibold text-[var(--sg-ink-0)]">暂无本地战绩</span>
-                  {clientStatus.rankedTier ? (
-                    <RankCrestBadge tierText={clientStatus.rankedTier} lp={clientStatus.rankedLp} compact />
-                  ) : null}
+            <div className="mt-2 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="truncate text-[16px] font-semibold text-[var(--sg-ink-0)]">
+                  {hostContext.connected ? hostContext.roomName : "未接入上号语音房"}
                 </div>
-                <div className="mt-1 flex h-4 items-center text-[12px] text-[var(--sg-ink-2)]">
-                  对局结束后自动收录
+                <div className="mt-0.5 truncate text-[12px] text-[var(--sg-ink-2)]">
+                  {hostContext.connected
+                    ? `宿主 ${hostContext.hostVersion} · 可一键同步当前对局`
+                    : "连接 ShangHao 后自动识别语音房开黑队友"}
                 </div>
-              </>
-            ) : (
-              <>
-                <div className="mt-1.5 flex h-8 items-center justify-between gap-2">
-                  <div className="flex items-baseline gap-2">
-                    <span className="tabular-nums text-[20px] font-bold leading-none text-[var(--sg-blue-deep)]">
-                      {stats.adjustedScore}
-                    </span>
-                    <span className="whitespace-nowrap text-[12px] font-medium text-[var(--sg-ink-1)]">
-                      {stats.tier.label} · 胜率 {stats.winRate}%
-                    </span>
-                  </div>
-                  <div className="flex shrink-0 -space-x-1.5">
-                    {cachedMatches.slice(0, 4).map((m, i) => (
-                      <ChampionAvatar key={`${m.championId}-${i}`} champRef={m.championId} name={m.championName} size="xs" />
-                    ))}
-                  </div>
-                </div>
-                <div className="mt-1 flex h-4 items-center text-[12px] tabular-nums text-[var(--sg-ink-2)]">
-                  场均 KDA {stats.avgKda} · 样本 {stats.validCount} 场
-                </div>
-              </>
-            )}
-          </div>
-
-          <div className="rounded-[16px] bg-[var(--sg-glass-bg-soft)] p-3.5">
-            <div className="flex h-6 items-center justify-between text-[12px] text-[var(--sg-ink-2)]">
-              <span>功能状态</span>
-              <StatusPill tone="blue">{enabledCount}/{FEATURE_REGISTRY.length} 已开启</StatusPill>
-            </div>
-            <div className="mt-1.5 flex h-8 items-center text-[16px] font-semibold text-[var(--sg-ink-0)]">
-              {hostContext.connected ? `已联接：${hostContext.roomName}` : "独立模式运行正常"}
-            </div>
-            <div className="mt-1 flex h-4 items-center gap-3 text-[12px] text-[var(--sg-ink-2)]">
-              <span className="inline-flex items-center gap-1">
-                <ShieldCheck className="h-3.5 w-3.5 text-[var(--sg-success)]" /> 本地运行正常
-              </span>
-              <button
-                type="button"
-                onClick={() => navigate("tools")}
-                className="inline-flex items-center gap-1 font-medium text-[var(--sg-blue-deep)] hover:underline"
-              >
-                路径与诊断 <ArrowRight className="h-3 w-3" />
-              </button>
+              </div>
+              <div className="flex shrink-0 items-center gap-1.5">
+                {hostContext.connected ? (
+                  <Button
+                    size="sm"
+                    variant="primary"
+                    onClick={() => {
+                      void desktopBridge.publishGameStatusToHost({
+                        phase: clientStatus.phase,
+                        scoreLabel: stats.sampleCount > 0 ? `${stats.adjustedScore} (${stats.tier.label})` : undefined,
+                      });
+                      pushToast({ tone: "success", title: "已将当前对局状态同步到上号房间" });
+                    }}
+                  >
+                    同步战况
+                  </Button>
+                ) : null}
+                <Button size="sm" variant="secondary" onClick={() => navigate("hostLink")}>
+                  <Link2 className="h-3.5 w-3.5" /> {hostContext.connected ? "管理" : "连接"}
+                </Button>
+              </div>
             </div>
           </div>
         </div>
 
+        {friendsLive.length > 0 ? (
+          <div className="mt-3 rounded-[10px] bg-[var(--sg-glass-bg-soft)] px-3.5 py-2.5">
+            <div className="mb-1.5 text-[11.5px] font-semibold text-[var(--sg-ink-2)]">
+              好友实时对局动态（{friendsLive.length} 人）
+            </div>
+            <div className="grid gap-2 md:grid-cols-3">
+              {friendsLive.slice(0, 6).map((f) => (
+                <div key={f.puuid} className="flex items-center justify-between text-[12px]">
+                  <span className="truncate font-medium text-[var(--sg-ink-0)]">{f.name}</span>
+                  <span className="shrink-0 tabular-nums text-[var(--sg-blue-deep)]">
+                    {f.queueLabel} · {f.elapsedText}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
         {clientStatus.phase === "not-installed" ? (
-          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-[14px] bg-[var(--sg-glass-bg-soft)] px-3.5 py-2.5">
+          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] px-3.5 py-2.5">
             <FolderSearch className="h-4 w-4 shrink-0 text-[var(--sg-blue)]" />
             <span className="text-[12px] text-[var(--sg-ink-1)]">如国服安装在自定义盘符，可在此指定目录：</span>
             <Input
@@ -218,93 +243,166 @@ export const OverviewPage = () => {
         ) : null}
       </SectionCard>
 
+      {/* 2. 快捷自动化总开关 */}
       <SectionCard
-        title="常用置顶功能"
+        title="快捷自动化总开关"
+        description="仅使用标准 LCU 会话接口，内置队友预选防误 Ban 保护；可随时一键停用。"
         headerAction={
-          <Button size="sm" variant="ghost" onClick={() => navigate("featureManager")}>
-            管理全部 {FEATURE_REGISTRY.length} 项功能 →
+          <Button size="sm" variant="ghost" onClick={() => setPrimaryAndTab("prophet")}>
+            进入 5v5 战局 <ArrowRight className="h-3.5 w-3.5" />
           </Button>
         }
       >
-        {pinnedDefs.length === 0 ? (
-          <EmptyState
-            icon={<Sparkles className="h-5 w-5" />}
-            title="暂无置顶功能"
-            description="在「功能管理」中点击图钉即可固定常用能力到首页。"
-          />
+        <div className="grid gap-3 md:grid-cols-3">
+          <div className="flex items-center justify-between gap-3 rounded-[12px] bg-[var(--sg-glass-bg-soft)] px-3.5 py-3">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--sg-ink-0)]">
+                <Zap className="h-3.5 w-3.5 text-[var(--sg-blue)]" /> 自动接受对局
+              </div>
+              <div className="mt-0.5 truncate text-[11.5px] text-[var(--sg-ink-2)]">
+                匹配就绪自动点击确认
+              </div>
+            </div>
+            <Switch
+              checked={account.prophetConfig.autoAccept}
+              onChange={(v) => toggleProphetBool("autoAccept", v, "自动接受对局")}
+              ariaLabel="自动接受对局"
+            />
+          </div>
+
+          <div className="flex items-center justify-between gap-3 rounded-[12px] bg-[var(--sg-glass-bg-soft)] px-3.5 py-3">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--sg-ink-0)]">
+                <ShieldCheck className="h-3.5 w-3.5 text-[var(--sg-success)]" /> 自动禁选（避让队友）
+              </div>
+              <div className="mt-0.5 truncate text-[11.5px] text-[var(--sg-ink-2)]">
+                队友预选目标时自动跳过
+              </div>
+            </div>
+            <Switch
+              checked={account.prophetConfig.autoBan || account.prophetConfig.autoPick}
+              onChange={(v) => {
+                updateActiveAccount((a) => ({
+                  ...a,
+                  prophetConfig: { ...a.prophetConfig, autoBan: v, autoPick: v },
+                }));
+                pushToast({ tone: v ? "success" : "info", title: `智能选禁已${v ? "开启" : "关闭"}` });
+              }}
+              ariaLabel="自动禁选"
+            />
+          </div>
+
+          <div className="flex items-center justify-between gap-3 rounded-[12px] bg-[var(--sg-glass-bg-soft)] px-3.5 py-3">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--sg-ink-0)]">
+                自动符文同步
+              </div>
+              <div className="mt-0.5 truncate text-[11.5px] text-[var(--sg-ink-2)]">
+                按 D/F 习惯写入推荐符文页
+              </div>
+            </div>
+            <Switch
+              checked={Boolean(account.featureToggles["auto.presets"])}
+              onChange={toggleAutoRunes}
+              ariaLabel="自动符文同步"
+            />
+          </div>
+        </div>
+      </SectionCard>
+
+      {/* 3. 近期 5 场状态摘要 */}
+      <SectionCard
+        title="近期 5 场状态摘要"
+        description="未进入实机对局且无本地缓存时默认保持空白；右上角小眼睛仅用于演示样例预览。"
+        headerAction={
+          <div className="flex items-center gap-2">
+            {isMatchesSandboxSample ? (
+              <IconButton
+                size="sm"
+                onClick={() => setDevPreviewMatchesEnabled(false)}
+                title="清空预览样本"
+                aria-label="清空预览样本"
+                className="bg-[var(--sg-blue-soft)] text-[var(--sg-blue-deep)]"
+              >
+                <EyeOff className="h-3.5 w-3.5" />
+              </IconButton>
+            ) : stats.sampleCount === 0 ? (
+              <IconButton
+                size="sm"
+                onClick={() => setDevPreviewMatchesEnabled(true)}
+                title="加载演示样本预览"
+                aria-label="预览战绩样本"
+              >
+                <Eye className="h-3.5 w-3.5" />
+              </IconButton>
+            ) : (
+              <StatusPill tone="success">实机缓存</StatusPill>
+            )}
+            <Button size="sm" variant="ghost" onClick={() => setPrimaryAndTab("records", "matches")}>
+              全部战绩 <ArrowRight className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+        }
+      >
+        {recentMatches.length === 0 ? (
+          <div className="flex min-h-[68px] items-center justify-between rounded-[12px] bg-[var(--sg-glass-bg-soft)] px-4 py-3 text-[12.5px] text-[var(--sg-ink-2)]">
+            <span className="inline-flex items-center gap-2">
+              暂无本地近期对局缓存，启动游戏完成对局后自动收录。
+              <InfoHint text="实机连接 LCU 后会自动拉取并缓存个人战绩；离线时可点右上角小眼睛预览界面效果。" />
+            </span>
+          </div>
         ) : (
-          <div className="grid gap-2.5 md:grid-cols-2">
-            {pinnedDefs.map((f) => {
-              const enabled = Boolean(account.featureToggles[f.id]);
-              const state = resolveFeatureRuntimeState(f, enabled, clientStatus.phase, hostContext.connected);
-              const badge = runtimeStateLabel(state);
-              return (
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] px-3.5 py-2 text-[12.5px]">
+              <div className="flex items-baseline gap-2.5">
+                <span className="tabular-nums text-[20px] font-bold text-[var(--sg-blue-deep)]">
+                  {stats.adjustedScore}
+                </span>
+                <span className="font-semibold text-[var(--sg-ink-0)]">{stats.tier.label}</span>
+                <span className="tabular-nums text-[var(--sg-ink-1)]">
+                  近 {recentMatches.length} 场胜率 {stats.winRate}% · 均 KDA {stats.avgKda}
+                </span>
+              </div>
+              {isMatchesSandboxSample ? (
+                <StatusPill tone="warning">演示样本（非实机）</StatusPill>
+              ) : null}
+            </div>
+
+            <div className="grid gap-2 md:grid-cols-5">
+              {recentMatches.map((m, idx) => (
                 <div
-                  key={f.id}
-                  className="flex items-center justify-between gap-3 rounded-[14px] border border-transparent bg-[var(--sg-glass-bg-soft)] px-3.5 py-3 transition-all hover:border-[var(--sg-blue)]/25 hover:bg-[var(--sg-row-hover)]"
+                  key={`${m.playedAt}-${m.championId}-${idx}`}
+                  className="flex items-center justify-between gap-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] px-2.5 py-2"
                 >
                   <div className="flex min-w-0 items-center gap-2">
-                    <span className="truncate text-[13px] font-semibold text-[var(--sg-ink-0)]">
-                      {f.name}
-                    </span>
-                    <InfoHint text={f.shortDescription} />
-                    <StatusPill tone={badge.tone} dot>{badge.text}</StatusPill>
+                    <ChampionAvatar
+                      champRef={m.championId}
+                      name={m.championName}
+                      size="sm"
+                      teamBorder={m.win ? "blue" : "red"}
+                    />
+                    <div className="min-w-0">
+                      <div className="truncate text-[12px] font-semibold text-[var(--sg-ink-0)]">
+                        {m.championName}
+                      </div>
+                      <div className="tabular-nums text-[11px] text-[var(--sg-ink-2)]">
+                        {m.kills}/{m.deaths}/{m.assists}
+                      </div>
+                    </div>
                   </div>
-                  <Button size="sm" variant="secondary" onClick={() => navigate(f.pageId)}>
-                    进入
-                  </Button>
+                  <span
+                    className={`shrink-0 text-[11px] font-semibold ${
+                      m.win ? "text-[var(--sg-success)]" : "text-[var(--sg-danger)]"
+                    }`}
+                  >
+                    {m.win ? "胜" : "负"}
+                  </span>
                 </div>
-              );
-            })}
+              ))}
+            </div>
           </div>
         )}
       </SectionCard>
-
-      <div className="grid gap-3 md:grid-cols-3">
-        <button
-          type="button"
-          onClick={() => navigate("automation")}
-          className="sg-glass-panel flex items-center gap-3 rounded-[18px] px-4 py-3.5 text-left transition-colors hover:border-[var(--sg-blue)]/45 hover:bg-[var(--sg-glass-bg-strong)]"
-        >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--sg-blue-soft)] text-[var(--sg-blue-deep)]">
-            <Zap className="h-4.5 w-4.5" />
-          </div>
-          <div className="min-w-0">
-            <div className="text-[13.5px] font-semibold">BP 与智能协同</div>
-            <div className="truncate text-[11.5px] text-[var(--sg-ink-2)]">选人预设 · 团队快捷话术</div>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => navigate("specialModes")}
-          className="sg-glass-panel flex items-center gap-3 rounded-[18px] px-4 py-3.5 text-left transition-colors hover:border-[var(--sg-blue)]/45 hover:bg-[var(--sg-glass-bg-strong)]"
-        >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--sg-success-soft)] text-[var(--sg-success)]">
-            <BookOpen className="h-4.5 w-4.5" />
-          </div>
-          <div className="min-w-0">
-            <div className="text-[13.5px] font-semibold">乱斗与出装宝典</div>
-            <div className="truncate text-[11.5px] text-[var(--sg-ink-2)]">出装符文 · 海克斯强化图鉴</div>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => navigate("performance")}
-          className="sg-glass-panel flex items-center gap-3 rounded-[18px] px-4 py-3.5 text-left transition-colors hover:border-[var(--sg-blue)]/45 hover:bg-[var(--sg-glass-bg-strong)]"
-        >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--sg-warning-soft)] text-[var(--sg-warning)]">
-            <Activity className="h-4.5 w-4.5" />
-          </div>
-          <div className="min-w-0">
-            <div className="text-[13.5px] font-semibold">性能与电源切换</div>
-            <div className="truncate text-[11.5px] text-[var(--sg-ink-2)]">
-              <span className="inline-flex items-center gap-1"><Wifi className="h-3 w-3" /> 负载观测与高性能还原</span>
-            </div>
-          </div>
-        </button>
-      </div>
     </div>
   );
 };

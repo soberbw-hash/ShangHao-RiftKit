@@ -77,8 +77,8 @@ export function applyThemeToDocument(
       root.style.removeProperty("--sg-blue");
     }
     if (typeof glassOpacityPercent === "number") {
-      const clamped = Math.max(40, Math.min(96, glassOpacityPercent)) / 100;
-      const baseRgb = resolved === "dark" ? "22, 31, 46" : "252, 254, 255";
+      const clamped = Math.max(50, Math.min(98, glassOpacityPercent)) / 100;
+      const baseRgb = resolved === "dark" ? "21, 24, 31" : "255, 255, 255";
       root.style.setProperty("--sg-glass-bg", `rgba(${baseRgb}, ${clamped.toFixed(2)})`);
     } else {
       root.style.removeProperty("--sg-glass-bg");

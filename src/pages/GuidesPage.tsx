@@ -21,6 +21,7 @@ import {
   STATIC_KNOWLEDGE_META,
 } from "@/data/knowledgeBase";
 import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
+import { desktopBridge } from "@/services/bridge";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 
 export const GuidesPage = () => {
@@ -102,8 +103,19 @@ export const GuidesPage = () => {
                   <div className="flex min-w-0 items-center gap-2.5">
                     <ChampionAvatar champRef={c.key} name={c.name} size="md" />
                     <div className="min-w-0">
-                      <div className="truncate text-[13px] font-semibold text-[var(--sg-ink-0)]">
-                        {c.name} · {c.title}
+                      <div className="flex items-center gap-1.5 truncate text-[13px] font-semibold text-[var(--sg-ink-0)]">
+                        <span className="truncate">{c.name} · {c.title}</span>
+                        <span
+                          className={`shrink-0 rounded px-1 py-0.5 text-[10px] font-bold leading-none ${
+                            c.tier === "T1"
+                              ? "bg-[var(--sg-blue-soft)] text-[var(--sg-blue-deep)]"
+                              : c.tier === "T2"
+                                ? "bg-[var(--sg-success-soft)] text-[var(--sg-success)]"
+                                : "bg-[var(--sg-glass-bg-strong)] text-[var(--sg-ink-2)]"
+                          }`}
+                        >
+                          {c.tier}
+                        </span>
                       </div>
                       <div className="text-[11px] text-[var(--sg-ink-2)]">
                         {c.roles.join(" / ")} · {c.damageType}
@@ -123,19 +135,41 @@ export const GuidesPage = () => {
               title={`${selectedChamp.name} · ${selectedChamp.title}`}
               description={selectedChamp.patchNotes}
               headerAction={
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <SegmentedControl
+                    value={account.prophetConfig.flashKey}
+                    onChange={(flashKey) =>
+                      updateActiveAccount((a) => ({
+                        ...a,
+                        prophetConfig: { ...a.prophetConfig, flashKey },
+                      }))
+                    }
+                    options={[
+                      { value: "D", label: "D 闪现" },
+                      { value: "F", label: "F 闪现" },
+                    ]}
+                  />
                   <Button
                     size="sm"
-                    variant="secondary"
-                    onClick={() =>
+                    variant="primary"
+                    onClick={async () => {
+                      const res = await desktopBridge.applyLcuRunesAndSpells({
+                        championId: selectedChamp.id,
+                        pageName: `RiftKit · ${selectedChamp.name}`,
+                        primaryStyleId: 8100,
+                        subStyleId: 8200,
+                        selectedPerkIds: [8112, 8139, 8138, 8106, 8226, 8210, 5008, 5008, 5001],
+                        flashKey: account.prophetConfig.flashKey,
+                        secondarySpellId: 14,
+                      });
                       pushToast({
-                        tone: "info",
-                        title: `已预载 ${selectedChamp.name} 符文与出装方案`,
-                        detail: "启动游戏进入选人阶段后将提示是否同步至客户端配置页。",
-                      })
-                    }
+                        tone: res.ok ? "success" : "warning",
+                        title: `一键应用 ${selectedChamp.name} 符文与召唤师技能`,
+                        detail: res.message,
+                      });
+                    }}
                   >
-                    <Wand2 className="h-3.5 w-3.5" /> 预载符文出装
+                    <Wand2 className="h-3.5 w-3.5" /> 一键应用符文
                   </Button>
                   <Button
                     size="sm"
@@ -162,6 +196,9 @@ export const GuidesPage = () => {
                       <span className="text-[15px] font-bold text-[var(--sg-ink-0)]">
                         {selectedChamp.title} {selectedChamp.name}
                       </span>
+                      <StatusPill tone={selectedChamp.tier === "T1" ? "blue" : "success"}>
+                        {selectedChamp.tier} 强势
+                      </StatusPill>
                       <StatusPill tone="blue">{selectedChamp.roles.join(" / ")}</StatusPill>
                       <StatusPill tone="neutral">{selectedChamp.damageType} 输出</StatusPill>
                     </div>

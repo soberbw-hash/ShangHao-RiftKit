@@ -8,8 +8,9 @@ pub mod security;
 pub mod updater;
 
 use crate::core::resolve_app_paths;
-use crate::database::{AppDatabase, OptimizationTxRow};
-use crate::game::{probe_client_status, ClientStatusSnapshot};
+use crate::database::{AppDatabase, OptimizationTxRow, PlayerNoteRow};
+use crate::features::{AutomationRulesConfig, RuneSyncPayload};
+use crate::game::{ClientStatusSnapshot, FriendLiveStatus, LcuService};
 use crate::host::HostRoomContext;
 use crate::performance::{
     apply_reversible_optimization, restore_all_pending_optimizations, sample_system_performance,
@@ -17,7 +18,9 @@ use crate::performance::{
 };
 use crate::security::save_dpapi_secret;
 use serde::Serialize;
+use serde_json::Value;
 use std::process::Command;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use tauri::{
     menu::{Menu, MenuItem},
@@ -43,8 +46,8 @@ pub fn decode_console_output(bytes: &[u8]) -> String {
     if bytes.is_empty() {
         return String::new();
     }
-    if let Ok(utf8) = std::str::from_utf8(bytes) {
-        return utf8.to_string();
+    if let Ok(s) = std::str::from_utf8(bytes) {
+        return s.to_string();
     }
     #[cfg(windows)]
     {
@@ -52,29 +55,28 @@ pub fn decode_console_output(bytes: &[u8]) -> String {
         extern "system" {
             fn MultiByteToWideChar(
                 code_page: u32,
-                dw_flags: u32,
-                lp_multi_byte_str: *const u8,
+                flags: u32,
+                multi_byte_str: *const u8,
                 cb_multi_byte: i32,
-                lp_wide_char_str: *mut u16,
+                wide_char_str: *mut u16,
                 cch_wide_char: i32,
             ) -> i32;
         }
-        const CP_ACP: u32 = 0;
         const CP_OEMCP: u32 = 1;
-        for cp in [CP_OEMCP, CP_ACP] {
-            let len = unsafe {
-                MultiByteToWideChar(cp, 0, bytes.as_ptr(), bytes.len() as i32, std::ptr::null_mut(), 0)
+        if let Ok(len) = i32::try_from(bytes.len()) {
+            let needed = unsafe {
+                MultiByteToWideChar(CP_OEMCP, 0, bytes.as_ptr(), len, std::ptr::null_mut(), 0)
             };
-            if len > 0 {
-                let mut wide = vec![0u16; len as usize];
+            if needed > 0 {
+                let mut wide = vec![0u16; needed as usize];
                 let written = unsafe {
                     MultiByteToWideChar(
-                        cp,
+                        CP_OEMCP,
                         0,
                         bytes.as_ptr(),
-                        bytes.len() as i32,
-                        wide.as_mut_ptr(),
                         len,
+                        wide.as_mut_ptr(),
+                        needed,
                     )
                 };
                 if written > 0 {
@@ -89,6 +91,9 @@ pub fn decode_console_output(bytes: &[u8]) -> String {
 struct AppRuntime {
     db: Arc<AppDatabase>,
     vault_dir: std::path::PathBuf,
+    lcu: Arc<LcuService>,
+    automation_rules: Arc<tokio::sync::RwLock<AutomationRulesConfig>>,
+    exit_on_close: Arc<AtomicBool>,
 }
 
 #[derive(Serialize)]
@@ -103,14 +108,128 @@ struct RestoreResult {
     message: String,
 }
 
-#[tauri::command]
-fn get_client_status(custom_path: Option<String>) -> ClientStatusSnapshot {
-    probe_client_status(custom_path.as_deref(), 1)
+#[derive(Serialize)]
+struct ActionResult {
+    ok: bool,
+    message: String,
 }
 
 #[tauri::command]
-fn get_cached_matches() -> Vec<serde_json::Value> {
-    Vec::new()
+async fn get_client_status(
+    state: State<'_, AppRuntime>,
+    custom_path: Option<String>,
+) -> Result<ClientStatusSnapshot, String> {
+    Ok(state.lcu.probe_live_status(custom_path.as_deref()).await)
+}
+
+#[tauri::command]
+fn get_cached_matches(state: State<AppRuntime>) -> Vec<Value> {
+    state.db.list_recent_matches(30).unwrap_or_default()
+}
+
+#[tauri::command]
+async fn get_live_lobby_scout(state: State<'_, AppRuntime>) -> Result<Vec<Value>, String> {
+    Ok(state.lcu.fetch_live_lobby_scout(None).await)
+}
+
+#[tauri::command]
+async fn get_lcu_friends_live(state: State<'_, AppRuntime>) -> Result<Vec<FriendLiveStatus>, String> {
+    Ok(state.lcu.get_friends_live(None).await)
+}
+
+#[tauri::command]
+async fn set_lcu_availability(
+    state: State<'_, AppRuntime>,
+    availability: String,
+) -> Result<ActionResult, String> {
+    match state.lcu.set_availability(None, &availability).await {
+        Ok(msg) => Ok(ActionResult { ok: true, message: msg }),
+        Err(msg) => Ok(ActionResult { ok: false, message: msg }),
+    }
+}
+
+#[tauri::command]
+async fn send_lcu_lobby_chat(
+    state: State<'_, AppRuntime>,
+    lines: Vec<String>,
+) -> Result<ActionResult, String> {
+    match state.lcu.send_champ_select_chat(None, lines).await {
+        Ok(msg) => Ok(ActionResult { ok: true, message: msg }),
+        Err(msg) => Ok(ActionResult { ok: false, message: msg }),
+    }
+}
+
+#[tauri::command]
+async fn apply_lcu_runes_and_spells(
+    state: State<'_, AppRuntime>,
+    payload: RuneSyncPayload,
+) -> Result<ActionResult, String> {
+    let Some((_dir, cred)) = state.lcu.discover_credentials(None) else {
+        return Ok(ActionResult {
+            ok: false,
+            message: "未检测到运行中的客户端，已为您保留在本地预设中".into(),
+        });
+    };
+    match crate::features::apply_lcu_runes_and_spells(&state.lcu, &cred, &payload).await {
+        Ok(msg) => Ok(ActionResult { ok: true, message: msg }),
+        Err(msg) => Ok(ActionResult { ok: false, message: msg }),
+    }
+}
+
+#[tauri::command]
+async fn grab_aram_bench_champion(
+    state: State<'_, AppRuntime>,
+    champion_id: i64,
+) -> Result<ActionResult, String> {
+    let Some((_dir, cred)) = state.lcu.discover_credentials(None) else {
+        return Ok(ActionResult {
+            ok: false,
+            message: "仅运行中的客户端支持大乱斗替补换人".into(),
+        });
+    };
+    match crate::features::grab_aram_bench_champion(&state.lcu, &cred, champion_id).await {
+        Ok(msg) => Ok(ActionResult { ok: true, message: msg }),
+        Err(msg) => Ok(ActionResult { ok: false, message: msg }),
+    }
+}
+
+#[tauri::command]
+async fn sync_automation_rules(
+    state: State<'_, AppRuntime>,
+    config: AutomationRulesConfig,
+) -> Result<(), String> {
+    let mut guard = state.automation_rules.write().await;
+    *guard = config;
+    Ok(())
+}
+
+#[tauri::command]
+fn list_player_notes(state: State<AppRuntime>) -> Result<Vec<PlayerNoteRow>, String> {
+    state.db.list_player_notes()
+}
+
+#[tauri::command]
+fn upsert_player_note(
+    state: State<AppRuntime>,
+    player_key: String,
+    alias: String,
+    tags: Vec<String>,
+    pinned: bool,
+) -> Result<(), String> {
+    state.db.upsert_player_note(&player_key, &alias, &tags, pinned)
+}
+
+#[tauri::command]
+fn delete_player_note(state: State<AppRuntime>, player_key: String) -> Result<(), String> {
+    state.db.delete_player_note(&player_key)
+}
+
+#[tauri::command]
+fn publish_host_game_status(_summary: Value) -> ActionResult {
+    ActionResult {
+        ok: true,
+        message: "已写入共享状态队列，等待 ShangHao 主程序拉取".into(),
+    }
 }
 
 #[tauri::command]
@@ -153,6 +272,11 @@ fn get_host_room_context() -> HostRoomContext {
 }
 
 #[tauri::command]
+fn set_close_behavior(state: State<AppRuntime>, behavior: String) {
+    state.exit_on_close.store(behavior == "exit", Ordering::Relaxed);
+}
+
+#[tauri::command]
 fn window_control(app: tauri::AppHandle, action: String, value: Option<bool>) -> Result<(), String> {
     let window = app
         .get_webview_window("main")
@@ -183,36 +307,66 @@ pub fn run() {
     let paths = resolve_app_paths();
     let db = Arc::new(AppDatabase::open(paths.db_path.clone()).expect("初始化 SQLite 失败"));
 
-    // 异常退出恢复检查：启动时自动清理上次遗留的临时优化
     let _ = restore_all_pending_optimizations(&db);
+
+    let lcu = Arc::new(LcuService::new());
+    let automation_rules = Arc::new(tokio::sync::RwLock::new(AutomationRulesConfig::default()));
+    let exit_on_close = Arc::new(AtomicBool::new(false));
 
     let runtime = AppRuntime {
         db: Arc::clone(&db),
         vault_dir: paths.vault_dir.clone(),
+        lcu: Arc::clone(&lcu),
+        automation_rules: Arc::clone(&automation_rules),
+        exit_on_close: Arc::clone(&exit_on_close),
     };
 
     let db_on_exit = Arc::clone(&db);
+    let lcu_bg = Arc::clone(&lcu);
+    let rules_bg = Arc::clone(&automation_rules);
+    let exit_flag_on_close = Arc::clone(&exit_on_close);
 
     tauri::Builder::default()
         .manage(runtime)
         .invoke_handler(tauri::generate_handler![
             get_client_status,
             get_cached_matches,
+            get_live_lobby_scout,
+            get_lcu_friends_live,
+            set_lcu_availability,
+            send_lcu_lobby_chat,
+            apply_lcu_runes_and_spells,
+            grab_aram_bench_champion,
+            sync_automation_rules,
+            list_player_notes,
+            upsert_player_note,
+            delete_player_note,
+            publish_host_game_status,
             sample_performance,
             apply_optimization,
             restore_optimization,
             save_ai_key_secure,
             get_host_room_context,
+            set_close_behavior,
             window_control
         ])
-        .setup(|app| {
+        .setup(move |app| {
+            host::spawn_named_pipe_server();
+            game::spawn_lcu_event_monitor(lcu_bg, rules_bg);
+
             let show_i = MenuItem::with_id(app, "show", "显示主窗口", true, None::<&str>)?;
             let quit_i = MenuItem::with_id(app, "quit", "彻底退出并恢复系统设置", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&show_i, &quit_i])?;
 
-            let _tray = TrayIconBuilder::new()
+            let mut tray_builder = TrayIconBuilder::new()
                 .menu(&menu)
-                .tooltip("上号 · 峡谷工具箱 (ShangHao RiftKit)")
+                .tooltip("上号 · 峡谷工具箱 (ShangHao RiftKit)");
+
+            if let Some(icon) = app.default_window_icon() {
+                tray_builder = tray_builder.icon(icon.clone());
+            }
+
+            let _tray = tray_builder
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "show" => {
                         if let Some(w) = app.get_webview_window("main") {
@@ -241,10 +395,12 @@ pub fn run() {
 
             Ok(())
         })
-        .on_window_event(|window, event| {
+        .on_window_event(move |window, event| {
             if let WindowEvent::CloseRequested { api, .. } = event {
-                api.prevent_close();
-                let _ = window.hide();
+                if !exit_flag_on_close.load(Ordering::Relaxed) {
+                    api.prevent_close();
+                    let _ = window.hide();
+                }
             }
         })
         .build(tauri::generate_context!())

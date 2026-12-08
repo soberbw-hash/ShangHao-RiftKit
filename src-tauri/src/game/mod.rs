@@ -1,7 +1,13 @@
+use base64::{engine::general_purpose::STANDARD as B64, Engine as _};
 use chrono::Utc;
 use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 use sysinfo::System;
+use tokio::sync::{Mutex, Semaphore};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "kebab-case")]
@@ -38,6 +44,18 @@ pub struct ClientStatusSnapshot {
     pub updated_at: String,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FriendLiveStatus {
+    pub puuid: String,
+    pub name: String,
+    pub availability: String,
+    pub game_status: String,
+    pub queue_label: String,
+    pub elapsed_text: String,
+    pub champion_name: Option<String>,
+}
+
 #[derive(Debug, Clone)]
 pub struct LcuLockfile {
     pub process_name: String,
@@ -63,6 +81,42 @@ pub fn parse_lockfile(content: &str) -> Result<LcuLockfile, String> {
     })
 }
 
+/// 解析 Windows LeagueClientUx 命令行参数中的 --app-port 与 --remoting-auth-token（仅驻留内存，绝不写日志）
+pub fn parse_ux_cmdline_credentials(cmdline: &str) -> Option<LcuLockfile> {
+    let mut port: Option<u16> = None;
+    let mut token: Option<String> = None;
+
+    for raw_part in cmdline.split('"').flat_map(|seg| seg.split_whitespace()) {
+        if let Some(p) = raw_part.strip_prefix("--app-port=") {
+            port = p.trim().parse::<u16>().ok();
+        } else if let Some(t) = raw_part.strip_prefix("--remoting-auth-token=") {
+            let trimmed = t.trim();
+            if !trimmed.is_empty() {
+                token = Some(trimmed.to_string());
+            }
+        }
+    }
+
+    match (port, token) {
+        (Some(p), Some(pw)) => Some(LcuLockfile {
+            process_name: "LeagueClientUx".into(),
+            pid: 0,
+            port: p,
+            password_ephemeral: pw,
+            protocol: "https".into(),
+        }),
+        _ => None,
+    }
+}
+
+/// 严格校验 LCU 请求目标仅限本机回环 127.0.0.1（严禁向任意外部域名开放无证书校验客户端）
+pub fn build_lcu_loopback_url(port: u16, path: &str) -> Result<String, String> {
+    if !path.starts_with('/') || path.starts_with("//") || path.contains("://") || path.contains('@') {
+        return Err("非法 LCU 端点路径，仅允许本地相对路径".into());
+    }
+    Ok(format!("https://127.0.0.1:{port}{path}"))
+}
+
 fn looks_like_lol_dir(dir: &Path) -> bool {
     if !dir.exists() || !dir.is_dir() {
         return false;
@@ -83,7 +137,10 @@ fn query_lol_path_from_registry() -> Option<PathBuf> {
         (r"HKCU\Software\Riot Games\League of Legends", "Location"),
     ];
     for (key, value_name) in reg_queries {
-        if let Ok(out) = crate::silent_command("reg").args(["query", key, "/v", value_name]).output() {
+        if let Ok(out) = crate::silent_command("reg")
+            .args(["query", key, "/v", value_name])
+            .output()
+        {
             if out.status.success() {
                 let text = crate::decode_console_output(&out.stdout);
                 for line in text.lines() {
@@ -103,6 +160,28 @@ fn query_lol_path_from_registry() -> Option<PathBuf> {
     None
 }
 
+#[cfg(windows)]
+fn query_ux_cmdline_via_cim() -> Option<LcuLockfile> {
+    let out = crate::silent_command("powershell")
+        .args([
+            "-NoProfile",
+            "-Command",
+            "(Get-CimInstance Win32_Process -Filter \"Name='LeagueClientUx.exe'\" | Select-Object -First 1 -ExpandProperty CommandLine)",
+        ])
+        .output()
+        .ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let text = crate::decode_console_output(&out.stdout);
+    parse_ux_cmdline_credentials(&text)
+}
+
+#[cfg(not(windows))]
+fn query_ux_cmdline_via_cim() -> Option<LcuLockfile> {
+    None
+}
+
 pub fn detect_lol_install_dir(custom_path: Option<&str>) -> Option<PathBuf> {
     if let Some(p) = custom_path {
         let trimmed = p.trim();
@@ -119,7 +198,6 @@ pub fn detect_lol_install_dir(custom_path: Option<&str>) -> Option<PathBuf> {
         return Some(reg_path);
     }
 
-    // 扫描常见盘符下的国服/国际服安装目录（含 WeGameApps 子目录自动识别）
     let subdirs = [
         r"WeGameApps\英雄联盟",
         r"WeGameApps\英雄联盟(体验服)",
@@ -142,7 +220,6 @@ pub fn detect_lol_install_dir(custom_path: Option<&str>) -> Option<PathBuf> {
                 return Some(candidate);
             }
         }
-        // 检查 <Drive>:\WeGameApps 下是否包含任意含 TCLS/LeagueClient 的文件夹
         let wegame_apps = PathBuf::from(format!("{root}WeGameApps"));
         if let Ok(entries) = std::fs::read_dir(&wegame_apps) {
             for entry in entries.flatten() {
@@ -156,14 +233,18 @@ pub fn detect_lol_install_dir(custom_path: Option<&str>) -> Option<PathBuf> {
     None
 }
 
-/// 会话代次隔离守卫：切换账号或重启客户端时，递增代次以丢弃迟到异步结果
+/// 会话代次隔离守卫：切换账号或重启客户端时递增代次，丢弃过期异步结果
 pub struct SessionGenerationGuard {
     current_generation: u64,
+    last_port: Option<u16>,
 }
 
 impl SessionGenerationGuard {
     pub fn new() -> Self {
-        Self { current_generation: 1 }
+        Self {
+            current_generation: 1,
+            last_port: None,
+        }
     }
 
     pub fn advance(&mut self) -> u64 {
@@ -171,9 +252,479 @@ impl SessionGenerationGuard {
         self.current_generation
     }
 
+    pub fn sync_port(&mut self, port: Option<u16>) -> u64 {
+        if port != self.last_port {
+            self.last_port = port;
+            self.current_generation += 1;
+        }
+        self.current_generation
+    }
+
+    pub fn current(&self) -> u64 {
+        self.current_generation
+    }
+
     pub fn is_valid(&self, gen: u64) -> bool {
         self.current_generation == gen
     }
+}
+
+/// 专用于本地 127.0.0.1 LCU 的 HTTPS 与并发限流客户端
+pub struct LcuService {
+    http_local: reqwest::Client,
+    scout_semaphore: Arc<Semaphore>,
+    match_ttl_cache: Mutex<HashMap<String, (Instant, Vec<Value>)>>,
+    generation_guard: Arc<Mutex<SessionGenerationGuard>>,
+}
+
+impl LcuService {
+    pub fn new() -> Self {
+        // 仅允许本机 127.0.0.1 LCU 端点使用自签名证书（通过 build_lcu_loopback_url 严格守卫）
+        let http_local = reqwest::Client::builder()
+            .danger_accept_invalid_certs(true)
+            .timeout(Duration::from_secs(4))
+            .build()
+            .expect("构建本地 LCU 客户端失败");
+
+        Self {
+            http_local,
+            scout_semaphore: Arc::new(Semaphore::new(4)),
+            match_ttl_cache: Mutex::new(HashMap::new()),
+            generation_guard: Arc::new(Mutex::new(SessionGenerationGuard::new())),
+        }
+    }
+
+    pub fn generation_guard(&self) -> Arc<Mutex<SessionGenerationGuard>> {
+        Arc::clone(&self.generation_guard)
+    }
+
+    pub fn discover_credentials(&self, custom_path: Option<&str>) -> Option<(PathBuf, LcuLockfile)> {
+        let mut sys = System::new();
+        sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
+
+        let mut process_install_dir: Option<PathBuf> = None;
+        let mut ux_running = false;
+        for proc_info in sys.processes().values() {
+            let name = proc_info.name().to_string_lossy().to_ascii_lowercase();
+            if name.contains("leagueclientux") || name == "leagueclient.exe" {
+                ux_running = true;
+                if let Some(exe) = proc_info.exe() {
+                    process_install_dir = exe
+                        .parent()
+                        .and_then(|p| if p.ends_with("LeagueClient") { p.parent() } else { Some(p) })
+                        .map(Path::to_path_buf);
+                }
+            }
+        }
+
+        let install_dir = process_install_dir.or_else(|| detect_lol_install_dir(custom_path))?;
+        let lf_candidates = [
+            install_dir.join("LeagueClient").join("lockfile"),
+            install_dir.join("lockfile"),
+        ];
+        for lf in lf_candidates {
+            if lf.exists() {
+                if let Ok(content) = std::fs::read_to_string(&lf) {
+                    if let Ok(parsed) = parse_lockfile(&content) {
+                        return Some((install_dir, parsed));
+                    }
+                }
+            }
+        }
+
+        if ux_running {
+            if let Some(cred) = query_ux_cmdline_via_cim() {
+                return Some((install_dir, cred));
+            }
+        }
+
+        None
+    }
+
+    fn auth_header(cred: &LcuLockfile) -> String {
+        let token = B64.encode(format!("riot:{}", cred.password_ephemeral));
+        format!("Basic {token}")
+    }
+
+    pub async fn lcu_request(
+        &self,
+        cred: &LcuLockfile,
+        method: reqwest::Method,
+        path: &str,
+        body: Option<Value>,
+    ) -> Result<Value, String> {
+        let url = build_lcu_loopback_url(cred.port, path)?;
+        let mut req = self
+            .http_local
+            .request(method, &url)
+            .header("Authorization", Self::auth_header(cred));
+        if let Some(json_body) = body {
+            req = req.json(&json_body);
+        }
+        let resp = req.send().await.map_err(|e| format!("LCU 请求失败: {e}"))?;
+        if !resp.status().is_success() {
+            return Err(format!("LCU HTTP {}", resp.status().as_u16()));
+        }
+        let text = resp.text().await.unwrap_or_default();
+        if text.trim().is_empty() {
+            return Ok(json!({ "ok": true }));
+        }
+        serde_json::from_str::<Value>(&text).or_else(|_| Ok(Value::String(text)))
+    }
+
+    pub async fn probe_live_status(&self, custom_path: Option<&str>) -> ClientStatusSnapshot {
+        let basic = probe_client_status(custom_path, 1);
+        let Some((_dir, cred)) = self.discover_credentials(custom_path) else {
+            let mut guard = self.generation_guard.lock().await;
+            let gen = guard.sync_port(None);
+            return ClientStatusSnapshot {
+                session_generation: gen,
+                ..basic
+            };
+        };
+
+        let gen = {
+            let mut guard = self.generation_guard.lock().await;
+            guard.sync_port(Some(cred.port))
+        };
+
+        let summoner = self
+            .lcu_request(&cred, reqwest::Method::GET, "/lol-summoner/v1/current-summoner", None)
+            .await
+            .ok();
+        let gameflow = self
+            .lcu_request(&cred, reqwest::Method::GET, "/lol-gameflow/v1/gameflow-phase", None)
+            .await
+            .ok();
+        let ranked = self
+            .lcu_request(&cred, reqwest::Method::GET, "/lol-ranked/v1/current-ranked-stats", None)
+            .await
+            .ok();
+        let patch_val = self
+            .lcu_request(&cred, reqwest::Method::GET, "/lol-patch/v1/game-version", None)
+            .await
+            .ok();
+
+        let phase = match gameflow.as_ref().and_then(|v| v.as_str()) {
+            Some("None") | Some("Lobby") => ClientPhase::Lobby,
+            Some("Matchmaking") => ClientPhase::Matchmaking,
+            Some("ReadyCheck") => ClientPhase::ReadyCheck,
+            Some("ChampSelect") => ClientPhase::ChampSelect,
+            Some("GameStart") | Some("LoadingScreen") => ClientPhase::Loading,
+            Some("InProgress") => ClientPhase::InGame,
+            Some("PreEndOfGame") | Some("EndOfGame") => ClientPhase::PostGame,
+            Some("Reconnect") => ClientPhase::Reconnecting,
+            _ => basic.phase,
+        };
+
+        let summoner_name = summoner.as_ref().and_then(|s| {
+            s.get("gameName")
+                .or_else(|| s.get("displayName"))
+                .and_then(|v| v.as_str())
+                .filter(|x| !x.is_empty())
+                .map(|x| x.to_string())
+        });
+        let summoner_tag = summoner
+            .as_ref()
+            .and_then(|s| s.get("tagLine").and_then(|v| v.as_str()))
+            .filter(|x| !x.is_empty())
+            .map(|x| x.to_string());
+
+        let solo_entry = ranked
+            .as_ref()
+            .and_then(|r| r.pointer("/queueMap/RANKED_SOLO_5x5"));
+        let ranked_tier = solo_entry.and_then(|q| {
+            let tier = q.get("tier")?.as_str()?;
+            if tier == "NONE" || tier.is_empty() {
+                return None;
+            }
+            let div = q.get("division").and_then(|d| d.as_str()).unwrap_or("");
+            Some(format!("{tier} {div}").trim().to_string())
+        });
+        let ranked_lp = solo_entry
+            .and_then(|q| q.get("leaguePoints")?.as_u64())
+            .map(|v| v as u32);
+
+        let patch = patch_val
+            .as_ref()
+            .and_then(|v| v.as_str())
+            .map(|s| s.split('.').take(2).collect::<Vec<_>>().join("."))
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| "16.23".into());
+
+        ClientStatusSnapshot {
+            phase,
+            runtime_source: "tauri-live".into(),
+            install_path: basic.install_path,
+            wegame_detected: basic.wegame_detected,
+            summoner_name,
+            summoner_tag,
+            region: basic.region,
+            patch,
+            ranked_tier,
+            ranked_lp,
+            session_generation: gen,
+            last_error: None,
+            updated_at: Utc::now().to_rfc3339(),
+        }
+    }
+
+    pub async fn fetch_recent_matches_by_puuid(
+        &self,
+        cred: &LcuLockfile,
+        puuid: &str,
+        limit: usize,
+    ) -> Vec<Value> {
+        {
+            let cache = self.match_ttl_cache.lock().await;
+            if let Some((cached_at, items)) = cache.get(puuid) {
+                if cached_at.elapsed() < Duration::from_secs(120) {
+                    return items.clone();
+                }
+            }
+        }
+
+        let _permit = match self.scout_semaphore.acquire().await {
+            Ok(p) => p,
+            Err(_) => return Vec::new(),
+        };
+
+        let path = format!("/lol-match-history/v1/products/lol/{puuid}/matches?begIndex=0&endIndex={limit}");
+        let Ok(data) = self
+            .lcu_request(cred, reqwest::Method::GET, &path, None)
+            .await
+        else {
+            return Vec::new();
+        };
+
+        let games = data
+            .pointer("/games/games")
+            .and_then(|v| v.as_array())
+            .cloned()
+            .unwrap_or_default();
+
+        let mut cache = self.match_ttl_cache.lock().await;
+        cache.insert(puuid.to_string(), (Instant::now(), games.clone()));
+        games
+    }
+
+    pub async fn fetch_live_lobby_scout(&self, custom_path: Option<&str>) -> Vec<Value> {
+        let Some((_dir, cred)) = self.discover_credentials(custom_path) else {
+            return Vec::new();
+        };
+        let Ok(session) = self
+            .lcu_request(&cred, reqwest::Method::GET, "/lol-champ-select/v1/session", None)
+            .await
+        else {
+            return Vec::new();
+        };
+
+        let my_team = session
+            .get("myTeam")
+            .and_then(|v| v.as_array())
+            .cloned()
+            .unwrap_or_default();
+
+        let self_cell = session
+            .get("localPlayerCellId")
+            .and_then(|v| v.as_i64())
+            .unwrap_or(-1);
+
+        let mut tasks = Vec::new();
+        for (idx, member) in my_team.iter().enumerate() {
+            let puuid = member
+                .get("puuid")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string();
+            let hidden = member
+                .get("nameVisibilityType")
+                .and_then(|v| v.as_str())
+                .map(|s| s == "HIDDEN")
+                .unwrap_or(false)
+                || puuid.is_empty();
+            let champ_id = member.get("championId").and_then(|v| v.as_i64()).unwrap_or(0);
+            let cell_id = member.get("cellId").and_then(|v| v.as_i64()).unwrap_or(idx as i64);
+            let role = member
+                .get("assignedPosition")
+                .and_then(|v| v.as_str())
+                .unwrap_or("FLEX")
+                .to_ascii_uppercase();
+            let spell1 = member.get("spell1Id").and_then(|v| v.as_u64()).unwrap_or(4);
+            let spell2 = member.get("spell2Id").and_then(|v| v.as_u64()).unwrap_or(14);
+            let is_self = cell_id == self_cell;
+
+            let cred_c = cred.clone();
+            tasks.push(async move {
+                let raw_games = if hidden {
+                    Vec::new()
+                } else {
+                    self.fetch_recent_matches_by_puuid(&cred_c, &puuid, 5).await
+                };
+                let parsed_matches: Vec<Value> = raw_games
+                    .iter()
+                    .take(5)
+                    .filter_map(|g| {
+                        let p = g.get("participants")?.as_array()?.first()?;
+                        let st = p.get("stats")?;
+                        Some(json!({
+                            "puuid": puuid,
+                            "summonerName": if hidden { format!("召唤师 {}", idx + 1) } else { puuid.clone() },
+                            "tag": "CN",
+                            "teamId": 100,
+                            "championId": p.get("championId").and_then(|v| v.as_i64()).unwrap_or(0),
+                            "championName": format!("英雄#{}", p.get("championId").and_then(|v| v.as_i64()).unwrap_or(0)),
+                            "role": if role.is_empty() { "FLEX" } else { role.as_str() },
+                            "archetype": "fighter",
+                            "mode": "ranked_solo",
+                            "win": st.get("win").and_then(|v| v.as_bool()).unwrap_or(false),
+                            "durationSec": g.get("gameDuration").and_then(|v| v.as_u64()).unwrap_or(1800),
+                            "kills": st.get("kills").and_then(|v| v.as_u64()).unwrap_or(0),
+                            "deaths": st.get("deaths").and_then(|v| v.as_u64()).unwrap_or(0),
+                            "assists": st.get("assists").and_then(|v| v.as_u64()).unwrap_or(0),
+                            "cs": st.get("totalMinionsKilled").and_then(|v| v.as_u64()).unwrap_or(0),
+                            "gold": st.get("goldEarned").and_then(|v| v.as_u64()).unwrap_or(0),
+                            "damageDealt": st.get("totalDamageDealtToChampions").and_then(|v| v.as_u64()).unwrap_or(0),
+                            "damageTaken": st.get("totalDamageTaken").and_then(|v| v.as_u64()).unwrap_or(0),
+                            "healingDone": 0,
+                            "shieldDone": 0,
+                            "ccScore": 0,
+                            "visionScore": st.get("visionScore").and_then(|v| v.as_u64()).unwrap_or(0),
+                            "teamKills": 25,
+                            "teamDamage": 90000,
+                            "items": [],
+                            "summonerSpells": [spell1, spell2],
+                            "keystoneRune": 8112,
+                            "playedAt": g.get("gameCreationDate").and_then(|v| v.as_str()).unwrap_or("")
+                        }))
+                    })
+                    .collect();
+
+                json!({
+                    "slotId": format!("b{}", idx + 1),
+                    "floorIndex": idx + 1,
+                    "team": "blue",
+                    "puuid": puuid,
+                    "displayName": if hidden { format!("召唤师 {}（匿名保护）", idx + 1) } else { member.get("summonerId").map(|v| format!("召唤师 #{v}")).unwrap_or_else(|| format!("{}楼玩家", idx + 1)) },
+                    "isAnonymous": hidden,
+                    "isSelf": is_self,
+                    "championId": champ_id,
+                    "championName": if champ_id > 0 { format!("英雄#{champ_id}") } else { "待选英雄".into() },
+                    "roleLabel": if role.is_empty() { "FLEX" } else { role.as_str() },
+                    "rankTier": if hidden { "隐藏" } else { "排位活跃" },
+                    "damageType": "MIXED",
+                    "summonerSpells": [spell1, spell2],
+                    "keystoneRune": 8112,
+                    "matches": parsed_matches,
+                    "noDataReason": if hidden { Some("排位选人保护：尊重匿名机制") } else { None::<&str> }
+                })
+            });
+        }
+
+        futures_util_join_all(tasks).await
+    }
+
+    pub async fn get_friends_live(&self, custom_path: Option<&str>) -> Vec<FriendLiveStatus> {
+        let Some((_dir, cred)) = self.discover_credentials(custom_path) else {
+            return Vec::new();
+        };
+        let Ok(Value::Array(arr)) = self
+            .lcu_request(&cred, reqwest::Method::GET, "/lol-chat/v1/friends", None)
+            .await
+        else {
+            return Vec::new();
+        };
+        arr.into_iter()
+            .filter_map(|f| {
+                let avail = f.get("availability").and_then(|v| v.as_str()).unwrap_or("offline");
+                let status = f
+                    .pointer("/lol/gameStatus")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("");
+                if avail == "offline" || status.is_empty() || status == "outOfGame" {
+                    return None;
+                }
+                let queue = f
+                    .pointer("/lol/gameQueueType")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("游戏中");
+                let name = f
+                    .get("gameName")
+                    .or_else(|| f.get("name"))
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("好友")
+                    .to_string();
+                let puuid = f.get("puuid").and_then(|v| v.as_str()).unwrap_or("").to_string();
+                Some(FriendLiveStatus {
+                    puuid,
+                    name,
+                    availability: avail.to_string(),
+                    game_status: status.to_string(),
+                    queue_label: queue.to_string(),
+                    elapsed_text: "对局进行中".into(),
+                    champion_name: f
+                        .pointer("/lol/championId")
+                        .and_then(|v| v.as_str())
+                        .map(|s| format!("英雄#{s}")),
+                })
+            })
+            .collect()
+    }
+
+    pub async fn set_availability(&self, custom_path: Option<&str>, availability: &str) -> Result<String, String> {
+        if !matches!(availability, "chat" | "away" | "offline") {
+            return Err("不支持的在线状态".into());
+        }
+        let Some((_dir, cred)) = self.discover_credentials(custom_path) else {
+            return Err("未检测到运行中的国服客户端".into());
+        };
+        self.lcu_request(
+            &cred,
+            reqwest::Method::PUT,
+            "/lol-chat/v1/me",
+            Some(json!({ "availability": availability })),
+        )
+        .await?;
+        Ok(format!("已将客户端在线状态更新为 {availability}"))
+    }
+
+    pub async fn send_champ_select_chat(&self, custom_path: Option<&str>, lines: Vec<String>) -> Result<String, String> {
+        let Some((_dir, cred)) = self.discover_credentials(custom_path) else {
+            return Err("未检测到运行中的国服客户端".into());
+        };
+        let convs = self
+            .lcu_request(&cred, reqwest::Method::GET, "/lol-chat/v1/conversations", None)
+            .await?;
+        let Some(conv_id) = convs.as_array().and_then(|arr| {
+            arr.iter()
+                .find(|c| c.get("type").and_then(|t| t.as_str()) == Some("championSelect"))
+                .and_then(|c| c.get("id").and_then(|id| id.as_str()))
+                .map(|s| s.to_string())
+        }) else {
+            return Err("当前未处于选人聊天会话中".into());
+        };
+
+        let path = format!("/lol-chat/v1/conversations/{conv_id}/messages");
+        for line in lines.iter().take(6) {
+            let trimmed = line.trim();
+            if trimmed.is_empty() {
+                continue;
+            }
+            let _ = self
+                .lcu_request(&cred, reqwest::Method::POST, &path, Some(json!({ "body": trimmed })))
+                .await;
+            tokio::time::sleep(Duration::from_millis(80)).await;
+        }
+        Ok(format!("已发送 {} 行战力简报到选人聊天室", lines.len().min(6)))
+    }
+}
+
+async fn futures_util_join_all<F: std::future::Future<Output = Value>>(tasks: Vec<F>) -> Vec<Value> {
+    let mut out = Vec::with_capacity(tasks.len());
+    for fut in tasks {
+        out.push(fut.await);
+    }
+    out
 }
 
 pub fn probe_client_status(custom_path: Option<&str>, generation: u64) -> ClientStatusSnapshot {
@@ -190,7 +741,6 @@ pub fn probe_client_status(custom_path: Option<&str>, generation: u64) -> Client
         if name.contains("leagueclientux") || name == "leagueclient.exe" {
             lcu_running = true;
             if let Some(exe) = proc_info.exe() {
-                // LeagueClient\LeagueClientUx.exe -> 上一级即游戏根目录
                 process_install_dir = exe
                     .parent()
                     .and_then(|p| if p.ends_with("LeagueClient") { p.parent() } else { Some(p) })
@@ -231,13 +781,58 @@ pub fn probe_client_status(custom_path: Option<&str>, generation: u64) -> Client
         summoner_name: None,
         summoner_tag: None,
         region: "CN · 国服自动识别".into(),
-        patch: "15.23".into(),
+        patch: "16.23".into(),
         ranked_tier: None,
         ranked_lp: None,
         session_generation: generation,
         last_error: None,
         updated_at: Utc::now().to_rfc3339(),
     }
+}
+
+/// 后台 LCU 事件监听与自动阶段触发器（指数退避重连 + 会话代次校验 + 禁止重复订阅）
+pub fn spawn_lcu_event_monitor(
+    lcu: Arc<LcuService>,
+    rules: Arc<tokio::sync::RwLock<crate::features::AutomationRulesConfig>>,
+) {
+    tauri::async_runtime::spawn(async move {
+        let mut backoff_ms = 800u64;
+        let mut last_phase: Option<ClientPhase> = None;
+
+        loop {
+            let snap = lcu.probe_live_status(None).await;
+            if matches!(
+                snap.phase,
+                ClientPhase::NotInstalled | ClientPhase::Stopped | ClientPhase::Login
+            ) {
+                last_phase = Some(snap.phase);
+                tokio::time::sleep(Duration::from_millis(backoff_ms.min(5000))).await;
+                backoff_ms = (backoff_ms * 2).min(5000);
+                continue;
+            }
+
+            backoff_ms = 800;
+            let cfg = rules.read().await.clone();
+            if let Some((_dir, cred)) = lcu.discover_credentials(None) {
+                match snap.phase {
+                    ClientPhase::ReadyCheck if cfg.auto_accept && last_phase != Some(ClientPhase::ReadyCheck) => {
+                        let _ = crate::features::accept_ready_check(&lcu, &cred).await;
+                    }
+                    ClientPhase::ChampSelect => {
+                        let _ = crate::features::tick_champ_select_automation(&lcu, &cred, &cfg).await;
+                    }
+                    _ => {}
+                }
+            }
+            last_phase = Some(snap.phase.clone());
+            let sleep_ms = if matches!(snap.phase, ClientPhase::ReadyCheck | ClientPhase::ChampSelect) {
+                1200
+            } else {
+                3500
+            };
+            tokio::time::sleep(Duration::from_millis(sleep_ms)).await;
+        }
+    });
 }
 
 #[cfg(test)]
@@ -250,6 +845,23 @@ mod tests {
         assert_eq!(parsed.pid, 12440);
         assert_eq!(parsed.port, 54321);
         assert_eq!(parsed.protocol, "https");
+    }
+
+    #[test]
+    fn parses_ux_cmdline_credentials() {
+        let cmd = r#""C:\WeGameApps\英雄联盟\LeagueClient\LeagueClientUx.exe" "--app-port=59812" "--remoting-auth-token=abcXYZ_123""#;
+        let parsed = parse_ux_cmdline_credentials(cmd).expect("parse ux args");
+        assert_eq!(parsed.port, 59812);
+        assert_eq!(parsed.password_ephemeral, "abcXYZ_123");
+    }
+
+    #[test]
+    fn restricts_lcu_client_strictly_to_loopback() {
+        assert!(build_lcu_loopback_url(54321, "/lol-summoner/v1/current-summoner")
+            .unwrap()
+            .starts_with("https://127.0.0.1:54321/"));
+        assert!(build_lcu_loopback_url(54321, "https://evil.example.com").is_err());
+        assert!(build_lcu_loopback_url(54321, "//evil.com").is_err());
     }
 
     #[test]

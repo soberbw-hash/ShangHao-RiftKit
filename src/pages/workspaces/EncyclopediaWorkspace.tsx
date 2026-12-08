@@ -1,32 +1,29 @@
 import { SegmentedControl } from "@/design-system/components";
-import { CollectionNewsPage } from "@/pages/CollectionNewsPage";
 import { GuidesPage } from "@/pages/GuidesPage";
 import { SpecialModesPage } from "@/pages/SpecialModesPage";
 import { useAppStore } from "@/stores/appStore";
 
 export const EncyclopediaWorkspace = () => {
-  const activeTab = useAppStore((s) => s.subTabs.encyclopedia);
+  const mode = useAppStore((s) => s.subTabs.guides);
   const setPrimaryAndTab = useAppStore((s) => s.setPrimaryAndTab);
 
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <SegmentedControl
-          value={activeTab}
-          onChange={(tab) => setPrimaryAndTab("encyclopedia", tab)}
+          value={mode}
+          onChange={(tab) => setPrimaryAndTab("guides", tab)}
           options={[
-            { value: "guides", label: "出装宝典" },
-            { value: "specialModes", label: "乱斗实验室" },
-            { value: "collection", label: "藏品与速递" },
+            { value: "rift", label: "召唤师峡谷" },
+            { value: "aram", label: "极地大乱斗" },
+            { value: "arena", label: "斗魂竞技场" },
           ]}
         />
       </div>
-      {activeTab === "guides" ? (
+      {mode === "rift" ? (
         <GuidesPage />
-      ) : activeTab === "specialModes" ? (
-        <SpecialModesPage />
       ) : (
-        <CollectionNewsPage />
+        <SpecialModesPage initialTab={mode === "arena" ? "augments" : "aram"} />
       )}
     </div>
   );

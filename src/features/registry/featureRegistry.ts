@@ -422,7 +422,7 @@ export const FEATURE_REGISTRY: readonly FeatureDefinition[] = [
     resourceCost: "低",
     modifiesGameOrSystem: "不影响正式对局",
     disableRecovery: "关闭后清空当前训练计时。",
-    defaultEnabled: true,
+    defaultEnabled: false,
     sharedDependencies: ["sqlite-store"],
     verification: "verified-local",
     complianceNote: "独立趣味小工具。",

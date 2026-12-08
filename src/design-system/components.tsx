@@ -37,7 +37,7 @@ export const GlassPanel = ({
   children: React.ReactNode;
   className?: string;
 }) => (
-  <div className={cn("sg-glass-panel rounded-[20px] transition-colors duration-200", className)}>
+  <div className={cn("sg-glass-panel rounded-[12px] transition-colors duration-200", className)}>
     {children}
   </div>
 );
@@ -111,10 +111,10 @@ export const SectionCard = ({
   children?: React.ReactNode;
   className?: string;
 }) => (
-  <GlassPanel className={cn("px-5 py-4", className)}>
-    <div className={cn("flex min-h-8 flex-wrap items-center justify-between gap-2", children ? "mb-3" : "")}>
+  <GlassPanel className={cn("px-4 py-3.5", className)}>
+    <div className={cn("flex min-h-7 flex-wrap items-center justify-between gap-2", children ? "mb-3" : "")}>
       <div className="flex items-center gap-1.5">
-        <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--sg-ink-0)]">
+        <h3 className="text-[14px] font-semibold tracking-[-0.01em] text-[var(--sg-ink-0)]">
           {title}
         </h3>
         {description ? <InfoHint text={description} label={`${title}说明`} /> : null}
@@ -369,15 +369,15 @@ export const EmptyState = ({
   description?: string;
   action?: React.ReactNode;
 }) => (
-  <div className="flex flex-col items-center justify-center rounded-[18px] border border-dashed border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] px-6 py-8 text-center">
-    <div className="mb-2.5 flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--sg-blue-soft)] text-[var(--sg-blue-deep)]">
-      {icon ?? <Sparkles className="h-5 w-5" />}
+  <div className="flex flex-col items-center justify-center rounded-[12px] bg-[var(--sg-glass-bg-soft)] px-6 py-8 text-center">
+    <div className="mb-2.5 flex h-9 w-9 items-center justify-center rounded-[10px] bg-[var(--sg-blue-soft)] text-[var(--sg-blue-deep)]">
+      {icon ?? <Sparkles className="h-4.5 w-4.5" />}
     </div>
     <div className="flex items-center gap-1.5 text-[14px] font-semibold text-[var(--sg-ink-0)]">
       <span>{title}</span>
       {description ? <InfoHint text={description} /> : null}
     </div>
-    {action ? <div className="mt-3.5">{action}</div> : null}
+    {action ? <div className="mt-3">{action}</div> : null}
   </div>
 );
 

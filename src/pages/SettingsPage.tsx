@@ -124,7 +124,7 @@ export const SettingsPage = () => {
           </div>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
-          <StatusPill tone="neutral">安装 ID: com.shanghao.lol-assistant</StatusPill>
+          <StatusPill tone="neutral">安装 ID: com.shanghao.riftkit</StatusPill>
           <StatusPill tone="blue">宿主协议: ShangHao Toolbox Protocol v1.0</StatusPill>
         </div>
       </SectionCard>

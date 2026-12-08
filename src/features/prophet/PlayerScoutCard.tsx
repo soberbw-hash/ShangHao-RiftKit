@@ -1,0 +1,174 @@
+import { ShieldAlert, ShieldCheck, Star } from "lucide-react";
+import { ChampionAvatar, RankCrestBadge, SpellRuneCluster } from "@/components/LoLAssets";
+import type { ComputedScoutSlot } from "./chatReportFormatter";
+import { getPremadeStyle, PremadeBadge } from "./PremadeBadge";
+
+export interface PlayerNoteEntry {
+  alias: string;
+  tags: string[];
+  pinned: boolean;
+}
+
+function buildShortTags(
+  item: ComputedScoutSlot,
+  note?: PlayerNoteEntry,
+): Array<{ label: string; tone: "success" | "warning" | "danger" | "blue" }> {
+  const tags: Array<{ label: string; tone: "success" | "warning" | "danger" | "blue" }> = [];
+  if (note) {
+    if (note.tags.includes("避坑")) tags.push({ label: `避坑 · ${note.alias}`, tone: "danger" });
+    else if (note.tags.includes("大腿")) tags.push({ label: `大腿 · ${note.alias}`, tone: "success" });
+    else tags.push({ label: note.alias, tone: "blue" });
+  }
+  const { streak, winRate, sampleCount } = item.agg;
+  if (streak.type === "win" && streak.count >= 2) {
+    tags.push({ label: `${streak.count}连胜`, tone: "success" });
+  } else if (streak.type === "loss" && streak.count >= 2) {
+    tags.push({ label: `${streak.count}连败`, tone: "warning" });
+  }
+  if (sampleCount >= 3 && winRate >= 65) {
+    tags.push({ label: `近期胜率 ${winRate}%`, tone: "blue" });
+  }
+  return tags.slice(0, 3);
+}
+
+const ROLE_BADGE: Record<string, string> = {
+  TOP: "上",
+  JUNGLE: "野",
+  MID: "中",
+  ADC: "下",
+  SUPPORT: "辅",
+};
+
+export const PlayerScoutCard = ({
+  item,
+  note,
+  selected,
+  onSelect,
+}: {
+  item: ComputedScoutSlot;
+  note?: PlayerNoteEntry;
+  selected: boolean;
+  onSelect: () => void;
+}) => {
+  const { slot, agg } = item;
+  const premadeStyle = getPremadeStyle(slot.duoGroup);
+  const shortTags = buildShortTags(item, note);
+  const hasAvoidNote = Boolean(note?.tags.includes("避坑"));
+  const hasAceNote = Boolean(note?.tags.includes("大腿"));
+
+  const kdaCompact = agg.avgKda.replace(/\s*\/\s*/g, "/");
+
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      className={`group relative flex w-full flex-col gap-1.5 overflow-hidden rounded-[10px] px-3 py-2.5 text-left transition-colors ${
+        selected
+          ? "bg-[var(--sg-blue-soft)] ring-1 ring-[var(--sg-blue)]/45"
+          : "bg-[var(--sg-glass-bg-soft)] hover:bg-[var(--sg-row-hover)]"
+      }`}
+    >
+      {/* 开黑同车左侧高亮竖条 */}
+      {premadeStyle ? (
+        <span className={`absolute inset-y-1.5 left-0 w-[3px] rounded-r ${premadeStyle.bar}`} />
+      ) : null}
+
+      <div className="flex items-center justify-between gap-2.5">
+        {/* 左侧：英雄头像 + 分路角标 + 技能符文 */}
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="relative shrink-0">
+            <ChampionAvatar
+              champRef={slot.championId}
+              name={slot.championName}
+              size="md"
+              teamBorder={slot.team}
+            />
+            <span className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--sg-glass-bg-strong)] text-[9.5px] font-bold text-[var(--sg-ink-0)] shadow-xs">
+              {ROLE_BADGE[slot.roleLabel] ?? slot.roleLabel.slice(0, 1)}
+            </span>
+          </div>
+
+          <SpellRuneCluster
+            spells={slot.summonerSpells ?? [4, 14]}
+            keystoneRune={slot.keystoneRune ?? 8112}
+            size="xs"
+          />
+
+          {/* 中部：单行召唤师名 + 段位 + 开黑/上号车队徽章 */}
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <span
+                className="truncate text-[13px] font-semibold text-[var(--sg-ink-0)]"
+                title={slot.displayName}
+              >
+                {slot.displayName}
+              </span>
+              {slot.isSelf ? (
+                <span className="inline-flex h-[18px] shrink-0 items-center rounded bg-[var(--sg-blue-soft)] px-1.5 text-[10px] font-semibold text-[var(--sg-blue-deep)]">
+                  我
+                </span>
+              ) : null}
+              <PremadeBadge duoGroup={slot.duoGroup} isShangHaoMate={slot.isShangHaoMate} />
+            </div>
+            <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[var(--sg-ink-2)]">
+              <span className="font-medium text-[var(--sg-ink-1)]">{slot.championName}</span>
+              {!slot.isAnonymous ? <RankCrestBadge tierText={slot.rankTier} compact /> : null}
+            </div>
+          </div>
+        </div>
+
+        {/* 右侧：醒目综合战力 + 等宽胜率与 KDA */}
+        {slot.isAnonymous || agg.sampleCount === 0 ? (
+          <span className="inline-flex shrink-0 items-center gap-1 rounded px-2 py-0.5 text-[11px] text-[var(--sg-ink-2)]">
+            <ShieldCheck className="h-3.5 w-3.5" /> 匿名保护
+          </span>
+        ) : (
+          <div className="flex shrink-0 items-center gap-2.5">
+            <div className="text-right">
+              <div className="tabular-nums text-[12px] font-semibold text-[var(--sg-ink-0)]">
+                {agg.winRate}% <span className="font-normal text-[var(--sg-ink-2)]">· {kdaCompact}</span>
+              </div>
+              <div className="tabular-nums text-[11px] text-[var(--sg-ink-2)]">
+                评分 {agg.adjustedScore}
+              </div>
+            </div>
+            <span
+              className="inline-flex h-6 min-w-[54px] items-center justify-center rounded-[8px] px-2 text-[11px] font-semibold text-white"
+              style={{ backgroundColor: agg.tier.color }}
+            >
+              {agg.tier.label}
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* 底部：最多 3 个高信噪比短标签 */}
+      {slot.isAnonymous ? (
+        <div className="text-[11px] text-[var(--sg-ink-2)]">
+          {slot.noDataReason ?? "排位选人匿名机制保护中"}
+        </div>
+      ) : shortTags.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-1.5 pl-0.5">
+          {shortTags.map((tag) => (
+            <span
+              key={tag.label}
+              className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10.5px] font-medium ${
+                tag.tone === "danger"
+                  ? "bg-[var(--sg-danger-soft)] text-[var(--sg-danger)]"
+                  : tag.tone === "success"
+                    ? "bg-[var(--sg-success-soft)] text-[var(--sg-success)]"
+                    : tag.tone === "warning"
+                      ? "bg-[var(--sg-warning-soft)] text-[var(--sg-warning)]"
+                      : "bg-[var(--sg-blue-soft)] text-[var(--sg-blue-deep)]"
+              }`}
+            >
+              {hasAvoidNote && tag.tone === "danger" ? <ShieldAlert className="h-3 w-3" /> : null}
+              {hasAceNote && tag.tone === "success" ? <Star className="h-3 w-3" /> : null}
+              {tag.label}
+            </span>
+          ))}
+        </div>
+      ) : null}
+    </button>
+  );
+};

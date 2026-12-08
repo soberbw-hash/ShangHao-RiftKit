@@ -128,6 +128,7 @@ export interface ChampionMeta {
   key: string;
   name: string;
   title: string;
+  tier: "T1" | "T2" | "T3";
   roles: LaneRole[];
   archetype: ChampionArchetype;
   damageType: "AD" | "AP" | "MIXED";
@@ -200,4 +201,32 @@ export interface OptimizationTransaction {
   restoreCondition: string;
   status: "applied" | "restored" | "failed" | "dry-run";
   note: string;
+}
+
+export interface FriendLiveStatus {
+  puuid: string;
+  name: string;
+  availability: "chat" | "away" | "dnd" | "offline" | "mobile";
+  gameStatus: string;
+  queueLabel: string;
+  elapsedText: string;
+  championName?: string;
+}
+
+export interface PlayerNoteRecord {
+  playerKey: string;
+  alias: string;
+  tags: string[];
+  pinned: boolean;
+  updatedAt: string;
+}
+
+export interface RuneSyncPayload {
+  championId: number;
+  pageName: string;
+  primaryStyleId: number;
+  subStyleId: number;
+  selectedPerkIds: number[];
+  flashKey: "D" | "F";
+  secondarySpellId?: number;
 }

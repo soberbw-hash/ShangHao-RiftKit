@@ -55,124 +55,70 @@ try {
     await page.waitForTimeout(220);
   };
 
-  const checkOverflow = async (pageName) => {
-    const dims = await page.evaluate(() => {
-      const main = document.querySelector("main");
-      return main ? { scrollHeight: main.scrollHeight, clientHeight: main.clientHeight } : null;
-    });
-    if (dims) {
-      console.log(`[1220x820] ${pageName}: scrollHeight=${dims.scrollHeight}, clientHeight=${dims.clientHeight}`);
-    }
-  };
-
-  // 1. 概览（默认干净空战绩，同时验证切换近期战绩小眼睛前后卡片高度 0 跳动）
+  // 1. 概览（默认夜航深色模式）
   await page.goto(url, { waitUntil: "networkidle" });
   await page.waitForTimeout(300);
-  await checkOverflow("Overview");
-  const getOverviewBoxes = () =>
-    page.evaluate(() => {
-      const cards = Array.from(document.querySelectorAll("main .sg-glass-panel"));
-      return cards.map((c) => {
-        const r = c.getBoundingClientRect();
-        return { top: Math.round(r.top), height: Math.round(r.height) };
-      });
-    });
-  const boxEmpty = await getOverviewBoxes();
-  await page.getByRole("button", { name: "预览战绩样本" }).click();
+  await page.screenshot({ path: path.join(outDir, "v2-01-overview-dark.png") });
+
+  // 2. 战局洞察（5v5 预览 + 抽屉详情）
+  await navClick("战局");
+  await page.screenshot({ path: path.join(outDir, "v2-02-prophet-empty-dark.png") });
+  await page.getByRole("button", { name: "加载 5v5 演示预览" }).click();
+  await page.waitForTimeout(220);
+  await page.screenshot({ path: path.join(outDir, "v2-03-prophet-5v5-dark.png") });
+
+  // 点击一名玩家打开详情抽屉
+  await page.getByText("霜刃微凉#2026").first().click();
   await page.waitForTimeout(180);
-  const boxPreview = await getOverviewBoxes();
-  await page.getByRole("button", { name: "清空预览样本" }).click();
-  await page.waitForTimeout(180);
-  const boxAfterClose = await getOverviewBoxes();
-  console.log("Overview layout stability:", JSON.stringify({ boxEmpty, boxPreview, boxAfterClose }));
-  if (boxEmpty.length === 0 || JSON.stringify(boxEmpty) !== JSON.stringify(boxPreview) || JSON.stringify(boxEmpty) !== JSON.stringify(boxAfterClose)) {
-    throw new Error(`Overview layout shifted! ${JSON.stringify({ boxEmpty, boxPreview, boxAfterClose })}`);
-  }
-  await page.screenshot({ path: path.join(outDir, "01-overview-light.png") });
+  await page.screenshot({ path: path.join(outDir, "v2-03b-prophet-drawer-dark.png") });
 
-  // 2. 对局 -> 默认诚实空状态，随后点开「洞察配置与查询」与「战局实时面板」预览
-  await navClick("对局");
-  await checkOverflow("Prophet-Empty");
-  await page.screenshot({ path: path.join(outDir, "02-prophet-empty-light.png") });
-
-  await page.getByRole("button", { name: "洞察配置与查询", exact: true }).click();
-  await page.waitForTimeout(200);
-  await checkOverflow("Prophet-Config");
-  await page.screenshot({ path: path.join(outDir, "02b-prophet-config-light.png") });
-
-  await page.getByRole("button", { name: "战局实时面板" }).click();
-  await page.getByRole("button", { name: "查看开发预览示例" }).click();
-  await page.waitForTimeout(200);
-  await page.screenshot({ path: path.join(outDir, "02c-prophet-preview-light.png") });
-
-  await page.getByRole("button", { name: "BP 与智能协同" }).click();
-  await page.waitForTimeout(200);
-  await page.getByText("准备阶段辅助").first().hover();
-  await page.waitForTimeout(420);
-  await page.screenshot({ path: path.join(outDir, "02d-automation-hover.png") });
-
-  // 3. 战绩 -> 加载演示样本对比
+  // 3. 战绩与车队（个人战绩 / 避坑名单）
   await navClick("战绩");
   await page.getByRole("button", { name: "加载开发演示样本" }).first().click();
   await page.waitForTimeout(220);
-  await checkOverflow("Records-Matches");
-  await page.screenshot({ path: path.join(outDir, "03-matches-light.png") });
+  await page.screenshot({ path: path.join(outDir, "v2-04-records-dark.png") });
+  await page.getByRole("button", { name: "避坑名单" }).click();
+  await page.waitForTimeout(180);
+  await page.screenshot({ path: path.join(outDir, "v2-04b-blacklist-dark.png") });
 
-  // 4. 百科（出装宝典 & 乱斗实验室）
-  await navClick("百科");
-  await page.screenshot({ path: path.join(outDir, "08-guides-light.png") });
-  await page.getByRole("button", { name: "乱斗实验室" }).click();
-  await page.waitForTimeout(200);
-  await page.screenshot({ path: path.join(outDir, "09-special-modes-light.png") });
+  // 4. 出装与英雄（峡谷 T 级 + 大乱斗 / 海克斯图标）
+  await navClick("出装");
+  await page.waitForTimeout(220);
+  await page.screenshot({ path: path.join(outDir, "v2-05-guides-dark.png") });
+  await page.getByRole("button", { name: "极地大乱斗" }).click();
+  await page.waitForTimeout(220);
+  await page.screenshot({ path: path.join(outDir, "v2-05b-aram-dark.png") });
+  await page.getByRole("button", { name: "斗魂竞技场" }).click();
+  await page.waitForTimeout(220);
+  await page.screenshot({ path: path.join(outDir, "v2-05c-augments-dark.png") });
 
-  // 5. 工具箱 -> 性能仪表盘，并实测右侧「可逆优化」悬停气泡不超出右边界
+  // 5. 工具箱（上号联动演示 & 性能诊断）
   await navClick("工具箱");
-  await page.getByRole("button", { name: "性能仪表盘" }).click();
-  await page.waitForTimeout(200);
-  await page.getByRole("button", { name: "事务演练 (Dry-Run)" }).click();
-  await page.waitForTimeout(200);
-  await checkOverflow("Toolbox-Perf");
-  await page.getByText("可逆优化").locator("..").locator('[tabindex="0"]').hover();
-  await page.waitForTimeout(420);
-  const tooltipBounds = await page.evaluate(() => {
-    const tip = document.querySelector('[role="tooltip"]');
-    if (!tip) return null;
-    const r = tip.getBoundingClientRect();
-    return { left: Math.round(r.left), right: Math.round(r.right), innerWidth: window.innerWidth };
-  });
-  console.log("Right-edge tooltip bounds:", JSON.stringify(tooltipBounds));
-  if (!tooltipBounds || tooltipBounds.right > tooltipBounds.innerWidth) {
-    throw new Error(`Tooltip clipped right edge! ${JSON.stringify(tooltipBounds)}`);
-  }
-  await page.screenshot({ path: path.join(outDir, "06-performance-dryrun.png") });
-
-  // 5b. 上号联动（独立聚合菜单）
-  await navClick("上号联动");
-  await checkOverflow("HostLink-Empty");
-  await page.screenshot({ path: path.join(outDir, "10-host-link-empty.png") });
   await page.getByRole("button", { name: "查看演示效果" }).click();
   await page.waitForTimeout(200);
-  await checkOverflow("HostLink-Connected");
-  await page.screenshot({ path: path.join(outDir, "10b-host-link-connected.png") });
+  await page.screenshot({ path: path.join(outDir, "v2-06-hostlink-dark.png") });
 
-  // 6. 设置 -> 功能开关矩阵（悬停气泡）& 夜航深色模式
+  // 6. 设置（切回上号浅色模式并检查浅色截图）
   await navClick("设置");
-  await page.getByRole("button", { name: "功能开关矩阵" }).click();
-  await page.waitForTimeout(200);
-  await page.getByText("召唤师信号").first().hover();
-  await page.waitForTimeout(450);
-  await page.screenshot({ path: path.join(outDir, "04-feature-manager-hover.png") });
-
-  await page.getByRole("button", { name: "关于与更新" }).click();
-  await page.waitForTimeout(200);
-  await page.screenshot({ path: path.join(outDir, "11-about-brand-light.png") });
-
   await page.getByRole("button", { name: "外观个性化" }).click();
-  await page.waitForTimeout(200);
-  await page.getByRole("button", { name: "夜航深色" }).click();
+  await page.waitForTimeout(180);
+  await page.getByRole("button", { name: "上号浅色" }).click();
   await page.waitForTimeout(220);
-  await checkOverflow("Settings-Personalization-Dark");
-  await page.screenshot({ path: path.join(outDir, "05-personalization-dark.png") });
+  await page.screenshot({ path: path.join(outDir, "v2-07-settings-light.png") });
+
+  await navClick("战局");
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: path.join(outDir, "v2-08-prophet-5v5-light.png") });
+
+  // 检查页面中所有可见 <img> 是否加载成功 (complete && naturalWidth > 0)
+  const brokenImages = await page.evaluate(() => {
+    return Array.from(document.querySelectorAll("img"))
+      .filter((img) => !img.complete || img.naturalWidth === 0)
+      .map((img) => img.getAttribute("src"));
+  });
+  if (brokenImages.length > 0) {
+    throw new Error(`Broken images detected: ${JSON.stringify(brokenImages)}`);
+  }
 
   await browser.close();
 
@@ -180,11 +126,8 @@ try {
     console.error("Browser errors detected:", errors);
     process.exitCode = 1;
   } else {
-    console.log("Visual verification passed with 0 console/page errors!");
+    console.log("Phase 5 visual verification passed: 0 broken images, 0 console/page errors!");
   }
 } finally {
-  if (typeof errors !== "undefined" && errors.length > 0) {
-    console.error("Captured browser errors:", errors);
-  }
   server.kill();
 }

@@ -23,16 +23,16 @@ export const PersonalizationPage = () => {
 
   const resetDefaults = () => {
     setThemeConfig({
-      themeMode: "light",
+      themeMode: "dark",
       accentHex: "#4da3ff",
-      glassOpacity: 78,
+      glassOpacity: 90,
       minimalMode: true,
       wallpaperUrl: "",
       wallpaperKind: "none",
       nicknameGlow: true,
       entertainmentRank: "冰蓝领航员",
     });
-    pushToast({ tone: "success", title: "已恢复上号默认冰蓝主题" });
+    pushToast({ tone: "success", title: "已恢复默认夜航深色主题" });
   };
 
   return (

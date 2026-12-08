@@ -2,8 +2,8 @@ import React, { useState } from "react";
 import { ChevronDown, ChevronUp, Pin, RotateCcw, ShieldAlert } from "lucide-react";
 import {
   Button,
-  FeatureHoverPopover,
   IconButton,
+  InfoHint,
   StatusPill,
   Switch,
 } from "@/design-system/components";
@@ -53,41 +53,30 @@ export const FeatureToggleRow = ({
   };
 
   return (
-    <div className="rounded-[14px] border border-[var(--sg-divider)] bg-[var(--sg-glass-bg-soft)] px-3.5 py-2 transition-colors hover:bg-[var(--sg-row-hover)]">
+    <div className="rounded-[12px] bg-[var(--sg-glass-bg-soft)] px-3.5 py-2.5 transition-colors hover:bg-[var(--sg-row-hover)]">
       <div className="flex items-center justify-between gap-3">
-        <FeatureHoverPopover
-          title={feature.name}
-          summary={feature.shortDescription}
-          sections={[
-            { label: "生效时机", value: feature.triggerTiming },
-            {
-              label: "运行条件",
-              value: `${feature.requiresGameClient ? "需游戏客户端" : "可独立使用"} · ${feature.requiresNetwork ? "需联网" : "离线可用"}`,
-            },
-          ]}
-        >
-          <div
-            tabIndex={0}
-            className="flex cursor-default items-center gap-3 rounded-[10px] py-0.5 outline-none focus-visible:ring-2 focus-visible:ring-[var(--sg-blue)]/40"
-          >
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] text-[var(--sg-blue-deep)]">
-              {icon}
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[var(--sg-glass-bg-strong)] text-[var(--sg-blue-deep)]">
+            {icon}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="truncate text-[13px] font-semibold text-[var(--sg-ink-0)]">
+                {feature.name}
+              </span>
+              <InfoHint
+                text={`${feature.triggerTiming} · ${feature.requiresGameClient ? "需游戏客户端" : "可独立使用"} · ${feature.requiresNetwork ? "需联网" : "离线可用"}`}
+                label={`${feature.name}详情`}
+              />
+              <StatusPill tone={badge.tone} dot>
+                {badge.text}
+              </StatusPill>
             </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="truncate text-[13px] font-semibold text-[var(--sg-ink-0)]">
-                  {feature.name}
-                </span>
-                <StatusPill tone={badge.tone} dot>
-                  {badge.text}
-                </StatusPill>
-              </div>
-              <div className="mt-0.5 truncate text-[12px] text-[var(--sg-ink-2)]">
-                {feature.shortDescription}
-              </div>
+            <div className="mt-0.5 truncate text-[12px] text-[var(--sg-ink-2)]">
+              {feature.shortDescription}
             </div>
           </div>
-        </FeatureHoverPopover>
+        </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
           <IconButton
@@ -190,23 +179,13 @@ export const CompactFeatureControl = ({ feature }: { feature: FeatureDefinition 
 
   return (
     <div className="relative flex items-center gap-2.5">
-      <FeatureHoverPopover
-        title={feature.name}
-        summary={feature.shortDescription}
-        sections={[
-          { label: "生效时机", value: feature.triggerTiming },
-          {
-            label: "运行条件",
-            value: `${feature.requiresGameClient ? "需游戏客户端" : "可独立使用"} · ${feature.requiresNetwork ? "需联网" : "离线可用"}`,
-          },
-        ]}
-      >
-        <div tabIndex={0} className="inline-flex cursor-default items-center gap-1.5 outline-none">
-          <StatusPill tone={badge.tone} dot>
-            {badge.text}
-          </StatusPill>
-        </div>
-      </FeatureHoverPopover>
+      <InfoHint
+        text={`${feature.shortDescription} · ${feature.triggerTiming}（${feature.requiresGameClient ? "需游戏客户端" : "可独立使用"}）`}
+        label={`${feature.name}说明`}
+      />
+      <StatusPill tone={badge.tone} dot>
+        {badge.text}
+      </StatusPill>
       <Switch checked={enabled} onChange={handleToggle} ariaLabel={`开关 ${feature.name}`} />
       {confirmOpen ? (
         <div className="sg-glass-panel-strong absolute right-0 top-[calc(100%+8px)] z-50 w-[320px] rounded-[16px] p-3 text-[12px]">

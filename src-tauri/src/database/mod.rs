@@ -1,6 +1,7 @@
 use chrono::Utc;
 use rusqlite::{params, Connection};
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
@@ -17,12 +18,22 @@ pub struct OptimizationTxRow {
     pub note: String,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PlayerNoteRow {
+    pub player_key: String,
+    pub alias: String,
+    pub tags: Vec<String>,
+    pub pinned: bool,
+    pub updated_at: String,
+}
+
 pub struct AppDatabase {
     pub db_path: PathBuf,
     conn: Mutex<Connection>,
 }
 
-const CURRENT_SCHEMA_VERSION: i64 = 1;
+const CURRENT_SCHEMA_VERSION: i64 = 2;
 
 impl AppDatabase {
     pub fn open(db_path: PathBuf) -> Result<Self, String> {
@@ -121,6 +132,142 @@ impl AppDatabase {
             .map_err(|e| e.to_string())?;
             tx.commit().map_err(|e| e.to_string())?;
         }
+
+        if applied_version < 2 {
+            let tx = conn.transaction().map_err(|e| e.to_string())?;
+            tx.execute_batch(
+                "
+                CREATE TABLE IF NOT EXISTS player_notes (
+                    player_key TEXT PRIMARY KEY,
+                    alias TEXT NOT NULL,
+                    tags_json TEXT NOT NULL,
+                    pinned INTEGER NOT NULL DEFAULT 0,
+                    updated_at TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_player_notes_updated ON player_notes (pinned DESC, updated_at DESC);
+                CREATE INDEX IF NOT EXISTS idx_match_cache_played ON match_cache (played_at DESC);
+                ",
+            )
+            .map_err(|e| format!("执行 v2 迁移失败: {e}"))?;
+
+            tx.execute(
+                "INSERT INTO schema_migrations (version, applied_at) VALUES (?1, ?2)",
+                params![2i64, Utc::now().to_rfc3339()],
+            )
+            .map_err(|e| e.to_string())?;
+            tx.commit().map_err(|e| e.to_string())?;
+        }
+
+        Ok(())
+    }
+
+    pub fn upsert_match_cache(
+        &self,
+        match_id: &str,
+        region: &str,
+        queue_id: i64,
+        puuid: &str,
+        payload: &Value,
+        played_at: &str,
+    ) -> Result<(), String> {
+        let conn = self.conn.lock().map_err(|_| "数据库锁异常".to_string())?;
+        let payload_json = serde_json::to_string(payload).map_err(|e| e.to_string())?;
+        conn.execute(
+            "INSERT OR REPLACE INTO match_cache
+             (match_id, region, queue_id, puuid, payload_json, played_at, cached_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+            params![
+                match_id,
+                region,
+                queue_id,
+                puuid,
+                payload_json,
+                played_at,
+                Utc::now().to_rfc3339()
+            ],
+        )
+        .map_err(|e| e.to_string())?;
+        Ok(())
+    }
+
+    pub fn list_recent_matches(&self, limit: usize) -> Result<Vec<Value>, String> {
+        let conn = self.conn.lock().map_err(|_| "数据库锁异常".to_string())?;
+        let mut stmt = conn
+            .prepare("SELECT payload_json FROM match_cache ORDER BY played_at DESC LIMIT ?1")
+            .map_err(|e| e.to_string())?;
+        let rows = stmt
+            .query_map(params![limit as i64], |r| r.get::<_, String>(0))
+            .map_err(|e| e.to_string())?;
+        let mut out = Vec::new();
+        for item in rows {
+            if let Ok(json_str) = item {
+                if let Ok(val) = serde_json::from_str::<Value>(&json_str) {
+                    out.push(val);
+                }
+            }
+        }
+        Ok(out)
+    }
+
+    pub fn upsert_player_note(
+        &self,
+        player_key: &str,
+        alias: &str,
+        tags: &[String],
+        pinned: bool,
+    ) -> Result<(), String> {
+        let conn = self.conn.lock().map_err(|_| "数据库锁异常".to_string())?;
+        let tags_json = serde_json::to_string(tags).map_err(|e| e.to_string())?;
+        conn.execute(
+            "INSERT OR REPLACE INTO player_notes (player_key, alias, tags_json, pinned, updated_at)
+             VALUES (?1, ?2, ?3, ?4, ?5)",
+            params![
+                player_key,
+                alias,
+                tags_json,
+                if pinned { 1i64 } else { 0i64 },
+                Utc::now().to_rfc3339()
+            ],
+        )
+        .map_err(|e| e.to_string())?;
+        Ok(())
+    }
+
+    pub fn list_player_notes(&self) -> Result<Vec<PlayerNoteRow>, String> {
+        let conn = self.conn.lock().map_err(|_| "数据库锁异常".to_string())?;
+        let mut stmt = conn
+            .prepare(
+                "SELECT player_key, alias, tags_json, pinned, updated_at
+                 FROM player_notes ORDER BY pinned DESC, updated_at DESC",
+            )
+            .map_err(|e| e.to_string())?;
+        let rows = stmt
+            .query_map([], |r| {
+                let tags_raw: String = r.get(2)?;
+                let tags: Vec<String> = serde_json::from_str(&tags_raw).unwrap_or_default();
+                Ok(PlayerNoteRow {
+                    player_key: r.get(0)?,
+                    alias: r.get(1)?,
+                    tags,
+                    pinned: r.get::<_, i64>(3)? != 0,
+                    updated_at: r.get(4)?,
+                })
+            })
+            .map_err(|e| e.to_string())?;
+        let mut out = Vec::new();
+        for row in rows {
+            out.push(row.map_err(|e| e.to_string())?);
+        }
+        Ok(out)
+    }
+
+    pub fn delete_player_note(&self, player_key: &str) -> Result<(), String> {
+        let conn = self.conn.lock().map_err(|_| "数据库锁异常".to_string())?;
+        conn.execute(
+            "DELETE FROM player_notes WHERE player_key = ?1",
+            params![player_key],
+        )
+        .map_err(|e| e.to_string())?;
         Ok(())
     }
 
@@ -199,6 +346,7 @@ impl AppDatabase {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
 
     #[test]
     fn sqlite_migration_and_tx_roundtrip() {
@@ -219,6 +367,29 @@ mod tests {
         assert_eq!(pending.len(), 1);
         db.mark_optimization_restored("tx-1").expect("restore");
         assert!(db.list_pending_optimizations().expect("list").is_empty());
+
+        // Test v2 player_notes & match_cache DAO
+        db.upsert_player_note("测试玩家#1234", "节奏好", &["大腿".into()], true)
+            .expect("upsert note");
+        let notes = db.list_player_notes().expect("list notes");
+        assert_eq!(notes.len(), 1);
+        assert_eq!(notes[0].alias, "节奏好");
+        db.delete_player_note("测试玩家#1234").expect("del note");
+        assert!(db.list_player_notes().expect("list notes").is_empty());
+
+        db.upsert_match_cache(
+            "CN_1001",
+            "HN1",
+            420,
+            "puuid-self",
+            &json!({"championId": 103, "win": true}),
+            "2026-12-08T10:00:00Z",
+        )
+        .expect("cache match");
+        let cached = db.list_recent_matches(10).expect("list matches");
+        assert_eq!(cached.len(), 1);
+        assert_eq!(cached[0]["championId"], 103);
+
         let _ = std::fs::remove_file(tmp);
     }
 }

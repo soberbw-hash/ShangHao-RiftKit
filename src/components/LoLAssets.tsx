@@ -1,15 +1,20 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { cn } from "@/design-system/components";
 import {
+  getAbilityCdnFallbackUrl,
   getAbilityIconUrl,
+  getAugmentCdnFallbackUrl,
+  getAugmentIconUrl,
   getChampionCdnFallbackUrl,
   getChampionIconUrl,
   getItemCdnFallbackUrl,
   getItemDisplayName,
   getItemIconUrl,
   getRankCrestUrl,
+  getRuneCdnFallbackUrl,
   getRuneDisplayName,
   getRuneIconUrl,
+  getSpellCdnFallbackUrl,
   getSpellDisplayName,
   getSpellIconUrl,
 } from "@/data/lolAssets";
@@ -23,14 +28,37 @@ interface FallbackImgProps {
   fallbackNode?: React.ReactNode;
 }
 
+const VectorMonogramFallback = ({ alt, className }: { alt: string; className?: string }) => (
+  <span
+    className={cn(
+      "inline-flex items-center justify-center bg-[var(--sg-glass-bg-strong)] text-[10px] font-semibold text-[var(--sg-ink-2)]",
+      className,
+    )}
+    title={alt}
+  >
+    <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] opacity-75" fill="none">
+      <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="currentColor" strokeWidth="1.6" />
+      <text x="12" y="15.5" textAnchor="middle" fill="currentColor" fontSize="9.5" fontWeight="700">
+        {alt.slice(0, 1)}
+      </text>
+    </svg>
+  </span>
+);
+
 const AssetImage = ({ primarySrc, fallbackSrc, alt, title, className, fallbackNode }: FallbackImgProps) => {
-  const [srcState, setSrcState] = useState<"primary" | "fallback" | "error">(primarySrc ? "primary" : "error");
+  const [srcState, setSrcState] = useState<"primary" | "fallback" | "error">(
+    primarySrc ? "primary" : fallbackSrc ? "fallback" : "error",
+  );
+
+  useEffect(() => {
+    setSrcState(primarySrc ? "primary" : fallbackSrc ? "fallback" : "error");
+  }, [primarySrc, fallbackSrc]);
 
   const activeSrc =
     srcState === "primary" ? primarySrc : srcState === "fallback" ? (fallbackSrc ?? null) : null;
 
   if (!activeSrc) {
-    return <>{fallbackNode ?? <span className={cn("inline-flex items-center justify-center bg-[var(--sg-glass-bg-strong)] text-[10px] font-bold text-[var(--sg-ink-2)]", className)}>{alt.slice(0, 1)}</span>}</>;
+    return <>{fallbackNode ?? <VectorMonogramFallback alt={alt} className={className} />}</>;
   }
 
   return (
@@ -121,6 +149,7 @@ export const AbilityIcon = ({
     <div className={cn("relative shrink-0 overflow-hidden rounded-[7px] border border-white/50 bg-[#0d192b] shadow-xs", dim)}>
       <AssetImage
         primarySrc={getAbilityIconUrl(champKey, slot)}
+        fallbackSrc={getAbilityCdnFallbackUrl(champKey, slot)}
         alt={`${slot} · ${name}`}
         title={`${slot} · ${name}`}
         className="h-full w-full object-cover"
@@ -220,12 +249,13 @@ export const SpellRuneCluster = ({
     <div className="flex items-center gap-1">
       <div className="flex flex-col gap-0.5">
         {spells.map((spId, idx) => (
-          <img
+          <AssetImage
             key={`${spId}-${idx}`}
-            src={getSpellIconUrl(spId)}
+            primarySrc={getSpellIconUrl(spId)}
+            fallbackSrc={getSpellCdnFallbackUrl(spId)}
             alt={getSpellDisplayName(spId)}
             title={getSpellDisplayName(spId)}
-            className={cn("border border-white/40 bg-[#0d192b] object-cover", dim)}
+            className={cn("border border-white/30 bg-[#0d192b] object-cover", dim)}
           />
         ))}
       </div>
@@ -237,7 +267,13 @@ export const SpellRuneCluster = ({
           )}
           title={`基石符文 · ${runeName}`}
         >
-          <img src={runeSrc} alt={runeName} title={runeName} className="h-full w-full object-contain" />
+          <AssetImage
+            primarySrc={runeSrc}
+            fallbackSrc={keystoneRune ? getRuneCdnFallbackUrl(keystoneRune) : null}
+            alt={runeName}
+            title={runeName}
+            className="h-full w-full object-contain"
+          />
         </div>
       ) : null}
     </div>
@@ -262,7 +298,13 @@ export const RuneBadge = ({
       )}
       title={name}
     >
-      <AssetImage primarySrc={src} alt={name} title={name} className="h-full w-full object-contain" />
+      <AssetImage
+        primarySrc={src}
+        fallbackSrc={getRuneCdnFallbackUrl(runeRef)}
+        alt={name}
+        title={name}
+        className="h-full w-full object-contain"
+      />
     </div>
   );
 };
@@ -280,7 +322,12 @@ export const RankCrestBadge = ({
   const src = getRankCrestUrl(label);
   return (
     <span className="inline-flex items-center gap-1 rounded-full border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-2 py-0.5 text-[11px] font-medium text-[var(--sg-ink-1)]">
-      <img src={src} alt={label} title={label} className={compact ? "h-3.5 w-3.5" : "h-4 w-4"} />
+      <AssetImage
+        primarySrc={src}
+        alt={label}
+        title={label}
+        className={compact ? "h-3.5 w-3.5" : "h-4 w-4"}
+      />
       <span>{label}</span>
       {lp !== null && lp !== undefined ? (
         <span className="tabular-nums text-[var(--sg-ink-2)]">· {lp} LP</span>
@@ -289,44 +336,64 @@ export const RankCrestBadge = ({
   );
 };
 
-export const AugmentCrest = ({ tier }: { tier: "银色" | "金色" | "棱彩" }) => {
+export const AugmentCrest = ({
+  augmentId,
+  name,
+  tier,
+}: {
+  augmentId?: string;
+  name?: string;
+  tier: "银色" | "金色" | "棱彩";
+}) => {
   const styles =
     tier === "棱彩"
       ? {
-          bg: "from-[#f472b6] via-[#a78bfa] to-[#38bdf8]",
-          ring: "border-white/80 shadow-[0_3px_10px_rgba(167,139,250,0.4)]",
-          inner: "#fdf4ff",
+          bg: "from-[#f472b6]/30 via-[#a78bfa]/25 to-[#38bdf8]/30",
+          ring: "border-[#c084fc]/60",
+          inner: "#f5d0fe",
         }
       : tier === "金色"
         ? {
-            bg: "from-[#fde68a] via-[#eab308] to-[#b45309]",
-            ring: "border-[#fef08a]/80 shadow-[0_3px_10px_rgba(234,179,8,0.35)]",
-            inner: "#fffbeb",
+            bg: "from-[#fde68a]/25 via-[#eab308]/20 to-[#b45309]/25",
+            ring: "border-[#eab308]/55",
+            inner: "#fef08a",
           }
         : {
-            bg: "from-[#e2e8f0] via-[#94a3b8] to-[#475569]",
-            ring: "border-white/70 shadow-[0_2px_6px_rgba(100,116,139,0.28)]",
-            inner: "#f8fafc",
+            bg: "from-[#cbd5e1]/20 via-[#94a3b8]/15 to-[#475569]/25",
+            ring: "border-[#94a3b8]/45",
+            inner: "#e2e8f0",
           };
+
+  const primarySrc = augmentId ? getAugmentIconUrl(augmentId) : null;
+  const fallbackSrc = augmentId ? getAugmentCdnFallbackUrl(augmentId) : null;
 
   return (
     <div
       className={cn(
-        "flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] border bg-gradient-to-br",
+        "flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border bg-gradient-to-br bg-[#0f1624] p-1",
         styles.bg,
         styles.ring,
       )}
-      title={`${tier}海克斯强化`}
+      title={name ? `${name}（${tier}海克斯强化）` : `${tier}海克斯强化`}
     >
-      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none">
-        <polygon
-          points="12,2.5 20,7 20,17 12,21.5 4,17 4,7"
-          stroke={styles.inner}
-          strokeWidth="1.9"
-          fill="rgba(12,22,40,0.32)"
-        />
-        <polygon points="12,6.5 16,12 12,17.5 8,12" fill={styles.inner} />
-      </svg>
+      <AssetImage
+        primarySrc={primarySrc}
+        fallbackSrc={fallbackSrc}
+        alt={name ?? tier}
+        title={name ?? `${tier}海克斯强化`}
+        className="h-full w-full rounded-[6px] object-cover"
+        fallbackNode={
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none">
+            <polygon
+              points="12,2.5 20,7 20,17 12,21.5 4,17 4,7"
+              stroke={styles.inner}
+              strokeWidth="1.9"
+              fill="rgba(12,22,40,0.32)"
+            />
+            <polygon points="12,6.5 16,12 12,17.5 8,12" fill={styles.inner} />
+          </svg>
+        }
+      />
     </div>
   );
 };

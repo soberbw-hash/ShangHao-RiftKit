@@ -42,7 +42,10 @@ export const MatchHistoryPage = () => {
   const updateActiveAccount = useAppStore((s) => s.updateActiveAccount);
   const pushToast = useAppStore((s) => s.pushToast);
 
-  const [queryName, setQueryName] = useState("霜刃微凉#2026");
+  const clientStatus = useAppStore((s) => s.clientStatus);
+  const [queryName, setQueryName] = useState(
+    clientStatus.summonerName ? `${clientStatus.summonerName}#${clientStatus.summonerTag ?? "CN"}` : "",
+  );
   const [regionFilter, setRegionFilter] = useState("HN1");
   const [modeFilter, setModeFilter] = useState<string>("all");
   const [winFilter, setWinFilter] = useState<"all" | "win" | "loss">("all");
@@ -292,7 +295,9 @@ export const MatchHistoryPage = () => {
                           <span className="text-[15px] font-semibold">
                             {selectedMatch.championName} · {selectedMatch.role}
                           </span>
-                          <RankCrestBadge tierText="翡翠 II" compact />
+                          {clientStatus.rankedTier ? (
+                            <RankCrestBadge tierText={clientStatus.rankedTier} compact />
+                          ) : null}
                         </div>
                         <div className="mt-0.5 text-[11.5px] text-[var(--sg-ink-2)]">
                           经济 {selectedMatch.gold} · 视野 {selectedMatch.visionScore} · 承伤 {selectedMatch.damageTaken}

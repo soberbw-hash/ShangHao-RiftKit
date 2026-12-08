@@ -1,14 +1,14 @@
 import { useEffect } from "react";
 import { applyThemeToDocument } from "@/design-system/tokens";
 import { AppShell } from "@/layouts/AppShell";
-import { HostLinkPage } from "@/pages/HostLinkPage";
 import { OverviewPage } from "@/pages/OverviewPage";
+import { ProphetPage } from "@/pages/ProphetPage";
 import { EncyclopediaWorkspace } from "@/pages/workspaces/EncyclopediaWorkspace";
-import { MatchPrepWorkspace } from "@/pages/workspaces/MatchPrepWorkspace";
 import { RecordsWorkspace } from "@/pages/workspaces/RecordsWorkspace";
 import { SettingsWorkspace } from "@/pages/workspaces/SettingsWorkspace";
 import { ToolboxWorkspace } from "@/pages/workspaces/ToolboxWorkspace";
-import { useAppStore } from "@/stores/appStore";
+import { isTauriRuntime } from "@/services/bridge";
+import { getActiveAccount, useAppStore } from "@/stores/appStore";
 
 export const App = () => {
   const activePrimaryNav = useAppStore((s) => s.activePrimaryNav);
@@ -16,17 +16,50 @@ export const App = () => {
   const accentHex = useAppStore((s) => s.accentHex);
   const glassOpacity = useAppStore((s) => s.glassOpacity);
   const clientPhase = useAppStore((s) => s.clientStatus.phase);
+  const autoOpenOverview = useAppStore((s) => getActiveAccount(s).prophetConfig.autoOpenOverview);
   const refreshClientStatus = useAppStore((s) => s.refreshClientStatus);
   const refreshMatches = useAppStore((s) => s.refreshMatches);
+  const refreshLiveLobbyScout = useAppStore((s) => s.refreshLiveLobbyScout);
+  const refreshFriendsLive = useAppStore((s) => s.refreshFriendsLive);
+  const setPrimaryAndTab = useAppStore((s) => s.setPrimaryAndTab);
 
   useEffect(() => {
-    applyThemeToDocument(themeMode, "light", accentHex, glassOpacity);
+    applyThemeToDocument(themeMode, "dark", accentHex, glassOpacity);
   }, [accentHex, glassOpacity, themeMode]);
 
   useEffect(() => {
     void refreshClientStatus();
     void refreshMatches();
-  }, [refreshClientStatus, refreshMatches]);
+    if (isTauriRuntime()) {
+      void refreshFriendsLive();
+    }
+  }, [refreshClientStatus, refreshFriendsLive, refreshMatches]);
+
+  useEffect(() => {
+    if (!isTauriRuntime()) return;
+    const intervalMs =
+      clientPhase === "champ-select" || clientPhase === "ready-check"
+        ? 2500
+        : clientPhase === "in-game"
+          ? 8000
+          : 5000;
+    const timer = window.setInterval(() => {
+      void refreshClientStatus();
+      if (clientPhase === "champ-select" || clientPhase === "loading" || clientPhase === "in-game") {
+        void refreshLiveLobbyScout();
+      }
+      if (clientPhase === "lobby" || clientPhase === "matchmaking") {
+        void refreshFriendsLive();
+      }
+    }, intervalMs);
+    return () => window.clearInterval(timer);
+  }, [clientPhase, refreshClientStatus, refreshFriendsLive, refreshLiveLobbyScout]);
+
+  useEffect(() => {
+    if (autoOpenOverview && clientPhase === "champ-select") {
+      setPrimaryAndTab("prophet");
+    }
+  }, [autoOpenOverview, clientPhase, setPrimaryAndTab]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -46,16 +79,14 @@ export const App = () => {
     switch (activePrimaryNav) {
       case "overview":
         return <OverviewPage />;
-      case "matchPrep":
-        return <MatchPrepWorkspace />;
+      case "prophet":
+        return <ProphetPage />;
       case "records":
         return <RecordsWorkspace />;
-      case "encyclopedia":
+      case "guides":
         return <EncyclopediaWorkspace />;
       case "toolbox":
         return <ToolboxWorkspace />;
-      case "hostLink":
-        return <HostLinkPage />;
       case "settings":
         return <SettingsWorkspace />;
     }

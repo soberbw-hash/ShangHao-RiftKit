@@ -1,9 +1,13 @@
+import type { LobbySlotAnalysis } from "@/features/prophet/types";
 import type {
   ClientPhase,
   ClientStatusSnapshot,
+  FriendLiveStatus,
   MatchParticipantStats,
   OptimizationTransaction,
   PerformanceSnapshot,
+  PlayerNoteRecord,
+  RuneSyncPayload,
 } from "@/types/domain";
 import type { HostRoomContext } from "@shanghao-lol/host-sdk";
 
@@ -290,5 +294,100 @@ export const desktopBridge = {
     if (isTauriRuntime()) {
       await tauriInvoke("window_control", { action, value: value ?? false });
     }
+  },
+
+  async setCloseBehavior(behavior: "minimize-to-tray" | "exit"): Promise<void> {
+    if (isTauriRuntime()) {
+      await tauriInvoke("set_close_behavior", { behavior });
+    }
+  },
+
+  async setLcuAvailability(availability: "chat" | "away" | "offline"): Promise<{ ok: boolean; message: string }> {
+    if (isTauriRuntime()) {
+      return tauriInvoke<{ ok: boolean; message: string }>("set_lcu_availability", { availability });
+    }
+    return { ok: true, message: `沙盒模式：已切换显示状态为 ${availability}` };
+  },
+
+  async getFriendsLiveStatus(): Promise<FriendLiveStatus[]> {
+    if (isTauriRuntime()) {
+      return tauriInvoke<FriendLiveStatus[]>("get_lcu_friends_live");
+    }
+    return [];
+  },
+
+  async getLiveLobbyScout(): Promise<LobbySlotAnalysis[]> {
+    if (isTauriRuntime()) {
+      return tauriInvoke<LobbySlotAnalysis[]>("get_live_lobby_scout");
+    }
+    return [];
+  },
+
+  async sendLcuLobbyChat(lines: string[]): Promise<{ ok: boolean; message: string }> {
+    if (isTauriRuntime()) {
+      return tauriInvoke<{ ok: boolean; message: string }>("send_lcu_lobby_chat", { lines });
+    }
+    return { ok: false, message: "当前处于预览沙盒，无法发送到实机选人聊天室" };
+  },
+
+  async applyLcuRunesAndSpells(payload: RuneSyncPayload): Promise<{ ok: boolean; message: string }> {
+    if (isTauriRuntime()) {
+      return tauriInvoke<{ ok: boolean; message: string }>("apply_lcu_runes_and_spells", { payload });
+    }
+    return {
+      ok: true,
+      message: `预览沙盒：已模拟为 ${payload.pageName} 同步符文与 ${payload.flashKey} 闪现`,
+    };
+  },
+
+  async grabAramBenchChampion(championId: number): Promise<{ ok: boolean; message: string }> {
+    if (isTauriRuntime()) {
+      return tauriInvoke<{ ok: boolean; message: string }>("grab_aram_bench_champion", { championId });
+    }
+    return { ok: false, message: "仅实机大乱斗选人阶段支持自动换入替补席英雄" };
+  },
+
+  async syncAutomationRules(config: {
+    autoAccept: boolean;
+    autoPick: boolean;
+    autoBan: boolean;
+    pickCandidates: number[];
+    banCandidates: number[];
+    aramWishlist: number[];
+    aramSwapDelayMs: number;
+  }): Promise<void> {
+    if (isTauriRuntime()) {
+      await tauriInvoke("sync_automation_rules", { config });
+    }
+  },
+
+  async listPlayerNotes(): Promise<PlayerNoteRecord[]> {
+    if (isTauriRuntime()) {
+      return tauriInvoke<PlayerNoteRecord[]>("list_player_notes");
+    }
+    return [];
+  },
+
+  async upsertPlayerNote(playerKey: string, alias: string, tags: string[], pinned: boolean): Promise<void> {
+    if (isTauriRuntime()) {
+      await tauriInvoke("upsert_player_note", { playerKey, alias, tags, pinned });
+    }
+  },
+
+  async deletePlayerNote(playerKey: string): Promise<void> {
+    if (isTauriRuntime()) {
+      await tauriInvoke("delete_player_note", { playerKey });
+    }
+  },
+
+  async publishGameStatusToHost(summary: {
+    phase: string;
+    championName?: string;
+    scoreLabel?: string;
+  }): Promise<{ ok: boolean; message: string }> {
+    if (isTauriRuntime()) {
+      return tauriInvoke<{ ok: boolean; message: string }>("publish_host_game_status", { summary });
+    }
+    return { ok: true, message: "已准备对局摘要供上号语音房展示" };
   },
 };

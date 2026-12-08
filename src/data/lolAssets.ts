@@ -230,6 +230,19 @@ const ITEM_ID_TO_NAME: Record<number, string> = Object.entries(ITEM_NAME_TO_ID).
   {},
 );
 
+const SPELL_FILE_NAMES: Record<number, string> = {
+  1: "SummonerBoost.png",
+  3: "SummonerExhaust.png",
+  4: "SummonerFlash.png",
+  6: "SummonerHaste.png",
+  7: "SummonerHeal.png",
+  11: "SummonerSmite.png",
+  12: "SummonerTeleport.png",
+  14: "SummonerDot.png",
+  21: "SummonerBarrier.png",
+  32: "SummonerSnowball.png",
+};
+
 const SPELL_NAMES: Record<number, string> = {
   1: "净化",
   3: "虚弱",
@@ -312,6 +325,10 @@ export function getAbilityIconUrl(champKey: string, slot: "P" | "Q" | "W" | "E" 
   return `/lol-assets/abilities/${champKey}_${slot}.png`;
 }
 
+export function getAbilityCdnFallbackUrl(champKey: string, slot: "P" | "Q" | "W" | "E" | "R"): string {
+  return `https://cdn.communitydragon.org/latest/champion/${encodeURIComponent(champKey)}/ability-icon/${slot.toLowerCase()}`;
+}
+
 export function resolveItemId(ref: number | string): number | null {
   if (typeof ref === "number") return ref > 0 ? ref : null;
   const trimmed = ref.trim();
@@ -342,6 +359,11 @@ export function getSpellIconUrl(spellId: number): string {
   return `/lol-assets/spells/${spellId}.png`;
 }
 
+export function getSpellCdnFallbackUrl(spellId: number): string | null {
+  const file = SPELL_FILE_NAMES[spellId];
+  return file ? `https://ddragon.leagueoflegends.com/cdn/${DDRAGON_VER}/img/spell/${file}` : null;
+}
+
 export function getSpellDisplayName(spellId: number): string {
   return SPELL_NAMES[spellId] ?? `技能 #${spellId}`;
 }
@@ -356,6 +378,11 @@ export function resolveRuneId(ref: number | string): number | null {
 export function getRuneIconUrl(ref: number | string): string | null {
   const id = resolveRuneId(ref);
   return id ? `/lol-assets/runes/${id}.png` : null;
+}
+
+export function getRuneCdnFallbackUrl(ref: number | string): string | null {
+  const id = resolveRuneId(ref);
+  return id ? `https://cdn.communitydragon.org/latest/perk/${id}` : null;
 }
 
 export function getRuneDisplayName(ref: number | string): string {
@@ -381,4 +408,26 @@ export function resolveRankTierKey(text?: string | null): RankTierKey {
 
 export function getRankCrestUrl(tierText?: string | null): string {
   return `/lol-assets/ranks/${resolveRankTierKey(tierText)}.svg`;
+}
+
+const AUGMENT_ICON_SLUGS: Record<string, string> = {
+  "aug-mystic-punch": "mysticpunch_large.png",
+  "aug-jeweled-gauntlet": "jeweledgauntlet_large.png",
+  "aug-marksmage": "marksmage_large.png",
+  "aug-apex-inventor": "apexinventor_large.png",
+  "aug-ocean-soul": "oceansoul_large.png",
+  "aug-deft": "deft_large.png",
+  "aug-goliath": "goliath_large.png",
+  "aug-recursion": "recursion_large.png",
+};
+
+export function getAugmentIconUrl(id: string): string {
+  return `/lol-assets/augments/${id}.png`;
+}
+
+export function getAugmentCdnFallbackUrl(id: string): string | null {
+  const file = AUGMENT_ICON_SLUGS[id];
+  return file
+    ? `https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/${file}`
+    : null;
 }

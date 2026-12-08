@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search, Star } from "lucide-react";
 import { Input, SectionCard, SegmentedControl, StatusPill } from "@/design-system/components";
 import { CompactFeatureControl } from "@/components/FeatureToggleRow";
@@ -7,8 +7,15 @@ import { AUGMENTS_DB, CHAMPIONS_DB } from "@/data/knowledgeBase";
 import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 
-export const SpecialModesPage = () => {
-  const [modeTab, setModeTab] = useState<"aram" | "augments" | "rules">("augments");
+export const SpecialModesPage = ({
+  initialTab = "augments",
+}: {
+  initialTab?: "aram" | "augments" | "rules";
+}) => {
+  const [modeTab, setModeTab] = useState<"aram" | "augments" | "rules">(initialTab);
+  useEffect(() => {
+    setModeTab(initialTab);
+  }, [initialTab]);
   const [tierFilter, setTierFilter] = useState<"全部" | "银色" | "金色" | "棱彩">("全部");
   const [search, setSearch] = useState("");
 
@@ -82,8 +89,8 @@ export const SpecialModesPage = () => {
             {filteredAugments.map((aug) => {
               const fav = account.favoriteAugments.includes(aug.id);
               return (
-                <div key={aug.id} className="flex items-start gap-3 rounded-[14px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] p-3.5">
-                  <AugmentCrest tier={aug.tier} />
+                <div key={aug.id} className="flex items-start gap-3 rounded-[12px] bg-[var(--sg-glass-bg-soft)] p-3.5">
+                  <AugmentCrest augmentId={aug.id} name={aug.name} tier={aug.tier} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -132,7 +139,10 @@ export const SpecialModesPage = () => {
                 <div className="flex items-center gap-2.5">
                   <ChampionAvatar champRef={c.key} name={c.name} size="md" />
                   <div>
-                    <div className="text-[13px] font-semibold">{c.name} · {c.title}</div>
+                    <div className="flex items-center gap-1.5 text-[13px] font-semibold">
+                      <span>{c.name} · {c.title}</span>
+                      <StatusPill tone={c.tier === "T1" ? "blue" : "neutral"}>{c.tier}</StatusPill>
+                    </div>
                     <div className="text-[11px] text-[var(--sg-ink-2)]">{c.roles.join("/")}</div>
                   </div>
                 </div>

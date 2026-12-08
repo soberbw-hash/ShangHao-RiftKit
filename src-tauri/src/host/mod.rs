@@ -118,7 +118,7 @@ pub fn dispatch_protocol_message(raw: &str) -> Value {
         "hello" => ok_resp(
             request_id,
             json!({
-                "productId": "com.shanghao.lol-assistant",
+                "productId": "com.shanghao.riftkit",
                 "appVersion": env!("CARGO_PKG_VERSION"),
                 "protocolVersion": PROTOCOL_VERSION
             }),
@@ -158,6 +158,51 @@ pub fn dispatch_protocol_message(raw: &str) -> Value {
             ok_resp(request_id, json!({ "accepted": true, "method": method }))
         }
         _ => err_resp(request_id, "UNKNOWN_METHOD", "未知协议方法"),
+    }
+}
+
+/// 在 Windows 上启动受限单实例 Named Pipe 监听，响应 ShangHao 主程序握手与控制请求
+pub fn spawn_named_pipe_server() {
+    #[cfg(windows)]
+    {
+        tauri::async_runtime::spawn(async move {
+            use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+            use tokio::net::windows::named_pipe::ServerOptions;
+
+            loop {
+                let server = match ServerOptions::new()
+                    .first_pipe_instance(false)
+                    .create(PIPE_NAME)
+                {
+                    Ok(s) => s,
+                    Err(_) => {
+                        tokio::time::sleep(std::time::Duration::from_secs(3)).await;
+                        continue;
+                    }
+                };
+
+                if server.connect().await.is_err() {
+                    tokio::time::sleep(std::time::Duration::from_millis(250)).await;
+                    continue;
+                }
+
+                tokio::spawn(async move {
+                    let (reader, mut writer) = tokio::io::split(server);
+                    let mut lines = BufReader::new(reader).lines();
+                    while let Ok(Some(line)) = lines.next_line().await {
+                        if line.len() > MAX_MESSAGE_BYTES {
+                            let err = err_resp("unknown", "PAYLOAD_TOO_LARGE", "消息超过 1 MiB 限制");
+                            let _ = writer.write_all(format!("{err}\n").as_bytes()).await;
+                            break;
+                        }
+                        let resp = dispatch_protocol_message(&line);
+                        if writer.write_all(format!("{resp}\n").as_bytes()).await.is_err() {
+                            break;
+                        }
+                    }
+                });
+            }
+        });
     }
 }
 
