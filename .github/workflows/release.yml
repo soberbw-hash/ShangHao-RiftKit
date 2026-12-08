@@ -1,9 +1,13 @@
-name: ShangHao-LoL CI & Release Verification
+name: ShangHao-RiftKit CI & Release
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: write
 
 jobs:
   verify:
@@ -23,3 +27,48 @@ jobs:
       - run: pnpm run test
       - run: cargo test --manifest-path src-tauri/Cargo.toml
       - run: pnpm run build
+
+  release:
+    needs: verify
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: cargo build --release --features custom-protocol --manifest-path src-tauri/Cargo.toml
+      - name: Package Portable ZIP and NSIS Installer
+        shell: pwsh
+        run: |
+          $ver = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          New-Item -ItemType Directory -Force -Path artifacts/release | Out-Null
+          Copy-Item "src-tauri/target/release/shanghao-lol.exe" "artifacts/release/ShangHao-RiftKit-$ver-win64-portable.exe"
+          Compress-Archive -Path "artifacts/release/ShangHao-RiftKit-$ver-win64-portable.exe", "README.md" -DestinationPath "artifacts/release/ShangHao-RiftKit-$ver-win64-portable.zip" -Force
+          $makensis = (Get-Command makensis -ErrorAction SilentlyContinue).Source
+          if (-not $makensis -and (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) {
+            $makensis = "C:\Program Files (x86)\NSIS\makensis.exe"
+          }
+          if (-not $makensis) {
+            choco install nsis -y --no-progress
+            $makensis = "C:\Program Files (x86)\NSIS\makensis.exe"
+          }
+          if (Test-Path $makensis) {
+            & $makensis "/INPUTCHARSET" "UTF8" "/DAPP_VERSION=$ver" "scripts/build_installer.nsi"
+          }
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v0.2.0' }}
+          name: "ShangHao RiftKit v0.2.0"
+          generate_release_notes: true
+          files: |
+            artifacts/release/*.exe
+            artifacts/release/*.zip

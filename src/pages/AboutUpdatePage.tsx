@@ -7,7 +7,7 @@ import { useAppStore } from "@/stores/appStore";
 export const AboutUpdatePage = () => {
   const pushToast = useAppStore((s) => s.pushToast);
   const [updateCheckResult, setUpdateCheckResult] = useState<string>(
-    "当前版本 v0.1.0-alpha（本地独立构建）。",
+    "当前版本 v0.2.0（本地独立构建）。",
   );
 
   const runLocalContractProbe = () => {
@@ -52,7 +52,7 @@ export const AboutUpdatePage = () => {
                 <span className="font-mono text-[12px] font-semibold text-[var(--sg-blue-deep)]">
                   ShangHao RiftKit
                 </span>
-                <StatusPill tone="blue">v0.1.0</StatusPill>
+                <StatusPill tone="blue">v0.2.0</StatusPill>
               </div>
               <div className="mt-0.5 text-[12.5px] font-medium text-[var(--sg-ink-1)]">
                 你的英雄联盟国服对局工具箱

@@ -1,7 +1,7 @@
 [package]
 name = "shanghao-lol"
-version = "0.1.0"
-description = "上号 · 英雄联盟助手（独立可插拔桌面助手）"
+version = "0.2.0"
+description = "上号 · 峡谷工具箱 (ShangHao RiftKit)"
 authors = ["ShangHao Team"]
 edition = "2021"
 rust-version = "1.82"
