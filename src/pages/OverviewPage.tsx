@@ -6,7 +6,6 @@ import {
   FolderSearch,
   Link2,
   RefreshCw,
-  ShieldCheck,
   Users,
   Zap,
 } from "lucide-react";
@@ -22,6 +21,7 @@ import {
   Switch,
 } from "@/design-system/components";
 import { ChampionAvatar, RankCrestBadge } from "@/components/LoLAssets";
+import { PickBanQuickConfig } from "@/features/automation/PickBanQuickConfig";
 import { aggregatePlayerScore } from "@/features/scoring/engine";
 import { desktopBridge } from "@/services/bridge";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
@@ -243,70 +243,52 @@ export const OverviewPage = () => {
         ) : null}
       </SectionCard>
 
-      {/* 2. 快捷自动化总开关 */}
+      {/* 2. 快捷自动化总开关 + 自动选禁首选/备选配置 */}
       <SectionCard
-        title="快捷自动化总开关"
-        description="仅使用标准 LCU 会话接口，内置队友预选防误 Ban 保护；可随时一键停用。"
+        title="快捷自动化与选禁预设"
+        description="仅使用标准 LCU 会话接口，内置队友预选防误 Ban 保护；首选与备选英雄可在下方直接选择。"
         headerAction={
           <Button size="sm" variant="ghost" onClick={() => setPrimaryAndTab("prophet")}>
             进入 5v5 战局 <ArrowRight className="h-3.5 w-3.5" />
           </Button>
         }
       >
-        <div className="grid gap-3 md:grid-cols-3">
-          <div className="flex items-center justify-between gap-3 rounded-[12px] bg-[var(--sg-glass-bg-soft)] px-3.5 py-3">
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--sg-ink-0)]">
-                <Zap className="h-3.5 w-3.5 text-[var(--sg-blue)]" /> 自动接受对局
+        <div className="space-y-3">
+          <div className="grid gap-3 md:grid-cols-2">
+            <div className="flex items-center justify-between gap-3 rounded-[12px] bg-[var(--sg-glass-bg-soft)] px-3.5 py-2.5">
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--sg-ink-0)]">
+                  <Zap className="h-3.5 w-3.5 text-[var(--sg-blue)]" /> 自动接受对局
+                </div>
+                <div className="mt-0.5 truncate text-[11.5px] text-[var(--sg-ink-2)]">
+                  匹配就绪自动点击确认
+                </div>
               </div>
-              <div className="mt-0.5 truncate text-[11.5px] text-[var(--sg-ink-2)]">
-                匹配就绪自动点击确认
-              </div>
+              <Switch
+                checked={account.prophetConfig.autoAccept}
+                onChange={(v) => toggleProphetBool("autoAccept", v, "自动接受对局")}
+                ariaLabel="自动接受对局"
+              />
             </div>
-            <Switch
-              checked={account.prophetConfig.autoAccept}
-              onChange={(v) => toggleProphetBool("autoAccept", v, "自动接受对局")}
-              ariaLabel="自动接受对局"
-            />
+
+            <div className="flex items-center justify-between gap-3 rounded-[12px] bg-[var(--sg-glass-bg-soft)] px-3.5 py-2.5">
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--sg-ink-0)]">
+                  自动符文同步
+                </div>
+                <div className="mt-0.5 truncate text-[11.5px] text-[var(--sg-ink-2)]">
+                  按 D/F 习惯写入推荐符文页
+                </div>
+              </div>
+              <Switch
+                checked={Boolean(account.featureToggles["auto.presets"])}
+                onChange={toggleAutoRunes}
+                ariaLabel="自动符文同步"
+              />
+            </div>
           </div>
 
-          <div className="flex items-center justify-between gap-3 rounded-[12px] bg-[var(--sg-glass-bg-soft)] px-3.5 py-3">
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--sg-ink-0)]">
-                <ShieldCheck className="h-3.5 w-3.5 text-[var(--sg-success)]" /> 自动禁选（避让队友）
-              </div>
-              <div className="mt-0.5 truncate text-[11.5px] text-[var(--sg-ink-2)]">
-                队友预选目标时自动跳过
-              </div>
-            </div>
-            <Switch
-              checked={account.prophetConfig.autoBan || account.prophetConfig.autoPick}
-              onChange={(v) => {
-                updateActiveAccount((a) => ({
-                  ...a,
-                  prophetConfig: { ...a.prophetConfig, autoBan: v, autoPick: v },
-                }));
-                pushToast({ tone: v ? "success" : "info", title: `智能选禁已${v ? "开启" : "关闭"}` });
-              }}
-              ariaLabel="自动禁选"
-            />
-          </div>
-
-          <div className="flex items-center justify-between gap-3 rounded-[12px] bg-[var(--sg-glass-bg-soft)] px-3.5 py-3">
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--sg-ink-0)]">
-                自动符文同步
-              </div>
-              <div className="mt-0.5 truncate text-[11.5px] text-[var(--sg-ink-2)]">
-                按 D/F 习惯写入推荐符文页
-              </div>
-            </div>
-            <Switch
-              checked={Boolean(account.featureToggles["auto.presets"])}
-              onChange={toggleAutoRunes}
-              ariaLabel="自动符文同步"
-            />
-          </div>
+          <PickBanQuickConfig />
         </div>
       </SectionCard>
 

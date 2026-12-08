@@ -3,7 +3,7 @@ import { AlertTriangle, Bell, Copy, MessageSquare, ShieldAlert, Zap } from "luci
 import { Button, Input, SectionCard, Select, StatusPill } from "@/design-system/components";
 import { FeatureToggleRow } from "@/components/FeatureToggleRow";
 import { ChampionAvatar } from "@/components/LoLAssets";
-import { CHAMPIONS_DB } from "@/data/knowledgeBase";
+import { SELECTABLE_CHAMPIONS } from "@/data/lolAssets";
 import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 
@@ -60,8 +60,8 @@ export const AutomationPage = () => {
                     }}
                     className="w-full"
                   >
-                    {CHAMPIONS_DB.map((c) => (
-                      <option key={c.id} value={c.id}>{c.name} · {c.title}</option>
+                    {SELECTABLE_CHAMPIONS.map((c) => (
+                      <option key={c.id} value={c.id}>{c.label}</option>
                     ))}
                   </Select>
                 </div>
@@ -81,8 +81,8 @@ export const AutomationPage = () => {
                     }}
                     className="w-full"
                   >
-                    {CHAMPIONS_DB.map((c) => (
-                      <option key={c.id} value={c.id}>{c.name} · {c.title}</option>
+                    {SELECTABLE_CHAMPIONS.map((c) => (
+                      <option key={c.id} value={c.id}>{c.label}</option>
                     ))}
                   </Select>
                 </div>
@@ -102,8 +102,8 @@ export const AutomationPage = () => {
                     }}
                     className="w-full"
                   >
-                    {CHAMPIONS_DB.map((c) => (
-                      <option key={c.id} value={c.id}>{c.name} · {c.title}</option>
+                    {SELECTABLE_CHAMPIONS.map((c) => (
+                      <option key={c.id} value={c.id}>{c.label}</option>
                     ))}
                   </Select>
                 </div>

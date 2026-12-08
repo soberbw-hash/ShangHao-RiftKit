@@ -9,8 +9,8 @@ import {
   Select,
   Switch,
 } from "@/design-system/components";
-import { ChampionAvatar } from "@/components/LoLAssets";
 import { CHAMPIONS_DB } from "@/data/knowledgeBase";
+import { PickBanQuickConfig } from "@/features/automation/PickBanQuickConfig";
 import { buildTidyLobbyReport, type ComputedScoutSlot } from "@/features/prophet/chatReportFormatter";
 import { DamageMixBar } from "@/features/prophet/DamageMixBar";
 import { MatchHeaderBar } from "@/features/prophet/MatchHeaderBar";
@@ -246,6 +246,8 @@ export const ProphetPage = () => {
           )
         ) : (
           <div className="mt-3 space-y-4 text-[13px]">
+            <PickBanQuickConfig />
+
             <div className="grid gap-x-6 gap-y-3 rounded-[10px] bg-[var(--sg-glass-bg-soft)] p-4 md:grid-cols-2">
               <div className="flex items-center justify-between gap-3">
                 <span className="inline-flex items-center gap-1">
@@ -257,55 +259,6 @@ export const ProphetPage = () => {
                   onChange={(v) => handleAutoToggle("autoAccept", v, "自动接受对局")}
                   ariaLabel="是否自动接受对局"
                 />
-              </div>
-
-              <div className="flex items-center justify-between gap-2">
-                <span className="whitespace-nowrap">自动预选英雄</span>
-                <div className="flex items-center gap-2">
-                  <ChampionAvatar champRef={account.prophetConfig.autoPickChampionId} size="sm" />
-                  <Select
-                    value={String(account.prophetConfig.autoPickChampionId)}
-                    onChange={(e) => updateProphetCfg({ autoPickChampionId: Number(e.target.value) })}
-                    className="h-8 w-36 text-[12px]"
-                  >
-                    {CHAMPIONS_DB.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.title} {c.name}
-                      </option>
-                    ))}
-                  </Select>
-                  <Switch
-                    checked={account.prophetConfig.autoPick}
-                    onChange={(v) => handleAutoToggle("autoPick", v, "自动预选英雄")}
-                    ariaLabel="是否自动秒选英雄"
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                  自动 Ban 人
-                  <InfoHint text="队友亮出预选目标时自动跳过，防止误 Ban。" />
-                </span>
-                <div className="flex items-center gap-2">
-                  <ChampionAvatar champRef={account.prophetConfig.autoBanChampionId} size="sm" />
-                  <Select
-                    value={String(account.prophetConfig.autoBanChampionId)}
-                    onChange={(e) => updateProphetCfg({ autoBanChampionId: Number(e.target.value) })}
-                    className="h-8 w-36 text-[12px]"
-                  >
-                    {CHAMPIONS_DB.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.title} {c.name}
-                      </option>
-                    ))}
-                  </Select>
-                  <Switch
-                    checked={account.prophetConfig.autoBan}
-                    onChange={(v) => handleAutoToggle("autoBan", v, "自动Ban人")}
-                    ariaLabel="是否自动ban人"
-                  />
-                </div>
               </div>
 
               <div className="flex items-center justify-between gap-3">

@@ -315,6 +315,30 @@ export function getChampionIconUrl(ref: number | string): string | null {
   return `/lol-assets/champions/${key}.png`;
 }
 
+export interface SelectableChampionOption {
+  id: number;
+  key: string;
+  label: string;
+}
+
+const KEY_TO_CN_LABEL: Record<string, string> = (() => {
+  const map: Record<string, string> = {};
+  for (const [alias, key] of Object.entries(CHAMPION_ALIASES)) {
+    if (!/^\d+$/.test(alias) && !map[key]) {
+      map[key] = alias;
+    }
+  }
+  return map;
+})();
+
+export const SELECTABLE_CHAMPIONS: SelectableChampionOption[] = Object.entries(CHAMPION_ALIASES)
+  .filter(([k]) => /^\d+$/.test(k))
+  .map(([idStr, key]) => ({
+    id: Number(idStr),
+    key,
+    label: KEY_TO_CN_LABEL[key] ?? key,
+  }));
+
 export function getChampionCdnFallbackUrl(ref: number | string): string | null {
   const key = resolveChampionKey(ref);
   if (!key) return null;
