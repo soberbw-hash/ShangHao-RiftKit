@@ -1,7 +1,13 @@
+import {
+  ALL_SELECTABLE_CHAMPIONS,
+  GENERATED_CHAMPION_ALIASES,
+} from "@/data/generatedChampions";
+
 const DDRAGON_VER = "16.23.1";
 
 const CHAMPION_ALIASES: Record<string, string> = {
-  // ID -> Key
+  ...GENERATED_CHAMPION_ALIASES,
+  // ID -> Key (保留额外常用别称)
   "103": "Ahri",
   "64": "LeeSin",
   "145": "Kaisa",
@@ -321,23 +327,7 @@ export interface SelectableChampionOption {
   label: string;
 }
 
-const KEY_TO_CN_LABEL: Record<string, string> = (() => {
-  const map: Record<string, string> = {};
-  for (const [alias, key] of Object.entries(CHAMPION_ALIASES)) {
-    if (!/^\d+$/.test(alias) && !map[key]) {
-      map[key] = alias;
-    }
-  }
-  return map;
-})();
-
-export const SELECTABLE_CHAMPIONS: SelectableChampionOption[] = Object.entries(CHAMPION_ALIASES)
-  .filter(([k]) => /^\d+$/.test(k))
-  .map(([idStr, key]) => ({
-    id: Number(idStr),
-    key,
-    label: KEY_TO_CN_LABEL[key] ?? key,
-  }));
+export const SELECTABLE_CHAMPIONS: SelectableChampionOption[] = ALL_SELECTABLE_CHAMPIONS;
 
 export function getChampionCdnFallbackUrl(ref: number | string): string | null {
   const key = resolveChampionKey(ref);

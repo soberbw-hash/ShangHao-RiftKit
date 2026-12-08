@@ -129,9 +129,26 @@ export const SpecialModesPage = ({
       ) : null}
 
       {modeTab === "aram" ? (
-        <SectionCard title="极地大乱斗 / 海克斯大乱斗英雄平衡修正">
-          <div className="grid gap-2.5 md:grid-cols-2">
-            {CHAMPIONS_DB.map((c) => (
+        <SectionCard title={`极地大乱斗 / 海克斯大乱斗英雄平衡修正 (${CHAMPIONS_DB.length})`}>
+          <div className="relative mb-3">
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[var(--sg-ink-2)]" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="搜索英雄中文名 / 称号 / 英文名..."
+              className="pl-9"
+            />
+          </div>
+          <div className="sg-scroll grid max-h-[520px] gap-2.5 overflow-y-auto pr-1 md:grid-cols-2">
+            {CHAMPIONS_DB.filter((c) => {
+              const q = search.trim().toLowerCase();
+              if (!q) return true;
+              return (
+                c.name.toLowerCase().includes(q) ||
+                c.title.toLowerCase().includes(q) ||
+                c.key.toLowerCase().includes(q)
+              );
+            }).map((c) => (
               <div
                 key={c.id}
                 className="flex items-center justify-between gap-3 rounded-[14px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] px-3.5 py-2.5"

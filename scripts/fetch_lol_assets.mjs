@@ -57,17 +57,7 @@ async function main() {
   const itemData = itemRes.data;
   const spellData = spellRes.data;
 
-  const wantedChampKeys = [
-    "Ahri", "LeeSin", "Kaisa", "Thresh", "Darius", "Jinx", "Yone", "Lulu",
-    "Kassadin", "Syndra", "Viktor", "JarvanIV", "Vi", "Poppy", "Taliyah",
-    "Udyr", "Yasuo", "Orianna", "Draven", "Caitlyn", "Aphelios", "Nautilus",
-    "Leona", "Rakan", "Morgana", "Braum", "Zyra", "Lucian", "Kalista", "Quinn",
-    "Vayne", "Kennen", "Ornn", "Zilean", "Zed", "Leblanc", "Pantheon", "Akali",
-    "Diana", "Malphite", "Rell", "Xerath", "Blitzcrank", "Pyke", "KogMaw",
-    "Twitch", "Jax", "MasterYi", "Volibear", "Gragas", "Lux", "Ezreal", "Sylas",
-    "Viego", "Camille", "Riven", "Aatrox", "MissFortune", "Ashe", "Katarina",
-    "Hecarim", "Kayle", "Gwen", "Azir", "Veigar", "Karthus", "Sion", "Chogath", "DrMundo",
-  ];
+  const wantedChampKeys = Object.keys(champData);
 
   const champLookup = {};
   const tasks = [];

@@ -1,4 +1,5 @@
 import type { AugmentMeta, ChampionMeta } from "@/types/domain";
+import { GENERATED_CHAMPIONS_META } from "@/data/generatedChampions";
 
 export const STATIC_KNOWLEDGE_META = {
   patch: "16.23 (静态离线快照)",
@@ -34,7 +35,7 @@ export const CN_REGIONS = [
   { id: "BGP2", name: "男爵领域", group: "全网络" },
 ] as const;
 
-export const CHAMPIONS_DB: ChampionMeta[] = [
+export const CURATED_CHAMPIONS_DB: ChampionMeta[] = [
   {
     id: 103,
     key: "Ahri",
@@ -341,6 +342,11 @@ export const CHAMPIONS_DB: ChampionMeta[] = [
       { id: "117002", name: "咖啡甜心 璐璐", series: "咖啡甜心", rarity: "史诗" },
     ],
   },
+];
+
+export const CHAMPIONS_DB: ChampionMeta[] = [
+  ...CURATED_CHAMPIONS_DB,
+  ...GENERATED_CHAMPIONS_META,
 ];
 
 export const ITEMS_DB = [

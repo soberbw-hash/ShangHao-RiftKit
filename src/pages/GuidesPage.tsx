@@ -26,6 +26,7 @@ import { getActiveAccount, useAppStore } from "@/stores/appStore";
 
 export const GuidesPage = () => {
   const [tab, setTab] = useState<"champions" | "items" | "runes">("champions");
+  const [roleFilter, setRoleFilter] = useState<"ALL" | "TOP" | "JUNGLE" | "MID" | "ADC" | "SUPPORT">("ALL");
   const [search, setSearch] = useState("");
   const [selectedChampId, setSelectedChampId] = useState(103);
   const [customBuildNote, setCustomBuildNote] = useState("");
@@ -41,15 +42,17 @@ export const GuidesPage = () => {
 
   const filteredChamps = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return CHAMPIONS_DB;
-    return CHAMPIONS_DB.filter(
-      (c) =>
+    return CHAMPIONS_DB.filter((c) => {
+      if (roleFilter !== "ALL" && !c.roles.includes(roleFilter)) return false;
+      if (!q) return true;
+      return (
         c.name.toLowerCase().includes(q) ||
         c.title.toLowerCase().includes(q) ||
         c.key.toLowerCase().includes(q) ||
-        c.roles.some((r) => r.toLowerCase().includes(q)),
-    );
-  }, [search]);
+        c.roles.some((r) => r.toLowerCase().includes(q))
+      );
+    });
+  }, [roleFilter, search]);
 
   const selectedChamp = CHAMPIONS_DB.find((c) => c.id === selectedChampId) ?? CHAMPIONS_DB[0];
   const isFav = account.favoriteChampions.includes(selectedChamp.id);
@@ -74,21 +77,37 @@ export const GuidesPage = () => {
           </div>
         }
       >
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[var(--sg-ink-2)]" />
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="搜索英雄中文/英文名、装备属性或基石符文..."
-            className="pl-9"
-          />
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="relative min-w-[220px] flex-1">
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[var(--sg-ink-2)]" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="搜索全英雄中文/英文名、装备属性或基石符文..."
+              className="pl-9"
+            />
+          </div>
+          {tab === "champions" ? (
+            <SegmentedControl
+              value={roleFilter}
+              onChange={setRoleFilter}
+              options={[
+                { value: "ALL", label: "全部分路" },
+                { value: "TOP", label: "上单" },
+                { value: "JUNGLE", label: "打野" },
+                { value: "MID", label: "中单" },
+                { value: "ADC", label: "下路" },
+                { value: "SUPPORT", label: "辅助" },
+              ]}
+            />
+          ) : null}
         </div>
       </SectionCard>
 
       {tab === "champions" ? (
         <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
-          <SectionCard title="英雄列表">
-            <div className="space-y-1.5">
+          <SectionCard title={`英雄列表 (${filteredChamps.length})`}>
+            <div className="sg-scroll max-h-[560px] space-y-1.5 overflow-y-auto pr-1">
               {filteredChamps.map((c) => (
                 <button
                   key={c.id}
