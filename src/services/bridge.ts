@@ -1,4 +1,5 @@
 import type { LobbySlotAnalysis } from "@/features/prophet/types";
+import { getChampionDisplayName } from "@/data/lolAssets";
 import type {
   ClientPhase,
   ClientStatusSnapshot,
@@ -296,6 +297,16 @@ export const desktopBridge = {
     }
   },
 
+  async toggleOverlayWindow(open?: boolean): Promise<{ ok: boolean; message: string }> {
+    if (isTauriRuntime()) {
+      return tauriInvoke<{ ok: boolean; message: string }>("toggle_overlay_window", { open: open ?? null });
+    }
+    return {
+      ok: true,
+      message: "当前为网页预览模式；可在地址栏后加 ?mode=overlay 直接预览悬浮窗效果。",
+    };
+  },
+
   async setCloseBehavior(behavior: "minimize-to-tray" | "exit"): Promise<void> {
     if (isTauriRuntime()) {
       await tauriInvoke("set_close_behavior", { behavior });
@@ -332,9 +343,53 @@ export const desktopBridge = {
 
   async getLiveLobbyScout(): Promise<LobbySlotAnalysis[]> {
     if (isTauriRuntime()) {
-      return tauriInvoke<LobbySlotAnalysis[]>("get_live_lobby_scout");
+      const slots = await tauriInvoke<LobbySlotAnalysis[]>("get_live_lobby_scout");
+      return slots.map((s) => ({
+        ...s,
+        championName: s.championId > 0 ? getChampionDisplayName(s.championId) : s.championName,
+        matches: s.matches.map((m) => ({
+          ...m,
+          championName: m.championId > 0 ? getChampionDisplayName(m.championId) : m.championName,
+        })),
+      }));
     }
     return [];
+  },
+
+  async lookupSummonerMatches(
+    query: string,
+  ): Promise<{ ok: boolean; message?: string; slot?: LobbySlotAnalysis }> {
+    if (isTauriRuntime()) {
+      const res = await tauriInvoke<{ ok: boolean; message?: string; slot?: LobbySlotAnalysis }>(
+        "lookup_summoner_matches",
+        { query },
+      );
+      if (res.ok && res.slot) {
+        return {
+          ok: true,
+          slot: {
+            ...res.slot,
+            championName:
+              res.slot.championId > 0 ? getChampionDisplayName(res.slot.championId) : res.slot.championName,
+            matches: res.slot.matches.map((m) => ({
+              ...m,
+              championName: m.championId > 0 ? getChampionDisplayName(m.championId) : m.championName,
+            })),
+          },
+        };
+      }
+      return res;
+    }
+    const { DEV_PREVIEW_SLOTS } = await import("@/features/prophet/previewData");
+    const q = query.trim().toLowerCase();
+    const matched =
+      DEV_PREVIEW_SLOTS.find((s) => !s.isAnonymous && (!q || s.displayName.toLowerCase().includes(q))) ??
+      DEV_PREVIEW_SLOTS[0];
+    return {
+      ok: true,
+      slot: matched,
+      message: "预览沙盒：已返回示例玩家近期战绩面板",
+    };
   },
 
   async sendLcuLobbyChat(lines: string[]): Promise<{ ok: boolean; message: string }> {

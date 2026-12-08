@@ -327,6 +327,27 @@ export function getChampionIconUrl(ref: number | string): string | null {
   return `/lol-assets/champions/${key}.png`;
 }
 
+const CHAMP_LABEL_BY_ID: Record<number, string> = Object.fromEntries(
+  ALL_SELECTABLE_CHAMPIONS.map((c) => [c.id, c.label.split(" · ")[0] ?? c.label]),
+);
+const CHAMP_LABEL_BY_KEY: Record<string, string> = Object.fromEntries(
+  ALL_SELECTABLE_CHAMPIONS.map((c) => [c.key, c.label.split(" · ")[0] ?? c.label]),
+);
+
+export function getChampionDisplayName(ref: number | string): string {
+  if (typeof ref === "number" && ref > 0) {
+    return CHAMP_LABEL_BY_ID[ref] ?? `英雄#${ref}`;
+  }
+  const key = resolveChampionKey(ref);
+  if (key && CHAMP_LABEL_BY_KEY[key]) return CHAMP_LABEL_BY_KEY[key];
+  const str = String(ref).trim();
+  if (/^\d+$/.test(str)) {
+    const id = Number(str);
+    return id > 0 ? CHAMP_LABEL_BY_ID[id] ?? `英雄#${id}` : "待选英雄";
+  }
+  return str || "待选英雄";
+}
+
 export interface SelectableChampionOption {
   id: number;
   key: string;

@@ -70,10 +70,15 @@ export const App = () => {
   }, [clientPhase, refreshClientStatus, refreshFriendsLive, refreshLiveLobbyScout]);
 
   useEffect(() => {
+    if (!isTauriRuntime()) return;
+    if (clientPhase === "champ-select" || clientPhase === "loading" || clientPhase === "in-game") {
+      void refreshLiveLobbyScout();
+    }
     if (autoOpenOverview && clientPhase === "champ-select") {
       setPrimaryAndTab("prophet");
+      void desktopBridge.toggleOverlayWindow(true);
     }
-  }, [autoOpenOverview, clientPhase, setPrimaryAndTab]);
+  }, [autoOpenOverview, clientPhase, refreshLiveLobbyScout, setPrimaryAndTab]);
 
   useEffect(() => {
     const root = document.documentElement;

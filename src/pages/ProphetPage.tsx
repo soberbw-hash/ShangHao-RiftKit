@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Eye, EyeOff, Search, ShieldAlert, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, PanelLeft, Search, ShieldAlert, ShieldCheck, Sparkles } from "lucide-react";
 import {
   Button,
   EmptyState,
@@ -7,9 +7,12 @@ import {
   Input,
   SectionCard,
   Select,
+  StatusPill,
   Switch,
 } from "@/design-system/components";
+import { AugmentCrest, ChampionAvatar } from "@/components/LoLAssets";
 import { CHAMPIONS_DB } from "@/data/knowledgeBase";
+import { recommendAugmentsForChampion } from "@/features/augments/championAugmentRecommender";
 import { PickBanQuickConfig } from "@/features/automation/PickBanQuickConfig";
 import { buildTidyLobbyReport, type ComputedScoutSlot } from "@/features/prophet/chatReportFormatter";
 import { DamageMixBar } from "@/features/prophet/DamageMixBar";
@@ -36,6 +39,7 @@ export const ProphetPage = () => {
   const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
   const [lookupInput, setLookupInput] = useState("");
   const [lookupResult, setLookupResult] = useState<string>("");
+  const [lookedUpSlot, setLookedUpSlot] = useState<LobbySlotAnalysis | null>(null);
 
   const account = useAppStore(getActiveAccount);
   const clientStatus = useAppStore((s) => s.clientStatus);
@@ -56,7 +60,22 @@ export const ProphetPage = () => {
     ? liveLobbySlots
     : showDevPreview
       ? DEV_PREVIEW_SLOTS
-      : [];
+      : lookedUpSlot
+        ? [lookedUpSlot]
+        : [];
+
+  const activeChampId =
+    clientStatus.currentChampionId && clientStatus.currentChampionId > 0
+      ? clientStatus.currentChampionId
+      : (rawSlots.find((s) => s.slotId && s.championId > 0)?.championId ?? 103);
+  const heroAugRec = useMemo(
+    () =>
+      recommendAugmentsForChampion(
+        activeChampId,
+        clientStatus.currentQueueId === 1700 ? "斗魂竞技场" : "海克斯大乱斗",
+      ),
+    [activeChampId, clientStatus.currentQueueId],
+  );
 
   const hostMemberNames = useMemo(
     () => (hostContext.connected ? hostContext.members.map((m) => m.nickname) : []),
@@ -142,7 +161,20 @@ export const ProphetPage = () => {
     });
   };
 
-  const handleQuerySelf = () => {
+  const handleQuerySelf = async () => {
+    if (clientStatus.runtimeSource === "tauri-live") {
+      const res = await desktopBridge.lookupSummonerMatches("");
+      if (res.ok && res.slot) {
+        setLookedUpSlot(res.slot);
+        setSelectedSlotId(res.slot.slotId);
+        setViewMode("lobby");
+        const agg = aggregatePlayerScore(res.slot.matches, account.horseTiers);
+        setLookupResult(
+          `已查询本机：${res.slot.displayName}（${res.slot.rankTier}）· 均分 ${agg.adjustedScore}（${agg.tier.label}）· 胜率 ${agg.winRate}% · 均 KDA ${agg.avgKda}（${res.slot.matches.length} 场）`,
+        );
+        return;
+      }
+    }
     if (!clientStatus.summonerName && cachedMatches.length === 0) {
       setLookupResult("未连接客户端且暂无本地历史对局记录；请启动游戏登录后查询。");
       return;
@@ -153,16 +185,24 @@ export const ProphetPage = () => {
     );
   };
 
-  const handleQueryUser = () => {
+  const handleQueryUser = async () => {
     const q = lookupInput.trim();
     if (!q) {
       pushToast({ tone: "warning", title: "请输入 用户名#数字" });
       return;
     }
-    if (clientStatus.phase === "not-installed" || clientStatus.phase === "stopped") {
-      setLookupResult(`待查询「${q}」：当前游戏客户端未启动，启动国服客户端后可通过已授权接口检索公开战绩与战力评级。`);
+    const res = await desktopBridge.lookupSummonerMatches(q);
+    if (res.ok && res.slot) {
+      setLookedUpSlot(res.slot);
+      setSelectedSlotId(res.slot.slotId);
+      setViewMode("lobby");
+      const agg = aggregatePlayerScore(res.slot.matches, account.horseTiers);
+      setLookupResult(
+        `查询成功「${res.slot.displayName}」· ${res.slot.rankTier} · ${agg.tier.label} · 近 ${res.slot.matches.length} 场胜率 ${agg.winRate}% / 均KDA ${agg.avgKda}`,
+      );
+      pushToast({ tone: "success", title: `已加载 ${res.slot.displayName} 最近战绩面板` });
     } else {
-      setLookupResult(`已记录查询请求「${q}」：请确保该玩家战绩未设为隐私保护。`);
+      setLookupResult(res.message ?? `未找到玩家「${q}」，请确认游戏已启动且昵称#编号正确。`);
     }
   };
 
@@ -179,6 +219,12 @@ export const ProphetPage = () => {
           onToggleSort={() => setSortByScore((v) => !v)}
           onCopySummary={copyTidyReport}
           onSendLobbySummary={sendLobbySummary}
+          onToggleOverlay={() => {
+            void (async () => {
+              const res = await desktopBridge.toggleOverlayWindow();
+              pushToast({ tone: res.ok ? "info" : "warning", title: res.message });
+            })();
+          }}
           onRefresh={() => {
             void refreshLiveLobbyScout();
             pushToast({ tone: "info", title: "已刷新对局快照" });
@@ -201,11 +247,25 @@ export const ProphetPage = () => {
               <EmptyState
                 icon={<ShieldCheck className="h-5 w-5" />}
                 title={isRealLobbyActive ? "等待读取公开队员信息" : "当前未处于选人或对局阶段"}
-                description="未启动对局时保持干净空白，不虚构队友与对手战力。"
+                description="未启动对局时保持干净空白，不虚构队友与对手战力；点击下方按钮可直接预览、查任意玩家或呼出左侧游戏悬浮窗。"
                 action={
-                  <Button size="sm" variant="secondary" onClick={() => setShowDevPreview(true)}>
-                    <Eye className="h-3.5 w-3.5" /> 加载 5v5 演示预览
-                  </Button>
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    <Button size="sm" variant="secondary" onClick={() => setShowDevPreview(true)}>
+                      <Eye className="h-3.5 w-3.5" /> 加载 5v5 演示预览
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="primary"
+                      onClick={() => {
+                        void (async () => {
+                          const res = await desktopBridge.toggleOverlayWindow(true);
+                          pushToast({ tone: res.ok ? "info" : "warning", title: res.message });
+                        })();
+                      }}
+                    >
+                      <PanelLeft className="h-3.5 w-3.5" /> 打开游戏悬浮窗
+                    </Button>
+                  </div>
                 }
               />
             </div>
@@ -215,6 +275,38 @@ export const ProphetPage = () => {
                 blueSlots={sourceSlots.filter((s) => s.team === "blue")}
                 redSlots={sourceSlots.filter((s) => s.team === "red")}
               />
+
+              {/* 当前锁定英雄 · 海克斯大乱斗即时推荐条 */}
+              <div className="rounded-[10px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] px-3 py-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-[12.5px] font-semibold">
+                    <ChampionAvatar champRef={heroAugRec.champion.id} name={heroAugRec.champion.name} size="xs" />
+                    <Sparkles className="h-3.5 w-3.5 text-[var(--sg-blue)]" />
+                    <span>{heroAugRec.champion.name} · 推荐海克斯强化</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {[...heroAugRec.prismatic.slice(0, 2), ...heroAugRec.gold.slice(0, 2)].map((aug) => (
+                      <div
+                        key={aug.id}
+                        className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-2 py-1 text-[11px]"
+                        title={aug.description}
+                      >
+                        <AugmentCrest
+                          augmentId={aug.id}
+                          name={aug.name}
+                          tier={aug.tier}
+                          iconUrl={aug.iconUrl}
+                          cdnFallbackUrl={aug.cdnFallbackUrl}
+                        />
+                        <div>
+                          <div className="font-semibold leading-tight text-[var(--sg-ink-0)]">{aug.name}</div>
+                          <StatusPill tone={aug.tier === "棱彩" ? "danger" : "warning"}>{aug.tier}</StatusPill>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
 
               {teamTab === "all" ? (
                 <div className="grid gap-4 md:grid-cols-2">

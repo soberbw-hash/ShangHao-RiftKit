@@ -7,6 +7,7 @@ import {
 import { buildTidyLobbyReport } from "@/features/prophet/chatReportFormatter";
 import { detectPremadeGroups } from "@/features/prophet/premadeDetector";
 import { DEV_PREVIEW_SLOTS } from "@/features/prophet/previewData";
+import { recommendAugmentsForChampion } from "@/features/augments/championAugmentRecommender";
 import { matchChampionSearch, SELECTABLE_CHAMPIONS } from "@/data/lolAssets";
 import { aggregatePlayerScore } from "@/features/scoring/engine";
 
@@ -85,5 +86,14 @@ describe("Phase 3 实战自动化决策、开黑识别与战报排版测试", ()
     expect(findKeys("瞎子")).toContain("LeeSin");
     expect(findKeys("诺手")).toContain("Darius");
     expect(findKeys("亚恒")).toContain("Zaahen");
+  });
+
+  it("为任意英雄返回海克斯大乱斗三阶强化推荐", () => {
+    for (const cid of [103, 122, 222, 904]) {
+      const rec = recommendAugmentsForChampion(cid, "海克斯大乱斗");
+      expect(rec.prismatic.length).toBeGreaterThan(0);
+      expect(rec.gold.length).toBeGreaterThan(0);
+      expect(rec.silver.length).toBeGreaterThan(0);
+    }
   });
 });

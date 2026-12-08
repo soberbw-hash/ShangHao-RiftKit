@@ -1,4 +1,4 @@
-import { Copy, Eye, EyeOff, RefreshCw, Send } from "lucide-react";
+import { Copy, Eye, EyeOff, PanelLeft, RefreshCw, Send } from "lucide-react";
 import { Button, IconButton, SegmentedControl, StatusPill } from "@/design-system/components";
 import { SCORING_RULE_VERSION } from "@/features/scoring/engine";
 
@@ -12,6 +12,7 @@ export const MatchHeaderBar = ({
   onToggleSort,
   onCopySummary,
   onSendLobbySummary,
+  onToggleOverlay,
   onRefresh,
   viewMode,
   onViewModeChange,
@@ -25,6 +26,7 @@ export const MatchHeaderBar = ({
   onToggleSort: () => void;
   onCopySummary: () => void;
   onSendLobbySummary: () => void;
+  onToggleOverlay: () => void;
   onRefresh: () => void;
   viewMode: "lobby" | "config";
   onViewModeChange: (v: "lobby" | "config") => void;
@@ -67,6 +69,14 @@ export const MatchHeaderBar = ({
             title="复制整齐 1楼~5楼 战力摘要到剪贴板"
           >
             <Copy className="h-3.5 w-3.5" /> 复制简报
+          </Button>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={onToggleOverlay}
+            title="呼出桌面左侧独立悬浮窗（查看队友战绩与英雄推荐海克斯）"
+          >
+            <PanelLeft className="h-3.5 w-3.5 text-[var(--sg-blue)]" /> 悬浮窗
           </Button>
           <Button
             size="sm"

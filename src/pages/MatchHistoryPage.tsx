@@ -19,6 +19,7 @@ import {
 import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
 import { aggregatePlayerScore, scoreSingleMatch } from "@/features/scoring/engine";
 import { CN_REGIONS } from "@/data/knowledgeBase";
+import { desktopBridge } from "@/services/bridge";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 import type { GameModeId, MatchParticipantStats } from "@/types/domain";
 
@@ -51,18 +52,46 @@ export const MatchHistoryPage = () => {
   const [winFilter, setWinFilter] = useState<"all" | "win" | "loss">("all");
   const [selectedMatchIdx, setSelectedMatchIdx] = useState<number>(0);
   const [newNoteAlias, setNewNoteAlias] = useState("");
+  const [liveMatches, setLiveMatches] = useState<MatchParticipantStats[] | null>(null);
+  const [liveTitle, setLiveTitle] = useState<string>("");
+  const [lookupBusy, setLookupBusy] = useState(false);
 
   const matchFeature = FEATURE_REGISTRY.find((f) => f.id === "matches.center")!;
   const isEnabled = Boolean(account.featureToggles[matchFeature.id]);
 
+  const baseMatches = liveMatches ?? cachedMatches;
   const filteredMatches = useMemo(() => {
-    return cachedMatches.filter((m) => {
+    return baseMatches.filter((m) => {
       if (modeFilter !== "all" && m.mode !== modeFilter) return false;
       if (winFilter === "win" && !m.win) return false;
       if (winFilter === "loss" && m.win) return false;
       return true;
     });
-  }, [cachedMatches, modeFilter, winFilter]);
+  }, [baseMatches, modeFilter, winFilter]);
+
+  const handleLookupSummoner = async () => {
+    setLookupBusy(true);
+    try {
+      const res = await desktopBridge.lookupSummonerMatches(queryName);
+      if (res.ok && res.slot) {
+        setLiveMatches(res.slot.matches);
+        setLiveTitle(`${res.slot.displayName} · ${res.slot.rankTier}`);
+        setSelectedMatchIdx(0);
+        pushToast({
+          tone: "success",
+          title: `已加载 ${res.slot.displayName} 最近 ${res.slot.matches.length} 场战绩`,
+        });
+      } else {
+        pushToast({
+          tone: "warning",
+          title: "未能获取实时战绩",
+          detail: res.message ?? "请确认客户端已连接且召唤师昵称#编号正确",
+        });
+      }
+    } finally {
+      setLookupBusy(false);
+    }
+  };
 
   const agg = useMemo(
     () => aggregatePlayerScore(filteredMatches, account.horseTiers),
@@ -161,19 +190,25 @@ export const MatchHistoryPage = () => {
             <option value="win">仅胜场</option>
             <option value="loss">仅败场</option>
           </Select>
-          <Button
-            variant="primary"
-            onClick={() =>
-              pushToast({
-                tone: "info",
-                title: `已查询 ${queryName}（${regionFilter}）`,
-                detail: "当前读取本地已授权缓存，不绕过隐私保护查询隐藏战绩。",
-              })
-            }
-          >
-            查询战绩
+          <Button variant="primary" disabled={lookupBusy} onClick={() => void handleLookupSummoner()}>
+            {lookupBusy ? "查询中..." : "查询战绩"}
           </Button>
+          {liveMatches ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setLiveMatches(null);
+                setLiveTitle("");
+              }}
+            >
+              返回本地缓存
+            </Button>
+          ) : null}
         </div>
+        {liveTitle ? (
+          <div className="mt-2 text-[12px] text-[var(--sg-blue-deep)]">当前展示：{liveTitle}</div>
+        ) : null}
       </SectionCard>
 
       {!isEnabled ? (

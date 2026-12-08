@@ -53,7 +53,7 @@ export const DEFAULT_PROPHET_CONFIG: ProphetOptionsConfig = {
   autoBanPriorityIds: [777, 157, 238],
   autoSendLobbyMsg: false,
   includeSelfHorse: false,
-  autoOpenOverview: false,
+  autoOpenOverview: true,
   sendTierIds: ["tongtian", "xiaodai", "shang", "zhong"],
   flashKey: "F",
   aramWishlist: [103, 145, 222, 81],

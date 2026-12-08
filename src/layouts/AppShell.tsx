@@ -5,6 +5,7 @@ import {
   Crosshair,
   History,
   Minus,
+  PanelLeft,
   Pin,
   Settings,
   Square,
@@ -156,6 +157,20 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
             data-tauri-drag-region="false"
             className="ml-1 flex items-center gap-0.5 border-l border-[var(--sg-divider)] pl-1.5"
           >
+            <IconButton
+              size="sm"
+              data-tauri-drag-region="false"
+              title="开启/隐藏 游戏悬浮洞察窗（队友战绩 / 海克斯推荐）"
+              aria-label="切换游戏悬浮窗"
+              onClick={() => {
+                void (async () => {
+                  const res = await desktopBridge.toggleOverlayWindow();
+                  pushToast({ tone: res.ok ? "info" : "warning", title: res.message });
+                })();
+              }}
+            >
+              <PanelLeft className="h-3.5 w-3.5 text-[var(--sg-blue)]" />
+            </IconButton>
             <IconButton
               size="sm"
               data-tauri-drag-region="false"

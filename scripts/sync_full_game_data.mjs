@@ -49,7 +49,8 @@ function cleanRiotHtml(raw, dataValues = {}) {
   if (!raw) return "";
   let s = String(raw)
     .replace(/<br\s*\/?>/gi, " ")
-    .replace(/<[^>]+>/g, "");
+    .replace(/<[^>]+>/g, "")
+    .replace(/%i:[^%]+%/g, "");
   s = s.replace(/@([A-Za-z0-9_.*]+?)@/g, (_m, expr) => {
     const key = expr.split("*")[0];
     const val = dataValues[key];

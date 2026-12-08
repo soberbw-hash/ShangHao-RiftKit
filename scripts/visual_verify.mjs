@@ -126,6 +126,17 @@ try {
   await page.waitForTimeout(200);
   await page.screenshot({ path: path.join(outDir, "v2-08-prophet-5v5-light.png") });
 
+  // 7. 独立游戏悬浮窗验证 (?mode=overlay, 370x620)
+  await page.setViewportSize({ width: 370, height: 620 });
+  await page.goto(`${url}?mode=overlay`, { waitUntil: "networkidle" });
+  await page.waitForTimeout(240);
+  await page.getByRole("button", { name: "预览 5 人战绩列表" }).click();
+  await page.waitForTimeout(180);
+  await page.screenshot({ path: path.join(outDir, "v2-09-overlay-team.png") });
+  await page.getByRole("button", { name: "海克斯推荐" }).click();
+  await page.waitForTimeout(240);
+  await page.screenshot({ path: path.join(outDir, "v2-09b-overlay-augments.png") });
+
   // 检查页面中所有可见 <img> 是否加载成功 (complete && naturalWidth > 0)
   const brokenImages = await page.evaluate(() => {
     return Array.from(document.querySelectorAll("img"))

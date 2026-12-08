@@ -5,6 +5,7 @@ import {
   EyeOff,
   FolderSearch,
   Link2,
+  PanelLeft,
   RefreshCw,
   ShieldAlert,
   Users,
@@ -120,6 +121,19 @@ export const OverviewPage = () => {
                 <option value="post-game">沙盒：结算</option>
               </Select>
             ) : null}
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                void (async () => {
+                  const res = await desktopBridge.toggleOverlayWindow(true);
+                  pushToast({ tone: res.ok ? "info" : "warning", title: res.message });
+                })();
+              }}
+              title="呼出独立置顶悬浮窗（选人队友战绩与海克斯推荐）"
+            >
+              <PanelLeft className="h-3.5 w-3.5 text-[var(--sg-blue)]" /> 游戏悬浮窗
+            </Button>
             <Button
               size="sm"
               variant="secondary"

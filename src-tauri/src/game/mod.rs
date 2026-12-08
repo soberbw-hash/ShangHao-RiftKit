@@ -39,6 +39,8 @@ pub struct ClientStatusSnapshot {
     pub patch: String,
     pub ranked_tier: Option<String>,
     pub ranked_lp: Option<u32>,
+    pub current_champion_id: Option<i64>,
+    pub current_queue_id: Option<i64>,
     pub availability: Option<String>,
     pub need_admin: bool,
     pub session_generation: u64,
@@ -542,6 +544,47 @@ impl LcuService {
             .filter(|s| !s.is_empty())
             .unwrap_or_else(|| "16.23".into());
 
+        let mut current_champion_id: Option<i64> = None;
+        let mut current_queue_id: Option<i64> = None;
+        if matches!(
+            phase,
+            ClientPhase::ChampSelect | ClientPhase::Loading | ClientPhase::InGame | ClientPhase::ReadyCheck | ClientPhase::Matchmaking
+        ) {
+            if let Ok(gf_session) = self
+                .lcu_request(&cred, reqwest::Method::GET, "/lol-gameflow/v1/session", None)
+                .await
+            {
+                current_queue_id = gf_session.pointer("/gameData/queue/id").and_then(|v| v.as_i64());
+            }
+        }
+        if matches!(phase, ClientPhase::ChampSelect) {
+            if let Ok(cs_session) = self
+                .lcu_request(&cred, reqwest::Method::GET, "/lol-champ-select/v1/session", None)
+                .await
+            {
+                let self_cell = cs_session
+                    .get("localPlayerCellId")
+                    .and_then(|v| v.as_i64())
+                    .unwrap_or(-1);
+                if let Some(arr) = cs_session.get("myTeam").and_then(|v| v.as_array()) {
+                    if let Some(me) = arr
+                        .iter()
+                        .find(|m| m.get("cellId").and_then(|v| v.as_i64()) == Some(self_cell))
+                    {
+                        let cid = me.get("championId").and_then(|v| v.as_i64()).unwrap_or(0);
+                        let intent = me
+                            .get("championPickIntent")
+                            .and_then(|v| v.as_i64())
+                            .unwrap_or(0);
+                        let resolved = if cid > 0 { cid } else { intent };
+                        if resolved > 0 {
+                            current_champion_id = Some(resolved);
+                        }
+                    }
+                }
+            }
+        }
+
         ClientStatusSnapshot {
             phase,
             runtime_source: "tauri-live".into(),
@@ -553,6 +596,8 @@ impl LcuService {
             patch,
             ranked_tier,
             ranked_lp,
+            current_champion_id,
+            current_queue_id,
             availability,
             need_admin: false,
             session_generation: gen,
@@ -600,121 +645,418 @@ impl LcuService {
         games
     }
 
+    fn map_game_to_mode(g: &Value) -> &'static str {
+        let queue_id = g.get("queueId").and_then(|v| v.as_i64()).unwrap_or(0);
+        let game_mode = g.get("gameMode").and_then(|v| v.as_str()).unwrap_or("");
+        if game_mode == "KIWI" || queue_id == 2400 {
+            "aram_hex"
+        } else if game_mode == "ARAM" || queue_id == 450 {
+            "aram"
+        } else if game_mode == "CHERRY" || queue_id == 1700 {
+            "arena"
+        } else if queue_id == 420 {
+            "ranked_solo"
+        } else if queue_id == 440 {
+            "ranked_flex"
+        } else if queue_id == 900 || queue_id == 1900 {
+            "urf"
+        } else {
+            "normal"
+        }
+    }
+
+    fn parse_lcu_match_list(
+        raw_games: &[Value],
+        puuid: &str,
+        display_name: &str,
+        fallback_role: &str,
+        team_id: i64,
+        limit: usize,
+    ) -> Vec<Value> {
+        raw_games
+            .iter()
+            .take(limit)
+            .filter_map(|g| {
+                let p = g.get("participants")?.as_array()?.first()?;
+                let st = p.get("stats")?;
+                let items: Vec<i64> = ["item0", "item1", "item2", "item3", "item4", "item5"]
+                    .iter()
+                    .filter_map(|k| st.get(*k).and_then(|v| v.as_i64()))
+                    .filter(|&id| id > 0)
+                    .collect();
+                let sp1 = p.get("spell1Id").and_then(|v| v.as_u64()).unwrap_or(4);
+                let sp2 = p.get("spell2Id").and_then(|v| v.as_u64()).unwrap_or(14);
+                let keystone = st.get("perk0").and_then(|v| v.as_u64()).unwrap_or(8112);
+                let champ_id = p.get("championId").and_then(|v| v.as_i64()).unwrap_or(0);
+                let role = if fallback_role.is_empty() { "FLEX" } else { fallback_role };
+                Some(json!({
+                    "puuid": puuid,
+                    "summonerName": display_name,
+                    "tag": "CN",
+                    "teamId": team_id,
+                    "championId": champ_id,
+                    "championName": format!("英雄#{champ_id}"),
+                    "role": role,
+                    "archetype": "fighter",
+                    "mode": Self::map_game_to_mode(g),
+                    "win": st.get("win").and_then(|v| v.as_bool()).unwrap_or(false),
+                    "durationSec": g.get("gameDuration").and_then(|v| v.as_u64()).unwrap_or(1800),
+                    "kills": st.get("kills").and_then(|v| v.as_u64()).unwrap_or(0),
+                    "deaths": st.get("deaths").and_then(|v| v.as_u64()).unwrap_or(0),
+                    "assists": st.get("assists").and_then(|v| v.as_u64()).unwrap_or(0),
+                    "cs": st.get("totalMinionsKilled").and_then(|v| v.as_u64()).unwrap_or(0),
+                    "gold": st.get("goldEarned").and_then(|v| v.as_u64()).unwrap_or(0),
+                    "damageDealt": st.get("totalDamageDealtToChampions").and_then(|v| v.as_u64()).unwrap_or(0),
+                    "damageTaken": st.get("totalDamageTaken").and_then(|v| v.as_u64()).unwrap_or(0),
+                    "healingDone": 0,
+                    "shieldDone": 0,
+                    "ccScore": 0,
+                    "visionScore": st.get("visionScore").and_then(|v| v.as_u64()).unwrap_or(0),
+                    "teamKills": 25,
+                    "teamDamage": 90000,
+                    "items": items,
+                    "summonerSpells": [sp1, sp2],
+                    "keystoneRune": keystone,
+                    "playedAt": g.get("gameCreationDate").and_then(|v| v.as_str()).unwrap_or("")
+                }))
+            })
+            .collect()
+    }
+
+    async fn resolve_summoner_label(
+        &self,
+        cred: &LcuLockfile,
+        puuid: &str,
+        summoner_id: Option<i64>,
+        fallback: String,
+    ) -> String {
+        if !puuid.is_empty() {
+            let path = format!("/lol-summoner/v2/summoners/puuid/{puuid}");
+            if let Ok(s) = self.lcu_request(cred, reqwest::Method::GET, &path, None).await {
+                let gname = s
+                    .get("gameName")
+                    .or_else(|| s.get("displayName"))
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("");
+                let tag = s.get("tagLine").and_then(|v| v.as_str()).unwrap_or("");
+                if !gname.is_empty() {
+                    return if tag.is_empty() {
+                        gname.to_string()
+                    } else {
+                        format!("{gname}#{tag}")
+                    };
+                }
+            }
+        }
+        if let Some(sid) = summoner_id {
+            if sid > 0 {
+                let path = format!("/lol-summoner/v1/summoners/{sid}");
+                if let Ok(s) = self.lcu_request(cred, reqwest::Method::GET, &path, None).await {
+                    let gname = s
+                        .get("gameName")
+                        .or_else(|| s.get("displayName"))
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("");
+                    let tag = s.get("tagLine").and_then(|v| v.as_str()).unwrap_or("");
+                    if !gname.is_empty() {
+                        return if tag.is_empty() {
+                            gname.to_string()
+                        } else {
+                            format!("{gname}#{tag}")
+                        };
+                    }
+                }
+            }
+        }
+        fallback
+    }
+
+    async fn resolve_rank_by_puuid(&self, cred: &LcuLockfile, puuid: &str) -> String {
+        if puuid.is_empty() {
+            return "未定级".into();
+        }
+        let path = format!("/lol-ranked/v1/ranked-stats/{puuid}");
+        let Ok(ranked) = self.lcu_request(cred, reqwest::Method::GET, &path, None).await else {
+            return "排位活跃".into();
+        };
+        if let Some(q) = ranked.pointer("/queueMap/RANKED_SOLO_5x5") {
+            if let Some(tier) = q.get("tier").and_then(|v| v.as_str()) {
+                if tier != "NONE" && !tier.is_empty() {
+                    let div = q.get("division").and_then(|v| v.as_str()).unwrap_or("");
+                    return format!("{tier} {div}").trim().to_string();
+                }
+            }
+        }
+        "未定级".into()
+    }
+
     pub async fn fetch_live_lobby_scout(&self, custom_path: Option<&str>) -> Vec<Value> {
         let (cred_opt, _, _) = self.discover_credentials_with_diag(custom_path).await;
         let Some((_dir, cred)) = cred_opt else {
             return Vec::new();
         };
-        let Ok(session) = self
+        if let Ok(session) = self
             .lcu_request(&cred, reqwest::Method::GET, "/lol-champ-select/v1/session", None)
+            .await
+        {
+            let my_team = session
+                .get("myTeam")
+                .and_then(|v| v.as_array())
+                .cloned()
+                .unwrap_or_default();
+
+            let self_cell = session
+                .get("localPlayerCellId")
+                .and_then(|v| v.as_i64())
+                .unwrap_or(-1);
+
+            let mut tasks = Vec::new();
+            for (idx, member) in my_team.iter().enumerate() {
+                let puuid = member
+                    .get("puuid")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string();
+                let summoner_id = member.get("summonerId").and_then(|v| v.as_i64());
+                let hidden = member
+                    .get("nameVisibilityType")
+                    .and_then(|v| v.as_str())
+                    .map(|s| s == "HIDDEN")
+                    .unwrap_or(false)
+                    || puuid.is_empty();
+                let picked_id = member.get("championId").and_then(|v| v.as_i64()).unwrap_or(0);
+                let intent_id = member
+                    .get("championPickIntent")
+                    .and_then(|v| v.as_i64())
+                    .unwrap_or(0);
+                let champ_id = if picked_id > 0 { picked_id } else { intent_id };
+                let cell_id = member.get("cellId").and_then(|v| v.as_i64()).unwrap_or(idx as i64);
+                let role = member
+                    .get("assignedPosition")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("FLEX")
+                    .to_ascii_uppercase();
+                let spell1 = member.get("spell1Id").and_then(|v| v.as_u64()).unwrap_or(4);
+                let spell2 = member.get("spell2Id").and_then(|v| v.as_u64()).unwrap_or(14);
+                let is_self = cell_id == self_cell;
+
+                let cred_c = cred.clone();
+                tasks.push(async move {
+                    let display_name = if hidden {
+                        format!("召唤师 {}（匿名保护）", idx + 1)
+                    } else {
+                        self.resolve_summoner_label(
+                            &cred_c,
+                            &puuid,
+                            summoner_id,
+                            summoner_id
+                                .map(|v| format!("召唤师 #{v}"))
+                                .unwrap_or_else(|| format!("{}楼玩家", idx + 1)),
+                        )
+                        .await
+                    };
+                    let rank_tier = if hidden {
+                        "隐藏".into()
+                    } else {
+                        self.resolve_rank_by_puuid(&cred_c, &puuid).await
+                    };
+                    let raw_games = if hidden {
+                        Vec::new()
+                    } else {
+                        self.fetch_recent_matches_by_puuid(&cred_c, &puuid, 10).await
+                    };
+                    let parsed_matches = Self::parse_lcu_match_list(
+                        &raw_games,
+                        &puuid,
+                        &display_name,
+                        &role,
+                        100,
+                        10,
+                    );
+
+                    json!({
+                        "slotId": format!("b{}", idx + 1),
+                        "floorIndex": idx + 1,
+                        "team": "blue",
+                        "puuid": puuid,
+                        "displayName": display_name,
+                        "isAnonymous": hidden,
+                        "isSelf": is_self,
+                        "championId": champ_id,
+                        "championName": if champ_id > 0 { format!("英雄#{champ_id}") } else { "待选英雄".into() },
+                        "roleLabel": if role.is_empty() { "FLEX" } else { role.as_str() },
+                        "rankTier": rank_tier,
+                        "damageType": "MIXED",
+                        "summonerSpells": [spell1, spell2],
+                        "keystoneRune": 8112,
+                        "matches": parsed_matches,
+                        "noDataReason": if hidden { Some("排位选人保护：尊重匿名机制") } else { None::<&str> }
+                    })
+                });
+            }
+            return futures_util_join_all(tasks).await;
+        }
+
+        // 加载/游戏进行中：尝试从 gameflow/v1/session 读取红蓝双方 10 人公开对局队列
+        let Ok(gf) = self
+            .lcu_request(&cred, reqwest::Method::GET, "/lol-gameflow/v1/session", None)
             .await
         else {
             return Vec::new();
         };
-
-        let my_team = session
-            .get("myTeam")
-            .and_then(|v| v.as_array())
-            .cloned()
-            .unwrap_or_default();
-
-        let self_cell = session
-            .get("localPlayerCellId")
-            .and_then(|v| v.as_i64())
-            .unwrap_or(-1);
+        let self_summ = self
+            .lcu_request(&cred, reqwest::Method::GET, "/lol-summoner/v1/current-summoner", None)
+            .await
+            .ok();
+        let self_puuid = self_summ
+            .as_ref()
+            .and_then(|s| s.get("puuid").and_then(|v| v.as_str()))
+            .unwrap_or("")
+            .to_string();
 
         let mut tasks = Vec::new();
-        for (idx, member) in my_team.iter().enumerate() {
-            let puuid = member
-                .get("puuid")
-                .and_then(|v| v.as_str())
-                .unwrap_or("")
-                .to_string();
-            let hidden = member
-                .get("nameVisibilityType")
-                .and_then(|v| v.as_str())
-                .map(|s| s == "HIDDEN")
-                .unwrap_or(false)
-                || puuid.is_empty();
-            let champ_id = member.get("championId").and_then(|v| v.as_i64()).unwrap_or(0);
-            let cell_id = member.get("cellId").and_then(|v| v.as_i64()).unwrap_or(idx as i64);
-            let role = member
-                .get("assignedPosition")
-                .and_then(|v| v.as_str())
-                .unwrap_or("FLEX")
-                .to_ascii_uppercase();
-            let spell1 = member.get("spell1Id").and_then(|v| v.as_u64()).unwrap_or(4);
-            let spell2 = member.get("spell2Id").and_then(|v| v.as_u64()).unwrap_or(14);
-            let is_self = cell_id == self_cell;
-
-            let cred_c = cred.clone();
-            tasks.push(async move {
-                let raw_games = if hidden {
-                    Vec::new()
-                } else {
-                    self.fetch_recent_matches_by_puuid(&cred_c, &puuid, 5).await
-                };
-                let parsed_matches: Vec<Value> = raw_games
-                    .iter()
-                    .take(5)
-                    .filter_map(|g| {
-                        let p = g.get("participants")?.as_array()?.first()?;
-                        let st = p.get("stats")?;
-                        Some(json!({
+        for (team_key, team_name, team_id) in [
+            ("/gameData/teamOne", "blue", 100i64),
+            ("/gameData/teamTwo", "red", 200i64),
+        ] {
+            if let Some(arr) = gf.pointer(team_key).and_then(|v| v.as_array()) {
+                for (idx, p) in arr.iter().enumerate() {
+                    let puuid = p.get("puuid").and_then(|v| v.as_str()).unwrap_or("").to_string();
+                    let sid = p.get("summonerId").and_then(|v| v.as_i64());
+                    let champ_id = p.get("championId").and_then(|v| v.as_i64()).unwrap_or(0);
+                    let raw_name = p
+                        .get("summonerName")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("")
+                        .to_string();
+                    let is_self = !self_puuid.is_empty() && puuid == self_puuid;
+                    let cred_c = cred.clone();
+                    let team_str = team_name.to_string();
+                    tasks.push(async move {
+                        let display_name = self
+                            .resolve_summoner_label(
+                                &cred_c,
+                                &puuid,
+                                sid,
+                                if raw_name.is_empty() {
+                                    format!("{}楼玩家", idx + 1)
+                                } else {
+                                    raw_name
+                                },
+                            )
+                            .await;
+                        let rank_tier = self.resolve_rank_by_puuid(&cred_c, &puuid).await;
+                        let raw_games = if puuid.is_empty() {
+                            Vec::new()
+                        } else {
+                            self.fetch_recent_matches_by_puuid(&cred_c, &puuid, 10).await
+                        };
+                        let parsed_matches = Self::parse_lcu_match_list(
+                            &raw_games,
+                            &puuid,
+                            &display_name,
+                            "FLEX",
+                            team_id,
+                            10,
+                        );
+                        json!({
+                            "slotId": format!("{}{}", if team_str == "blue" { "b" } else { "r" }, idx + 1),
+                            "floorIndex": idx + 1,
+                            "team": team_str,
                             "puuid": puuid,
-                            "summonerName": if hidden { format!("召唤师 {}", idx + 1) } else { puuid.clone() },
-                            "tag": "CN",
-                            "teamId": 100,
-                            "championId": p.get("championId").and_then(|v| v.as_i64()).unwrap_or(0),
-                            "championName": format!("英雄#{}", p.get("championId").and_then(|v| v.as_i64()).unwrap_or(0)),
-                            "role": if role.is_empty() { "FLEX" } else { role.as_str() },
-                            "archetype": "fighter",
-                            "mode": "ranked_solo",
-                            "win": st.get("win").and_then(|v| v.as_bool()).unwrap_or(false),
-                            "durationSec": g.get("gameDuration").and_then(|v| v.as_u64()).unwrap_or(1800),
-                            "kills": st.get("kills").and_then(|v| v.as_u64()).unwrap_or(0),
-                            "deaths": st.get("deaths").and_then(|v| v.as_u64()).unwrap_or(0),
-                            "assists": st.get("assists").and_then(|v| v.as_u64()).unwrap_or(0),
-                            "cs": st.get("totalMinionsKilled").and_then(|v| v.as_u64()).unwrap_or(0),
-                            "gold": st.get("goldEarned").and_then(|v| v.as_u64()).unwrap_or(0),
-                            "damageDealt": st.get("totalDamageDealtToChampions").and_then(|v| v.as_u64()).unwrap_or(0),
-                            "damageTaken": st.get("totalDamageTaken").and_then(|v| v.as_u64()).unwrap_or(0),
-                            "healingDone": 0,
-                            "shieldDone": 0,
-                            "ccScore": 0,
-                            "visionScore": st.get("visionScore").and_then(|v| v.as_u64()).unwrap_or(0),
-                            "teamKills": 25,
-                            "teamDamage": 90000,
-                            "items": [],
-                            "summonerSpells": [spell1, spell2],
+                            "displayName": display_name,
+                            "isAnonymous": false,
+                            "isSelf": is_self,
+                            "championId": champ_id,
+                            "championName": if champ_id > 0 { format!("英雄#{champ_id}") } else { "待选英雄".into() },
+                            "roleLabel": "FLEX",
+                            "rankTier": rank_tier,
+                            "damageType": "MIXED",
+                            "summonerSpells": [4, 14],
                             "keystoneRune": 8112,
-                            "playedAt": g.get("gameCreationDate").and_then(|v| v.as_str()).unwrap_or("")
-                        }))
-                    })
-                    .collect();
-
-                json!({
-                    "slotId": format!("b{}", idx + 1),
-                    "floorIndex": idx + 1,
-                    "team": "blue",
-                    "puuid": puuid,
-                    "displayName": if hidden { format!("召唤师 {}（匿名保护）", idx + 1) } else { member.get("summonerId").map(|v| format!("召唤师 #{v}")).unwrap_or_else(|| format!("{}楼玩家", idx + 1)) },
-                    "isAnonymous": hidden,
-                    "isSelf": is_self,
-                    "championId": champ_id,
-                    "championName": if champ_id > 0 { format!("英雄#{champ_id}") } else { "待选英雄".into() },
-                    "roleLabel": if role.is_empty() { "FLEX" } else { role.as_str() },
-                    "rankTier": if hidden { "隐藏" } else { "排位活跃" },
-                    "damageType": "MIXED",
-                    "summonerSpells": [spell1, spell2],
-                    "keystoneRune": 8112,
-                    "matches": parsed_matches,
-                    "noDataReason": if hidden { Some("排位选人保护：尊重匿名机制") } else { None::<&str> }
-                })
-            });
+                            "matches": parsed_matches,
+                            "noDataReason": None::<&str>
+                        })
+                    });
+                }
+            }
         }
-
         futures_util_join_all(tasks).await
+    }
+
+    /// 实机按召唤师名称#Tag 或当前本人查询最近 15 场对局详情
+    pub async fn lookup_summoner_matches(
+        &self,
+        custom_path: Option<&str>,
+        query: &str,
+    ) -> Result<Value, String> {
+        let (cred_opt, ux_running, need_admin) = self.discover_credentials_with_diag(custom_path).await;
+        let Some((_dir, cred)) = cred_opt else {
+            if ux_running && need_admin {
+                return Err("国服客户端以管理员权限运行，请点击「管理员重启连接」后查询".into());
+            }
+            return Err("未检测到运行中的国服客户端".into());
+        };
+        let trimmed = query.trim();
+        let summoner = if trimmed.is_empty() {
+            self.lcu_request(&cred, reqwest::Method::GET, "/lol-summoner/v1/current-summoner", None)
+                .await?
+        } else {
+            let encoded: String = trimmed
+                .bytes()
+                .map(|b| match b {
+                    b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                        (b as char).to_string()
+                    }
+                    _ => format!("%{:02X}", b),
+                })
+                .collect();
+            let path = format!("/lol-summoner/v1/summoners?name={encoded}");
+            self.lcu_request(&cred, reqwest::Method::GET, &path, None).await?
+        };
+
+        let puuid = summoner
+            .get("puuid")
+            .and_then(|v| v.as_str())
+            .ok_or_else(|| "未返回该召唤师的 PUUID".to_string())?
+            .to_string();
+        let gname = summoner
+            .get("gameName")
+            .or_else(|| summoner.get("displayName"))
+            .and_then(|v| v.as_str())
+            .unwrap_or(trimmed);
+        let tag = summoner.get("tagLine").and_then(|v| v.as_str()).unwrap_or("CN");
+        let display_name = if tag.is_empty() {
+            gname.to_string()
+        } else {
+            format!("{gname}#{tag}")
+        };
+        let rank_tier = self.resolve_rank_by_puuid(&cred, &puuid).await;
+        let raw_games = self.fetch_recent_matches_by_puuid(&cred, &puuid, 15).await;
+        let parsed_matches = Self::parse_lcu_match_list(&raw_games, &puuid, &display_name, "FLEX", 100, 15);
+        let first_champ = parsed_matches
+            .first()
+            .and_then(|m| m.get("championId").and_then(|v| v.as_i64()))
+            .unwrap_or(103);
+
+        Ok(json!({
+            "slotId": format!("lookup-{puuid}"),
+            "floorIndex": 1,
+            "team": "blue",
+            "puuid": puuid,
+            "displayName": display_name,
+            "isAnonymous": false,
+            "isSelf": trimmed.is_empty(),
+            "championId": first_champ,
+            "championName": format!("英雄#{first_champ}"),
+            "roleLabel": "RECENT",
+            "rankTier": rank_tier,
+            "damageType": "MIXED",
+            "summonerSpells": [4, 14],
+            "keystoneRune": 8112,
+            "matches": parsed_matches,
+            "noDataReason": if parsed_matches.is_empty() { Some("近期公开对局为空或受隐私设置保护") } else { None::<&str> }
+        }))
     }
 
     pub async fn get_friends_live(&self, custom_path: Option<&str>) -> Vec<FriendLiveStatus> {
@@ -912,6 +1254,8 @@ pub fn probe_client_status(custom_path: Option<&str>, generation: u64) -> Client
         patch: "16.23".into(),
         ranked_tier: None,
         ranked_lp: None,
+        current_champion_id: None,
+        current_queue_id: None,
         availability: None,
         need_admin: false,
         session_generation: generation,

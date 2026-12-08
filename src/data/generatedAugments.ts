@@ -338,7 +338,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "棱彩",
     "mode": "海克斯大乱斗",
     "category": "输出伤害",
-    "description": "你的技能可以造成暴击。 获得%i:scaleCrit%若干%暴击几率。",
+    "description": "你的技能可以造成暴击。 获得若干%暴击几率。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/aug-jeweled-gauntlet.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/jeweledgauntlet_large.png"
@@ -404,7 +404,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "棱彩",
     "mode": "海克斯大乱斗",
     "category": "机动移速",
-    "description": "{{ Item_Keyword_OnHit }}使你的各个技能的冷却时间缩减1.3秒%i:scaleCooldown%。",
+    "description": "{{ Item_Keyword_OnHit }}使你的各个技能的冷却时间缩减1.3秒。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/aug-mystic-punch.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/mysticpunch_large.png"
@@ -437,7 +437,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "棱彩",
     "mode": "海克斯大乱斗",
     "category": "功能冷却",
-    "description": "将你的所有强化符文变为随机的棱彩阶%i:Augment%强化符文。",
+    "description": "将你的所有强化符文变为随机的棱彩阶强化符文。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/pandoras_box_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/pandoras_box_large.png"
@@ -547,7 +547,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "棱彩",
     "mode": "海克斯大乱斗",
     "category": "通用强化",
-    "description": "获得4个%i:StatAnvil%【属性锻造器】！",
+    "description": "获得4个【属性锻造器】！",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/statsonstatsonstats_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/statsonstatsonstats_large.png"
@@ -591,7 +591,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "棱彩",
     "mode": "海克斯大乱斗",
     "category": "功能冷却",
-    "description": "获得2个随机%i:Augment%强化符文。",
+    "description": "获得2个随机强化符文。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/transmutechaos_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/transmutechaos_large.png"
@@ -668,7 +668,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "金色",
     "mode": "海克斯大乱斗",
     "category": "机动移速 / 功能冷却",
-    "description": "获得100装备急速(相当于50%装备冷却缩减)。 装备急速可缩减所有装备技能的冷却时间%i:cooldown%。",
+    "description": "获得100装备急速(相当于50%装备冷却缩减)。 装备急速可缩减所有装备技能的冷却时间。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/apexinventor_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/apexinventor_large.png"
@@ -690,7 +690,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "金色",
     "mode": "海克斯大乱斗",
     "category": "防御坦度",
-    "description": "在每个回合开始时，每拥有%i:scaleAP% 1法术强度就会获得 1护盾值。",
+    "description": "在每个回合开始时，每拥有 1法术强度就会获得 1护盾值。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/bigbrain_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bigbrain_large.png"
@@ -745,7 +745,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "金色",
     "mode": "海克斯大乱斗",
     "category": "防御坦度",
-    "description": "你的治疗和护盾可以暴击，造成额外的若干。 获得%i:scaleCrit% 25%暴击几率。",
+    "description": "你的治疗和护盾可以暴击，造成额外的若干。 获得 25%暴击几率。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/criticalhealing_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/criticalhealing_large.png"
@@ -877,7 +877,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "金色",
     "mode": "海克斯大乱斗",
     "category": "输出伤害",
-    "description": "获得%i:scaleCrit%50%暴击几率。",
+    "description": "获得50%暴击几率。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/itscritical_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/itscritical_large.png"
@@ -1141,7 +1141,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "金色",
     "mode": "海克斯大乱斗",
     "category": "输出伤害 / 防御坦度",
-    "description": "暴击造成伤害的10%会等额治疗你自身。 获得%i:scaleCrit% 25%暴击几率。",
+    "description": "暴击造成伤害的10%会等额治疗你自身。 获得 25%暴击几率。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/soulsiphon_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/soulsiphon_large.png"
@@ -1174,7 +1174,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "金色",
     "mode": "海克斯大乱斗",
     "category": "通用强化",
-    "description": "获得3个%i:StatAnvil%【属性锻造器】！",
+    "description": "获得3个【属性锻造器】！",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/statsonstats_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/statsonstats_large.png"
@@ -1207,7 +1207,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "金色",
     "mode": "海克斯大乱斗",
     "category": "输出伤害",
-    "description": "获得15%%i:scaleAPen%护甲穿透和%i:scaleMPen%法术穿透。",
+    "description": "获得15%护甲穿透和法术穿透。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/threadtheneedle_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/threadtheneedle_large.png"
@@ -1218,7 +1218,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "金色",
     "mode": "海克斯大乱斗",
     "category": "功能冷却",
-    "description": "获得1个随机%i:Augment%棱彩阶强化符文。",
+    "description": "获得1个随机棱彩阶强化符文。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/transmuteprismatic_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/transmuteprismatic_large.png"
@@ -1273,7 +1273,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "金色",
     "mode": "海克斯大乱斗",
     "category": "输出伤害",
-    "description": "你的装备效果和持续伤害效果可以暴击。 获得%i:scaleCrit% 25%暴击几率。",
+    "description": "你的装备效果和持续伤害效果可以暴击。 获得 25%暴击几率。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/vulnerability_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/vulnerability_large.png"
@@ -1328,7 +1328,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "银色",
     "mode": "海克斯大乱斗",
     "category": "输出伤害",
-    "description": "获得%i:scaleAD%10%攻击力。",
+    "description": "获得10%攻击力。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/bluntforce_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bluntforce_large.png"
@@ -1361,7 +1361,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "银色",
     "mode": "海克斯大乱斗",
     "category": "机动移速",
-    "description": "获得%i:scaleAS% 60%攻击速度。",
+    "description": "获得 60%攻击速度。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/aug-deft.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/deft_large.png"
@@ -1636,7 +1636,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "银色",
     "mode": "海克斯大乱斗",
     "category": "输出伤害 / 防御坦度",
-    "description": "每当你定身或缚地一个敌人时，获得持续到回合结束的%i:miniAdaptiveForce%15适应之力。",
+    "description": "每当你定身或缚地一个敌人时，获得持续到回合结束的15适应之力。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/slaparound_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/slaparound_large.png"
@@ -1713,7 +1713,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "银色",
     "mode": "海克斯大乱斗",
     "category": "通用强化",
-    "description": "获得2个%i:StatAnvil%【属性锻造器】！",
+    "description": "获得2个【属性锻造器】！",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/stats_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/stats_large.png"
@@ -1735,7 +1735,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "银色",
     "mode": "海克斯大乱斗",
     "category": "防御坦度",
-    "description": "你可以使用你的暴击几率(最大50%几率)来进行会心防御，使你有一定几率来使所受伤害降低。 获得%i:scaleCrit%25%暴击几率。",
+    "description": "你可以使用你的暴击几率(最大50%几率)来进行会心防御，使你有一定几率来使所受伤害降低。 获得25%暴击几率。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/tankitorleaveit_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/tankitorleaveit_large.png"
@@ -1768,7 +1768,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "银色",
     "mode": "海克斯大乱斗",
     "category": "功能冷却",
-    "description": "获得1个随机%i:Augment%黄金阶强化符文。",
+    "description": "获得1个随机黄金阶强化符文。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/transmutegold_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/transmutegold_large.png"
@@ -1856,7 +1856,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "银色",
     "mode": "海克斯大乱斗",
     "category": "输出伤害 / 通用强化",
-    "description": "获得%i:scaleAP%60法术强度。",
+    "description": "获得60法术强度。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/witchfulthinking_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/witchfulthinking_large.png"
@@ -2714,7 +2714,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "棱彩",
     "mode": "斗魂竞技场",
     "category": "经济发育",
-    "description": "获得%i:goldCoins%1000金币并降低所有锻造器的价格。 棱彩锻造器：-%i:goldCoins%1500金币 传说锻造器：-%i:goldCoins%750金币 属性锻造器：-%i:goldCoins%250金币 从锻造器中获得的装备的售价降低%i:goldCoins%500金币。",
+    "description": "获得1000金币并降低所有锻造器的价格。 棱彩锻造器：-1500金币 传说锻造器：-750金币 属性锻造器：-250金币 从锻造器中获得的装备的售价降低500金币。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/thiefsgloves_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/thiefsgloves_large.png"
@@ -2791,7 +2791,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "棱彩",
     "mode": "斗魂竞技场",
     "category": "输出伤害",
-    "description": "你的技能可以造成暴击。 获得%i:scaleCrit%若干%暴击几率。",
+    "description": "你的技能可以造成暴击。 获得若干%暴击几率。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/aug-jeweled-gauntlet.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/jeweledgauntlet_large.png"
@@ -2846,7 +2846,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "棱彩",
     "mode": "斗魂竞技场",
     "category": "机动移速",
-    "description": "{{ Item_Keyword_OnHit }}使你的各个技能的冷却时间缩减1.3秒%i:scaleCooldown%。",
+    "description": "{{ Item_Keyword_OnHit }}使你的各个技能的冷却时间缩减1.3秒。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/aug-mystic-punch.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/mysticpunch_large.png"
@@ -2901,7 +2901,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "棱彩",
     "mode": "斗魂竞技场",
     "category": "功能冷却",
-    "description": "将你的所有强化符文变为随机的棱彩阶%i:Augment%强化符文。",
+    "description": "将你的所有强化符文变为随机的棱彩阶强化符文。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/pandoras_box_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/pandoras_box_large.png"
@@ -2912,7 +2912,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "棱彩",
     "mode": "斗魂竞技场",
     "category": "经济发育",
-    "description": "参与击杀时获得1层，每回合每个英雄仅触发一次此效果。 在5层之后，这会孵化成一个棱彩装备锻造器、%i:Augment%棱彩阶强化符文、以及一个%i:StatAnvil%棱彩阶属性锻造器。",
+    "description": "参与击杀时获得1层，每回合每个英雄仅触发一次此效果。 在5层之后，这会孵化成一个棱彩装备锻造器、棱彩阶强化符文、以及一个棱彩阶属性锻造器。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/quest_prismaticegg_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/quest_prismaticegg_large.png"
@@ -3022,7 +3022,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "棱彩",
     "mode": "斗魂竞技场",
     "category": "通用强化",
-    "description": "获得4个%i:StatAnvil%【属性锻造器】！",
+    "description": "获得4个【属性锻造器】！",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/statsonstatsonstats_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/statsonstatsonstats_large.png"
@@ -3077,7 +3077,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "棱彩",
     "mode": "斗魂竞技场",
     "category": "功能冷却",
-    "description": "获得2个随机%i:Augment%强化符文。",
+    "description": "获得2个随机强化符文。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/transmutechaos_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/transmutechaos_large.png"
@@ -4067,7 +4067,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "金色",
     "mode": "斗魂竞技场",
     "category": "机动移速 / 功能冷却",
-    "description": "获得100装备急速(相当于50%装备冷却缩减)。 装备急速可缩减所有装备技能的冷却时间%i:cooldown%。",
+    "description": "获得100装备急速(相当于50%装备冷却缩减)。 装备急速可缩减所有装备技能的冷却时间。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/apexinventor_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/apexinventor_large.png"
@@ -4089,7 +4089,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "金色",
     "mode": "斗魂竞技场",
     "category": "防御坦度",
-    "description": "在每个回合开始时，每拥有%i:scaleAP% 1法术强度就会获得 1护盾值。",
+    "description": "在每个回合开始时，每拥有 1法术强度就会获得 1护盾值。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/bigbrain_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bigbrain_large.png"
@@ -4177,7 +4177,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "金色",
     "mode": "斗魂竞技场",
     "category": "防御坦度",
-    "description": "你的治疗和护盾可以暴击，造成额外的若干。 获得%i:scaleCrit% 25%暴击几率。",
+    "description": "你的治疗和护盾可以暴击，造成额外的若干。 获得 25%暴击几率。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/criticalhealing_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/criticalhealing_large.png"
@@ -4386,7 +4386,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "金色",
     "mode": "斗魂竞技场",
     "category": "输出伤害",
-    "description": "获得%i:scaleCrit%50%暴击几率。",
+    "description": "获得50%暴击几率。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/itscritical_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/itscritical_large.png"
@@ -4738,7 +4738,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "金色",
     "mode": "斗魂竞技场",
     "category": "输出伤害 / 防御坦度",
-    "description": "暴击造成伤害的10%会等额治疗你自身。 获得%i:scaleCrit% 25%暴击几率。",
+    "description": "暴击造成伤害的10%会等额治疗你自身。 获得 25%暴击几率。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/soulsiphon_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/soulsiphon_large.png"
@@ -4749,7 +4749,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "金色",
     "mode": "斗魂竞技场",
     "category": "通用强化",
-    "description": "获得3个%i:StatAnvil%【属性锻造器】！",
+    "description": "获得3个【属性锻造器】！",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/statsonstats_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/statsonstats_large.png"
@@ -4793,7 +4793,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "金色",
     "mode": "斗魂竞技场",
     "category": "输出伤害",
-    "description": "获得15%%i:scaleAPen%护甲穿透和%i:scaleMPen%法术穿透。",
+    "description": "获得15%护甲穿透和法术穿透。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/threadtheneedle_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/threadtheneedle_large.png"
@@ -4804,7 +4804,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "金色",
     "mode": "斗魂竞技场",
     "category": "功能冷却",
-    "description": "获得1个随机%i:Augment%棱彩阶强化符文。",
+    "description": "获得1个随机棱彩阶强化符文。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/transmuteprismatic_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/transmuteprismatic_large.png"
@@ -4881,7 +4881,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "金色",
     "mode": "斗魂竞技场",
     "category": "输出伤害",
-    "description": "你的装备效果和持续伤害效果可以暴击。 获得%i:scaleCrit% 25%暴击几率。",
+    "description": "你的装备效果和持续伤害效果可以暴击。 获得 25%暴击几率。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/vulnerability_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/vulnerability_large.png"
@@ -5453,7 +5453,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "银色",
     "mode": "斗魂竞技场",
     "category": "输出伤害",
-    "description": "获得%i:scaleAD%10%攻击力。",
+    "description": "获得10%攻击力。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/bluntforce_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bluntforce_large.png"
@@ -5541,7 +5541,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "银色",
     "mode": "斗魂竞技场",
     "category": "输出伤害 / 经济发育",
-    "description": "每一回合，标记一个对方英雄。 该英雄承受15%额外伤害并且在被击杀时提供+%i:goldCoins%150金币。",
+    "description": "每一回合，标记一个对方英雄。 该英雄承受15%额外伤害并且在被击杀时提供+150金币。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/contractkiller_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/contractkiller_large.png"
@@ -5552,7 +5552,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "银色",
     "mode": "斗魂竞技场",
     "category": "机动移速",
-    "description": "获得%i:scaleAS% 60%攻击速度。",
+    "description": "获得 60%攻击速度。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/aug-deft.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/deft_large.png"
@@ -5563,7 +5563,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "银色",
     "mode": "斗魂竞技场",
     "category": "输出伤害",
-    "description": "参与击杀后获得%i:miniAdaptiveForce% 10适应之力，每回合每个英雄1次。 在4回合之后获得这个强化符文，会获得%i:miniAdaptiveForce% 30适应之力。",
+    "description": "参与击杀后获得 10适应之力，每回合每个英雄1次。 在4回合之后获得这个强化符文，会获得 30适应之力。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/dematerialize_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dematerialize_large.png"
@@ -6091,7 +6091,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "银色",
     "mode": "斗魂竞技场",
     "category": "输出伤害",
-    "description": "你每有1个%i:Augment%白银阶强化符文，就会获得伤害提升。",
+    "description": "你每有1个白银阶强化符文，就会获得伤害提升。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/silver_spoon.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/silver_spoon.png"
@@ -6102,7 +6102,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "银色",
     "mode": "斗魂竞技场",
     "category": "输出伤害 / 防御坦度",
-    "description": "每当你定身或缚地一个敌人时，获得持续到回合结束的%i:miniAdaptiveForce%15适应之力。",
+    "description": "每当你定身或缚地一个敌人时，获得持续到回合结束的15适应之力。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/slaparound_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/slaparound_large.png"
@@ -6179,7 +6179,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "银色",
     "mode": "斗魂竞技场",
     "category": "通用强化",
-    "description": "获得2个%i:StatAnvil%【属性锻造器】！",
+    "description": "获得2个【属性锻造器】！",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/stats_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/stats_large.png"
@@ -6190,7 +6190,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "银色",
     "mode": "斗魂竞技场",
     "category": "防御坦度",
-    "description": "你可以使用你的暴击几率(最大50%几率)来进行会心防御，使你有一定几率来使所受伤害降低。 获得%i:scaleCrit%25%暴击几率。",
+    "description": "你可以使用你的暴击几率(最大50%几率)来进行会心防御，使你有一定几率来使所受伤害降低。 获得25%暴击几率。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/tankitorleaveit_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/tankitorleaveit_large.png"
@@ -6234,7 +6234,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "银色",
     "mode": "斗魂竞技场",
     "category": "功能冷却",
-    "description": "获得1个随机%i:Augment%黄金阶强化符文。",
+    "description": "获得1个随机黄金阶强化符文。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/transmutegold_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/transmutegold_large.png"
@@ -6289,7 +6289,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "tier": "银色",
     "mode": "斗魂竞技场",
     "category": "输出伤害 / 通用强化",
-    "description": "获得%i:scaleAP%60法术强度。",
+    "description": "获得60法术强度。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/witchfulthinking_large.png",
     "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/witchfulthinking_large.png"

@@ -1,0 +1,519 @@
+import { useEffect, useMemo, useState } from "react";
+import {
+  ArrowLeft,
+  ChevronDown,
+  ChevronUp,
+  Copy,
+  Eye,
+  RefreshCw,
+  Send,
+  Sparkles,
+  Users,
+  Wand2,
+  X,
+} from "lucide-react";
+import { ChampionPicker } from "@/components/ChampionPicker";
+import {
+  AugmentCrest,
+  ChampionAvatar,
+  ItemIcon,
+  RankCrestBadge,
+  RuneBadge,
+} from "@/components/LoLAssets";
+import { CHAMPIONS_DB } from "@/data/knowledgeBase";
+import { BrandMark, Button, IconButton, SegmentedControl, StatusPill, ToastStack } from "@/design-system/components";
+import { applyThemeToDocument } from "@/design-system/tokens";
+import { recommendAugmentsForChampion } from "@/features/augments/championAugmentRecommender";
+import { buildTidyLobbyReport, type ComputedScoutSlot } from "@/features/prophet/chatReportFormatter";
+import { applyPremadeAnnotations } from "@/features/prophet/premadeDetector";
+import { DEV_PREVIEW_SLOTS } from "@/features/prophet/previewData";
+import { aggregatePlayerScore } from "@/features/scoring/engine";
+import { desktopBridge, isTauriRuntime } from "@/services/bridge";
+import { getActiveAccount, useAppStore } from "@/stores/appStore";
+
+export const OverlayWindow = () => {
+  const [tab, setTab] = useState<"team" | "augments" | "build">("team");
+  const [augMode, setAugMode] = useState<"海克斯大乱斗" | "斗魂竞技场">("海克斯大乱斗");
+  const [collapsed, setCollapsed] = useState(false);
+  const [showDemo, setShowDemo] = useState(false);
+  const [selectedChampId, setSelectedChampId] = useState<number>(103);
+  const [inspectSlotId, setInspectSlotId] = useState<string | null>(null);
+
+  const clientStatus = useAppStore((s) => s.clientStatus);
+  const liveLobbySlots = useAppStore((s) => s.liveLobbySlots);
+  const hostContext = useAppStore((s) => s.hostContext);
+  const toasts = useAppStore((s) => s.toasts);
+  const account = useAppStore(getActiveAccount);
+
+  const refreshClientStatus = useAppStore((s) => s.refreshClientStatus);
+  const refreshLiveLobbyScout = useAppStore((s) => s.refreshLiveLobbyScout);
+  const updateActiveAccount = useAppStore((s) => s.updateActiveAccount);
+  const dismissToast = useAppStore((s) => s.dismissToast);
+  const pushToast = useAppStore((s) => s.pushToast);
+
+  useEffect(() => {
+    applyThemeToDocument("dark", "dark", "#4da3ff", 92);
+  }, []);
+
+  useEffect(() => {
+    void refreshClientStatus();
+    if (!isTauriRuntime()) return;
+    const timer = window.setInterval(() => {
+      void refreshClientStatus();
+      void refreshLiveLobbyScout();
+    }, 1800);
+    return () => window.clearInterval(timer);
+  }, [refreshClientStatus, refreshLiveLobbyScout]);
+
+  // 选人阶段自动同步自己锁定的英雄与对局模式
+  useEffect(() => {
+    if (clientStatus.currentChampionId && clientStatus.currentChampionId > 0) {
+      setSelectedChampId(clientStatus.currentChampionId);
+    }
+    if (clientStatus.currentQueueId === 1700) {
+      setAugMode("斗魂竞技场");
+    } else if (clientStatus.currentQueueId === 450 || clientStatus.currentQueueId === 2400) {
+      setAugMode("海克斯大乱斗");
+    }
+  }, [clientStatus.currentChampionId, clientStatus.currentQueueId]);
+
+  const activeLobby = ["champ-select", "loading", "in-game", "post-game"].includes(clientStatus.phase);
+  const rawSlots = activeLobby ? liveLobbySlots : showDemo ? DEV_PREVIEW_SLOTS : [];
+  const hostMembers = useMemo(
+    () => (hostContext.connected ? hostContext.members.map((m) => m.nickname) : []),
+    [hostContext.connected, hostContext.members],
+  );
+  const computedSlots = useMemo<ComputedScoutSlot[]>(() => {
+    const annotated = applyPremadeAnnotations(rawSlots, hostMembers);
+    return annotated
+      .filter((s) => s.team === "blue")
+      .map((slot) => ({ slot, agg: aggregatePlayerScore(slot.matches, account.horseTiers) }));
+  }, [account.horseTiers, hostMembers, rawSlots]);
+
+  const inspectedSlot = computedSlots.find((x) => x.slot.slotId === inspectSlotId) ?? null;
+  const augRec = useMemo(
+    () => recommendAugmentsForChampion(selectedChampId, augMode),
+    [augMode, selectedChampId],
+  );
+  const champMeta = useMemo(
+    () => CHAMPIONS_DB.find((c) => c.id === selectedChampId) ?? CHAMPIONS_DB[0],
+    [selectedChampId],
+  );
+
+  const toggleCollapse = async () => {
+    const next = !collapsed;
+    setCollapsed(next);
+    if (isTauriRuntime()) {
+      const { getCurrentWindow, LogicalSize } = await import("@tauri-apps/api/window");
+      await getCurrentWindow().setSize(new LogicalSize(370, next ? 44 : 620));
+    }
+  };
+
+  const hideOverlay = async () => {
+    if (isTauriRuntime()) {
+      const { getCurrentWindow } = await import("@tauri-apps/api/window");
+      await getCurrentWindow().hide();
+    } else {
+      pushToast({ tone: "info", title: "网页预览模式下可通过地址恢复主界面" });
+    }
+  };
+
+  const sendReport = async () => {
+    const lines = buildTidyLobbyReport(computedSlots, {
+      allowedTierIds: new Set(account.prophetConfig.sendTierIds),
+      includeSelf: account.prophetConfig.includeSelfHorse,
+      teamScope: "blue",
+    });
+    if (lines.length === 0) {
+      pushToast({ tone: "warning", title: "暂无可发送队友简报" });
+      return;
+    }
+    if (!activeLobby) {
+      void navigator.clipboard?.writeText(lines.join("\n"));
+      pushToast({ tone: "info", title: "未进入选人房间，已复制到剪贴板" });
+      return;
+    }
+    const res = await desktopBridge.sendLcuLobbyChat(lines);
+    pushToast({ tone: res.ok ? "success" : "warning", title: res.message });
+  };
+
+  const applyRunes = async () => {
+    const res = await desktopBridge.applyLcuRunesAndSpells({
+      championId: champMeta.id,
+      pageName: `RiftKit · ${champMeta.name}`,
+      primaryStyleId: 8100,
+      subStyleId: 8200,
+      selectedPerkIds: [8112, 8139, 8138, 8106, 8226, 8210, 5008, 5008, 5001],
+      flashKey: account.prophetConfig.flashKey,
+      secondarySpellId: augMode === "海克斯大乱斗" ? 32 : 14,
+    });
+    pushToast({ tone: res.ok ? "success" : "info", title: res.message });
+  };
+
+  return (
+    <div className="flex h-screen w-screen flex-col overflow-hidden rounded-[12px] border border-[var(--sg-glass-stroke)] bg-[#0f1115]/95 text-[var(--sg-ink-0)]">
+      {/* 顶栏（可拖动） */}
+      <header
+        data-tauri-drag-region
+        className="drag-region flex h-[42px] shrink-0 items-center justify-between gap-2 border-b border-[var(--sg-divider)] bg-[#15181f] px-3"
+      >
+        <div data-tauri-drag-region className="flex min-w-0 items-center gap-2">
+          <BrandMark size="sm" />
+          <span data-tauri-drag-region className="truncate text-[12.5px] font-semibold text-[#6cb4ff]">
+            对局悬浮窗
+          </span>
+          <StatusPill tone={activeLobby ? "success" : "neutral"} dot>
+            {activeLobby ? "选人/对局" : "待机"}
+          </StatusPill>
+        </div>
+
+        <div data-tauri-drag-region="false" className="no-drag flex items-center gap-1">
+          <IconButton
+            size="sm"
+            onClick={() => {
+              void refreshLiveLobbyScout();
+              pushToast({ tone: "info", title: "已刷新选人/对局快照" });
+            }}
+            title="刷新实时数据"
+            aria-label="刷新实时数据"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+          </IconButton>
+          <IconButton
+            size="sm"
+            onClick={() => void toggleCollapse()}
+            title={collapsed ? "展开浮窗" : "收起成顶条"}
+            aria-label={collapsed ? "展开浮窗" : "收起成顶条"}
+          >
+            {collapsed ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronUp className="h-3.5 w-3.5" />}
+          </IconButton>
+          <IconButton size="sm" onClick={() => void hideOverlay()} title="隐藏悬浮窗" aria-label="隐藏悬浮窗">
+            <X className="h-3.5 w-3.5" />
+          </IconButton>
+        </div>
+      </header>
+
+      {!collapsed ? (
+        <div className="flex min-h-0 flex-1 flex-col gap-2.5 p-2.5">
+          {/* 3 核心分栏 */}
+          <div className="flex items-center justify-between gap-2">
+            <SegmentedControl
+              value={tab}
+              onChange={(v) => {
+                setTab(v);
+                if (v !== "team") setInspectSlotId(null);
+              }}
+              options={[
+                { value: "team", label: "队友战绩" },
+                { value: "augments", label: "海克斯推荐" },
+                { value: "build", label: "出装符文" },
+              ]}
+            />
+          </div>
+
+          {tab === "team" ? (
+            inspectedSlot ? (
+              /* 点击任意队友后展示的「最近战绩面板」 */
+              <div className="sg-scroll flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1">
+                <div className="flex items-center justify-between gap-2 rounded-[10px] bg-[#15181f] px-2.5 py-2">
+                  <button
+                    type="button"
+                    onClick={() => setInspectSlotId(null)}
+                    className="inline-flex items-center gap-1 text-[12px] font-medium text-[#6cb4ff] hover:underline"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" /> 返回 5 人列表
+                  </button>
+                  <RankCrestBadge tierText={inspectedSlot.slot.rankTier} compact />
+                </div>
+
+                <div className="flex items-center gap-2.5 rounded-[10px] bg-[#181c24] p-2.5">
+                  <ChampionAvatar
+                    champRef={inspectedSlot.slot.championId}
+                    name={inspectedSlot.slot.championName}
+                    size="md"
+                    teamBorder="blue"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-[13.5px] font-semibold">{inspectedSlot.slot.displayName}</div>
+                    <div className="mt-0.5 tabular-nums text-[11.5px] text-[var(--sg-ink-2)]">
+                      {inspectedSlot.agg.tier.label} · 胜率 {inspectedSlot.agg.winRate}% · 均 KDA{" "}
+                      {inspectedSlot.agg.avgKda}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  {inspectedSlot.slot.matches.length === 0 ? (
+                    <div className="rounded-[10px] bg-[#15181f] p-4 text-center text-[12px] text-[var(--sg-ink-2)]">
+                      暂无公开近期对局记录
+                    </div>
+                  ) : (
+                    inspectedSlot.slot.matches.slice(0, 10).map((m, i) => (
+                      <div
+                        key={`${m.playedAt}-${i}`}
+                        className="flex items-center justify-between gap-2 rounded-[9px] border border-[var(--sg-glass-stroke)] bg-[#15181f] px-2.5 py-1.5 text-[11.5px] tabular-nums"
+                      >
+                        <div className="flex min-w-0 items-center gap-2">
+                          <ChampionAvatar champRef={m.championId} name={m.championName} size="xs" />
+                          <div className="min-w-0">
+                            <div className="truncate font-medium text-[var(--sg-ink-0)]">{m.championName}</div>
+                            <div className="text-[10.5px] text-[var(--sg-ink-2)]">
+                              {m.mode === "aram_hex"
+                                ? "海克斯大乱斗"
+                                : m.mode === "aram"
+                                  ? "极地大乱斗"
+                                  : m.mode === "ranked_solo"
+                                    ? "单双排"
+                                    : "对局"}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-2">
+                          <span className="font-semibold">
+                            {m.kills}/{m.deaths}/{m.assists}
+                          </span>
+                          <span
+                            className={`rounded px-1.5 py-0.5 text-[10.5px] font-semibold ${
+                              m.win
+                                ? "bg-[var(--sg-success-soft)] text-[var(--sg-success)]"
+                                : "bg-[var(--sg-danger-soft)] text-[var(--sg-danger)]"
+                            }`}
+                          >
+                            {m.win ? "胜" : "负"}
+                          </span>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            ) : (
+              /* 左侧 1~5 楼队友列表 */
+              <div className="flex min-h-0 flex-1 flex-col gap-2">
+                {computedSlots.length === 0 ? (
+                  <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-[10px] bg-[#15181f] p-4 text-center">
+                    <Users className="h-5 w-5 text-[#4da3ff]" />
+                    <div className="text-[12.5px] font-semibold">进入选人后自动展示队友战绩</div>
+                    <div className="text-[11px] text-[var(--sg-ink-2)]">
+                      点击任意队友卡片即可展开他的近 10 场战绩面板
+                    </div>
+                    <Button size="sm" variant="secondary" onClick={() => setShowDemo(true)}>
+                      <Eye className="h-3.5 w-3.5" /> 预览 5 人战绩列表
+                    </Button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="sg-scroll flex-1 space-y-1.5 overflow-y-auto pr-1">
+                      {computedSlots.map(({ slot, agg }) => (
+                        <button
+                          key={slot.slotId}
+                          type="button"
+                          onClick={() => setInspectSlotId(slot.slotId)}
+                          className="flex w-full items-center gap-2.5 rounded-[10px] border border-[var(--sg-glass-stroke)] bg-[#15181f] px-2.5 py-2 text-left transition hover:border-[#4da3ff]/50"
+                        >
+                          <ChampionAvatar champRef={slot.championId} name={slot.championName} size="md" teamBorder="blue" />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-[11px] tabular-nums text-[var(--sg-ink-2)]">
+                                {slot.floorIndex}L
+                              </span>
+                              <span className="truncate text-[12.5px] font-semibold">{slot.displayName}</span>
+                            </div>
+                            <div className="mt-0.5 flex items-center gap-2 text-[11px] tabular-nums text-[var(--sg-ink-2)]">
+                              <span>{slot.championName}</span>
+                              <span>胜率 {agg.winRate}%</span>
+                              <span>KDA {agg.avgKda}</span>
+                            </div>
+                          </div>
+                          <StatusPill
+                            tone={
+                              agg.adjustedScore >= 75
+                                ? "success"
+                                : agg.adjustedScore >= 55
+                                  ? "blue"
+                                  : "warning"
+                            }
+                          >
+                            {agg.tier.label}
+                          </StatusPill>
+                        </button>
+                      ))}
+                    </div>
+                    <div className="flex items-center gap-1.5 pt-1">
+                      <Button size="sm" variant="primary" className="flex-1" onClick={() => void sendReport()}>
+                        <Send className="h-3.5 w-3.5" /> 发送队内战报
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => {
+                          const lines = buildTidyLobbyReport(computedSlots, {
+                            allowedTierIds: new Set(account.prophetConfig.sendTierIds),
+                            includeSelf: account.prophetConfig.includeSelfHorse,
+                            teamScope: "blue",
+                          });
+                          void navigator.clipboard?.writeText(lines.join("\n"));
+                          pushToast({ tone: "success", title: "已复制战报" });
+                        }}
+                      >
+                        <Copy className="h-3.5 w-3.5" /> 复制
+                      </Button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )
+          ) : null}
+
+          {tab === "augments" ? (
+            <div className="flex min-h-0 flex-1 flex-col gap-2">
+              <div className="flex items-center gap-2">
+                <div className="min-w-0 flex-1">
+                  <ChampionPicker
+                    ariaLabel="选择当前英雄查看海克斯推荐"
+                    value={selectedChampId}
+                    onChange={setSelectedChampId}
+                    className="h-8 text-[12px]"
+                  />
+                </div>
+                <SegmentedControl
+                  value={augMode}
+                  onChange={setAugMode}
+                  options={[
+                    { value: "海克斯大乱斗", label: "海斗" },
+                    { value: "斗魂竞技场", label: "斗魂" },
+                  ]}
+                />
+              </div>
+
+              <div className="rounded-[9px] bg-[#15181f] px-2.5 py-2 text-[11px] text-[var(--sg-ink-1)]">
+                <div className="flex items-center justify-between font-semibold text-[#6cb4ff]">
+                  <span>
+                    <Sparkles className="mr-1 inline h-3 w-3" />
+                    {augRec.champion.name} · {augMode}核心思路
+                  </span>
+                  <span className="tabular-nums text-[var(--sg-ink-2)]">
+                    输出 {augRec.champion.aramModifier.damageDealtPct}% / 承伤 {augRec.champion.aramModifier.damageTakenPct}%
+                  </span>
+                </div>
+                <div className="mt-0.5 text-[var(--sg-ink-2)]">{augRec.reason}</div>
+              </div>
+
+              <div className="sg-scroll flex-1 space-y-2.5 overflow-y-auto pr-1">
+                {[
+                  { label: "棱彩 T1 首选推荐", items: augRec.prismatic, tone: "danger" as const },
+                  { label: "金色 T1 高适配", items: augRec.gold, tone: "warning" as const },
+                  { label: "银色 高性价比", items: augRec.silver, tone: "neutral" as const },
+                ].map((group) => (
+                  <div key={group.label} className="space-y-1.5">
+                    <div className="flex items-center justify-between px-1 text-[11px] font-semibold text-[var(--sg-ink-2)]">
+                      <span>{group.label}</span>
+                      <StatusPill tone={group.tone}>{group.items.length} 枚</StatusPill>
+                    </div>
+                    {group.items.map((aug) => (
+                      <div
+                        key={aug.id}
+                        className="flex items-start gap-2.5 rounded-[10px] border border-[var(--sg-glass-stroke)] bg-[#15181f] p-2"
+                      >
+                        <AugmentCrest
+                          augmentId={aug.id}
+                          name={aug.name}
+                          tier={aug.tier}
+                          iconUrl={aug.iconUrl}
+                          cdnFallbackUrl={aug.cdnFallbackUrl}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[12.5px] font-semibold text-[var(--sg-ink-0)]">{aug.name}</div>
+                          <div className="mt-0.5 text-[11px] leading-snug text-[var(--sg-ink-2)]">
+                            {aug.description}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {tab === "build" ? (
+            <div className="sg-scroll flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto pr-1">
+              <div className="flex items-center gap-2">
+                <div className="min-w-0 flex-1">
+                  <ChampionPicker
+                    ariaLabel="选择英雄查看出装与符文"
+                    value={selectedChampId}
+                    onChange={setSelectedChampId}
+                    className="h-8 text-[12px]"
+                  />
+                </div>
+                <SegmentedControl
+                  value={account.prophetConfig.flashKey}
+                  onChange={(flashKey) =>
+                    updateActiveAccount((a) => ({
+                      ...a,
+                      prophetConfig: { ...a.prophetConfig, flashKey },
+                    }))
+                  }
+                  options={[
+                    { value: "D", label: "D闪" },
+                    { value: "F", label: "F闪" },
+                  ]}
+                />
+              </div>
+
+              <div className="rounded-[10px] bg-[#15181f] p-2.5 space-y-2">
+                <div className="flex items-center justify-between text-[12px]">
+                  <span className="font-semibold">
+                    {champMeta.name} · {champMeta.recommendedBuilds.skillOrder}
+                  </span>
+                  <Button size="sm" variant="primary" onClick={() => void applyRunes()}>
+                    <Wand2 className="h-3 w-3" /> 写入符文+闪现
+                  </Button>
+                </div>
+                <div className="flex items-center gap-2 rounded-[8px] bg-[#181c24] px-2.5 py-1.5 text-[11.5px]">
+                  <RuneBadge runeRef={champMeta.recommendedRunes.primaryTree} size="sm" />
+                  <RuneBadge runeRef={champMeta.recommendedRunes.keystone} size="md" />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold">
+                      {champMeta.recommendedRunes.primaryTree} · {champMeta.recommendedRunes.keystone}
+                    </div>
+                    <div className="truncate text-[10.5px] text-[var(--sg-ink-2)]">
+                      {champMeta.recommendedRunes.subRunes.join(" / ")} · 副系 {champMeta.recommendedRunes.secondaryTree}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-2 rounded-[10px] bg-[#15181f] p-2.5 text-[11.5px]">
+                <div className="font-semibold text-[var(--sg-ink-0)]">推荐出装路线</div>
+                {[
+                  { label: "出门", items: champMeta.recommendedBuilds.starter },
+                  { label: "核心", items: champMeta.recommendedBuilds.core },
+                  { label: "备选", items: champMeta.recommendedBuilds.situational },
+                ].map((row) => (
+                  <div key={row.label} className="flex items-center gap-2">
+                    <span className="w-8 shrink-0 text-[var(--sg-ink-2)]">{row.label}</span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {row.items.map((it) => (
+                        <span
+                          key={it}
+                          className="inline-flex items-center gap-1 rounded-[6px] bg-[#181c24] px-1.5 py-0.5 text-[11px]"
+                        >
+                          <ItemIcon itemRef={it} size="xs" />
+                          <span>{it}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      <ToastStack items={toasts} onDismiss={dismissToast} />
+    </div>
+  );
+};

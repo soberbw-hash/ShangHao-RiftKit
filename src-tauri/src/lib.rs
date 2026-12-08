@@ -133,6 +133,17 @@ async fn get_live_lobby_scout(state: State<'_, AppRuntime>) -> Result<Vec<Value>
 }
 
 #[tauri::command]
+async fn lookup_summoner_matches(
+    state: State<'_, AppRuntime>,
+    query: String,
+) -> Result<Value, String> {
+    match state.lcu.lookup_summoner_matches(None, &query).await {
+        Ok(slot) => Ok(serde_json::json!({ "ok": true, "slot": slot })),
+        Err(msg) => Ok(serde_json::json!({ "ok": false, "message": msg })),
+    }
+}
+
+#[tauri::command]
 async fn get_lcu_friends_live(state: State<'_, AppRuntime>) -> Result<Vec<FriendLiveStatus>, String> {
     Ok(state.lcu.get_friends_live(None).await)
 }
@@ -350,6 +361,53 @@ fn set_close_behavior(state: State<AppRuntime>, behavior: String) {
 }
 
 #[tauri::command]
+fn toggle_overlay_window(app: tauri::AppHandle, open: Option<bool>) -> Result<ActionResult, String> {
+    if let Some(win) = app.get_webview_window("overlay") {
+        let currently_visible = win.is_visible().unwrap_or(false);
+        let should_open = open.unwrap_or(!currently_visible);
+        if should_open {
+            let _ = win.show();
+            let _ = win.set_always_on_top(true);
+            return Ok(ActionResult {
+                ok: true,
+                message: "已显示游戏悬浮洞察窗".into(),
+            });
+        } else {
+            let _ = win.hide();
+            return Ok(ActionResult {
+                ok: true,
+                message: "已隐藏游戏悬浮洞察窗".into(),
+            });
+        }
+    }
+    if open == Some(false) {
+        return Ok(ActionResult {
+            ok: true,
+            message: "悬浮窗当前已隐藏".into(),
+        });
+    }
+    let builder = tauri::WebviewWindowBuilder::new(
+        &app,
+        "overlay",
+        tauri::WebviewUrl::App("index.html?mode=overlay".into()),
+    )
+    .title("上号 · 对局悬浮窗")
+    .inner_size(370.0, 620.0)
+    .min_inner_size(280.0, 44.0)
+    .position(18.0, 110.0)
+    .decorations(false)
+    .always_on_top(true)
+    .resizable(true)
+    .skip_taskbar(true);
+
+    builder.build().map_err(|e| format!("创建悬浮窗失败: {e}"))?;
+    Ok(ActionResult {
+        ok: true,
+        message: "已开启独立游戏悬浮洞察窗（可拖拽顶部或收起贴边）".into(),
+    })
+}
+
+#[tauri::command]
 fn window_control(app: tauri::AppHandle, action: String, value: Option<bool>) -> Result<(), String> {
     let window = app
         .get_webview_window("main")
@@ -405,6 +463,7 @@ pub fn run() {
             get_client_status,
             get_cached_matches,
             get_live_lobby_scout,
+            lookup_summoner_matches,
             get_lcu_friends_live,
             set_lcu_availability,
             set_lcu_profile_background,
@@ -423,6 +482,7 @@ pub fn run() {
             get_host_room_context,
             relaunch_as_admin,
             set_close_behavior,
+            toggle_overlay_window,
             window_control
         ])
         .setup(move |app| {
@@ -430,8 +490,9 @@ pub fn run() {
             game::spawn_lcu_event_monitor(lcu_bg, rules_bg);
 
             let show_i = MenuItem::with_id(app, "show", "显示主窗口", true, None::<&str>)?;
+            let overlay_i = MenuItem::with_id(app, "overlay", "显示/隐藏 游戏悬浮洞察窗", true, None::<&str>)?;
             let quit_i = MenuItem::with_id(app, "quit", "彻底退出并恢复系统设置", true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&show_i, &quit_i])?;
+            let menu = Menu::with_items(app, &[&show_i, &overlay_i, &quit_i])?;
 
             let mut tray_builder = TrayIconBuilder::new()
                 .menu(&menu)
@@ -448,6 +509,9 @@ pub fn run() {
                             let _ = w.show();
                             let _ = w.set_focus();
                         }
+                    }
+                    "overlay" => {
+                        let _ = toggle_overlay_window(app.clone(), None);
                     }
                     "quit" => {
                         app.exit(0);

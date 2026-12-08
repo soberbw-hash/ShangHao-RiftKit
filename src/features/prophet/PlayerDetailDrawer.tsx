@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { ShieldAlert, Sparkles, Star, Wand2, X } from "lucide-react";
 import { Button, Input, SegmentedControl, StatusPill } from "@/design-system/components";
-import { ChampionAvatar, ItemIcon, RankCrestBadge, RuneBadge } from "@/components/LoLAssets";
+import { AugmentCrest, ChampionAvatar, ItemIcon, RankCrestBadge, RuneBadge } from "@/components/LoLAssets";
 import { CHAMPIONS_DB } from "@/data/knowledgeBase";
+import { recommendAugmentsForChampion } from "@/features/augments/championAugmentRecommender";
 import type { ComputedScoutSlot } from "./chatReportFormatter";
 
 export const PlayerDetailDrawer = ({
@@ -29,6 +30,7 @@ export const PlayerDetailDrawer = ({
 
   const champMeta =
     CHAMPIONS_DB.find((c) => c.id === item.slot.championId || c.name === item.slot.championName) ?? null;
+  const augRec = champMeta ? recommendAugmentsForChampion(champMeta.id, "海克斯大乱斗") : null;
 
   return (
     <div className="sg-glass-panel rounded-[12px] p-4">
@@ -179,6 +181,32 @@ export const PlayerDetailDrawer = ({
                   </span>
                 ))}
               </div>
+
+              {augRec ? (
+                <div className="border-t border-[var(--sg-divider)] pt-2">
+                  <div className="mb-1.5 text-[11px] font-semibold text-[var(--sg-blue-deep)]">
+                    海克斯大乱斗推荐强化：
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[...augRec.prismatic.slice(0, 2), ...augRec.gold.slice(0, 2)].map((aug) => (
+                      <div
+                        key={aug.id}
+                        className="inline-flex items-center gap-1.5 rounded-[7px] bg-[var(--sg-glass-bg-strong)] px-1.5 py-1 text-[11px]"
+                        title={aug.description}
+                      >
+                        <AugmentCrest
+                          augmentId={aug.id}
+                          name={aug.name}
+                          tier={aug.tier}
+                          iconUrl={aug.iconUrl}
+                          cdnFallbackUrl={aug.cdnFallbackUrl}
+                        />
+                        <span>{aug.name}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
             </div>
           ) : null}
         </div>

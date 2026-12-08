@@ -59,6 +59,8 @@ export interface ClientStatusSnapshot {
   patch: string;
   rankedTier: string | null;
   rankedLp: number | null;
+  currentChampionId?: number | null;
+  currentQueueId?: number | null;
   availability?: "chat" | "away" | "offline" | null;
   needAdmin?: boolean;
   sessionGeneration: number;
