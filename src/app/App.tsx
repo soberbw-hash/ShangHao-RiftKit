@@ -7,7 +7,7 @@ import { EncyclopediaWorkspace } from "@/pages/workspaces/EncyclopediaWorkspace"
 import { RecordsWorkspace } from "@/pages/workspaces/RecordsWorkspace";
 import { SettingsWorkspace } from "@/pages/workspaces/SettingsWorkspace";
 import { ToolboxWorkspace } from "@/pages/workspaces/ToolboxWorkspace";
-import { isTauriRuntime } from "@/services/bridge";
+import { desktopBridge, isTauriRuntime } from "@/services/bridge";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 
 export const App = () => {
@@ -16,7 +16,8 @@ export const App = () => {
   const accentHex = useAppStore((s) => s.accentHex);
   const glassOpacity = useAppStore((s) => s.glassOpacity);
   const clientPhase = useAppStore((s) => s.clientStatus.phase);
-  const autoOpenOverview = useAppStore((s) => getActiveAccount(s).prophetConfig.autoOpenOverview);
+  const prophetConfig = useAppStore((s) => getActiveAccount(s).prophetConfig);
+  const autoOpenOverview = prophetConfig.autoOpenOverview;
   const refreshClientStatus = useAppStore((s) => s.refreshClientStatus);
   const refreshMatches = useAppStore((s) => s.refreshMatches);
   const refreshLiveLobbyScout = useAppStore((s) => s.refreshLiveLobbyScout);
@@ -26,6 +27,19 @@ export const App = () => {
   useEffect(() => {
     applyThemeToDocument(themeMode, "dark", accentHex, glassOpacity);
   }, [accentHex, glassOpacity, themeMode]);
+
+  useEffect(() => {
+    if (!isTauriRuntime()) return;
+    void desktopBridge.syncAutomationRules({
+      autoAccept: prophetConfig.autoAccept,
+      autoPick: prophetConfig.autoPick,
+      autoBan: prophetConfig.autoBan,
+      pickCandidates: prophetConfig.autoPickPriorityIds,
+      banCandidates: prophetConfig.autoBanPriorityIds,
+      aramWishlist: prophetConfig.aramWishlist,
+      aramSwapDelayMs: prophetConfig.aramSwapDelayMs,
+    });
+  }, [prophetConfig]);
 
   useEffect(() => {
     void refreshClientStatus();
@@ -38,11 +52,11 @@ export const App = () => {
   useEffect(() => {
     if (!isTauriRuntime()) return;
     const intervalMs =
-      clientPhase === "champ-select" || clientPhase === "ready-check"
-        ? 2500
+      clientPhase === "champ-select" || clientPhase === "ready-check" || clientPhase === "matchmaking"
+        ? 1000
         : clientPhase === "in-game"
-          ? 8000
-          : 5000;
+          ? 6000
+          : 2500;
     const timer = window.setInterval(() => {
       void refreshClientStatus();
       if (clientPhase === "champ-select" || clientPhase === "loading" || clientPhase === "in-game") {

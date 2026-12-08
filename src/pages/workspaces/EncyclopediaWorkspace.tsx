@@ -15,7 +15,7 @@ export const EncyclopediaWorkspace = () => {
           onChange={(tab) => setPrimaryAndTab("guides", tab)}
           options={[
             { value: "rift", label: "召唤师峡谷" },
-            { value: "aram", label: "极地大乱斗" },
+            { value: "aram", label: "海克斯大乱斗" },
             { value: "arena", label: "斗魂竞技场" },
           ]}
         />
@@ -23,7 +23,7 @@ export const EncyclopediaWorkspace = () => {
       {mode === "rift" ? (
         <GuidesPage />
       ) : (
-        <SpecialModesPage initialTab={mode === "arena" ? "augments" : "aram"} />
+        <SpecialModesPage initialMode={mode === "arena" ? "斗魂竞技场" : "海克斯大乱斗"} />
       )}
     </div>
   );

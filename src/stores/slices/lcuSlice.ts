@@ -14,7 +14,7 @@ export interface LcuSlice {
   setClientStatus: (snap: ClientStatusSnapshot) => void;
   refreshClientStatus: () => Promise<void>;
   setPreviewPhase: (phase: ClientPhase) => Promise<void>;
-  setClientAvailability: (status: ClientAvailability) => Promise<void>;
+  setClientAvailability: (status: ClientAvailability) => Promise<{ ok: boolean; message: string }>;
   refreshFriendsLive: () => Promise<void>;
 }
 
@@ -36,6 +36,8 @@ export const createLcuSlice = (
     patch: "16.23",
     rankedTier: null,
     rankedLp: null,
+    availability: null,
+    needAdmin: false,
     sessionGeneration: 1,
     lastError: null,
     updatedAt: new Date().toISOString(),
@@ -52,7 +54,13 @@ export const createLcuSlice = (
 
   refreshClientStatus: async () => {
     const snap = await desktopBridge.getClientStatus(get().customClientPath);
-    set({ clientStatus: snap });
+    set((s) => ({
+      clientStatus: snap,
+      clientAvailability:
+        snap.availability === "chat" || snap.availability === "away" || snap.availability === "offline"
+          ? snap.availability
+          : s.clientAvailability,
+    }));
   },
 
   setPreviewPhase: async (phase) => {
@@ -61,8 +69,11 @@ export const createLcuSlice = (
   },
 
   setClientAvailability: async (clientAvailability) => {
-    await desktopBridge.setLcuAvailability(clientAvailability);
-    set({ clientAvailability });
+    const res = await desktopBridge.setLcuAvailability(clientAvailability);
+    if (res.ok) {
+      set({ clientAvailability });
+    }
+    return res;
   },
 
   refreshFriendsLive: async () => {

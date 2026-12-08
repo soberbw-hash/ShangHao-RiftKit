@@ -2,6 +2,7 @@ import {
   ALL_SELECTABLE_CHAMPIONS,
   GENERATED_CHAMPION_ALIASES,
 } from "@/data/generatedChampions";
+import { GENERATED_RUNES_DB } from "@/data/generatedRunes";
 
 const DDRAGON_VER = "16.23.1";
 
@@ -263,6 +264,7 @@ const SPELL_NAMES: Record<number, string> = {
 };
 
 const RUNE_ALIASES: Record<string, number> = {
+  ...Object.fromEntries(GENERATED_RUNES_DB.map((r) => [r.name, r.id])),
   精密: 8000,
   主宰: 8100,
   巫术: 8200,
@@ -285,6 +287,10 @@ const RUNE_ALIASES: Record<string, number> = {
   余震: 8439,
   守护者: 8465,
 };
+
+const RUNE_ICON_PATH_BY_ID: Record<number, string> = Object.fromEntries(
+  GENERATED_RUNES_DB.map((r) => [r.id, r.iconPath]),
+);
 
 const RUNE_ID_TO_NAME: Record<number, string> = Object.entries(RUNE_ALIASES).reduce<Record<number, string>>(
   (acc, [name, id]) => {
@@ -591,7 +597,17 @@ export function getRuneIconUrl(ref: number | string): string | null {
 
 export function getRuneCdnFallbackUrl(ref: number | string): string | null {
   const id = resolveRuneId(ref);
-  return id ? `https://cdn.communitydragon.org/latest/perk/${id}` : null;
+  if (!id) return null;
+  const p = RUNE_ICON_PATH_BY_ID[id];
+  return p ? `https://ddragon.leagueoflegends.com/cdn/img/${p}` : `https://cdn.communitydragon.org/latest/perk/${id}`;
+}
+
+export function getSkinSplashUrl(champKey: string, skinNum: number): string {
+  return `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${champKey}_${skinNum}.jpg`;
+}
+
+export function getSkinTileUrl(champKey: string, skinNum: number): string {
+  return `https://ddragon.leagueoflegends.com/cdn/img/champion/tiles/${champKey}_${skinNum}.jpg`;
 }
 
 export function getRuneDisplayName(ref: number | string): string {

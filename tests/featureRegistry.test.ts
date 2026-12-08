@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { GENERATED_CHAMPION_SKINS } from "@/data/generatedSkins";
+import { AUGMENTS_DB, CHAMPIONS_DB, RUNES_DB } from "@/data/knowledgeBase";
 import {
   FEATURE_REGISTRY,
   resolveFeatureRuntimeState,
@@ -35,5 +37,12 @@ describe("Feature Registry 状态机与配置导入导出", () => {
     expect(res.ok).toBe(true);
     const updatedAcc = useAppStore.getState().accounts[useAppStore.getState().activeAccountKey];
     expect(updatedAcc.featureToggles["auto.candidateActions"]).toBe(false);
+  });
+
+  it("全量英雄、符文、海克斯强化与官方皮肤库均已完整挂载", () => {
+    expect(CHAMPIONS_DB.length).toBe(173);
+    expect(RUNES_DB.length).toBe(62);
+    expect(AUGMENTS_DB.filter((a) => a.mode === "海克斯大乱斗").length).toBe(171);
+    expect(Object.keys(GENERATED_CHAMPION_SKINS).length).toBe(173);
   });
 });

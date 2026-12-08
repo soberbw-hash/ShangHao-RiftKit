@@ -39,6 +39,8 @@ pub struct ClientStatusSnapshot {
     pub patch: String,
     pub ranked_tier: Option<String>,
     pub ranked_lp: Option<u32>,
+    pub availability: Option<String>,
+    pub need_admin: bool,
     pub session_generation: u64,
     pub last_error: Option<String>,
     pub updated_at: String,
@@ -115,6 +117,25 @@ pub fn build_lcu_loopback_url(port: u16, path: &str) -> Result<String, String> {
         return Err("非法 LCU 端点路径，仅允许本地相对路径".into());
     }
     Ok(format!("https://127.0.0.1:{port}{path}"))
+}
+
+fn read_valid_lockfile(dir: &Path) -> Option<LcuLockfile> {
+    let lf_candidates = [
+        dir.join("LeagueClient").join("lockfile"),
+        dir.join("lockfile"),
+    ];
+    for lf in lf_candidates {
+        if lf.exists() {
+            if let Ok(content) = std::fs::read_to_string(&lf) {
+                if !content.trim().is_empty() {
+                    if let Ok(parsed) = parse_lockfile(&content) {
+                        return Some(parsed);
+                    }
+                }
+            }
+        }
+    }
+    None
 }
 
 fn looks_like_lol_dir(dir: &Path) -> bool {
@@ -275,6 +296,8 @@ pub struct LcuService {
     scout_semaphore: Arc<Semaphore>,
     match_ttl_cache: Mutex<HashMap<String, (Instant, Vec<Value>)>>,
     generation_guard: Arc<Mutex<SessionGenerationGuard>>,
+    cached_cred: Mutex<Option<LcuLockfile>>,
+    last_cim_probe: Mutex<Option<Instant>>,
 }
 
 impl LcuService {
@@ -291,6 +314,8 @@ impl LcuService {
             scout_semaphore: Arc::new(Semaphore::new(4)),
             match_ttl_cache: Mutex::new(HashMap::new()),
             generation_guard: Arc::new(Mutex::new(SessionGenerationGuard::new())),
+            cached_cred: Mutex::new(None),
+            last_cim_probe: Mutex::new(None),
         }
     }
 
@@ -298,7 +323,7 @@ impl LcuService {
         Arc::clone(&self.generation_guard)
     }
 
-    pub fn discover_credentials(&self, custom_path: Option<&str>) -> Option<(PathBuf, LcuLockfile)> {
+    fn scan_running_client(&self, custom_path: Option<&str>) -> (Option<PathBuf>, bool) {
         let mut sys = System::new();
         sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
 
@@ -316,20 +341,14 @@ impl LcuService {
                 }
             }
         }
+        (process_install_dir.or_else(|| detect_lol_install_dir(custom_path)), ux_running)
+    }
 
-        let install_dir = process_install_dir.or_else(|| detect_lol_install_dir(custom_path))?;
-        let lf_candidates = [
-            install_dir.join("LeagueClient").join("lockfile"),
-            install_dir.join("lockfile"),
-        ];
-        for lf in lf_candidates {
-            if lf.exists() {
-                if let Ok(content) = std::fs::read_to_string(&lf) {
-                    if let Ok(parsed) = parse_lockfile(&content) {
-                        return Some((install_dir, parsed));
-                    }
-                }
-            }
+    pub fn discover_credentials(&self, custom_path: Option<&str>) -> Option<(PathBuf, LcuLockfile)> {
+        let (install_dir_opt, ux_running) = self.scan_running_client(custom_path);
+        let install_dir = install_dir_opt?;
+        if let Some(parsed) = read_valid_lockfile(&install_dir) {
+            return Some((install_dir, parsed));
         }
 
         if ux_running {
@@ -339,6 +358,53 @@ impl LcuService {
         }
 
         None
+    }
+
+    /// 异步缓存凭证发现，避免高频触发 PowerShell CIM 子进程，并识别是否因 WeGame 高权限导致无法读取 LCU 凭证
+    pub async fn discover_credentials_with_diag(
+        &self,
+        custom_path: Option<&str>,
+    ) -> (Option<(PathBuf, LcuLockfile)>, bool, bool) {
+        let (install_dir_opt, ux_running) = self.scan_running_client(custom_path);
+        let Some(install_dir) = install_dir_opt else {
+            *self.cached_cred.lock().await = None;
+            return (None, false, false);
+        };
+
+        if let Some(parsed) = read_valid_lockfile(&install_dir) {
+            *self.cached_cred.lock().await = Some(parsed.clone());
+            return (Some((install_dir, parsed)), ux_running, false);
+        }
+
+        if !ux_running {
+            *self.cached_cred.lock().await = None;
+            return (None, false, false);
+        }
+
+        if let Some(cached) = self.cached_cred.lock().await.clone() {
+            return (Some((install_dir, cached)), true, false);
+        }
+
+        let should_probe_cim = {
+            let mut last = self.last_cim_probe.lock().await;
+            match *last {
+                Some(t) if t.elapsed() < Duration::from_secs(4) => false,
+                _ => {
+                    *last = Some(Instant::now());
+                    true
+                }
+            }
+        };
+
+        if should_probe_cim {
+            if let Some(cred) = query_ux_cmdline_via_cim() {
+                *self.cached_cred.lock().await = Some(cred.clone());
+                return (Some((install_dir, cred)), true, false);
+            }
+        }
+
+        // 客户端在运行但既无非空 lockfile 又无权读取 LeagueClientUx 命令行 -> 属于管理员权限隔离
+        (None, true, true)
     }
 
     fn auth_header(cred: &LcuLockfile) -> String {
@@ -374,10 +440,22 @@ impl LcuService {
 
     pub async fn probe_live_status(&self, custom_path: Option<&str>) -> ClientStatusSnapshot {
         let basic = probe_client_status(custom_path, 1);
-        let Some((_dir, cred)) = self.discover_credentials(custom_path) else {
+        let (cred_opt, ux_running, need_admin) = self.discover_credentials_with_diag(custom_path).await;
+        let Some((_dir, cred)) = cred_opt else {
             let mut guard = self.generation_guard.lock().await;
             let gen = guard.sync_port(None);
             return ClientStatusSnapshot {
+                phase: if ux_running && need_admin {
+                    ClientPhase::Login
+                } else {
+                    basic.phase
+                },
+                need_admin,
+                last_error: if ux_running && need_admin {
+                    Some("NEED_ADMIN: 国服客户端（WeGame）正以管理员权限运行，请点击「以管理员身份重启」以连接 LCU".into())
+                } else {
+                    basic.last_error
+                },
                 session_generation: gen,
                 ..basic
             };
@@ -388,10 +466,14 @@ impl LcuService {
             guard.sync_port(Some(cred.port))
         };
 
-        let summoner = self
+        let summoner_res = self
             .lcu_request(&cred, reqwest::Method::GET, "/lol-summoner/v1/current-summoner", None)
-            .await
-            .ok();
+            .await;
+        if summoner_res.is_err() {
+            // 失效缓存，避免端口重启后一直卡住
+            *self.cached_cred.lock().await = None;
+        }
+        let summoner = summoner_res.ok();
         let gameflow = self
             .lcu_request(&cred, reqwest::Method::GET, "/lol-gameflow/v1/gameflow-phase", None)
             .await
@@ -404,6 +486,10 @@ impl LcuService {
             .lcu_request(&cred, reqwest::Method::GET, "/lol-patch/v1/game-version", None)
             .await
             .ok();
+        let chat_me = self
+            .lcu_request(&cred, reqwest::Method::GET, "/lol-chat/v1/me", None)
+            .await
+            .ok();
 
         let phase = match gameflow.as_ref().and_then(|v| v.as_str()) {
             Some("None") | Some("Lobby") => ClientPhase::Lobby,
@@ -414,7 +500,7 @@ impl LcuService {
             Some("InProgress") => ClientPhase::InGame,
             Some("PreEndOfGame") | Some("EndOfGame") => ClientPhase::PostGame,
             Some("Reconnect") => ClientPhase::Reconnecting,
-            _ => basic.phase,
+            _ => if summoner.is_some() { ClientPhase::Lobby } else { ClientPhase::Login },
         };
 
         let summoner_name = summoner.as_ref().and_then(|s| {
@@ -444,6 +530,10 @@ impl LcuService {
         let ranked_lp = solo_entry
             .and_then(|q| q.get("leaguePoints")?.as_u64())
             .map(|v| v as u32);
+        let availability = chat_me
+            .as_ref()
+            .and_then(|m| m.get("availability")?.as_str())
+            .map(|s| s.to_string());
 
         let patch = patch_val
             .as_ref()
@@ -463,6 +553,8 @@ impl LcuService {
             patch,
             ranked_tier,
             ranked_lp,
+            availability,
+            need_admin: false,
             session_generation: gen,
             last_error: None,
             updated_at: Utc::now().to_rfc3339(),
@@ -509,7 +601,8 @@ impl LcuService {
     }
 
     pub async fn fetch_live_lobby_scout(&self, custom_path: Option<&str>) -> Vec<Value> {
-        let Some((_dir, cred)) = self.discover_credentials(custom_path) else {
+        let (cred_opt, _, _) = self.discover_credentials_with_diag(custom_path).await;
+        let Some((_dir, cred)) = cred_opt else {
             return Vec::new();
         };
         let Ok(session) = self
@@ -625,7 +718,8 @@ impl LcuService {
     }
 
     pub async fn get_friends_live(&self, custom_path: Option<&str>) -> Vec<FriendLiveStatus> {
-        let Some((_dir, cred)) = self.discover_credentials(custom_path) else {
+        let (cred_opt, _, _) = self.discover_credentials_with_diag(custom_path).await;
+        let Some((_dir, cred)) = cred_opt else {
             return Vec::new();
         };
         let Ok(Value::Array(arr)) = self
@@ -675,7 +769,11 @@ impl LcuService {
         if !matches!(availability, "chat" | "away" | "offline") {
             return Err("不支持的在线状态".into());
         }
-        let Some((_dir, cred)) = self.discover_credentials(custom_path) else {
+        let (cred_opt, ux_running, need_admin) = self.discover_credentials_with_diag(custom_path).await;
+        let Some((_dir, cred)) = cred_opt else {
+            if ux_running && need_admin {
+                return Err("国服客户端正以管理员权限运行，请点击「以管理员身份重启」后再切换状态".into());
+            }
             return Err("未检测到运行中的国服客户端".into());
         };
         self.lcu_request(
@@ -685,11 +783,42 @@ impl LcuService {
             Some(json!({ "availability": availability })),
         )
         .await?;
-        Ok(format!("已将客户端在线状态更新为 {availability}"))
+        let label = match availability {
+            "chat" => "在线",
+            "away" => "离开",
+            _ => "离线隐身",
+        };
+        Ok(format!("已通过 LCU 将客户端状态切换为「{label}」"))
+    }
+
+    pub async fn set_profile_background(
+        &self,
+        custom_path: Option<&str>,
+        skin_id: i64,
+    ) -> Result<String, String> {
+        let (cred_opt, ux_running, need_admin) = self.discover_credentials_with_diag(custom_path).await;
+        let Some((_dir, cred)) = cred_opt else {
+            if ux_running && need_admin {
+                return Err("国服客户端正以管理员权限运行，请点击「管理员重启连接」后再更换生涯背景".into());
+            }
+            return Err("未检测到运行中的国服客户端，无法设置生涯背景".into());
+        };
+        self.lcu_request(
+            &cred,
+            reqwest::Method::POST,
+            "/lol-summoner/v1/current-summoner/summoner-profile",
+            Some(json!({ "key": "backgroundSkinId", "value": skin_id })),
+        )
+        .await?;
+        Ok(format!("已通过 LCU 将客户端生涯背景设置为皮肤 #{skin_id}"))
     }
 
     pub async fn send_champ_select_chat(&self, custom_path: Option<&str>, lines: Vec<String>) -> Result<String, String> {
-        let Some((_dir, cred)) = self.discover_credentials(custom_path) else {
+        let (cred_opt, _, need_admin) = self.discover_credentials_with_diag(custom_path).await;
+        let Some((_dir, cred)) = cred_opt else {
+            if need_admin {
+                return Err("国服客户端正以管理员权限运行，请点击「以管理员身份重启」后使用".into());
+            }
             return Err("未检测到运行中的国服客户端".into());
         };
         let convs = self
@@ -758,8 +887,7 @@ pub fn probe_client_status(custom_path: Option<&str>, generation: u64) -> Client
         ClientPhase::InGame
     } else if lcu_running {
         if let Some(ref dir) = install_dir {
-            let lf = dir.join("LeagueClient").join("lockfile");
-            if lf.exists() {
+            if read_valid_lockfile(dir).is_some() {
                 ClientPhase::Lobby
             } else {
                 ClientPhase::Login
@@ -784,38 +912,41 @@ pub fn probe_client_status(custom_path: Option<&str>, generation: u64) -> Client
         patch: "16.23".into(),
         ranked_tier: None,
         ranked_lp: None,
+        availability: None,
+        need_admin: false,
         session_generation: generation,
         last_error: None,
         updated_at: Utc::now().to_rfc3339(),
     }
 }
 
-/// 后台 LCU 事件监听与自动阶段触发器（指数退避重连 + 会话代次校验 + 禁止重复订阅）
+/// 后台 LCU 事件监听与自动阶段触发器（指数退避重连 + 缓存凭证 + 高频就绪检测）
 pub fn spawn_lcu_event_monitor(
     lcu: Arc<LcuService>,
     rules: Arc<tokio::sync::RwLock<crate::features::AutomationRulesConfig>>,
 ) {
     tauri::async_runtime::spawn(async move {
         let mut backoff_ms = 800u64;
-        let mut last_phase: Option<ClientPhase> = None;
 
         loop {
             let snap = lcu.probe_live_status(None).await;
-            if matches!(
-                snap.phase,
-                ClientPhase::NotInstalled | ClientPhase::Stopped | ClientPhase::Login
-            ) {
-                last_phase = Some(snap.phase);
-                tokio::time::sleep(Duration::from_millis(backoff_ms.min(5000))).await;
-                backoff_ms = (backoff_ms * 2).min(5000);
+            if snap.need_admin
+                || matches!(
+                    snap.phase,
+                    ClientPhase::NotInstalled | ClientPhase::Stopped | ClientPhase::Login
+                )
+            {
+                tokio::time::sleep(Duration::from_millis(backoff_ms.min(4000))).await;
+                backoff_ms = (backoff_ms * 2).min(4000);
                 continue;
             }
 
-            backoff_ms = 800;
+            backoff_ms = 700;
             let cfg = rules.read().await.clone();
-            if let Some((_dir, cred)) = lcu.discover_credentials(None) {
+            let (cred_opt, _, _) = lcu.discover_credentials_with_diag(None).await;
+            if let Some((_dir, cred)) = cred_opt {
                 match snap.phase {
-                    ClientPhase::ReadyCheck if cfg.auto_accept && last_phase != Some(ClientPhase::ReadyCheck) => {
+                    ClientPhase::ReadyCheck if cfg.auto_accept => {
                         let _ = crate::features::accept_ready_check(&lcu, &cred).await;
                     }
                     ClientPhase::ChampSelect => {
@@ -824,11 +955,9 @@ pub fn spawn_lcu_event_monitor(
                     _ => {}
                 }
             }
-            last_phase = Some(snap.phase.clone());
-            let sleep_ms = if matches!(snap.phase, ClientPhase::ReadyCheck | ClientPhase::ChampSelect) {
-                1200
-            } else {
-                3500
+            let sleep_ms = match snap.phase {
+                ClientPhase::Matchmaking | ClientPhase::ReadyCheck | ClientPhase::ChampSelect => 650,
+                _ => 2200,
             };
             tokio::time::sleep(Duration::from_millis(sleep_ms)).await;
         }

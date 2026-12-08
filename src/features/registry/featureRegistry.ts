@@ -374,7 +374,7 @@ export const FEATURE_REGISTRY: readonly FeatureDefinition[] = [
     resourceCost: "极低",
     modifiesGameOrSystem: "不修改游戏设置",
     disableRecovery: "关闭后停止拉取资讯。",
-    defaultEnabled: false,
+    defaultEnabled: true,
     sharedDependencies: ["sqlite-store"],
     verification: "verified-local",
     complianceNote: "仅管理本地皮肤心愿单。",

@@ -149,6 +149,17 @@ async fn set_lcu_availability(
 }
 
 #[tauri::command]
+async fn set_lcu_profile_background(
+    state: State<'_, AppRuntime>,
+    skin_id: i64,
+) -> Result<ActionResult, String> {
+    match state.lcu.set_profile_background(None, skin_id).await {
+        Ok(msg) => Ok(ActionResult { ok: true, message: msg }),
+        Err(msg) => Ok(ActionResult { ok: false, message: msg }),
+    }
+}
+
+#[tauri::command]
 async fn send_lcu_lobby_chat(
     state: State<'_, AppRuntime>,
     lines: Vec<String>,
@@ -164,10 +175,15 @@ async fn apply_lcu_runes_and_spells(
     state: State<'_, AppRuntime>,
     payload: RuneSyncPayload,
 ) -> Result<ActionResult, String> {
-    let Some((_dir, cred)) = state.lcu.discover_credentials(None) else {
+    let (cred_opt, _, need_admin) = state.lcu.discover_credentials_with_diag(None).await;
+    let Some((_dir, cred)) = cred_opt else {
         return Ok(ActionResult {
             ok: false,
-            message: "未检测到运行中的客户端，已为您保留在本地预设中".into(),
+            message: if need_admin {
+                "国服客户端以管理员权限运行，请点击「以管理员身份重启」后再写入符文".into()
+            } else {
+                "未检测到运行中的客户端，已为您保留在本地预设中".into()
+            },
         });
     };
     match crate::features::apply_lcu_runes_and_spells(&state.lcu, &cred, &payload).await {
@@ -181,10 +197,15 @@ async fn grab_aram_bench_champion(
     state: State<'_, AppRuntime>,
     champion_id: i64,
 ) -> Result<ActionResult, String> {
-    let Some((_dir, cred)) = state.lcu.discover_credentials(None) else {
+    let (cred_opt, _, need_admin) = state.lcu.discover_credentials_with_diag(None).await;
+    let Some((_dir, cred)) = cred_opt else {
         return Ok(ActionResult {
             ok: false,
-            message: "仅运行中的客户端支持大乱斗替补换人".into(),
+            message: if need_admin {
+                "国服客户端以管理员权限运行，请点击「以管理员身份重启」后再使用自动换人".into()
+            } else {
+                "仅运行中的客户端支持大乱斗替补换人".into()
+            },
         });
     };
     match crate::features::grab_aram_bench_champion(&state.lcu, &cred, champion_id).await {
@@ -272,6 +293,58 @@ fn get_host_room_context() -> HostRoomContext {
 }
 
 #[tauri::command]
+fn relaunch_as_admin(app: tauri::AppHandle) -> ActionResult {
+    #[cfg(windows)]
+    {
+        use std::os::windows::ffi::OsStrExt;
+        #[link(name = "shell32")]
+        extern "system" {
+            fn ShellExecuteW(
+                hwnd: isize,
+                lp_operation: *const u16,
+                lp_file: *const u16,
+                lp_parameters: *const u16,
+                lp_directory: *const u16,
+                n_show_cmd: i32,
+            ) -> isize;
+        }
+        let Ok(exe) = std::env::current_exe() else {
+            return ActionResult {
+                ok: false,
+                message: "无法获取当前可执行文件路径".into(),
+            };
+        };
+        let to_wide = |s: &std::ffi::OsStr| -> Vec<u16> {
+            s.encode_wide().chain(std::iter::once(0)).collect()
+        };
+        let op = to_wide(std::ffi::OsStr::new("runas"));
+        let file = to_wide(exe.as_os_str());
+        let rc = unsafe {
+            ShellExecuteW(0, op.as_ptr(), file.as_ptr(), std::ptr::null(), std::ptr::null(), 1)
+        };
+        if rc > 32 {
+            app.exit(0);
+            return ActionResult {
+                ok: true,
+                message: "正在以管理员身份重启助手...".into(),
+            };
+        }
+        return ActionResult {
+            ok: false,
+            message: "已取消管理员授权，当前继续以普通模式运行".into(),
+        };
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = app;
+        ActionResult {
+            ok: false,
+            message: "仅 Windows 支持管理员提权重启".into(),
+        }
+    }
+}
+
+#[tauri::command]
 fn set_close_behavior(state: State<AppRuntime>, behavior: String) {
     state.exit_on_close.store(behavior == "exit", Ordering::Relaxed);
 }
@@ -334,6 +407,7 @@ pub fn run() {
             get_live_lobby_scout,
             get_lcu_friends_live,
             set_lcu_availability,
+            set_lcu_profile_background,
             send_lcu_lobby_chat,
             apply_lcu_runes_and_spells,
             grab_aram_bench_champion,
@@ -347,6 +421,7 @@ pub fn run() {
             restore_optimization,
             save_ai_key_secure,
             get_host_room_context,
+            relaunch_as_admin,
             set_close_behavior,
             window_control
         ])

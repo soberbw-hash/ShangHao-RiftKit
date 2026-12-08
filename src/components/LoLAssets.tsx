@@ -340,10 +340,14 @@ export const AugmentCrest = ({
   augmentId,
   name,
   tier,
+  iconUrl,
+  cdnFallbackUrl,
 }: {
   augmentId?: string;
   name?: string;
   tier: "银色" | "金色" | "棱彩";
+  iconUrl?: string;
+  cdnFallbackUrl?: string;
 }) => {
   const styles =
     tier === "棱彩"
@@ -364,8 +368,8 @@ export const AugmentCrest = ({
             inner: "#e2e8f0",
           };
 
-  const primarySrc = augmentId ? getAugmentIconUrl(augmentId) : null;
-  const fallbackSrc = augmentId ? getAugmentCdnFallbackUrl(augmentId) : null;
+  const primarySrc = iconUrl ?? (augmentId ? getAugmentIconUrl(augmentId) : null);
+  const fallbackSrc = cdnFallbackUrl ?? (augmentId ? getAugmentCdnFallbackUrl(augmentId) : null);
 
   return (
     <div

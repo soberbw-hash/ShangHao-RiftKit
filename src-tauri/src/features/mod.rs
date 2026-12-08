@@ -70,6 +70,15 @@ pub fn resolve_adaptive_spell_ids(flash_key: &str, secondary_spell: Option<i64>)
 }
 
 pub async fn accept_ready_check(lcu: &LcuService, cred: &LcuLockfile) -> Result<(), String> {
+    if let Ok(state) = lcu
+        .lcu_request(cred, reqwest::Method::GET, "/lol-matchmaking/v1/ready-check", None)
+        .await
+    {
+        let resp = state.get("playerResponse").and_then(|v| v.as_str()).unwrap_or("");
+        if resp == "Accepted" {
+            return Ok(());
+        }
+    }
     lcu.lcu_request(
         cred,
         reqwest::Method::POST,

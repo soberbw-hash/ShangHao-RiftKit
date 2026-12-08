@@ -65,12 +65,12 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
   const isLiveMode = clientStatus.runtimeSource === "tauri-live";
 
   return (
-    <div className="relative flex h-screen w-screen flex-col overflow-hidden text-[var(--sg-ink-0)]">
+    <div className="relative flex h-screen w-screen flex-col overflow-hidden bg-[var(--sg-bg-0)] text-[var(--sg-ink-0)]">
       {wallpaperKind === "image" && wallpaperUrl ? (
         <img
           src={wallpaperUrl}
           alt=""
-          className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover opacity-24"
+          className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover opacity-28"
         />
       ) : null}
       {wallpaperKind === "video" && wallpaperUrl && clientStatus.phase !== "in-game" ? (
@@ -80,14 +80,14 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
           loop
           muted
           playsInline
-          className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover opacity-20"
+          className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover opacity-22"
         />
       ) : null}
 
       {/* 顶部标题栏：42px 高度，严格拖拽属性与极简状态点 */}
       <header
         data-tauri-drag-region
-        className="drag-region flex h-[42px] min-h-[42px] max-h-[42px] shrink-0 items-center justify-between gap-3 border-b border-[var(--sg-divider)] bg-[var(--sg-glass-bg)] px-4 backdrop-blur-md"
+        className="drag-region relative z-10 flex h-[42px] min-h-[42px] max-h-[42px] shrink-0 items-center justify-between gap-3 border-b border-[var(--sg-divider)] bg-[var(--sg-glass-bg)] px-4 backdrop-blur-md"
       >
         <div data-tauri-drag-region className="flex min-w-0 items-center gap-2.5">
           <BrandMark size="sm" />
@@ -205,7 +205,7 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
       </header>
 
       {/* 主体：收敛为 5 个高频主入口 + 底部设置齿轮，零嵌套侧栏 */}
-      <div className="flex min-h-0 flex-1 gap-3 p-3">
+      <div className="relative z-10 flex min-h-0 flex-1 gap-3 p-3">
         <aside
           aria-label="助手主导航"
           className="sg-glass-panel flex w-[132px] shrink-0 flex-col justify-between rounded-[14px] p-2"

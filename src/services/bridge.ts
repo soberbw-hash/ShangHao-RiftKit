@@ -302,11 +302,25 @@ export const desktopBridge = {
     }
   },
 
+  async relaunchAsAdmin(): Promise<{ ok: boolean; message: string }> {
+    if (isTauriRuntime()) {
+      return tauriInvoke<{ ok: boolean; message: string }>("relaunch_as_admin");
+    }
+    return { ok: false, message: "仅桌面客户端支持以管理员身份重启" };
+  },
+
   async setLcuAvailability(availability: "chat" | "away" | "offline"): Promise<{ ok: boolean; message: string }> {
     if (isTauriRuntime()) {
       return tauriInvoke<{ ok: boolean; message: string }>("set_lcu_availability", { availability });
     }
     return { ok: true, message: `沙盒模式：已切换显示状态为 ${availability}` };
+  },
+
+  async setLcuProfileBackground(skinId: number): Promise<{ ok: boolean; message: string }> {
+    if (isTauriRuntime()) {
+      return tauriInvoke<{ ok: boolean; message: string }>("set_lcu_profile_background", { skinId });
+    }
+    return { ok: true, message: `预览沙盒：已模拟将生涯主页背景设置为皮肤 #${skinId}` };
   },
 
   async getFriendsLiveStatus(): Promise<FriendLiveStatus[]> {

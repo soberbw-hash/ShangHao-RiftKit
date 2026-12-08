@@ -86,29 +86,40 @@ try {
   await page.waitForTimeout(180);
   await page.screenshot({ path: path.join(outDir, "v2-04b-blacklist-dark.png") });
 
-  // 4. 出装与英雄（峡谷 T 级 + 大乱斗 / 海克斯图标）
+  // 4. 出装与英雄（峡谷 T 级 / 62 符文 + 海克斯大乱斗强化 / 斗魂）
   await navClick("出装");
   await page.waitForTimeout(220);
   await page.screenshot({ path: path.join(outDir, "v2-05-guides-dark.png") });
-  await page.getByRole("button", { name: "极地大乱斗" }).click();
+  await page.getByRole("button", { name: /符文库/ }).click();
   await page.waitForTimeout(220);
+  await page.screenshot({ path: path.join(outDir, "v2-05r-runes-dark.png") });
+  await page.getByRole("button", { name: "海克斯大乱斗", exact: true }).click();
+  await page.waitForTimeout(260);
   await page.screenshot({ path: path.join(outDir, "v2-05b-aram-dark.png") });
-  await page.getByRole("button", { name: "斗魂竞技场" }).click();
+  await page.getByRole("button", { name: /大乱斗平衡修正/ }).click();
+  await page.waitForTimeout(220);
+  await page.screenshot({ path: path.join(outDir, "v2-05b-aram-balance-dark.png") });
+  await page.getByRole("button", { name: "斗魂竞技场", exact: true }).click();
   await page.waitForTimeout(220);
   await page.screenshot({ path: path.join(outDir, "v2-05c-augments-dark.png") });
 
-  // 5. 工具箱（上号联动演示 & 性能诊断）
+  // 5. 工具箱（上号联动演示 & 皮肤生涯背景）
   await navClick("工具箱");
   await page.getByRole("button", { name: "查看演示效果" }).click();
   await page.waitForTimeout(200);
   await page.screenshot({ path: path.join(outDir, "v2-06-hostlink-dark.png") });
+  await page.getByRole("button", { name: "皮肤与生涯背景" }).click();
+  await page.waitForLoadState("networkidle").catch(() => {});
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: path.join(outDir, "v2-06b-skins-dark.png") });
 
   // 6. 设置（切回上号浅色模式并检查浅色截图）
   await navClick("设置");
   await page.getByRole("button", { name: "外观个性化" }).click();
-  await page.waitForTimeout(180);
+  await page.waitForLoadState("networkidle").catch(() => {});
+  await page.waitForTimeout(900);
   await page.getByRole("button", { name: "上号浅色" }).click();
-  await page.waitForTimeout(220);
+  await page.waitForTimeout(250);
   await page.screenshot({ path: path.join(outDir, "v2-07-settings-light.png") });
 
   await navClick("战局");

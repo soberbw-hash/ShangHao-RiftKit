@@ -59,6 +59,8 @@ export interface ClientStatusSnapshot {
   patch: string;
   rankedTier: string | null;
   rankedLp: number | null;
+  availability?: "chat" | "away" | "offline" | null;
+  needAdmin?: boolean;
   sessionGeneration: number;
   lastError: string | null;
   updatedAt: string;
@@ -167,6 +169,8 @@ export interface AugmentMeta {
   category: string;
   description: string;
   fitRoles: string;
+  iconUrl?: string;
+  cdnFallbackUrl?: string;
 }
 
 export interface PerformanceSnapshot {

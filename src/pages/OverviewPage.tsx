@@ -6,6 +6,7 @@ import {
   FolderSearch,
   Link2,
   RefreshCw,
+  ShieldAlert,
   Users,
   Zap,
 } from "lucide-react";
@@ -89,11 +90,14 @@ export const OverviewPage = () => {
             <SegmentedControl
               value={clientAvailability}
               onChange={(mode) => {
-                void setClientAvailability(mode);
-                pushToast({
-                  tone: "info",
-                  title: `客户端聊天状态切换为：${mode === "chat" ? "在线" : mode === "away" ? "离开" : "离线隐身"}`,
-                });
+                void (async () => {
+                  const res = await setClientAvailability(mode);
+                  pushToast({
+                    tone: res.ok ? "success" : "warning",
+                    title: res.ok ? res.message : "客户端状态切换未生效",
+                    detail: res.ok ? undefined : res.message,
+                  });
+                })();
               }}
               options={[
                 { value: "chat", label: "在线" },
@@ -142,18 +146,40 @@ export const OverviewPage = () => {
                 <div className="truncate text-[16px] font-semibold text-[var(--sg-ink-0)]">
                   {clientStatus.summonerName
                     ? `${clientStatus.summonerName} #${clientStatus.summonerTag ?? "CN"}`
-                    : clientStatus.installPath
-                      ? "客户端待机（未启动游戏）"
-                      : "未识别游戏安装目录"}
+                    : clientStatus.needAdmin
+                      ? "客户端运行中（需管理员权限读取 LCU）"
+                      : clientStatus.installPath
+                        ? "客户端待机（未启动游戏）"
+                        : "未识别游戏安装目录"}
                 </div>
                 <div className="mt-0.5 truncate text-[12px] text-[var(--sg-ink-2)]">
                   {clientStatus.installPath ?? "启动游戏或指定目录后自动连接"}
                 </div>
               </div>
-              {clientStatus.rankedTier ? (
+              {clientStatus.needAdmin ? (
+                <Button
+                  size="sm"
+                  variant="primary"
+                  onClick={() => {
+                    void (async () => {
+                      const res = await desktopBridge.relaunchAsAdmin();
+                      if (!res.ok) {
+                        pushToast({ tone: "warning", title: res.message });
+                      }
+                    })();
+                  }}
+                >
+                  <ShieldAlert className="h-3.5 w-3.5" /> 管理员重启连接
+                </Button>
+              ) : clientStatus.rankedTier ? (
                 <RankCrestBadge tierText={clientStatus.rankedTier} lp={clientStatus.rankedLp} compact />
               ) : null}
             </div>
+            {clientStatus.needAdmin ? (
+              <div className="mt-2 rounded-[8px] border border-[var(--sg-warning)]/35 bg-[var(--sg-warning-soft)] px-2.5 py-1.5 text-[11.5px] text-[var(--sg-warning)]">
+                检测到国服 WeGame 客户端以管理员权限运行（且目录 lockfile 为空），普通权限无法触发自动接受与状态切换。请点击上方「管理员重启连接」。
+              </div>
+            ) : null}
           </div>
 
           <div className="rounded-[12px] bg-[var(--sg-glass-bg-soft)] p-3.5">

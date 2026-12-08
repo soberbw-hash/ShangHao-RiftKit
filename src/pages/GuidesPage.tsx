@@ -28,6 +28,7 @@ import { getActiveAccount, useAppStore } from "@/stores/appStore";
 export const GuidesPage = () => {
   const [tab, setTab] = useState<"champions" | "items" | "runes">("champions");
   const [roleFilter, setRoleFilter] = useState<"ALL" | "TOP" | "JUNGLE" | "MID" | "ADC" | "SUPPORT">("ALL");
+  const [runeTreeFilter, setRuneTreeFilter] = useState<string>("全部");
   const [search, setSearch] = useState("");
   const [selectedChampId, setSelectedChampId] = useState(103);
   const [customBuildNote, setCustomBuildNote] = useState("");
@@ -369,16 +370,45 @@ export const GuidesPage = () => {
       ) : null}
 
       {tab === "runes" ? (
-        <SectionCard title="核心基石符文百科">
-          <div className="grid gap-3 md:grid-cols-3">
-            {RUNES_DB.filter((r) => !search.trim() || r.name.includes(search) || r.summary.includes(search)).map((r) => (
+        <SectionCard
+          title={`全系符文百科 (${RUNES_DB.length})`}
+          description="收录官方全部 5 大符文系共 62 枚基石与常规小符文（含精密 / 主宰 / 巫术 / 坚决 / 启迪）"
+          headerAction={
+            <SegmentedControl
+              value={runeTreeFilter}
+              onChange={setRuneTreeFilter}
+              options={[
+                { value: "全部", label: "全部" },
+                { value: "精密", label: "精密" },
+                { value: "主宰", label: "主宰" },
+                { value: "巫术", label: "巫术" },
+                { value: "坚决", label: "坚决" },
+                { value: "启迪", label: "启迪" },
+              ]}
+            />
+          }
+        >
+          <div className="sg-scroll grid max-h-[540px] gap-3 overflow-y-auto pr-1 md:grid-cols-3">
+            {RUNES_DB.filter((r) => {
+              if (runeTreeFilter !== "全部" && r.tree !== runeTreeFilter) return false;
+              const q = search.trim().toLowerCase();
+              if (!q) return true;
+              return (
+                r.name.toLowerCase().includes(q) ||
+                r.summary.toLowerCase().includes(q) ||
+                r.tree.toLowerCase().includes(q)
+              );
+            }).map((r) => (
               <div key={r.id} className="rounded-[14px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] p-3.5">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex min-w-0 items-center gap-2.5">
                     <RuneBadge runeRef={r.id} size="md" />
-                    <span className="text-[14px] font-semibold">{r.name}</span>
+                    <span className="truncate text-[14px] font-semibold">{r.name}</span>
                   </div>
-                  <StatusPill tone="blue">{r.tree}</StatusPill>
+                  <div className="flex shrink-0 items-center gap-1">
+                    {r.isKeystone ? <StatusPill tone="warning">基石</StatusPill> : null}
+                    <StatusPill tone="blue">{r.tree}</StatusPill>
+                  </div>
                 </div>
                 <p className="mt-2 text-[12px] leading-relaxed text-[var(--sg-ink-1)]">{r.summary}</p>
               </div>

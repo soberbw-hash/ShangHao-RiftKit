@@ -13,25 +13,19 @@ export const ToolboxWorkspace = () => {
   const setPrimaryAndTab = useAppStore((s) => s.setPrimaryAndTab);
   const account = useAppStore(getActiveAccount);
 
-  const showCollection = Boolean(account.featureToggles["collection.news"]);
   const showTraining = Boolean(account.featureToggles["fun.training"]);
 
   const options = [
     { value: "hostLink" as const, label: "上号联动" },
     { value: "automation" as const, label: "BP 与话术" },
+    { value: "collection" as const, label: "皮肤与生涯背景" },
     { value: "aiCoach" as const, label: "AI 复盘" },
     { value: "performance" as const, label: "性能诊断" },
     { value: "tools" as const, label: "路径与保险箱" },
-    ...(showCollection ? [{ value: "collection" as const, label: "藏品扩展" }] : []),
     ...(showTraining ? [{ value: "funTraining" as const, label: "反应训练扩展" }] : []),
   ];
 
-  const resolvedTab =
-    activeTab === "collection" && !showCollection
-      ? "tools"
-      : activeTab === "funTraining" && !showTraining
-        ? "tools"
-        : activeTab;
+  const resolvedTab = activeTab === "funTraining" && !showTraining ? "tools" : activeTab;
 
   return (
     <div className="space-y-3">

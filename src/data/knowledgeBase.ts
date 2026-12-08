@@ -1,5 +1,7 @@
 import type { AugmentMeta, ChampionMeta } from "@/types/domain";
+import { GENERATED_AUGMENTS_DB } from "@/data/generatedAugments";
 import { GENERATED_CHAMPIONS_META } from "@/data/generatedChampions";
+import { GENERATED_RUNES_DB } from "@/data/generatedRunes";
 
 export const STATIC_KNOWLEDGE_META = {
   patch: "16.23 (静态离线快照)",
@@ -358,22 +360,6 @@ export const ITEMS_DB = [
   { id: 6692, name: "星蚀", gold: 2900, tags: ["战士", "刺客", "护盾"], stats: "+60 攻击力 · +15 技能急速 · 两击触发百分比伤害与护盾", buildsFrom: ["锯齿短匕", "考尔菲德的战锤"], note: "短CD换血极强的半肉穿甲/战士装。" },
 ];
 
-export const RUNES_DB = [
-  { id: 8010, tree: "精密", name: "征服者", summary: "持续战斗叠加层数至 12 层获得大量适应之力与全能吸血。" },
-  { id: 8112, tree: "主宰", name: "电刑", summary: "3 秒内用 3 个独立攻击/技能命中造成自适应爆发伤害。" },
-  { id: 8214, tree: "巫术", name: "召唤：艾黎", summary: "普攻或技能对敌人额外伤害，对友军施加技能附加护盾。" },
-  { id: 8439, tree: "坚决", name: "余震", summary: "定身敌方英雄后大幅提升双抗并触发范围冲击波。" },
-  { id: 8008, tree: "精密", name: "致命节奏", summary: "攻击敌方英雄叠加高额攻速并在满层后附加自适应伤害。" },
-  { id: 9923, tree: "主宰", name: "丛刃", summary: "对敌方英雄的前三次普攻获得极高攻速爆发。" },
-];
+export const RUNES_DB = GENERATED_RUNES_DB;
 
-export const AUGMENTS_DB: AugmentMeta[] = [
-  { id: "aug-mystic-punch", name: "秘术冲拳", tier: "棱彩", mode: "斗魂竞技场", category: "技能循环", description: "每次普通攻击使所有基础技能剩余冷却时间缩短 1.25 秒。", fitRoles: "贾克斯 / 剑圣 / 蔚 / 沃利贝尔" },
-  { id: "aug-jeweled-gauntlet", name: "珠光护手", tier: "棱彩", mode: "海克斯大乱斗", category: "爆发暴击", description: "你的技能可以造成暴击，并基于法术强度额外获得暴击几率。", fitRoles: "卡萨丁 / 维迦 / 死歌 / 杰斯" },
-  { id: "aug-marksmage", name: "法术射手", tier: "金色", mode: "海克斯大乱斗", category: "混伤普攻", description: "普通攻击额外附带等价于自身法术强度一定比例的物理伤害。", fitRoles: "凯尔 / 格温 / 阿兹尔 / 卡莎" },
-  { id: "aug-apex-inventor", name: "顶级发明家", tier: "金色", mode: "斗魂竞技场", category: "装备急速", description: "获得极高装备技能急速（含星蚀、心之钢、无终恨意等被动冷却）。", fitRoles: "坦克 / 战士 / 辅助" },
-  { id: "aug-ocean-soul", name: "海洋龙魂", tier: "金色", mode: "海克斯大乱斗", category: "续航恢复", description: "造成伤害后持续回复生命值与法力值，适合持久消耗局。", fitRoles: "全英雄通用" },
-  { id: "aug-deft", name: "灵巧", tier: "银色", mode: "海克斯大乱斗", category: "基础属性", description: "直接提供 60% 额外攻击速度，前期过渡平滑。", fitRoles: "射手 / 攻速战士" },
-  { id: "aug-goliath", name: "歌利亚巨人", tier: "棱彩", mode: "斗魂竞技场", category: "坦度体型", description: "体型增大，获得 +35% 生命值与 +15% 自适应之力。", fitRoles: "塞恩 / 科加斯 / 蒙多" },
-  { id: "aug-recursion", name: "循环往复", tier: "银色", mode: "海克斯大乱斗", category: "冷却缩减", description: "直接获得 60 技能急速。", fitRoles: "法师 / 功能辅助" },
-];
+export const AUGMENTS_DB: AugmentMeta[] = GENERATED_AUGMENTS_DB;
