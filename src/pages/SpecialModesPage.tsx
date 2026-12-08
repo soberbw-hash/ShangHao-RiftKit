@@ -4,6 +4,7 @@ import { Input, SectionCard, SegmentedControl, StatusPill } from "@/design-syste
 import { CompactFeatureControl } from "@/components/FeatureToggleRow";
 import { AugmentCrest, ChampionAvatar } from "@/components/LoLAssets";
 import { AUGMENTS_DB, CHAMPIONS_DB } from "@/data/knowledgeBase";
+import { matchChampionSearch } from "@/data/lolAssets";
 import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 
@@ -140,15 +141,7 @@ export const SpecialModesPage = ({
             />
           </div>
           <div className="sg-scroll grid max-h-[520px] gap-2.5 overflow-y-auto pr-1 md:grid-cols-2">
-            {CHAMPIONS_DB.filter((c) => {
-              const q = search.trim().toLowerCase();
-              if (!q) return true;
-              return (
-                c.name.toLowerCase().includes(q) ||
-                c.title.toLowerCase().includes(q) ||
-                c.key.toLowerCase().includes(q)
-              );
-            }).map((c) => (
+            {CHAMPIONS_DB.filter((c) => matchChampionSearch(c, search)).map((c) => (
               <div
                 key={c.id}
                 className="flex items-center justify-between gap-3 rounded-[14px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] px-3.5 py-2.5"

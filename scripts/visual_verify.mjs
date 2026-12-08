@@ -55,10 +55,15 @@ try {
     await page.waitForTimeout(220);
   };
 
-  // 1. 概览（默认夜航深色模式）
+  // 1. 概览（默认夜航深色模式 + 展开自动选人带搜索/头像下拉）
   await page.goto(url, { waitUntil: "networkidle" });
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.join(outDir, "v2-01-overview-dark.png") });
+  await page.getByRole("button", { name: "自动选人首选英雄" }).click();
+  await page.waitForTimeout(180);
+  await page.screenshot({ path: path.join(outDir, "v2-01b-champion-picker-dark.png") });
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(120);
 
   // 2. 战局洞察（5v5 预览 + 抽屉详情）
   await navClick("战局");

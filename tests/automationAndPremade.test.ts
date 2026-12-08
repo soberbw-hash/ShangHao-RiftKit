@@ -7,6 +7,7 @@ import {
 import { buildTidyLobbyReport } from "@/features/prophet/chatReportFormatter";
 import { detectPremadeGroups } from "@/features/prophet/premadeDetector";
 import { DEV_PREVIEW_SLOTS } from "@/features/prophet/previewData";
+import { matchChampionSearch, SELECTABLE_CHAMPIONS } from "@/data/lolAssets";
 import { aggregatePlayerScore } from "@/features/scoring/engine";
 
 describe("Phase 3 实战自动化决策、开黑识别与战报排版测试", () => {
@@ -73,5 +74,16 @@ describe("Phase 3 实战自动化决策、开黑识别与战报排版测试", ()
     // blue 1号位是自己(isSelf=true)，5号位匿名，因此输出表头 + 2/3/4楼共 4 行
     expect(lines.length).toBe(4);
     expect(lines[1]).toContain("2楼｜");
+  });
+
+  it("支持按英雄名字、称号、英文与常见外号检索全量英雄列表", () => {
+    const findKeys = (q: string) =>
+      SELECTABLE_CHAMPIONS.filter((c) => matchChampionSearch(c, q)).map((c) => c.key);
+
+    expect(findKeys("快乐风男")).toContain("Yasuo");
+    expect(findKeys("托儿索")).toContain("Yasuo");
+    expect(findKeys("瞎子")).toContain("LeeSin");
+    expect(findKeys("诺手")).toContain("Darius");
+    expect(findKeys("亚恒")).toContain("Zaahen");
   });
 });

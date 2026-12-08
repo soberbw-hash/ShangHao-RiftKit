@@ -20,6 +20,7 @@ import {
   RUNES_DB,
   STATIC_KNOWLEDGE_META,
 } from "@/data/knowledgeBase";
+import { matchChampionSearch } from "@/data/lolAssets";
 import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
 import { desktopBridge } from "@/services/bridge";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
@@ -41,16 +42,9 @@ export const GuidesPage = () => {
   const guideFeature = FEATURE_REGISTRY.find((f) => f.id === "guides.encyclopedia")!;
 
   const filteredChamps = useMemo(() => {
-    const q = search.trim().toLowerCase();
     return CHAMPIONS_DB.filter((c) => {
       if (roleFilter !== "ALL" && !c.roles.includes(roleFilter)) return false;
-      if (!q) return true;
-      return (
-        c.name.toLowerCase().includes(q) ||
-        c.title.toLowerCase().includes(q) ||
-        c.key.toLowerCase().includes(q) ||
-        c.roles.some((r) => r.toLowerCase().includes(q))
-      );
+      return matchChampionSearch(c, search);
     });
   }, [roleFilter, search]);
 
@@ -83,7 +77,7 @@ export const GuidesPage = () => {
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="搜索全英雄中文/英文名、装备属性或基石符文..."
+              placeholder="搜索英雄名字 / 外号 / 英文、装备或符文..."
               className="pl-9"
             />
           </div>

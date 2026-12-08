@@ -1,6 +1,5 @@
-import { InfoHint, Select, Switch } from "@/design-system/components";
-import { ChampionAvatar } from "@/components/LoLAssets";
-import { SELECTABLE_CHAMPIONS } from "@/data/lolAssets";
+import { InfoHint, Switch } from "@/design-system/components";
+import { ChampionPicker } from "@/components/ChampionPicker";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 
 export const PickBanQuickConfig = () => {
@@ -65,43 +64,25 @@ export const PickBanQuickConfig = () => {
         </div>
 
         <div className="grid grid-cols-2 gap-2">
-          <label className="space-y-1">
+          <div className="space-y-1">
             <span className="block text-[11px] text-[var(--sg-ink-2)]">首选英雄</span>
-            <div className="flex items-center gap-1.5">
-              <ChampionAvatar champRef={pickPrimary} size="sm" />
-              <Select
-                aria-label="自动选人首选英雄"
-                value={String(pickPrimary)}
-                onChange={(e) => setPickSlot(0, Number(e.target.value))}
-                className="h-8 min-w-0 flex-1 text-[12px]"
-              >
-                {SELECTABLE_CHAMPIONS.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.label}
-                  </option>
-                ))}
-              </Select>
-            </div>
-          </label>
+            <ChampionPicker
+              ariaLabel="自动选人首选英雄"
+              value={pickPrimary}
+              onChange={(id) => setPickSlot(0, id)}
+              className="h-8 text-[12px]"
+            />
+          </div>
 
-          <label className="space-y-1">
+          <div className="space-y-1">
             <span className="block text-[11px] text-[var(--sg-ink-2)]">备选英雄</span>
-            <div className="flex items-center gap-1.5">
-              <ChampionAvatar champRef={pickBackup} size="sm" />
-              <Select
-                aria-label="自动选人备选英雄"
-                value={String(pickBackup)}
-                onChange={(e) => setPickSlot(1, Number(e.target.value))}
-                className="h-8 min-w-0 flex-1 text-[12px]"
-              >
-                {SELECTABLE_CHAMPIONS.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.label}
-                  </option>
-                ))}
-              </Select>
-            </div>
-          </label>
+            <ChampionPicker
+              ariaLabel="自动选人备选英雄"
+              value={pickBackup}
+              onChange={(id) => setPickSlot(1, id)}
+              className="h-8 text-[12px]"
+            />
+          </div>
         </div>
       </div>
 
@@ -120,43 +101,25 @@ export const PickBanQuickConfig = () => {
         </div>
 
         <div className="grid grid-cols-2 gap-2">
-          <label className="space-y-1">
+          <div className="space-y-1">
             <span className="block text-[11px] text-[var(--sg-ink-2)]">首选禁用</span>
-            <div className="flex items-center gap-1.5">
-              <ChampionAvatar champRef={banPrimary} size="sm" />
-              <Select
-                aria-label="自动禁选首选英雄"
-                value={String(banPrimary)}
-                onChange={(e) => setBanSlot(0, Number(e.target.value))}
-                className="h-8 min-w-0 flex-1 text-[12px]"
-              >
-                {SELECTABLE_CHAMPIONS.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.label}
-                  </option>
-                ))}
-              </Select>
-            </div>
-          </label>
+            <ChampionPicker
+              ariaLabel="自动禁选首选英雄"
+              value={banPrimary}
+              onChange={(id) => setBanSlot(0, id)}
+              className="h-8 text-[12px]"
+            />
+          </div>
 
-          <label className="space-y-1">
+          <div className="space-y-1">
             <span className="block text-[11px] text-[var(--sg-ink-2)]">备选禁用</span>
-            <div className="flex items-center gap-1.5">
-              <ChampionAvatar champRef={banBackup} size="sm" />
-              <Select
-                aria-label="自动禁选备选英雄"
-                value={String(banBackup)}
-                onChange={(e) => setBanSlot(1, Number(e.target.value))}
-                className="h-8 min-w-0 flex-1 text-[12px]"
-              >
-                {SELECTABLE_CHAMPIONS.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.label}
-                  </option>
-                ))}
-              </Select>
-            </div>
-          </label>
+            <ChampionPicker
+              ariaLabel="自动禁选备选英雄"
+              value={banBackup}
+              onChange={(id) => setBanSlot(1, id)}
+              className="h-8 text-[12px]"
+            />
+          </div>
         </div>
       </div>
     </div>

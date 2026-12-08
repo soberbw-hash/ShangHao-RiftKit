@@ -2,8 +2,8 @@ import { useState } from "react";
 import { AlertTriangle, Bell, Copy, MessageSquare, ShieldAlert, Zap } from "lucide-react";
 import { Button, Input, SectionCard, Select, StatusPill } from "@/design-system/components";
 import { FeatureToggleRow } from "@/components/FeatureToggleRow";
+import { ChampionPicker } from "@/components/ChampionPicker";
 import { ChampionAvatar } from "@/components/LoLAssets";
-import { SELECTABLE_CHAMPIONS } from "@/data/lolAssets";
 import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 
@@ -49,63 +49,48 @@ export const AutomationPage = () => {
                     <ChampionAvatar champRef={lanePreset.primary[0] ?? 103} size="xs" />
                     <span>首选英雄</span>
                   </div>
-                  <Select
-                    value={String(lanePreset.primary[0] ?? 103)}
-                    onChange={(e) => {
-                      const id = Number(e.target.value);
+                  <ChampionPicker
+                    ariaLabel={`${selectedLane}分路首选英雄`}
+                    value={lanePreset.primary[0] ?? 103}
+                    onChange={(id) => {
                       updateActiveAccount((a) => ({
                         ...a,
                         lanePresets: { ...a.lanePresets, [selectedLane]: { ...lanePreset, primary: [id] } },
                       }));
                     }}
-                    className="w-full"
-                  >
-                    {SELECTABLE_CHAMPIONS.map((c) => (
-                      <option key={c.id} value={c.id}>{c.label}</option>
-                    ))}
-                  </Select>
+                  />
                 </div>
                 <div className="rounded-[12px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] p-3">
                   <div className="mb-1.5 flex items-center gap-2 text-[12px] font-semibold">
                     <ChampionAvatar champRef={lanePreset.backup[0] ?? 777} size="xs" />
                     <span>备选英雄</span>
                   </div>
-                  <Select
-                    value={String(lanePreset.backup[0] ?? 777)}
-                    onChange={(e) => {
-                      const id = Number(e.target.value);
+                  <ChampionPicker
+                    ariaLabel={`${selectedLane}分路备选英雄`}
+                    value={lanePreset.backup[0] ?? 777}
+                    onChange={(id) => {
                       updateActiveAccount((a) => ({
                         ...a,
                         lanePresets: { ...a.lanePresets, [selectedLane]: { ...lanePreset, backup: [id] } },
                       }));
                     }}
-                    className="w-full"
-                  >
-                    {SELECTABLE_CHAMPIONS.map((c) => (
-                      <option key={c.id} value={c.id}>{c.label}</option>
-                    ))}
-                  </Select>
+                  />
                 </div>
                 <div className="rounded-[12px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] p-3">
                   <div className="mb-1.5 flex items-center gap-2 text-[12px] font-semibold">
                     <ChampionAvatar champRef={lanePreset.bans[0] ?? 777} size="xs" />
                     <span>优先 Ban 位（遇队友预选自动跳过）</span>
                   </div>
-                  <Select
-                    value={String(lanePreset.bans[0] ?? 777)}
-                    onChange={(e) => {
-                      const id = Number(e.target.value);
+                  <ChampionPicker
+                    ariaLabel={`${selectedLane}分路优先Ban位`}
+                    value={lanePreset.bans[0] ?? 777}
+                    onChange={(id) => {
                       updateActiveAccount((a) => ({
                         ...a,
                         lanePresets: { ...a.lanePresets, [selectedLane]: { ...lanePreset, bans: [id] } },
                       }));
                     }}
-                    className="w-full"
-                  >
-                    {SELECTABLE_CHAMPIONS.map((c) => (
-                      <option key={c.id} value={c.id}>{c.label}</option>
-                    ))}
-                  </Select>
+                  />
                 </div>
               </div>
               <div className="flex items-center gap-2 rounded-[10px] border border-[var(--sg-blue)]/25 bg-[var(--sg-blue-soft)] px-3 py-2 text-[12px] text-[var(--sg-blue-deep)]">
