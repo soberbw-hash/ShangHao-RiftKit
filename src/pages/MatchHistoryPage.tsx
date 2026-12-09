@@ -40,13 +40,11 @@ export const MatchHistoryPage = () => {
   const [modeFilter, setModeFilter] = useState<string>("all");
   const [winFilter, setWinFilter] = useState<"all" | "win" | "loss">("all");
   const [selectedMatchIdx, setSelectedMatchIdx] = useState<number>(0);
-  const [liveMatches, setLiveMatches] = useState<MatchParticipantStats[] | null>(null);
-  const [liveTitle, setLiveTitle] = useState<string>("");
 
   const matchFeature = FEATURE_REGISTRY.find((f) => f.id === "matches.center")!;
   const isEnabled = Boolean(account.featureToggles[matchFeature.id]);
 
-  const baseMatches = liveMatches ?? cachedMatches;
+  const baseMatches = cachedMatches;
   const filteredMatches = useMemo(() => {
     return baseMatches.filter((m) => {
       if (modeFilter !== "all" && m.mode !== modeFilter) return false;
@@ -71,46 +69,7 @@ export const MatchHistoryPage = () => {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <SectionCard
-        title="战绩档案"
-        description="本机收录的对局；查别人请用战局洞察页的「查人」"
-        headerAction={
-          <div className="flex flex-wrap items-center gap-2">
-            <CompactFeatureControl feature={matchFeature} />
-          </div>
-        }
-      >
-        <div className="flex flex-wrap items-center gap-2">
-          <Select value={modeFilter} onChange={(e) => setModeFilter(e.target.value)}>
-            <option value="all">全部模式</option>
-            {Object.entries(MODE_LABELS).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </Select>
-          <Select value={winFilter} onChange={(e) => setWinFilter(e.target.value as "all" | "win" | "loss")}>
-            <option value="all">全部胜负</option>
-            <option value="win">仅胜场</option>
-            <option value="loss">仅败场</option>
-          </Select>
-          {liveMatches ? (
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => {
-                setLiveMatches(null);
-                setLiveTitle("");
-              }}
-            >
-              返回本地缓存
-            </Button>
-          ) : null}
-        </div>
-        {liveTitle ? (
-          <div className="mt-2 text-[12px] text-[var(--sg-blue-deep)]">当前展示：{liveTitle}</div>
-        ) : null}
-      </SectionCard>
+
 
       {!isEnabled ? (
         <EmptyState
@@ -123,6 +82,28 @@ export const MatchHistoryPage = () => {
             className="flex min-h-0 flex-col overflow-hidden"
             title={`对局流水 (${filteredMatches.length} 场)`}
             description={`综合均分 ${agg.adjustedScore} · 胜率 ${agg.winRate}% · 平均 KDA ${agg.avgKda}`}
+            headerAction={
+              <div className="flex flex-wrap items-center gap-2">
+                <Select value={modeFilter} onChange={(e) => setModeFilter(e.target.value)} className="h-7 text-[12px]">
+                  <option value="all">全部模式</option>
+                  {Object.entries(MODE_LABELS).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ))}
+                </Select>
+                <Select
+                  value={winFilter}
+                  onChange={(e) => setWinFilter(e.target.value as "all" | "win" | "loss")}
+                  className="h-7 text-[12px]"
+                >
+                  <option value="all">全部胜负</option>
+                  <option value="win">仅胜场</option>
+                  <option value="loss">仅败场</option>
+                </Select>
+                <CompactFeatureControl feature={matchFeature} />
+              </div>
+            }
           >
             {filteredMatches.length === 0 ? (
               <EmptyState
