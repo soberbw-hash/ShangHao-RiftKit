@@ -98,7 +98,7 @@ export const SettingsPage = () => {
 
       <SectionCard title="安全、隐私与隔离承诺">
         <div className="grid gap-3 md:grid-cols-3 text-[12px]">
-          <div className="rounded-[14px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] p-3">
+          <div className="rounded-[14px] bg-[var(--sg-fill-1)] p-3">
             <div className="flex items-center gap-1.5 font-semibold text-[var(--sg-success)]">
               <ShieldCheck className="h-4 w-4" /> 主程序零修改
             </div>
@@ -106,7 +106,7 @@ export const SettingsPage = () => {
               数据目录位于 %LOCALAPPDATA%\ShangHao-LoL，不读取或写入原上号目录、SQLite 或音频文件。
             </p>
           </div>
-          <div className="rounded-[14px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] p-3">
+          <div className="rounded-[14px] bg-[var(--sg-fill-1)] p-3">
             <div className="flex items-center gap-1.5 font-semibold text-[var(--sg-blue-deep)]">
               <KeyRound className="h-4 w-4" /> 凭据最小化
             </div>
@@ -114,7 +114,7 @@ export const SettingsPage = () => {
               AI 密钥经 Windows DPAPI 加密保存，LCU 会话凭据仅驻留内存并自动从日志脱敏。
             </p>
           </div>
-          <div className="rounded-[14px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] p-3">
+          <div className="rounded-[14px] bg-[var(--sg-fill-1)] p-3">
             <div className="flex items-center gap-1.5 font-semibold text-[var(--sg-ink-0)]">
               <Monitor className="h-4 w-4" /> 默认不传遥测
             </div>

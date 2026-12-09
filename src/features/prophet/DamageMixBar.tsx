@@ -1,7 +1,8 @@
 import type { LobbySlotAnalysis } from "./types";
 
 function computeMix(slots: LobbySlotAnalysis[]) {
-  if (slots.length === 0) return { ad: 50, ap: 35, mixed: 15 };
+  // 无数据时返回 null，绝不返回编造的比例
+  if (slots.length === 0) return null;
   let ad = 0;
   let ap = 0;
   let mixed = 0;
@@ -28,23 +29,33 @@ export const DamageMixBar = ({
   const blue = computeMix(blueSlots);
   const red = computeMix(redSlots);
 
-  const renderBar = (label: string, accentText: string, mix: { ad: number; ap: number; mixed: number }) => (
+  const renderBar = (
+    label: string,
+    accentText: string,
+    mix: { ad: number; ap: number; mixed: number } | null,
+  ) => (
     <div className="flex flex-1 items-center gap-3">
       <span className={`shrink-0 text-[11px] font-semibold ${accentText}`}>{label}</span>
-      <div className="flex h-2 flex-1 overflow-hidden rounded-full bg-[var(--sg-glass-bg-soft)]">
-        {mix.ad > 0 ? (
-          <div style={{ width: `${mix.ad}%` }} className="bg-[#e5a93b]" title={`物理 AD ${mix.ad}%`} />
-        ) : null}
-        {mix.ap > 0 ? (
-          <div style={{ width: `${mix.ap}%` }} className="bg-[#4da3ff]" title={`法术 AP ${mix.ap}%`} />
-        ) : null}
-        {mix.mixed > 0 ? (
-          <div style={{ width: `${mix.mixed}%` }} className="bg-[#a78bfa]" title={`混合/真实 ${mix.mixed}%`} />
-        ) : null}
-      </div>
-      <span className="shrink-0 tabular-nums text-[11px] text-[var(--sg-ink-2)]">
-        AD {mix.ad}% · AP {mix.ap}% · 混 {mix.mixed}%
-      </span>
+      {mix === null ? (
+        <span className="text-[11px] text-[var(--sg-ink-2)]">暂无公开数据（未进入选人或对手未公开）</span>
+      ) : (
+        <>
+          <div className="flex h-2 flex-1 overflow-hidden rounded-full bg-[var(--sg-glass-bg-soft)]">
+            {mix.ad > 0 ? (
+              <div style={{ width: `${mix.ad}%` }} className="bg-[#e5a93b]" title={`物理 AD ${mix.ad}%`} />
+            ) : null}
+            {mix.ap > 0 ? (
+              <div style={{ width: `${mix.ap}%` }} className="bg-[#4da3ff]" title={`法术 AP ${mix.ap}%`} />
+            ) : null}
+            {mix.mixed > 0 ? (
+              <div style={{ width: `${mix.mixed}%` }} className="bg-[#a78bfa]" title={`混合/真实 ${mix.mixed}%`} />
+            ) : null}
+          </div>
+          <span className="shrink-0 tabular-nums text-[11px] text-[var(--sg-ink-2)]">
+            AD {mix.ad}% · AP {mix.ap}% · 混 {mix.mixed}%
+          </span>
+        </>
+      )}
     </div>
   );
 

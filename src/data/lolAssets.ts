@@ -2,6 +2,7 @@ import {
   ALL_SELECTABLE_CHAMPIONS,
   GENERATED_CHAMPION_ALIASES,
 } from "@/data/generatedChampions";
+import { GENERATED_ITEMS_DB } from "@/data/generatedItems";
 import { GENERATED_RUNES_DB } from "@/data/generatedRunes";
 
 const DDRAGON_VER = "16.23.1";
@@ -164,69 +165,31 @@ const CHAMPION_ALIASES: Record<string, string> = {
   蒙多: "DrMundo",
 };
 
-const ITEM_NAME_TO_ID: Record<string, number> = {
-  多兰之盾: 1054,
-  多兰之刃: 1055,
-  多兰之戒: 1056,
-  焰爪猫幼崽: 1101,
-  风行狐幼体: 1102,
-  踏苔蜥幼苗: 1103,
-  生命药水: 2003,
-  "生命药水 x2": 2003,
-  控制守卫: 2055,
-  舒瑞娅的战歌: 2065,
-  无终恨意: 2502,
-  狂战士胫甲: 3006,
-  轻灵之靴: 3009,
-  法师之靴: 3020,
-  守护天使: 3026,
-  无尽之刃: 3031,
-  育恩塔尔荒野箭: 3032,
-  多米尼克领主的致意: 3036,
-  炽天使之拥: 3040,
-  铁板靴: 3047,
-  基克的聚合: 3050,
-  斯特拉克的挑战护手: 3053,
-  黑色切割者: 3071,
-  饮血剑: 3072,
-  三相之力: 3078,
-  心之钢: 3084,
-  卢安娜的飓风: 3085,
-  灭世者的死亡之帽: 3089,
-  智慧末刃: 3091,
-  救赎: 3107,
-  骑士之誓: 3109,
-  冰霜之心: 3110,
-  水银之靴: 3111,
-  纳什之牙: 3115,
-  鬼索的狂暴之刃: 3124,
-  虚空之杖: 3135,
-  兰顿之兆: 3143,
-  破败王者之刃: 3153,
-  中娅沙漏: 3157,
-  明朗之靴: 3158,
-  钢铁烈阳之匣: 3190,
-  米凯尔的祝福: 3222,
-  界弓: 3302,
-  侦察守卫: 3340,
-  炽热香炉: 3504,
-  亡者的板甲: 3742,
-  云游图鉴: 3865,
-  星界据守: 3869,
-  自然之力: 4401,
-  影焰: 4645,
-  风暴狂涌: 4646,
-  死亡之舞: 6333,
-  焚天: 6610,
-  流水法杖: 6616,
-  月石再生器: 6617,
-  挺进破坏者: 6631,
+/**
+ * 人工维护的别名：Data Dragon 正式名之外的常见叫法与带数量写法。
+ * 正式装备名一律由 GENERATED_ITEMS_DB 派生，不再手工维护名称表。
+ */
+const ITEM_ALIASES: Record<string, number> = {
+  // Data Dragon zh_CN 仍称 6655 为「卢登的回声」，国服客户端与英雄推荐用「卢登的伙伴」
   卢登的伙伴: 6655,
   卢登的回声: 6655,
-  海妖杀手: 6672,
-  不朽盾弓: 6673,
-  收集者: 6676,
-  星蚀: 6692,
+  "生命药水x2": 2003,
+  "生命药水 x2": 2003,
+  红药: 2003,
+  控制守卫: 2055,
+};
+
+const ITEM_NAME_TO_ID: Record<string, number> = {
+  ...Object.fromEntries(GENERATED_ITEMS_DB.map((item) => [item.name, item.id])),
+  ...ITEM_ALIASES,
+};
+
+/**
+ * 国服客户端叫法与 Data Dragon 的差异，展示时统一采用客户端叫法。
+ * 只放确实存在译名分歧的装备，不做批量改写。
+ */
+export const ITEM_DISPLAY_OVERRIDES: Record<number, string> = {
+  6655: "卢登的伙伴",
 };
 
 const ITEM_ID_TO_NAME: Record<number, string> = Object.entries(ITEM_NAME_TO_ID).reduce<Record<number, string>>(
@@ -236,6 +199,10 @@ const ITEM_ID_TO_NAME: Record<number, string> = Object.entries(ITEM_NAME_TO_ID).
   },
   {},
 );
+
+for (const [id, name] of Object.entries(ITEM_DISPLAY_OVERRIDES)) {
+  ITEM_ID_TO_NAME[Number(id)] = name;
+}
 
 const SPELL_FILE_NAMES: Record<number, string> = {
   1: "SummonerBoost.png",
@@ -347,6 +314,10 @@ export function getChampionDisplayName(ref: number | string): string {
   }
   return str || "待选英雄";
 }
+
+/** 展示用：只显示英雄名（label 里是「名字 · 称号」，称号仅用于搜索） */
+export const championDisplayName = (label: string | undefined | null): string =>
+  (label ?? "").split(" · ")[0] ?? "";
 
 export interface SelectableChampionOption {
   id: number;

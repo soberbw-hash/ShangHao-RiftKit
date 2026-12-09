@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Search, Star, Wand2 } from "lucide-react";
 import {
   Button,
+  EmptyState,
   Input,
   SectionCard,
   SegmentedControl,
@@ -16,11 +17,16 @@ import {
 } from "@/components/LoLAssets";
 import {
   CHAMPIONS_DB,
+  getItemMeta,
+  groupItemIds,
   ITEMS_DB,
+  ITEM_TIER_ORDER,
   RUNES_DB,
   STATIC_KNOWLEDGE_META,
+  type ItemTier,
 } from "@/data/knowledgeBase";
 import { matchChampionSearch } from "@/data/lolAssets";
+import { buildLocalChampionStats, hasEnoughSamples, sortChampions } from "@/features/tiering/localTiering";
 import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
 import { desktopBridge } from "@/services/bridge";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
@@ -29,31 +35,60 @@ export const GuidesPage = () => {
   const [tab, setTab] = useState<"champions" | "items" | "runes">("champions");
   const [roleFilter, setRoleFilter] = useState<"ALL" | "TOP" | "JUNGLE" | "MID" | "ADC" | "SUPPORT">("ALL");
   const [runeTreeFilter, setRuneTreeFilter] = useState<string>("全部");
+  const [itemTierFilter, setItemTierFilter] = useState<"全部" | ItemTier>("全部");
+  /** 档位来源：默认用本机真实统计，无样本的英雄自动回退到内置参考档位 */
+  const [tierSource, setTierSource] = useState<"local" | "reference">("local");
   const [search, setSearch] = useState("");
   const [selectedChampId, setSelectedChampId] = useState(103);
-  const [customBuildNote, setCustomBuildNote] = useState("");
-  const [savedBuilds, setSavedBuilds] = useState<Array<{ champ: string; note: string }>>([
-    { champ: "阿狸", note: "卢登 -> 影焰 -> 金身，对阵劫提前出探索者护臂" },
-  ]);
 
   const account = useAppStore(getActiveAccount);
+  const cachedMatches = useAppStore((s) => s.cachedMatches);
   const updateActiveAccount = useAppStore((s) => s.updateActiveAccount);
   const pushToast = useAppStore((s) => s.pushToast);
 
   const guideFeature = FEATURE_REGISTRY.find((f) => f.id === "guides.encyclopedia")!;
 
+  const localStats = useMemo(() => buildLocalChampionStats(cachedMatches), [cachedMatches]);
+
+  /**
+   * 英雄列表排序：收藏置顶，其余按档位从上到下（T1 → T2 → T3）。
+   * 档位来源可选：「我的表现」（本机对局真实统计）或「内置参考」（无官方来源，仅供参考）。
+   */
   const filteredChamps = useMemo(() => {
-    return CHAMPIONS_DB.filter((c) => {
-      if (roleFilter !== "ALL" && !c.roles.includes(roleFilter)) return false;
-      return matchChampionSearch(c, search);
+    const matched = CHAMPIONS_DB.filter((champ) => {
+      if (roleFilter !== "ALL" && !champ.roles.includes(roleFilter)) return false;
+      return matchChampionSearch(champ, search);
     });
-  }, [roleFilter, search]);
+    return sortChampions(matched, {
+      favoriteIds: account.favoriteChampions,
+      localStats,
+      useLocal: tierSource === "local",
+    });
+  }, [account.favoriteChampions, localStats, roleFilter, search, tierSource]);
 
   const selectedChamp = CHAMPIONS_DB.find((c) => c.id === selectedChampId) ?? CHAMPIONS_DB[0];
   const isFav = account.favoriteChampions.includes(selectedChamp.id);
+  const selectedLocalStat = localStats.get(selectedChamp.id);
+  const selectedUseLocal = tierSource === "local" && hasEnoughSamples(selectedLocalStat);
+  const selectedTier = selectedUseLocal ? selectedLocalStat!.tier : selectedChamp.tier;
+
+  const filteredItems = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return ITEMS_DB.filter((item) => {
+      if (itemTierFilter !== "全部" && item.tier !== itemTierFilter) return false;
+      if (!q) return true;
+      return (
+        item.name.toLowerCase().includes(q) ||
+        item.stats.toLowerCase().includes(q) ||
+        item.plaintext.toLowerCase().includes(q) ||
+        item.description.toLowerCase().includes(q) ||
+        item.tags.some((t) => t.toLowerCase().includes(q))
+      );
+    });
+  }, [itemTierFilter, search]);
 
   return (
-    <div className="space-y-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
       <SectionCard
         title="英雄攻略、装备与符文百科"
         description={`${STATIC_KNOWLEDGE_META.source} · 版本 ${STATIC_KNOWLEDGE_META.patch}`}
@@ -100,53 +135,79 @@ export const GuidesPage = () => {
       </SectionCard>
 
       {tab === "champions" ? (
-        <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
-          <SectionCard title={`英雄列表 (${filteredChamps.length})`}>
-            <div className="sg-scroll max-h-[560px] space-y-1.5 overflow-y-auto pr-1">
-              {filteredChamps.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => setSelectedChampId(c.id)}
-                  className={`flex w-full items-center justify-between gap-2 rounded-[12px] border px-2.5 py-2 text-left transition ${
-                    c.id === selectedChamp.id
-                      ? "border-[var(--sg-blue)] bg-[var(--sg-blue-soft)]"
-                      : "border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] hover:bg-[var(--sg-row-hover)]"
-                  }`}
-                >
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <ChampionAvatar champRef={c.key} name={c.name} size="md" />
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 truncate text-[13px] font-semibold text-[var(--sg-ink-0)]">
-                        <span className="truncate">{c.name} · {c.title}</span>
-                        <span
-                          className={`shrink-0 rounded px-1 py-0.5 text-[10px] font-bold leading-none ${
-                            c.tier === "T1"
-                              ? "bg-[var(--sg-blue-soft)] text-[var(--sg-blue-deep)]"
-                              : c.tier === "T2"
-                                ? "bg-[var(--sg-success-soft)] text-[var(--sg-success)]"
-                                : "bg-[var(--sg-glass-bg-strong)] text-[var(--sg-ink-2)]"
-                          }`}
-                        >
-                          {c.tier}
-                        </span>
-                      </div>
-                      <div className="text-[11px] text-[var(--sg-ink-2)]">
-                        {c.roles.join(" / ")} · {c.damageType}
+        <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[280px_1fr]">
+          <SectionCard
+            title={`英雄列表 (${filteredChamps.length})`}
+            className="flex h-full min-h-[360px] flex-col"
+            headerAction={
+              <SegmentedControl
+                value={tierSource}
+                onChange={setTierSource}
+                options={[
+                  { value: "local", label: "我的表现" },
+                  { value: "reference", label: "内置参考" },
+                ]}
+              />
+            }
+          >
+            <div className="sg-scroll min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1">
+              {filteredChamps.map((c) => {
+                const localStat = localStats.get(c.id);
+                const useLocal = tierSource === "local" && hasEnoughSamples(localStat);
+                const shownTier = useLocal ? localStat!.tier : c.tier;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => setSelectedChampId(c.id)}
+                    className={`flex w-full items-center justify-between gap-2 rounded-[12px] border px-2.5 py-2 text-left transition ${
+                      c.id === selectedChamp.id
+                        ? "border-[var(--sg-blue)] bg-[var(--sg-blue-soft)]"
+                        : "border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] hover:bg-[var(--sg-row-hover)]"
+                    }`}
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <ChampionAvatar champRef={c.key} name={c.name} size="md" />
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 truncate text-[13px] font-semibold text-[var(--sg-ink-0)]">
+                          <span className="truncate">
+                            {c.name}
+                          </span>
+                          <span
+                            className={`shrink-0 rounded px-1 py-0.5 text-[10px] font-bold leading-none ${
+                              shownTier === "T1"
+                                ? "bg-[var(--sg-blue-soft)] text-[var(--sg-blue-deep)]"
+                                : shownTier === "T2"
+                                  ? "bg-[var(--sg-success-soft)] text-[var(--sg-success)]"
+                                  : "bg-[var(--sg-glass-bg-strong)] text-[var(--sg-ink-2)]"
+                            }`}
+                            title={useLocal ? "基于本机对局统计" : "内置参考档位（无官方来源）"}
+                          >
+                            {shownTier}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-[var(--sg-ink-2)]">
+                          {c.roles.join(" / ")} · {c.damageType}
+                          {useLocal ? (
+                            <span className="ml-1 tabular-nums text-[var(--sg-blue-deep)]">
+                              {localStat!.games} 场 · {localStat!.winRate}%
+                            </span>
+                          ) : null}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  {account.favoriteChampions.includes(c.id) ? (
-                    <Star className="h-3.5 w-3.5 shrink-0 fill-current text-[var(--sg-warning)]" />
-                  ) : null}
-                </button>
-              ))}
+                    {account.favoriteChampions.includes(c.id) ? (
+                      <Star className="h-3.5 w-3.5 shrink-0 fill-current text-[var(--sg-warning)]" />
+                    ) : null}
+                  </button>
+                );
+              })}
             </div>
           </SectionCard>
 
-          <div className="space-y-3">
+          <div className="min-h-0 space-y-3">
             <SectionCard
-              title={`${selectedChamp.name} · ${selectedChamp.title}`}
+              title={selectedChamp.name}
               description={selectedChamp.patchNotes}
               headerAction={
                 <div className="flex flex-wrap items-center gap-2">
@@ -167,23 +228,18 @@ export const GuidesPage = () => {
                     size="sm"
                     variant="primary"
                     onClick={async () => {
-                      const res = await desktopBridge.applyLcuRunesAndSpells({
-                        championId: selectedChamp.id,
-                        pageName: `RiftKit · ${selectedChamp.name}`,
-                        primaryStyleId: 8100,
-                        subStyleId: 8200,
-                        selectedPerkIds: [8112, 8139, 8138, 8106, 8226, 8210, 5008, 5008, 5001],
-                        flashKey: account.prophetConfig.flashKey,
-                        secondarySpellId: 14,
-                      });
+                      // 符文写入已下线：本地静态库缺副系符文，写入会覆盖用户真实符文页
+                      const res = await desktopBridge.applyLcuSpellsOnly(account.prophetConfig.flashKey);
                       pushToast({
                         tone: res.ok ? "success" : "warning",
-                        title: `一键应用 ${selectedChamp.name} 符文与召唤师技能`,
+                        title: res.ok
+                          ? `已同步 ${account.prophetConfig.flashKey} 闪现键位`
+                          : "闪现同步未生效",
                         detail: res.message,
                       });
                     }}
                   >
-                    <Wand2 className="h-3.5 w-3.5" /> 一键应用符文
+                    <Wand2 className="h-3.5 w-3.5" /> 同步闪现
                   </Button>
                   <Button
                     size="sm"
@@ -202,16 +258,21 @@ export const GuidesPage = () => {
                 </div>
               }
             >
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] p-3">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-[var(--sg-fill-1)] p-3">
                 <div className="flex items-center gap-3">
                   <ChampionAvatar champRef={selectedChamp.key} name={selectedChamp.name} size="xl" rounded="square" />
                   <div>
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[15px] font-bold text-[var(--sg-ink-0)]">
-                        {selectedChamp.title} {selectedChamp.name}
+                      <span className="text-[16px] font-bold text-[var(--sg-ink-0)]">
+                        {selectedChamp.name}
                       </span>
-                      <StatusPill tone={selectedChamp.tier === "T1" ? "blue" : "success"}>
-                        {selectedChamp.tier} 强势
+                      <StatusPill
+                        tone={selectedTier === "T1" ? "blue" : selectedTier === "T2" ? "success" : "neutral"}
+                      >
+                        {selectedTier}
+                        {selectedUseLocal
+                          ? ` · 本机 ${selectedLocalStat!.games} 场 ${selectedLocalStat!.winRate}%`
+                          : " · 参考"}
                       </StatusPill>
                       <StatusPill tone="blue">{selectedChamp.roles.join(" / ")}</StatusPill>
                       <StatusPill tone="neutral">{selectedChamp.damageType} 输出</StatusPill>
@@ -225,7 +286,7 @@ export const GuidesPage = () => {
               </div>
 
               <div className="grid gap-3 md:grid-cols-2">
-                <div className="rounded-[14px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] p-3.5">
+                <div className="rounded-[14px] bg-[var(--sg-fill-1)] p-3.5">
                   <div className="text-[13px] font-semibold">推荐出装图标路径</div>
                   <div className="mt-2.5 space-y-2 text-[12px]">
                     <div className="flex items-center gap-2">
@@ -267,7 +328,7 @@ export const GuidesPage = () => {
                   </div>
                 </div>
 
-                <div className="rounded-[14px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] p-3.5">
+                <div className="rounded-[14px] bg-[var(--sg-fill-1)] p-3.5">
                   <div className="text-[13px] font-semibold">推荐符文与克制搭档</div>
                   <div className="mt-2.5 space-y-2 text-[12px]">
                     <div className="flex items-center gap-2 rounded-[10px] bg-[var(--sg-glass-bg-strong)] px-2.5 py-1.5">
@@ -281,6 +342,8 @@ export const GuidesPage = () => {
                           {selectedChamp.recommendedRunes.subRunes.join(" / ")} · 副系 {selectedChamp.recommendedRunes.secondaryTree}
                         </div>
                       </div>
+                    </div>
+                    <div className="px-1 text-[11px] text-[var(--sg-ink-2)]">
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="text-[11px] text-[var(--sg-danger)]">难打克制：</span>
@@ -315,57 +378,99 @@ export const GuidesPage = () => {
               </div>
             </SectionCard>
 
-            <SectionCard title="个人自定义出装备忘">
-              <div className="mb-2.5 flex gap-2">
-                <Input
-                  value={customBuildNote}
-                  onChange={(e) => setCustomBuildNote(e.target.value)}
-                  placeholder={`为 ${selectedChamp.name} 记录一套个人备选出装或对线思路...`}
-                />
-                <Button
-                  variant="primary"
-                  onClick={() => {
-                    if (!customBuildNote.trim()) return;
-                    setSavedBuilds((prev) => [{ champ: selectedChamp.name, note: customBuildNote.trim() }, ...prev]);
-                    setCustomBuildNote("");
-                    pushToast({ tone: "success", title: "已保存个人出装思路" });
-                  }}
-                >
-                  保存方案
-                </Button>
-              </div>
-              <div className="space-y-1.5">
-                {savedBuilds.map((b, idx) => (
-                  <div key={idx} className="flex items-center justify-between rounded-[12px] border border-[var(--sg-glass-stroke)] px-3 py-2 text-[12px]">
-                    <span><strong>[{b.champ}]</strong> {b.note}</span>
-                  </div>
-                ))}
-              </div>
-            </SectionCard>
           </div>
         </div>
       ) : null}
 
       {tab === "items" ? (
-        <SectionCard title="装备属性与合成百科">
-          <div className="grid gap-3 md:grid-cols-2">
-            {ITEMS_DB.filter((i) => !search.trim() || i.name.includes(search) || i.stats.includes(search)).map((item) => (
-              <div key={item.id} className="flex items-start gap-3 rounded-[14px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] p-3.5">
-                <ItemIcon itemRef={item.id} size="lg" />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[14px] font-semibold">{item.name}</span>
-                    <StatusPill tone="warning">{item.gold} 金币</StatusPill>
+        <SectionCard
+          title={`装备百科 · ${ITEMS_DB.length} 件`}
+          description="覆盖召唤师峡谷商店在售全部装备，属性、售价与合成路径均取自 Data Dragon 16.23.1 官方元数据。"
+          headerAction={
+            <SegmentedControl
+              value={itemTierFilter}
+              onChange={setItemTierFilter}
+              options={[
+                { value: "全部" as const, label: "全部", badge: ITEMS_DB.length },
+                ...ITEM_TIER_ORDER.map((tier) => ({
+                  value: tier,
+                  label: tier,
+                  badge: ITEMS_DB.filter((i) => i.tier === tier).length,
+                })),
+              ]}
+            />
+          }
+        >
+          {filteredItems.length === 0 ? (
+            <EmptyState title="没有匹配的装备" description="换个关键词，或切换上方的装备分类。" />
+          ) : (
+            <div className="sg-scroll grid max-h-[560px] gap-2.5 overflow-y-auto pr-1 md:grid-cols-2">
+              {filteredItems.map((item) => (
+                <div
+                  key={item.id}
+                  className="rounded-[14px] bg-[var(--sg-fill-1)] p-3"
+                >
+                  <div className="flex items-start gap-3">
+                    <ItemIcon itemRef={item.id} size="lg" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="truncate text-[14px] font-semibold text-[var(--sg-ink-0)]">
+                          {item.name}
+                        </span>
+                        <span className="shrink-0 tabular-nums text-[12px] font-semibold text-[var(--sg-warning)]">
+                          {item.gold} 金
+                        </span>
+                      </div>
+
+                      <div className="mt-1 flex flex-wrap items-center gap-1">
+                        <StatusPill tone="blue">{item.tier}</StatusPill>
+                        {item.tags.slice(0, 4).map((tag) => (
+                          <span
+                            key={tag}
+                            className="rounded bg-[var(--sg-glass-bg-strong)] px-1.5 py-0.5 text-[11px] text-[var(--sg-ink-2)]"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+
+                      {item.stats ? (
+                        <div className="mt-1.5 text-[12px] leading-relaxed text-[var(--sg-blue-deep)]">
+                          {item.stats}
+                        </div>
+                      ) : null}
+
+                      {item.buildsFrom.length > 0 ? (
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1 text-[11px] text-[var(--sg-ink-2)]">
+                          <span>合成：</span>
+                          {groupItemIds(item.buildsFrom).map(({ id: partId, count }) => (
+                            <span
+                              key={partId}
+                              className="inline-flex items-center gap-1 rounded bg-[var(--sg-glass-bg-strong)] px-1 py-0.5"
+                            >
+                              <ItemIcon itemRef={partId} size="xs" />
+                              {getItemMeta(partId)?.name ?? `#${partId}`}
+                              {count > 1 ? ` ×${count}` : ""}
+                            </span>
+                          ))}
+                        </div>
+                      ) : null}
+
+                      {item.description ? (
+                        <p className="mt-1.5 whitespace-pre-line text-[12px] leading-relaxed text-[var(--sg-ink-1)]">
+                          {item.description}
+                        </p>
+                      ) : null}
+
+                      {item.note ? (
+                        <p className="mt-1 text-[12px] text-[var(--sg-blue-deep)]">实战：{item.note}</p>
+                      ) : null}
+                    </div>
                   </div>
-                  <div className="mt-1 text-[12px] text-[var(--sg-blue-deep)]">{item.stats}</div>
-                  <div className="mt-1.5 text-[11px] text-[var(--sg-ink-2)]">
-                    合成配件：{item.buildsFrom.join(" + ")}
-                  </div>
-                  <p className="mt-1 text-[12px] text-[var(--sg-ink-1)]">{item.note}</p>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </SectionCard>
       ) : null}
 
@@ -399,7 +504,7 @@ export const GuidesPage = () => {
                 r.tree.toLowerCase().includes(q)
               );
             }).map((r) => (
-              <div key={r.id} className="rounded-[14px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] p-3.5">
+              <div key={r.id} className="rounded-[14px] bg-[var(--sg-fill-1)] p-3.5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2.5">
                     <RuneBadge runeRef={r.id} size="md" />

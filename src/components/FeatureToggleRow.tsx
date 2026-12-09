@@ -80,8 +80,8 @@ export const FeatureToggleRow = ({
 
         <div className="flex shrink-0 items-center gap-1.5">
           <IconButton
-            title={pinned ? "取消置顶" : "置顶到概览"}
-            aria-label={pinned ? "取消置顶" : "置顶到概览"}
+            title={pinned ? "取消置顶" : "置顶到功能总览"}
+            aria-label={pinned ? "取消置顶" : "置顶到功能总览"}
             onClick={() => togglePinFeature(feature.id)}
             className={pinned ? "text-[var(--sg-blue-deep)]" : undefined}
           >

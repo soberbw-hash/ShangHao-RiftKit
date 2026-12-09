@@ -33,7 +33,7 @@ pub struct AppDatabase {
     conn: Mutex<Connection>,
 }
 
-const CURRENT_SCHEMA_VERSION: i64 = 2;
+const CURRENT_SCHEMA_VERSION: i64 = 3;
 
 impl AppDatabase {
     pub fn open(db_path: PathBuf) -> Result<Self, String> {
@@ -158,7 +158,53 @@ impl AppDatabase {
             tx.commit().map_err(|e| e.to_string())?;
         }
 
+        if applied_version < 3 {
+            let tx = conn.transaction().map_err(|e| e.to_string())?;
+            tx.execute_batch(
+                "
+                CREATE TABLE IF NOT EXISTS app_settings (
+                    key TEXT PRIMARY KEY,
+                    value TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+                ",
+            )
+            .map_err(|e| format!("执行 v3 迁移失败: {e}"))?;
+
+            tx.execute(
+                "INSERT INTO schema_migrations (version, applied_at) VALUES (?1, ?2)",
+                params![3i64, Utc::now().to_rfc3339()],
+            )
+            .map_err(|e| e.to_string())?;
+            tx.commit().map_err(|e| e.to_string())?;
+        }
+
         Ok(())
+    }
+
+    /// 应用级设置持久化（关闭行为等需要跨重启保持的状态）
+    pub fn set_app_setting(&self, key: &str, value: &str) -> Result<(), String> {
+        let conn = self.conn.lock().map_err(|_| "数据库锁异常".to_string())?;
+        conn.execute(
+            "INSERT INTO app_settings (key, value, updated_at) VALUES (?1, ?2, ?3)
+             ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
+            params![key, value, Utc::now().to_rfc3339()],
+        )
+        .map_err(|e| e.to_string())?;
+        Ok(())
+    }
+
+    pub fn get_app_setting(&self, key: &str) -> Result<Option<String>, String> {
+        let conn = self.conn.lock().map_err(|_| "数据库锁异常".to_string())?;
+        let mut stmt = conn
+            .prepare("SELECT value FROM app_settings WHERE key = ?1")
+            .map_err(|e| e.to_string())?;
+        let mut rows = stmt.query(params![key]).map_err(|e| e.to_string())?;
+        if let Some(row) = rows.next().map_err(|e| e.to_string())? {
+            let v: String = row.get(0).map_err(|e| e.to_string())?;
+            return Ok(Some(v));
+        }
+        Ok(None)
     }
 
     pub fn upsert_match_cache(

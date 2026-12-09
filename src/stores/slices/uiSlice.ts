@@ -9,7 +9,7 @@ import type {
   PrimaryNavId,
   RecordsTabId,
   SettingsTabId,
-  ToolboxTabId,
+  ClientTabId,
 } from "@/stores/appStore";
 
 export type CloseBehavior = "minimize-to-tray" | "exit";
@@ -20,7 +20,7 @@ export interface UiSlice {
   subTabs: {
     records: RecordsTabId;
     guides: GuidesModeTabId;
-    toolbox: ToolboxTabId;
+    client: ClientTabId;
     settings: SettingsTabId;
   };
   sidebarCollapsed: boolean;
@@ -76,12 +76,12 @@ export const createUiSlice = (
   },
   persist: (state: AppState) => void,
 ): StateCreator<AppState, [], [], UiSlice> => (set, get) => ({
-  activePage: "overview",
-  activePrimaryNav: "overview",
+  activePage: "prophet",
+  activePrimaryNav: "prophet",
   subTabs: {
     records: "matches",
     guides: "rift",
-    toolbox: "hostLink",
+    client: "hostLink",
     settings: "general",
   },
   sidebarCollapsed: false,
@@ -92,29 +92,31 @@ export const createUiSlice = (
   navigate: (activePage) =>
     set((s) => {
       const nextTabs = { ...s.subTabs };
-      let primary: PrimaryNavId = "overview";
+      let primary: PrimaryNavId = "prophet";
       if (activePage === "prophet") {
         primary = "prophet";
-      } else if (activePage === "matches" || activePage === "squadArchive") {
+      } else if (activePage === "autoRules") {
+        primary = "autoRules";
+      } else if (activePage === "matches") {
         primary = "records";
         nextTabs.records = activePage;
       } else if (activePage === "guides") {
-        primary = "guides";
+        primary = "library";
         nextTabs.guides = "rift";
       } else if (activePage === "specialModes") {
-        primary = "guides";
+        primary = "library";
         nextTabs.guides = "aram";
+      } else if (activePage === "aiCoach") {
+        primary = "records";
+        nextTabs.records = "aiCoach";
       } else if (
         activePage === "automation" ||
-        activePage === "aiCoach" ||
-        activePage === "performance" ||
         activePage === "tools" ||
         activePage === "hostLink" ||
-        activePage === "collection" ||
-        activePage === "funTraining"
+        activePage === "collection"
       ) {
-        primary = "toolbox";
-        nextTabs.toolbox = activePage;
+        primary = "client";
+        nextTabs.client = activePage === "automation" ? "hostLink" : activePage;
       } else if (
         activePage === "settings" ||
         activePage === "personalization" ||
@@ -130,23 +132,17 @@ export const createUiSlice = (
   setPrimaryAndTab: (primary, tab) =>
     set((s) => {
       const nextTabs = { ...s.subTabs };
-      if (primary === "records" && (tab === "matches" || tab === "squadArchive" || tab === "blacklist")) {
+      if (
+        primary === "records" &&
+        (tab === "matches" || tab === "aiCoach")
+      ) {
         nextTabs.records = tab;
       }
-      if (primary === "guides" && (tab === "rift" || tab === "aram" || tab === "arena")) {
+      if (primary === "library" && (tab === "rift" || tab === "aram" || tab === "arena")) {
         nextTabs.guides = tab;
       }
-      if (
-        primary === "toolbox" &&
-        (tab === "automation" ||
-          tab === "aiCoach" ||
-          tab === "performance" ||
-          tab === "tools" ||
-          tab === "hostLink" ||
-          tab === "collection" ||
-          tab === "funTraining")
-      ) {
-        nextTabs.toolbox = tab;
+      if (primary === "client" && (tab === "hostLink" || tab === "collection" || tab === "tools")) {
+        nextTabs.client = tab;
       }
       if (
         primary === "settings" &&
@@ -175,6 +171,12 @@ export const createUiSlice = (
 
   setCloseBehavior: (closeBehavior) => {
     void desktopBridge.setCloseBehavior(closeBehavior);
+    // 记住这是用户明确选择，下次启动不再按默认覆盖
+    try {
+      localStorage.setItem("shanghao-close-behavior-explicit", "1");
+    } catch {
+      // 忽略存储失败
+    }
     set((s) => {
       const next = { ...s, closeBehavior };
       persist(next);
@@ -195,7 +197,9 @@ export const createUiSlice = (
     const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     set((s) => ({ toasts: [...s.toasts.slice(-3), { ...toast, id }] }));
     if (typeof window !== "undefined") {
-      window.setTimeout(() => get().dismissToast(id), 4200);
+      // 带操作按钮的通知留更久，避免还没点就消失了
+      const ttl = toast.action ? 12000 : 4200;
+      window.setTimeout(() => get().dismissToast(id), ttl);
     }
   },
 

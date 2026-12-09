@@ -4,9 +4,9 @@
 
 | ID | 模块 | 功能名称 | 默认开关 | 合规/允许条件 | 实现文件 | 配置项 | 验收案例 | 当前状态 | 证据路径 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A-01 | 概览 | 连接与客户端阶段监控 | 开启 | 本地受控只读 | `src/pages/OverviewPage.tsx`, `src-tauri/src/game/mod.rs` | `overview.clientMonitor` | 未启动/连接/选人阶段切换与进程探测 | verified-local | `artifacts/verification/01-overview-light.png`, `cargo test` |
-| A-02 | 概览 | 账号、段位与常用数据摘要 | 开启 | 本地缓存或授权客户端 | `src/pages/OverviewPage.tsx` | `overview.accountSummary` | 无数据降级与数据同步时间展示 | verified-local | `artifacts/verification/01-overview-light.png` |
-| A-03 | 概览 | 常用开关与诊断快捷入口 | 开启 | 本地 | `src/pages/OverviewPage.tsx` | `overview.quickToggles` | 置顶快捷打开与诊断跳转 | verified-local | `artifacts/verification/07-overview-dark-1440.png` |
+| A-01 | 战局洞察 | 连接与客户端阶段监控 | 开启 | 本地受控只读 | `src/pages/ProphetPage.tsx`（顶部连接条）, `src-tauri/src/game/mod.rs` | `overview.clientMonitor` | 未启动/连接/选人阶段切换与进程探测 | verified-local | `artifacts/verification/v2-01-prophet-dark.png`, `cargo test` |
+| A-02 | 战局洞察 | 账号/在线状态/好友实时动态 | 开启 | 本地缓存或授权客户端 | `src/pages/ProphetPage.tsx` | `overview.accountSummary` | 未登录时禁用在线切换并给出原因 | verified-local | `artifacts/verification/v2-01-prophet-dark.png` |
+| A-03 | 全局 | 三步上手引导 + 功能总览 | 开启 | 本地 | `src/components/OnboardingGuide.tsx`, `src/pages/FeatureManagerPage.tsx` | `overview.quickToggles` | 引导可关闭并持久化；功能总览支持搜索/置顶/状态筛选 | verified-local | `artifacts/verification/v2-01-prophet-dark.png`, `v2-06e-featuremap-dark.png` |
 | B-01 | 对局先知 | 己方/敌方合规对局分析面板 | 开启 | 禁止破匿名；无数据单列 | `src/pages/ProphetPage.tsx` | `prophet.panel` | 匿名队友单列、红蓝方展示与排序 | verified-local | `artifacts/verification/02-prophet-light.png` |
 | B-02 | 对局先知 | 自定义马匹评级与阈值配置 | 开启 | 不含侮辱性自动发送 | `src/features/scoring/engine.ts`, `src/pages/ProphetPage.tsx` | `prophet.horseTiers` | 阈值调整实时重算分组 | verified-local | `tests/scoring.test.ts`, `02-prophet-light.png` |
 | B-03 | 对局先知 | 阵容输出构成/坦度/控制与共同对局 | 开启 | 本地计算 | `src/pages/ProphetPage.tsx` | `prophet.panel` | 物魔混伤/控制/开黑车队识别 | verified-local | `artifacts/verification/02-prophet-light.png` |

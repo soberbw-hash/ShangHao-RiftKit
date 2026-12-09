@@ -15,11 +15,15 @@ export const TeamSideColumn = ({
   onSelectSlot: (item: ComputedScoutSlot) => void;
 }) => (
   <div className="space-y-2">
-    <div className="flex items-center justify-between px-1 text-[11.5px] font-semibold">
-      <span className={team === "blue" ? "text-[#4da3ff]" : "text-[#e25c69]"}>
+    <div className="flex items-center justify-between gap-2 px-1 text-[12px] font-semibold">
+      <span
+        className={`shrink-0 whitespace-nowrap ${team === "blue" ? "text-[#4da3ff]" : "text-[#e25c69]"}`}
+      >
         {team === "blue" ? `己方阵营 · ${items.length} 人` : `敌方阵营 · ${items.length} 人`}
       </span>
-      <span className="text-[var(--sg-ink-2)] font-normal">点击卡片查看 10 场战绩与避坑标记</span>
+      <span className="truncate whitespace-nowrap text-[var(--sg-ink-2)] font-normal">
+        点击卡片查看 10 场战绩与避坑标记
+      </span>
     </div>
     <div className="space-y-1.5">
       {items.map((item) => (

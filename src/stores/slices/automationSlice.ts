@@ -23,6 +23,8 @@ export interface ProphetOptionsConfig {
   aramWishlist: number[];
   aramAutoGrab: boolean;
   aramSwapDelayMs: number;
+  /** 是否允许向客户端查询队友段位；关闭时后端不会请求 /lol-ranked/v1/ranked-stats */
+  rankLookupEnabled: boolean;
 }
 
 export interface AccountProfileConfig {
@@ -59,6 +61,7 @@ export const DEFAULT_PROPHET_CONFIG: ProphetOptionsConfig = {
   aramWishlist: [103, 145, 222, 81],
   aramAutoGrab: false,
   aramSwapDelayMs: 350,
+  rankLookupEnabled: false,
 };
 
 export const DEFAULT_ACCOUNT_CONFIG: AccountProfileConfig = {
@@ -67,7 +70,7 @@ export const DEFAULT_ACCOUNT_CONFIG: AccountProfileConfig = {
   featureToggles: { ...DEFAULT_FEATURE_TOGGLES },
   horseTiers: DEFAULT_HORSE_TIERS,
   prophetConfig: { ...DEFAULT_PROPHET_CONFIG },
-  favoriteChampions: [103, 64, 145],
+  favoriteChampions: [],
   wishlistSkins: ["103001", "64001"],
   favoriteAugments: ["aug-mystic-punch", "aug-jeweled-gauntlet"],
   quickMessages: [
@@ -75,9 +78,7 @@ export const DEFAULT_ACCOUNT_CONFIG: AccountProfileConfig = {
     "大家看下阵容，缺前排开团我补坦辅。",
     "对局结束辛苦啦，先去喝口水再开。",
   ],
-  playerNotes: {
-    "好友示例#8821": { alias: "固定打野搭档", tags: ["大腿", "节奏稳"], pinned: true },
-  },
+  playerNotes: {},
   lanePresets: {
     TOP: { primary: [122], backup: [777], bans: [122] },
     JUNGLE: { primary: [64], backup: [122], bans: [64] },
@@ -119,13 +120,19 @@ export const createAutomationSlice = (
     profilePreset: ProfilePresetId;
     activeAccountKey: string;
     accounts: Record<string, AccountProfileConfig>;
+    pinnedFeatures?: string[];
   },
   persist: (state: AppState) => void,
 ): StateCreator<AppState, [], [], AutomationSlice> => (set, get) => ({
   profilePreset: initial.profilePreset,
   activeAccountKey: initial.activeAccountKey,
   accounts: initial.accounts,
-  pinnedFeatures: ["prophet.panel", "matches.center", "guides.encyclopedia", "auto.matchNotify"],
+  pinnedFeatures: initial.pinnedFeatures ?? [
+    "prophet.panel",
+    "matches.center",
+    "guides.encyclopedia",
+    "auto.matchNotify",
+  ],
 
   toggleFeature: (featureId, nextValue) =>
     set((s) => {
@@ -196,11 +203,15 @@ export const createAutomationSlice = (
     }),
 
   togglePinFeature: (featureId) =>
-    set((s) => ({
-      pinnedFeatures: s.pinnedFeatures.includes(featureId)
+    set((s) => {
+      // 置顶会影响「功能总览」的排序，属于用户偏好，必须落盘，否则重启就丢
+      const pinnedFeatures = s.pinnedFeatures.includes(featureId)
         ? s.pinnedFeatures.filter((id) => id !== featureId)
-        : [...s.pinnedFeatures, featureId],
-    })),
+        : [...s.pinnedFeatures, featureId];
+      const next: AppState = { ...s, pinnedFeatures };
+      persist(next);
+      return { pinnedFeatures };
+    }),
 
   updateActiveAccount: (updater) =>
     set((s) => {
@@ -218,6 +229,7 @@ export const createAutomationSlice = (
         pickCandidates: updated.prophetConfig.autoPickPriorityIds,
         banCandidates: updated.prophetConfig.autoBanPriorityIds,
         aramWishlist: updated.prophetConfig.aramWishlist,
+        aramAutoGrab: updated.prophetConfig.aramAutoGrab,
         aramSwapDelayMs: updated.prophetConfig.aramSwapDelayMs,
       });
       return next;

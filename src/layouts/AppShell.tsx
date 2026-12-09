@@ -1,8 +1,8 @@
 import React from "react";
 import {
   BookOpen,
-  Compass,
   Crosshair,
+  HelpCircle,
   History,
   Minus,
   PanelLeft,
@@ -11,8 +11,10 @@ import {
   Square,
   Wrench,
   X,
+  Zap,
 } from "lucide-react";
 import { BrandMark, cn, IconButton, ToastStack } from "@/design-system/components";
+import { formatPlayedAt } from "@/lib/format";
 import { desktopBridge } from "@/services/bridge";
 import { type PrimaryNavId, useAppStore } from "@/stores/appStore";
 
@@ -23,11 +25,11 @@ interface PrimaryNavItem {
 }
 
 const PRIMARY_NAV_ITEMS: PrimaryNavItem[] = [
-  { id: "overview", label: "概览", icon: Compass },
-  { id: "prophet", label: "战局", icon: Crosshair },
+  { id: "prophet", label: "战局洞察", icon: Crosshair },
+  { id: "autoRules", label: "选禁自动化", icon: Zap },
   { id: "records", label: "战绩", icon: History },
-  { id: "guides", label: "出装", icon: BookOpen },
-  { id: "toolbox", label: "工具箱", icon: Wrench },
+  { id: "library", label: "资料", icon: BookOpen },
+  { id: "client", label: "客户端", icon: Wrench },
 ];
 
 const PHASE_COPY: Record<string, { label: string; dotClass: string }> = {
@@ -53,7 +55,6 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
   const closeBehavior = useAppStore((s) => s.closeBehavior);
   const wallpaperUrl = useAppStore((s) => s.wallpaperUrl);
   const wallpaperKind = useAppStore((s) => s.wallpaperKind);
-  const nicknameGlow = useAppStore((s) => s.nicknameGlow);
   const toasts = useAppStore((s) => s.toasts);
 
   const navigate = useAppStore((s) => s.navigate);
@@ -63,7 +64,6 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
   const pushToast = useAppStore((s) => s.pushToast);
 
   const phaseMeta = PHASE_COPY[clientStatus.phase] ?? PHASE_COPY.stopped;
-  const isLiveMode = clientStatus.runtimeSource === "tauri-live";
 
   return (
     <div className="relative flex h-screen w-screen flex-col overflow-hidden bg-[var(--sg-bg-0)] text-[var(--sg-ink-0)]">
@@ -94,15 +94,18 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
           <BrandMark size="sm" />
           <span
             data-tauri-drag-region
-            className={cn(
-              "truncate text-[13.5px] font-semibold tracking-[-0.01em]",
-              nicknameGlow
-                ? "bg-[linear-gradient(90deg,#4da3ff,#6ec6ff,#18b66a)] bg-clip-text text-transparent"
-                : "text-[var(--sg-ink-0)]",
-            )}
+            className="truncate text-[14px] font-semibold tracking-[-0.01em] text-[var(--sg-ink-0)]"
             title="ShangHao RiftKit · 你的英雄联盟国服对局工具箱"
           >
             上号 · 峡谷工具箱
+          </span>
+          {/* 界面构建时间：用来一眼判断当前打开的是不是最新构建 */}
+          <span
+            data-tauri-drag-region
+            className="hidden shrink-0 rounded-full border border-[var(--sg-divider)] bg-[var(--sg-glass-bg-soft)] px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-[var(--sg-ink-2)] sm:inline-block"
+            title={`界面构建于 ${__SH_BUILD_TIME__}。若与「设置 → 关于」里的程序文件时间不一致，说明打开的是旧程序。`}
+          >
+            {formatPlayedAt(__SH_BUILD_TIME__)}
           </span>
         </div>
 
@@ -111,7 +114,7 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
           <button
             type="button"
             data-tauri-drag-region="false"
-            onClick={() => setPrimaryAndTab("overview")}
+            onClick={() => setPrimaryAndTab("prophet")}
             title={`LCU 状态：${phaseMeta.label}`}
             className="inline-flex h-6 items-center gap-1.5 rounded-full border border-[var(--sg-divider)] bg-[var(--sg-glass-bg-soft)] px-2.5 text-[11px] font-medium text-[var(--sg-ink-1)] transition-colors hover:text-[var(--sg-ink-0)]"
           >
@@ -140,23 +143,19 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
             <span>{hostContext.connected ? hostContext.roomName : "上号未联机"}</span>
           </button>
 
-          <span
-            data-tauri-drag-region="false"
-            className={cn(
-              "inline-flex h-6 items-center rounded-full border px-2 text-[10.5px] font-medium",
-              isLiveMode
-                ? "border-[var(--sg-blue)]/35 bg-[var(--sg-blue-soft)] text-[var(--sg-blue-deep)]"
-                : "border-[var(--sg-warning)]/35 bg-[var(--sg-warning-soft)] text-[var(--sg-warning)]",
-            )}
-            title={isLiveMode ? "已接入桌面实机采集环境" : "当前处于桌面/浏览器预览模式"}
-          >
-            {isLiveMode ? "实况" : "演示"}
-          </span>
-
           <div
             data-tauri-drag-region="false"
             className="ml-1 flex items-center gap-0.5 border-l border-[var(--sg-divider)] pl-1.5"
           >
+            <IconButton
+              size="sm"
+              data-tauri-drag-region="false"
+              title="功能总览：全部功能、开关状态与上手指引"
+              aria-label="功能总览"
+              onClick={() => setPrimaryAndTab("settings", "featureManager")}
+            >
+              <HelpCircle className="h-3.5 w-3.5" />
+            </IconButton>
             <IconButton
               size="sm"
               data-tauri-drag-region="false"
@@ -203,14 +202,16 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
               aria-label="关闭窗口"
               className="hover:bg-[#ef4444]/15 hover:text-[#ef4444]"
               onClick={() => {
-                void desktopBridge.windowControl(closeBehavior === "exit" ? "exit" : "close");
-                if (clientStatus.runtimeSource === "preview-sandbox") {
-                  pushToast({
-                    tone: "info",
-                    title: "桌面关闭动作仅在 Tauri 实机窗口生效",
-                    detail: "可在「设置」中配置最小化托盘或直接退出。",
-                  });
+                if (closeBehavior === "exit") {
+                  void desktopBridge.windowControl("exit");
+                  return;
                 }
+                void desktopBridge.windowControl("close");
+                pushToast({
+                  tone: "info",
+                  title: "已最小化到系统托盘",
+                  detail: "右键任务栏托盘图标选「彻底退出」可完全关闭；也可在「设置」里改为点关闭即退出。",
+                });
               }}
             >
               <X className="h-3.5 w-3.5" />
@@ -236,7 +237,7 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
                   aria-current={active ? "page" : undefined}
                   onClick={() => setPrimaryAndTab(item.id)}
                   className={cn(
-                    "flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium transition-colors duration-150",
+                    "flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sg-blue)]/40",
                     active
                       ? "bg-[var(--sg-blue-soft)] font-semibold text-[var(--sg-blue-deep)]"
                       : "text-[var(--sg-ink-1)] hover:bg-[var(--sg-row-hover)] hover:text-[var(--sg-ink-0)]",
@@ -255,7 +256,7 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
               aria-current={activePrimaryNav === "settings" ? "page" : undefined}
               onClick={() => setPrimaryAndTab("settings")}
               className={cn(
-                "flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium transition-colors duration-150",
+                "flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sg-blue)]/40",
                 activePrimaryNav === "settings"
                   ? "bg-[var(--sg-blue-soft)] font-semibold text-[var(--sg-blue-deep)]"
                   : "text-[var(--sg-ink-1)] hover:bg-[var(--sg-row-hover)] hover:text-[var(--sg-ink-0)]",
@@ -268,7 +269,9 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
         </aside>
 
         <main className="sg-scroll min-w-0 flex-1 overflow-y-auto pr-0.5">
-          <div className="mx-auto max-w-[1180px] space-y-3 pb-2">{children}</div>
+          <div key={activePrimaryNav} className="sg-page-in mx-auto flex h-full max-w-[1180px] flex-col gap-3 pb-2">
+            {children}
+          </div>
         </main>
       </div>
 

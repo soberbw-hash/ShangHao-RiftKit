@@ -1,9 +1,93 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{LazyLock, Mutex};
 
 pub const PROTOCOL_VERSION: &str = "1.0";
 pub const PIPE_NAME: &str = r"\\.\pipe\ShangHao.Toolbox.LoL.v1";
 pub const MAX_MESSAGE_BYTES: usize = 1024 * 1024;
+
+/// 宿主握手后记录的信息（房间成员等需宿主授权推送，未授权前保持为空）
+#[derive(Debug, Clone, Default)]
+pub struct HostSessionInfo {
+    pub host_id: String,
+    pub host_version: String,
+}
+
+static HOST_CONNECTED: AtomicBool = AtomicBool::new(false);
+static HOST_INFO: LazyLock<Mutex<HostSessionInfo>> =
+    LazyLock::new(|| Mutex::new(HostSessionInfo::default()));
+
+pub fn mark_host_connected() {
+    HOST_CONNECTED.store(true, Ordering::Relaxed);
+}
+
+pub fn mark_host_disconnected() {
+    HOST_CONNECTED.store(false, Ordering::Relaxed);
+}
+
+/// 解析 hello 报文并记录宿主标识；仅在握手成功后才会被调用
+pub fn record_hello_if_any(raw: &str) {
+    let Ok(parsed) = serde_json::from_str::<Value>(raw) else {
+        return;
+    };
+    if parsed.get("method").and_then(|v| v.as_str()) != Some("hello") {
+        return;
+    }
+    let payload = parsed.get("payload").cloned().unwrap_or_else(|| json!({}));
+    let host_id = payload
+        .get("hostId")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string();
+    let host_version = payload
+        .get("hostVersion")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string();
+    if let Ok(mut guard) = HOST_INFO.lock() {
+        if !host_id.is_empty() {
+            guard.host_id = host_id;
+        }
+        if !host_version.is_empty() {
+            guard.host_version = host_version;
+        }
+    }
+}
+
+/// 读取真实宿主连接状态（此前恒返回未连接，界面上的「上号联动」因此永远是假的）
+pub fn current_host_context() -> HostRoomContext {
+    let connected = HOST_CONNECTED.load(Ordering::Relaxed);
+    let info = HOST_INFO
+        .lock()
+        .map(|g| g.clone())
+        .unwrap_or_default();
+    HostRoomContext {
+        connected,
+        host_version: if connected && !info.host_version.is_empty() {
+            info.host_version
+        } else if connected {
+            "已连接（宿主未上报版本）".into()
+        } else {
+            "未连接".into()
+        },
+        room_id: String::new(),
+        room_name: if connected {
+            "已联接上号宿主（房间信息未授权）".into()
+        } else {
+            "独立运行模式".into()
+        },
+        members: Vec::new(),
+        authorized_capabilities: HostCapabilitySet {
+            room_context: false,
+            friends_status: false,
+            recording_metadata: false,
+            transcript_alignment: false,
+            theme_sync: false,
+            audio_preset_sync: false,
+        },
+    }
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -187,6 +271,7 @@ pub fn spawn_named_pipe_server() {
                 }
 
                 tokio::spawn(async move {
+                    mark_host_connected();
                     let (reader, mut writer) = tokio::io::split(server);
                     let mut lines = BufReader::new(reader).lines();
                     while let Ok(Some(line)) = lines.next_line().await {
@@ -195,11 +280,13 @@ pub fn spawn_named_pipe_server() {
                             let _ = writer.write_all(format!("{err}\n").as_bytes()).await;
                             break;
                         }
+                        record_hello_if_any(&line);
                         let resp = dispatch_protocol_message(&line);
                         if writer.write_all(format!("{resp}\n").as_bytes()).await.is_err() {
                             break;
                         }
                     }
+                    mark_host_disconnected();
                 });
             }
         });

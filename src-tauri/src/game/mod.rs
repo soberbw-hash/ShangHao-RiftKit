@@ -326,24 +326,12 @@ impl LcuService {
     }
 
     fn scan_running_client(&self, custom_path: Option<&str>) -> (Option<PathBuf>, bool) {
-        let mut sys = System::new();
-        sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
-
-        let mut process_install_dir: Option<PathBuf> = None;
-        let mut ux_running = false;
-        for proc_info in sys.processes().values() {
-            let name = proc_info.name().to_string_lossy().to_ascii_lowercase();
-            if name.contains("leagueclientux") || name == "leagueclient.exe" {
-                ux_running = true;
-                if let Some(exe) = proc_info.exe() {
-                    process_install_dir = exe
-                        .parent()
-                        .and_then(|p| if p.ends_with("LeagueClient") { p.parent() } else { Some(p) })
-                        .map(Path::to_path_buf);
-                }
-            }
-        }
-        (process_install_dir.or_else(|| detect_lol_install_dir(custom_path)), ux_running)
+        let scan = cached_process_scan();
+        (
+            scan.process_install_dir
+                .or_else(|| detect_lol_install_dir(custom_path)),
+            scan.lcu_running,
+        )
     }
 
     pub fn discover_credentials(&self, custom_path: Option<&str>) -> Option<(PathBuf, LcuLockfile)> {
@@ -431,7 +419,15 @@ impl LcuService {
         }
         let resp = req.send().await.map_err(|e| format!("LCU 请求失败: {e}"))?;
         if !resp.status().is_success() {
-            return Err(format!("LCU HTTP {}", resp.status().as_u16()));
+            // 带上响应体片段，便于判断是权限、参数还是阶段限制导致的失败
+            let status = resp.status().as_u16();
+            let body = resp.text().await.unwrap_or_default();
+            let snippet: String = body.chars().take(200).collect();
+            return Err(if snippet.trim().is_empty() {
+                format!("LCU HTTP {status}")
+            } else {
+                format!("LCU HTTP {status}: {snippet}")
+            });
         }
         let text = resp.text().await.unwrap_or_default();
         if text.trim().is_empty() {
@@ -665,6 +661,20 @@ impl LcuService {
         }
     }
 
+    /// 把 LCU 的 assignedPosition 归一到前端评分引擎认识的 LaneRole
+    /// （LCU 返回 top/jungle/middle/bottom/utility，直接大写会变成 MIDDLE/BOTTOM/UTILITY，
+    ///  评分表查不到会算出 NaN 并被 clamp 成最低分）
+    fn normalize_lane_role(raw: &str) -> &'static str {
+        match raw.trim().to_ascii_uppercase().as_str() {
+            "TOP" => "TOP",
+            "JUNGLE" => "JUNGLE",
+            "MID" | "MIDDLE" => "MID",
+            "ADC" | "BOTTOM" | "BOT" => "ADC",
+            "SUPPORT" | "UTILITY" => "SUPPORT",
+            _ => "FLEX",
+        }
+    }
+
     fn parse_lcu_match_list(
         raw_games: &[Value],
         puuid: &str,
@@ -677,8 +687,64 @@ impl LcuService {
             .iter()
             .take(limit)
             .filter_map(|g| {
-                let p = g.get("participants")?.as_array()?.first()?;
+                let participants = g.get("participants")?.as_array()?;
+
+                // 关键：必须按 participantIdentities 里的 puuid 定位目标玩家。
+                // participants 是整局 10 人的数组，用 .first() 拿到的是别人。
+                let target_pid = g
+                    .get("participantIdentities")
+                    .and_then(|v| v.as_array())
+                    .and_then(|ids| {
+                        ids.iter()
+                            .find(|ident| {
+                                ident
+                                    .pointer("/player/puuid")
+                                    .and_then(|v| v.as_str())
+                                    .map(|p| p == puuid)
+                                    .unwrap_or(false)
+                            })
+                            .and_then(|ident| ident.get("participantId").and_then(|v| v.as_i64()))
+                    });
+
+                let p = match target_pid {
+                    Some(pid) => participants
+                        .iter()
+                        .find(|x| x.get("participantId").and_then(|v| v.as_i64()) == Some(pid))?,
+                    // 只有单人参战数组才是无歧义的；其余情况宁可不展示，也不拿别人的数据顶替
+                    None if participants.len() == 1 => &participants[0],
+                    None => return None,
+                };
                 let st = p.get("stats")?;
+
+                // 真实队内统计：按同一胜负分组聚合，只有 5v5 形态才采信，
+                // 否则返回 0 让评分引擎走「缺字段降权」而不是吃假常数
+                let target_win = st.get("win").and_then(|v| v.as_bool());
+                let (team_kills, team_damage) = match target_win {
+                    Some(w) => {
+                        let mut kills = 0u64;
+                        let mut dmg = 0u64;
+                        let mut mates = 0usize;
+                        for other in participants {
+                            let Some(ost) = other.get("stats") else { continue };
+                            if ost.get("win").and_then(|v| v.as_bool()) != Some(w) {
+                                continue;
+                            }
+                            mates += 1;
+                            kills += ost.get("kills").and_then(|v| v.as_u64()).unwrap_or(0);
+                            dmg += ost
+                                .get("totalDamageDealtToChampions")
+                                .and_then(|v| v.as_u64())
+                                .unwrap_or(0);
+                        }
+                        if mates == 5 {
+                            (kills, dmg)
+                        } else {
+                            (0, 0)
+                        }
+                    }
+                    None => (0, 0),
+                };
+
                 let items: Vec<i64> = ["item0", "item1", "item2", "item3", "item4", "item5"]
                     .iter()
                     .filter_map(|k| st.get(*k).and_then(|v| v.as_i64()))
@@ -708,12 +774,16 @@ impl LcuService {
                     "gold": st.get("goldEarned").and_then(|v| v.as_u64()).unwrap_or(0),
                     "damageDealt": st.get("totalDamageDealtToChampions").and_then(|v| v.as_u64()).unwrap_or(0),
                     "damageTaken": st.get("totalDamageTaken").and_then(|v| v.as_u64()).unwrap_or(0),
-                    "healingDone": 0,
-                    "shieldDone": 0,
-                    "ccScore": 0,
+                    // 功能类字段用 Option 输出：字段缺失时为 null，让评分引擎走降权，
+                    // 而不是把「取不到」当成「真的是 0」把辅助/坦克判成零贡献。
+                    "healingDone": st.get("totalHeal").and_then(|v| v.as_u64()),
+                    "shieldDone": st.get("totalDamageShieldedOnTeammates").and_then(|v| v.as_u64()),
+                    "ccScore": st.get("timeCCingOthers").and_then(|v| v.as_u64()),
                     "visionScore": st.get("visionScore").and_then(|v| v.as_u64()).unwrap_or(0),
-                    "teamKills": 25,
-                    "teamDamage": 90000,
+                    "teamKills": team_kills,
+                    "teamDamage": team_damage,
+                    "firstBlood": st.get("firstBloodKill").and_then(|v| v.as_bool()).unwrap_or(false),
+                    "multiKillMax": st.get("largestMultiKill").and_then(|v| v.as_u64()).unwrap_or(0),
                     "items": items,
                     "summonerSpells": [sp1, sp2],
                     "keystoneRune": keystone,
@@ -790,7 +860,132 @@ impl LcuService {
         "未定级".into()
     }
 
-    pub async fn fetch_live_lobby_scout(&self, custom_path: Option<&str>) -> Vec<Value> {
+    /// 构建单个席位快照。`rank_lookup` 为 false 时绝不请求 `/lol-ranked/v1/ranked-stats`。
+    /// `self_team` 表示该席位所属队伍是否就是玩家自己所在的队伍——只有自己队伍里的席位才可能被判定为「我」。
+    #[allow(clippy::too_many_arguments)]
+    async fn build_scout_slot(
+        self: &Arc<Self>,
+        cred: &LcuLockfile,
+        member: &Value,
+        idx: usize,
+        team_name: &str,
+        team_id: i64,
+        prefix: &str,
+        self_cell: Option<i64>,
+        self_puuid: &str,
+        self_team: bool,
+        rank_lookup: bool,
+    ) -> Value {
+        let puuid = member
+            .get("puuid")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
+        let summoner_id = member.get("summonerId").and_then(|v| v.as_i64());
+        let hidden = member
+            .get("nameVisibilityType")
+            .and_then(|v| v.as_str())
+            .map(|s| s == "HIDDEN")
+            .unwrap_or(false)
+            || puuid.is_empty();
+        let picked_id = member.get("championId").and_then(|v| v.as_i64()).unwrap_or(0);
+        let intent_id = member
+            .get("championPickIntent")
+            .and_then(|v| v.as_i64())
+            .unwrap_or(0);
+        let champ_id = if picked_id > 0 { picked_id } else { intent_id };
+        let cell_id = member.get("cellId").and_then(|v| v.as_i64());
+        let role = Self::normalize_lane_role(
+            member
+                .get("assignedPosition")
+                .and_then(|v| v.as_str())
+                .unwrap_or("FLEX"),
+        );
+        let spell1 = member.get("spell1Id").and_then(|v| v.as_u64()).unwrap_or(4);
+        let spell2 = member.get("spell2Id").and_then(|v| v.as_u64()).unwrap_or(14);
+        let raw_name = member
+            .get("summonerName")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
+        // 关键：cellId 只在各自队伍内编号，敌方同号席位会撞上本人 cellId，
+        // 因此必须限定「只有自己队伍里的席位才可能是自己」。
+        let is_self = if !self_team {
+            false
+        } else {
+            match self_cell {
+                Some(cell) if cell >= 0 => cell_id.map(|c| c == cell).unwrap_or(false),
+                _ => !self_puuid.is_empty() && puuid == self_puuid,
+            }
+        };
+
+        let display_name = if hidden {
+            format!("召唤师 {}（匿名保护）", idx + 1)
+        } else {
+            self.resolve_summoner_label(
+                cred,
+                &puuid,
+                summoner_id,
+                if !raw_name.is_empty() {
+                    raw_name
+                } else if let Some(sid) = summoner_id {
+                    format!("召唤师 #{sid}")
+                } else {
+                    format!("{}楼玩家", idx + 1)
+                },
+            )
+            .await
+        };
+
+        // 段位查询受开关控制：未开启时不发任何 ranked-stats 请求
+        let rank_tier = if hidden {
+            "隐藏".to_string()
+        } else if !rank_lookup {
+            "未查询".to_string()
+        } else {
+            self.resolve_rank_by_puuid(cred, &puuid).await
+        };
+
+        let raw_games = if hidden || puuid.is_empty() {
+            Vec::new()
+        } else {
+            self.fetch_recent_matches_by_puuid(cred, &puuid, 10).await
+        };
+        let parsed_matches =
+            Self::parse_lcu_match_list(&raw_games, &puuid, &display_name, role, team_id, 10);
+
+        json!({
+            "slotId": format!("{}{}", prefix, idx + 1),
+            "floorIndex": idx + 1,
+            "team": team_name,
+            "puuid": puuid,
+            "displayName": display_name,
+            "isAnonymous": hidden,
+            "isSelf": is_self,
+            "championId": champ_id,
+            "championName": if champ_id > 0 { format!("英雄#{champ_id}") } else { "待选英雄".into() },
+            "roleLabel": role,
+            "rankTier": rank_tier,
+            "rankQueried": rank_lookup && !hidden,
+            "damageType": "MIXED",
+            "summonerSpells": [spell1, spell2],
+            "keystoneRune": 8112,
+            "matches": parsed_matches,
+            "noDataReason": if hidden {
+                Some("排位选人保护：尊重匿名机制")
+            } else if !rank_lookup {
+                Some("段位查询开关未开启")
+            } else {
+                None::<&str>
+            }
+        })
+    }
+
+    pub async fn fetch_live_lobby_scout(
+        self: &Arc<Self>,
+        custom_path: Option<&str>,
+        rank_lookup: bool,
+    ) -> Vec<Value> {
         let (cred_opt, _, _) = self.discover_credentials_with_diag(custom_path).await;
         let Some((_dir, cred)) = cred_opt else {
             return Vec::new();
@@ -799,102 +994,115 @@ impl LcuService {
             .lcu_request(&cred, reqwest::Method::GET, "/lol-champ-select/v1/session", None)
             .await
         {
-            let my_team = session
-                .get("myTeam")
-                .and_then(|v| v.as_array())
-                .cloned()
-                .unwrap_or_default();
-
             let self_cell = session
                 .get("localPlayerCellId")
                 .and_then(|v| v.as_i64())
                 .unwrap_or(-1);
 
-            let mut tasks = Vec::new();
-            for (idx, member) in my_team.iter().enumerate() {
-                let puuid = member
-                    .get("puuid")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("")
-                    .to_string();
-                let summoner_id = member.get("summonerId").and_then(|v| v.as_i64());
-                let hidden = member
-                    .get("nameVisibilityType")
-                    .and_then(|v| v.as_str())
-                    .map(|s| s == "HIDDEN")
-                    .unwrap_or(false)
-                    || puuid.is_empty();
-                let picked_id = member.get("championId").and_then(|v| v.as_i64()).unwrap_or(0);
-                let intent_id = member
-                    .get("championPickIntent")
-                    .and_then(|v| v.as_i64())
-                    .unwrap_or(0);
-                let champ_id = if picked_id > 0 { picked_id } else { intent_id };
-                let cell_id = member.get("cellId").and_then(|v| v.as_i64()).unwrap_or(idx as i64);
-                let role = member
-                    .get("assignedPosition")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("FLEX")
-                    .to_ascii_uppercase();
-                let spell1 = member.get("spell1Id").and_then(|v| v.as_u64()).unwrap_or(4);
-                let spell2 = member.get("spell2Id").and_then(|v| v.as_u64()).unwrap_or(14);
-                let is_self = cell_id == self_cell;
+            // 先确定玩家自己落在哪一队。不能假设 myTeam 一定等于己方：
+            // 某些模式（如大乱斗）LCU 的队伍归属与直觉不一致，硬映射会把玩家放进敌方栏。
+            let team_keys = ["myTeam", "theirTeam"];
+            let mut self_team_key: Option<&str> = None;
+            for key in team_keys {
+                let Some(arr) = session.get(key).and_then(|v| v.as_array()) else {
+                    continue;
+                };
+                let hit = arr.iter().any(|m| {
+                    self_cell >= 0 && m.get("cellId").and_then(|v| v.as_i64()) == Some(self_cell)
+                });
+                if hit {
+                    self_team_key = Some(key);
+                    break;
+                }
+            }
 
-                let cred_c = cred.clone();
-                tasks.push(async move {
-                    let display_name = if hidden {
-                        format!("召唤师 {}（匿名保护）", idx + 1)
-                    } else {
-                        self.resolve_summoner_label(
+            // cellId 匹配不到时，退回用当前召唤师 puuid 判断
+            let mut self_puuid = String::new();
+            if self_team_key.is_none() {
+                if let Ok(summ) = self
+                    .lcu_request(
+                        &cred,
+                        reqwest::Method::GET,
+                        "/lol-summoner/v1/current-summoner",
+                        None,
+                    )
+                    .await
+                {
+                    self_puuid = summ
+                        .get("puuid")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("")
+                        .to_string();
+                }
+                if !self_puuid.is_empty() {
+                    for key in team_keys {
+                        let Some(arr) = session.get(key).and_then(|v| v.as_array()) else {
+                            continue;
+                        };
+                        let hit = arr.iter().any(|m| {
+                            m.get("puuid").and_then(|v| v.as_str()) == Some(self_puuid.as_str())
+                        });
+                        if hit {
+                            self_team_key = Some(key);
+                            break;
+                        }
+                    }
+                }
+            }
+            let self_team_key = self_team_key.unwrap_or("myTeam");
+
+            let mut set = tokio::task::JoinSet::new();
+            for key in team_keys {
+                let Some(arr) = session.get(key).and_then(|v| v.as_array()) else {
+                    continue;
+                };
+                let is_self_team = key == self_team_key;
+                let team_name = if is_self_team { "blue" } else { "red" };
+                let team_id = if is_self_team { 100i64 } else { 200i64 };
+                let prefix = if is_self_team { "b" } else { "r" };
+
+                for (idx, member) in arr.iter().enumerate() {
+                    let svc = Arc::clone(self);
+                    let cred_c = cred.clone();
+                    let member_c = member.clone();
+                    let team_str = team_name.to_string();
+                    let self_puuid_c = self_puuid.clone();
+                    set.spawn(async move {
+                        svc.build_scout_slot(
                             &cred_c,
-                            &puuid,
-                            summoner_id,
-                            summoner_id
-                                .map(|v| format!("召唤师 #{v}"))
-                                .unwrap_or_else(|| format!("{}楼玩家", idx + 1)),
+                            &member_c,
+                            idx,
+                            &team_str,
+                            team_id,
+                            prefix,
+                            Some(self_cell),
+                            &self_puuid_c,
+                            is_self_team,
+                            rank_lookup,
                         )
                         .await
-                    };
-                    let rank_tier = if hidden {
-                        "隐藏".into()
-                    } else {
-                        self.resolve_rank_by_puuid(&cred_c, &puuid).await
-                    };
-                    let raw_games = if hidden {
-                        Vec::new()
-                    } else {
-                        self.fetch_recent_matches_by_puuid(&cred_c, &puuid, 10).await
-                    };
-                    let parsed_matches = Self::parse_lcu_match_list(
-                        &raw_games,
-                        &puuid,
-                        &display_name,
-                        &role,
-                        100,
-                        10,
-                    );
-
-                    json!({
-                        "slotId": format!("b{}", idx + 1),
-                        "floorIndex": idx + 1,
-                        "team": "blue",
-                        "puuid": puuid,
-                        "displayName": display_name,
-                        "isAnonymous": hidden,
-                        "isSelf": is_self,
-                        "championId": champ_id,
-                        "championName": if champ_id > 0 { format!("英雄#{champ_id}") } else { "待选英雄".into() },
-                        "roleLabel": if role.is_empty() { "FLEX" } else { role.as_str() },
-                        "rankTier": rank_tier,
-                        "damageType": "MIXED",
-                        "summonerSpells": [spell1, spell2],
-                        "keystoneRune": 8112,
-                        "matches": parsed_matches,
-                        "noDataReason": if hidden { Some("排位选人保护：尊重匿名机制") } else { None::<&str> }
-                    })
-                });
+                    });
+                }
             }
-            return futures_util_join_all(tasks).await;
+
+            let mut out = Vec::new();
+            while let Some(res) = set.join_next().await {
+                if let Ok(v) = res {
+                    out.push(v);
+                }
+            }
+            out.sort_by(|a, b| {
+                let ka = (
+                    a.get("team").and_then(|v| v.as_str()).unwrap_or("").to_string(),
+                    a.get("floorIndex").and_then(|v| v.as_i64()).unwrap_or(0),
+                );
+                let kb = (
+                    b.get("team").and_then(|v| v.as_str()).unwrap_or("").to_string(),
+                    b.get("floorIndex").and_then(|v| v.as_i64()).unwrap_or(0),
+                );
+                ka.cmp(&kb)
+            });
+            return out;
         }
 
         // 加载/游戏进行中：尝试从 gameflow/v1/session 读取红蓝双方 10 人公开对局队列
@@ -914,81 +1122,84 @@ impl LcuService {
             .unwrap_or("")
             .to_string();
 
-        let mut tasks = Vec::new();
-        for (team_key, team_name, team_id) in [
-            ("/gameData/teamOne", "blue", 100i64),
-            ("/gameData/teamTwo", "red", 200i64),
-        ] {
-            if let Some(arr) = gf.pointer(team_key).and_then(|v| v.as_array()) {
-                for (idx, p) in arr.iter().enumerate() {
-                    let puuid = p.get("puuid").and_then(|v| v.as_str()).unwrap_or("").to_string();
-                    let sid = p.get("summonerId").and_then(|v| v.as_i64());
-                    let champ_id = p.get("championId").and_then(|v| v.as_i64()).unwrap_or(0);
-                    let raw_name = p
-                        .get("summonerName")
-                        .and_then(|v| v.as_str())
-                        .unwrap_or("")
-                        .to_string();
-                    let is_self = !self_puuid.is_empty() && puuid == self_puuid;
-                    let cred_c = cred.clone();
-                    let team_str = team_name.to_string();
-                    tasks.push(async move {
-                        let display_name = self
-                            .resolve_summoner_label(
-                                &cred_c,
-                                &puuid,
-                                sid,
-                                if raw_name.is_empty() {
-                                    format!("{}楼玩家", idx + 1)
-                                } else {
-                                    raw_name
-                                },
-                            )
-                            .await;
-                        let rank_tier = self.resolve_rank_by_puuid(&cred_c, &puuid).await;
-                        let raw_games = if puuid.is_empty() {
-                            Vec::new()
-                        } else {
-                            self.fetch_recent_matches_by_puuid(&cred_c, &puuid, 10).await
-                        };
-                        let parsed_matches = Self::parse_lcu_match_list(
-                            &raw_games,
-                            &puuid,
-                            &display_name,
-                            "FLEX",
-                            team_id,
-                            10,
-                        );
-                        json!({
-                            "slotId": format!("{}{}", if team_str == "blue" { "b" } else { "r" }, idx + 1),
-                            "floorIndex": idx + 1,
-                            "team": team_str,
-                            "puuid": puuid,
-                            "displayName": display_name,
-                            "isAnonymous": false,
-                            "isSelf": is_self,
-                            "championId": champ_id,
-                            "championName": if champ_id > 0 { format!("英雄#{champ_id}") } else { "待选英雄".into() },
-                            "roleLabel": "FLEX",
-                            "rankTier": rank_tier,
-                            "damageType": "MIXED",
-                            "summonerSpells": [4, 14],
-                            "keystoneRune": 8112,
-                            "matches": parsed_matches,
-                            "noDataReason": None::<&str>
-                        })
-                    });
-                }
+        let mut set = tokio::task::JoinSet::new();
+        let gf_keys = ["/gameData/teamOne", "/gameData/teamTwo"];
+        // 同样以「玩家在哪一队」为准决定己方阵营，而不是写死 teamOne=己方
+        let mut gf_self_key: Option<&str> = None;
+        for key in gf_keys {
+            let Some(arr) = gf.pointer(key).and_then(|v| v.as_array()) else {
+                continue;
+            };
+            let hit = !self_puuid.is_empty()
+                && arr
+                    .iter()
+                    .any(|p| p.get("puuid").and_then(|v| v.as_str()) == Some(self_puuid.as_str()));
+            if hit {
+                gf_self_key = Some(key);
+                break;
             }
         }
-        futures_util_join_all(tasks).await
+        let gf_self_key = gf_self_key.unwrap_or("/gameData/teamOne");
+
+        for key in gf_keys {
+            let Some(arr) = gf.pointer(key).and_then(|v| v.as_array()) else {
+                continue;
+            };
+            let is_self_team = key == gf_self_key;
+            let team_name = if is_self_team { "blue" } else { "red" };
+            let team_id = if is_self_team { 100i64 } else { 200i64 };
+            let prefix = if is_self_team { "b" } else { "r" };
+
+            for (idx, p) in arr.iter().enumerate() {
+                let svc = Arc::clone(self);
+                let cred_c = cred.clone();
+                let member_c = p.clone();
+                let team_str = team_name.to_string();
+                let self_puuid_c = self_puuid.clone();
+                set.spawn(async move {
+                    svc.build_scout_slot(
+                        &cred_c,
+                        &member_c,
+                        idx,
+                        &team_str,
+                        team_id,
+                        prefix,
+                        None,
+                        &self_puuid_c,
+                        is_self_team,
+                        rank_lookup,
+                    )
+                    .await
+                });
+            }
+        }
+
+        let mut out = Vec::new();
+        while let Some(res) = set.join_next().await {
+            if let Ok(v) = res {
+                out.push(v);
+            }
+        }
+        out.sort_by(|a, b| {
+            let ka = (
+                a.get("team").and_then(|v| v.as_str()).unwrap_or("").to_string(),
+                a.get("floorIndex").and_then(|v| v.as_i64()).unwrap_or(0),
+            );
+            let kb = (
+                b.get("team").and_then(|v| v.as_str()).unwrap_or("").to_string(),
+                b.get("floorIndex").and_then(|v| v.as_i64()).unwrap_or(0),
+            );
+            ka.cmp(&kb)
+        });
+        out
     }
 
     /// 实机按召唤师名称#Tag 或当前本人查询最近 15 场对局详情
     pub async fn lookup_summoner_matches(
-        &self,
+        self: &Arc<Self>,
         custom_path: Option<&str>,
         query: &str,
+        rank_lookup: bool,
     ) -> Result<Value, String> {
         let (cred_opt, ux_running, need_admin) = self.discover_credentials_with_diag(custom_path).await;
         let Some((_dir, cred)) = cred_opt else {
@@ -1031,7 +1242,11 @@ impl LcuService {
         } else {
             format!("{gname}#{tag}")
         };
-        let rank_tier = self.resolve_rank_by_puuid(&cred, &puuid).await;
+        let rank_tier = if rank_lookup {
+            self.resolve_rank_by_puuid(&cred, &puuid).await
+        } else {
+            "未查询".to_string()
+        };
         let raw_games = self.fetch_recent_matches_by_puuid(&cred, &puuid, 15).await;
         let parsed_matches = Self::parse_lcu_match_list(&raw_games, &puuid, &display_name, "FLEX", 100, 15);
         let first_champ = parsed_matches
@@ -1051,6 +1266,7 @@ impl LcuService {
             "championName": format!("英雄#{first_champ}"),
             "roleLabel": "RECENT",
             "rankTier": rank_tier,
+            "rankQueried": rank_lookup,
             "damageType": "MIXED",
             "summonerSpells": [4, 14],
             "keystoneRune": 8112,
@@ -1118,19 +1334,62 @@ impl LcuService {
             }
             return Err("未检测到运行中的国服客户端".into());
         };
-        self.lcu_request(
-            &cred,
-            reqwest::Method::PUT,
-            "/lol-chat/v1/me",
-            Some(json!({ "availability": availability })),
-        )
-        .await?;
+
+        const ME_PATH: &str = "/lol-chat/v1/me";
+        let mut attempts: Vec<String> = Vec::new();
+
+        // 先做局部 PATCH（多数客户端版本支持），失败再回退为「取回完整对象后整体 PUT」
+        match self
+            .lcu_request(
+                &cred,
+                reqwest::Method::PATCH,
+                ME_PATH,
+                Some(json!({ "availability": availability })),
+            )
+            .await
+        {
+            Ok(_) => attempts.push("PATCH 已受理".to_string()),
+            Err(patch_err) => {
+                attempts.push(format!("PATCH 失败：{patch_err}"));
+                let current = self
+                    .lcu_request(&cred, reqwest::Method::GET, ME_PATH, None)
+                    .await?;
+                let mut body = current
+                    .as_object()
+                    .cloned()
+                    .ok_or_else(|| "客户端返回的账号信息格式异常".to_string())?;
+                body.insert("availability".to_string(), json!(availability));
+                match self
+                    .lcu_request(&cred, reqwest::Method::PUT, ME_PATH, Some(Value::Object(body)))
+                    .await
+                {
+                    Ok(_) => attempts.push("PUT 已受理".to_string()),
+                    Err(put_err) => {
+                        attempts.push(format!("PUT 失败：{put_err}"));
+                        return Err(format!(
+                            "客户端拒绝了在线状态修改（{}）",
+                            attempts.join("；")
+                        ));
+                    }
+                }
+            }
+        }
+
+        // 回读确认：只有客户端真的报出目标状态才算成功
+        let me = self.lcu_request(&cred, reqwest::Method::GET, ME_PATH, None).await?;
+        let actual = me.get("availability").and_then(|v| v.as_str()).unwrap_or("");
         let label = match availability {
             "chat" => "在线",
             "away" => "离开",
-            _ => "离线隐身",
+            _ => "隐身",
         };
-        Ok(format!("已通过 LCU 将客户端状态切换为「{label}」"))
+        if actual == availability {
+            return Ok(format!("已将客户端状态切换为「{label}」"));
+        }
+        Err(format!(
+            "请求已受理，但客户端当前状态仍是「{actual}」，未能切换为「{label}」（{}）",
+            attempts.join("；")
+        ))
     }
 
     pub async fn set_profile_background(
@@ -1145,14 +1404,48 @@ impl LcuService {
             }
             return Err("未检测到运行中的国服客户端，无法设置生涯背景".into());
         };
-        self.lcu_request(
-            &cred,
-            reqwest::Method::POST,
-            "/lol-summoner/v1/current-summoner/summoner-profile",
-            Some(json!({ "key": "backgroundSkinId", "value": skin_id })),
-        )
-        .await?;
-        Ok(format!("已通过 LCU 将客户端生涯背景设置为皮肤 #{skin_id}"))
+
+        const PROFILE_PATH: &str = "/lol-summoner/v1/current-summoner/summoner-profile";
+        let payload = json!({ "key": "backgroundSkinId", "value": skin_id });
+
+        // 不同客户端版本对这个端点的动词不一致，POST 不行就回退 PUT
+        let mut attempts: Vec<String> = Vec::new();
+        let mut accepted = false;
+        for method in [reqwest::Method::POST, reqwest::Method::PUT] {
+            let verb = method.as_str().to_string();
+            match self
+                .lcu_request(&cred, method, PROFILE_PATH, Some(payload.clone()))
+                .await
+            {
+                Ok(_) => {
+                    accepted = true;
+                    attempts.push(format!("{verb} 已受理"));
+                    break;
+                }
+                Err(err) => attempts.push(format!("{verb} 失败：{err}")),
+            }
+        }
+        if !accepted {
+            return Err(format!("客户端拒绝了生涯背景修改（{}）", attempts.join("；")));
+        }
+
+        // 关键：回读确认是否真的生效，绝不把「请求被受理」当成「已经改好」
+        let profile = self
+            .lcu_request(&cred, reqwest::Method::GET, PROFILE_PATH, None)
+            .await?;
+        let actual = profile.get("backgroundSkinId").and_then(|v| v.as_i64());
+
+        match actual {
+            Some(v) if v == skin_id => Ok(format!("已将客户端生涯背景设置为皮肤 #{skin_id}")),
+            Some(v) => Err(format!(
+                "请求已受理，但客户端读回的背景仍为 #{v}。可能是该皮肤未拥有、或客户端在登录/对局中拒绝改背景（{}）",
+                attempts.join("；")
+            )),
+            None => Err(format!(
+                "请求已受理，但没能从客户端读回 backgroundSkinId 以确认结果（{}）",
+                attempts.join("；")
+            )),
+        }
     }
 
     pub async fn send_champ_select_chat(&self, custom_path: Option<&str>, lines: Vec<String>) -> Result<String, String> {
@@ -1188,41 +1481,137 @@ impl LcuService {
         }
         Ok(format!("已发送 {} 行战力简报到选人聊天室", lines.len().min(6)))
     }
-}
 
-async fn futures_util_join_all<F: std::future::Future<Output = Value>>(tasks: Vec<F>) -> Vec<Value> {
-    let mut out = Vec::with_capacity(tasks.len());
-    for fut in tasks {
-        out.push(fut.await);
+    /// 拉取本人近期对局并返回可直接落库的记录（matchId / queueId / playedAt / 解析后的统计）
+    pub async fn fetch_self_matches_for_cache(
+        &self,
+        custom_path: Option<&str>,
+        limit: usize,
+    ) -> Vec<(String, i64, String, Value)> {
+        let (cred_opt, _, _) = self.discover_credentials_with_diag(custom_path).await;
+        let Some((_dir, cred)) = cred_opt else {
+            return Vec::new();
+        };
+        let Ok(summoner) = self
+            .lcu_request(&cred, reqwest::Method::GET, "/lol-summoner/v1/current-summoner", None)
+            .await
+        else {
+            return Vec::new();
+        };
+        let Some(puuid) = summoner.get("puuid").and_then(|v| v.as_str()) else {
+            return Vec::new();
+        };
+        let gname = summoner
+            .get("gameName")
+            .or_else(|| summoner.get("displayName"))
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        let tag = summoner.get("tagLine").and_then(|v| v.as_str()).unwrap_or("CN");
+        let display_name = if tag.is_empty() {
+            gname.to_string()
+        } else {
+            format!("{gname}#{tag}")
+        };
+
+        let raw_games = self.fetch_recent_matches_by_puuid(&cred, puuid, limit).await;
+        let mut out = Vec::new();
+        for g in raw_games.iter().take(limit) {
+            let match_id = g
+                .get("gameId")
+                .and_then(|v| v.as_i64())
+                .map(|v| v.to_string())
+                .or_else(|| {
+                    g.get("gameId")
+                        .and_then(|v| v.as_str())
+                        .map(|s| s.to_string())
+                });
+            let Some(match_id) = match_id else { continue };
+            let queue_id = g.get("queueId").and_then(|v| v.as_i64()).unwrap_or(0);
+            let played_at = g
+                .get("gameCreationDate")
+                .and_then(|v| v.as_str())
+                .map(|s| s.to_string())
+                .or_else(|| {
+                    g.get("gameCreation").and_then(|v| v.as_i64()).map(|ms| {
+                        chrono::DateTime::from_timestamp_millis(ms)
+                            .map(|dt| dt.to_rfc3339())
+                            .unwrap_or_default()
+                    })
+                })
+                .unwrap_or_default();
+            if played_at.is_empty() {
+                continue;
+            }
+            let parsed =
+                Self::parse_lcu_match_list(std::slice::from_ref(g), puuid, &display_name, "FLEX", 100, 1);
+            if let Some(first) = parsed.into_iter().next() {
+                out.push((match_id, queue_id, played_at, first));
+            }
+        }
+        out
     }
-    out
 }
 
-pub fn probe_client_status(custom_path: Option<&str>, generation: u64) -> ClientStatusSnapshot {
+/// 进程枚举结果快照。全系统进程扫描很贵，而状态探测一次会触发 2~3 次，
+/// 后台监听器又以 650ms 周期运行，因此统一走带 TTL 的缓存。
+#[derive(Clone, Debug, Default)]
+struct ProcessScan {
+    lcu_running: bool,
+    game_running: bool,
+    wegame_detected: bool,
+    process_install_dir: Option<PathBuf>,
+}
+
+const PROCESS_SCAN_TTL_MS: u64 = 800;
+
+static PROCESS_SCAN_CACHE: std::sync::LazyLock<std::sync::Mutex<Option<(Instant, ProcessScan)>>> =
+    std::sync::LazyLock::new(|| std::sync::Mutex::new(None));
+
+fn cached_process_scan() -> ProcessScan {
+    if let Ok(guard) = PROCESS_SCAN_CACHE.lock() {
+        if let Some((at, scan)) = guard.as_ref() {
+            if at.elapsed() < Duration::from_millis(PROCESS_SCAN_TTL_MS) {
+                return scan.clone();
+            }
+        }
+    }
+    let scan = perform_process_scan();
+    if let Ok(mut guard) = PROCESS_SCAN_CACHE.lock() {
+        *guard = Some((Instant::now(), scan.clone()));
+    }
+    scan
+}
+
+fn perform_process_scan() -> ProcessScan {
     let mut sys = System::new();
     sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
 
-    let mut lcu_running = false;
-    let mut game_running = false;
-    let mut wegame_detected = false;
-    let mut process_install_dir: Option<PathBuf> = None;
-
+    let mut scan = ProcessScan::default();
     for proc_info in sys.processes().values() {
         let name = proc_info.name().to_string_lossy().to_ascii_lowercase();
         if name.contains("leagueclientux") || name == "leagueclient.exe" {
-            lcu_running = true;
+            scan.lcu_running = true;
             if let Some(exe) = proc_info.exe() {
-                process_install_dir = exe
+                scan.process_install_dir = exe
                     .parent()
                     .and_then(|p| if p.ends_with("LeagueClient") { p.parent() } else { Some(p) })
                     .map(Path::to_path_buf);
             }
         } else if name == "league of legends.exe" {
-            game_running = true;
+            scan.game_running = true;
         } else if name.contains("wegame") {
-            wegame_detected = true;
+            scan.wegame_detected = true;
         }
     }
+    scan
+}
+
+pub fn probe_client_status(custom_path: Option<&str>, generation: u64) -> ClientStatusSnapshot {
+    let scan = cached_process_scan();
+    let lcu_running = scan.lcu_running;
+    let game_running = scan.game_running;
+    let wegame_detected = scan.wegame_detected;
+    let process_install_dir = scan.process_install_dir;
 
     let install_dir = process_install_dir.or_else(|| detect_lol_install_dir(custom_path));
     let phase = if game_running {

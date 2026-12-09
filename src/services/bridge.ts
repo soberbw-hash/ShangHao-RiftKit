@@ -1,7 +1,7 @@
 import type { LobbySlotAnalysis } from "@/features/prophet/types";
-import { getChampionDisplayName } from "@/data/lolAssets";
+import { CHAMPIONS_DB } from "@/data/knowledgeBase";
+import type { ChampionMeta } from "@/types/domain";
 import type {
-  ClientPhase,
   ClientStatusSnapshot,
   FriendLiveStatus,
   MatchParticipantStats,
@@ -10,6 +10,15 @@ import type {
   PlayerNoteRecord,
   RuneSyncPayload,
 } from "@/types/domain";
+
+export interface ConfigBackupEntry {
+  id: string;
+  label: string;
+  createdAt: string;
+  gamePatch: string;
+  byteSize: number;
+  sha256: string;
+}
 import type { HostRoomContext } from "@shanghao-lol/host-sdk";
 
 declare global {
@@ -27,142 +36,42 @@ async function tauriInvoke<T>(cmd: string, args?: Record<string, unknown>): Prom
   return invoke<T>(cmd, args);
 }
 
-const PREVIEW_SAMPLE_MATCHES: MatchParticipantStats[] = [
-  {
-    puuid: "self-preview-01",
-    summonerName: "霜刃微凉",
-    tag: "2026",
-    isSelf: true,
-    teamId: 100,
-    championId: 103,
-    championName: "阿狸",
-    role: "MID",
-    archetype: "mage",
-    mode: "ranked_solo",
-    win: true,
-    durationSec: 1842,
-    kills: 11,
-    deaths: 2,
-    assists: 9,
-    cs: 231,
-    gold: 14680,
-    damageDealt: 32400,
-    damageTaken: 16200,
-    healingDone: 4100,
-    shieldDone: 0,
-    ccScore: 28,
-    visionScore: 31,
-    teamKills: 29,
-    teamDamage: 104000,
-    firstBlood: true,
-    multiKillMax: 3,
-    items: [6655, 3020, 4645, 3157, 3089, 1056],
-    summonerSpells: [4, 14],
-    keystoneRune: 8112,
-    playedAt: "2026-12-07 19:20",
-  },
-  {
-    puuid: "self-preview-01",
-    summonerName: "霜刃微凉",
-    tag: "2026",
-    isSelf: true,
-    teamId: 100,
-    championId: 777,
-    championName: "永恩",
-    role: "MID",
-    archetype: "assassin",
-    mode: "ranked_solo",
-    win: false,
-    durationSec: 2110,
-    kills: 8,
-    deaths: 6,
-    assists: 5,
-    cs: 248,
-    gold: 15100,
-    damageDealt: 28900,
-    damageTaken: 26800,
-    healingDone: 5200,
-    shieldDone: 6100,
-    ccScore: 22,
-    visionScore: 24,
-    teamKills: 24,
-    teamDamage: 98000,
-    multiKillMax: 2,
-    items: [3153, 6673, 3031, 3006, 6333, 1054],
-    summonerSpells: [4, 12],
-    keystoneRune: 8008,
-    playedAt: "2026-12-07 18:10",
-  },
-  {
-    puuid: "self-preview-01",
-    summonerName: "霜刃微凉",
-    tag: "2026",
-    isSelf: true,
-    teamId: 200,
-    championId: 412,
-    championName: "锤石",
-    role: "SUPPORT",
-    archetype: "support",
-    mode: "ranked_flex",
-    win: true,
-    durationSec: 1715,
-    kills: 2,
-    deaths: 2,
-    assists: 19,
-    cs: 38,
-    gold: 9600,
-    damageDealt: 8900,
-    damageTaken: 19400,
-    healingDone: 2800,
-    shieldDone: 8400,
-    ccScore: 44,
-    visionScore: 68,
-    teamKills: 28,
-    teamDamage: 87000,
-    items: [3869, 3190, 3109, 3158, 2055, 0],
-    summonerSpells: [4, 14],
-    keystoneRune: 8439,
-    playedAt: "2026-12-06 23:05",
-  },
-  {
-    puuid: "self-preview-01",
-    summonerName: "霜刃微凉",
-    tag: "2026",
-    isSelf: true,
-    teamId: 100,
-    championId: 145,
-    championName: "卡莎",
-    role: "ADC",
-    archetype: "marksman",
-    mode: "aram_hex",
-    win: true,
-    durationSec: 1210,
-    kills: 17,
-    deaths: 5,
-    assists: 18,
-    cs: 76,
-    gold: 16200,
-    damageDealt: 41200,
-    damageTaken: 17300,
-    healingDone: 3600,
-    shieldDone: 4200,
-    ccScore: 6,
-    visionScore: 4,
-    teamKills: 48,
-    teamDamage: 142000,
-    multiKillMax: 4,
-    items: [6672, 3124, 3115, 3157, 3006, 3302],
-    summonerSpells: [4, 32],
-    keystoneRune: 9923,
-    playedAt: "2026-12-06 22:15",
-  },
-];
+const CHAMP_BY_ID = new Map<number, ChampionMeta>(CHAMPIONS_DB.map((c) => [c.id, c]));
+
+/**
+ * 用本地静态英雄库补全后端未提供的字段。
+ * 后端只给 championId，archetype / damageType / 英雄名都在前端静态库里；
+ * role 为 FLEX 时用英雄主定位兜底（启发式），避免评分引擎 6 档角色权重全部失效。
+ */
+function enrichMatch(m: MatchParticipantStats): MatchParticipantStats {
+  const meta = CHAMP_BY_ID.get(m.championId);
+  if (!meta) return m;
+  return {
+    ...m,
+    championName: meta.name,
+    archetype: meta.archetype,
+    role: m.role === "FLEX" && meta.roles.length > 0 ? meta.roles[0] : m.role,
+  };
+}
+
+function enrichSlot(s: LobbySlotAnalysis): LobbySlotAnalysis {
+  const meta = CHAMP_BY_ID.get(s.championId);
+  const matches = s.matches.map(enrichMatch);
+  if (!meta) return { ...s, matches };
+  return {
+    ...s,
+    championName: meta.name,
+    damageType: meta.damageType,
+    matches,
+  };
+}
 
 export const desktopBridge = {
   async getClientStatus(customPath?: string | null): Promise<ClientStatusSnapshot> {
     if (isTauriRuntime()) {
       return tauriInvoke<ClientStatusSnapshot>("get_client_status", { customPath: customPath ?? null });
     }
+    // 非桌面环境不伪造任何客户端状态，一律如实返回“未识别”
     return {
       phase: "stopped",
       runtimeSource: "preview-sandbox",
@@ -170,8 +79,8 @@ export const desktopBridge = {
       wegameDetected: false,
       summonerName: null,
       summonerTag: null,
-      region: "HN1 · 艾欧尼亚",
-      patch: "15.23",
+      region: "未连接",
+      patch: "-",
       rankedTier: null,
       rankedLp: null,
       sessionGeneration: 1,
@@ -180,35 +89,16 @@ export const desktopBridge = {
     };
   },
 
-  async simulatePreviewPhase(phase: ClientPhase): Promise<ClientStatusSnapshot> {
-    return {
-      phase,
-      runtimeSource: "preview-sandbox",
-      installPath: "C:\\WeGameApps\\英雄联盟 (沙盒演示路径)",
-      wegameDetected: true,
-      summonerName: phase === "stopped" || phase === "not-installed" || phase === "login" ? null : "霜刃微凉",
-      summonerTag: phase === "stopped" || phase === "not-installed" || phase === "login" ? null : "2026",
-      region: "HN1 · 艾欧尼亚",
-      patch: "15.23",
-      rankedTier: phase === "stopped" ? null : "璀璨钻石 IV · 48 LP",
-      rankedLp: 48,
-      sessionGeneration: 2,
-      lastError: null,
-      updatedAt: new Date().toISOString(),
-    };
+  async getCachedMatches(): Promise<MatchParticipantStats[]> {
+    if (!isTauriRuntime()) return [];
+    const matches = await tauriInvoke<MatchParticipantStats[]>("get_cached_matches");
+    return matches.map(enrichMatch);
   },
 
-  async getCachedMatches(includeDevPreview = false): Promise<{ matches: MatchParticipantStats[]; isSandboxSample: boolean }> {
-    if (isTauriRuntime()) {
-      const matches = await tauriInvoke<MatchParticipantStats[]>("get_cached_matches");
-      if (matches.length === 0 && includeDevPreview) {
-        return { matches: PREVIEW_SAMPLE_MATCHES, isSandboxSample: true };
-      }
-      return { matches, isSandboxSample: false };
-    }
-    return includeDevPreview
-      ? { matches: PREVIEW_SAMPLE_MATCHES, isSandboxSample: true }
-      : { matches: [], isSandboxSample: false };
+  /** 实机拉取本人近期对局并写入本地 SQLite 缓存；返回本次落库条数 */
+  async syncSelfMatches(): Promise<number> {
+    if (!isTauriRuntime()) return 0;
+    return tauriInvoke<number>("sync_self_matches");
   },
 
   async samplePerformance(): Promise<PerformanceSnapshot> {
@@ -217,25 +107,25 @@ export const desktopBridge = {
     }
     return {
       sampledAt: new Date().toLocaleTimeString("zh-CN", { hour12: false }),
-      source: "浏览器预览沙盒（请在 Tauri 桌面客户端采集真实 Windows API 数据）",
+      source: "需要桌面客户端才能采集 Windows 性能计数器",
       cpuUsagePct: 0,
       memoryUsedMb: 0,
       memoryTotalMb: 0,
       gameProcessCpuPct: null,
       gameProcessMemMb: null,
       shanghaoProcessMemMb: null,
-      gpuName: "浏览器受限（桌面版读取 DXGI/WMI）",
+      gpuName: "未采集",
       gpuTempC: null,
       cpuTempC: null,
-      fpsEstimateNote: "当前处于浏览器预览模式；Tauri 桌面版通过 Windows API/PresentMon 可选接入采集",
-      networkAdapter: "N/A（预览模式）",
+      fpsEstimateNote: "网页环境不采集帧时间",
+      networkAdapter: "未采集",
       gatewayPingMs: null,
       publicPingMs: null,
       jitterMs: null,
       packetLossPct: null,
       networkDisclaimer: "普通公网 ping 仅作本地连通参考，不等于腾讯国服真实游戏延迟。",
       gameModeEnabled: null,
-      activePowerPlan: "未知（预览模式）",
+      activePowerPlan: "未采集",
     };
   },
 
@@ -246,12 +136,12 @@ export const desktopBridge = {
     return {
       id: `tx-${Date.now()}`,
       target,
-      originalValue: "平衡 (Balanced)",
+      originalValue: "",
       targetValue,
       appliedAt: new Date().toISOString(),
-      restoreCondition: "退出游戏 / 关闭功能 / 退出助手 / 更新前自动恢复",
-      status: dryRun ? "dry-run" : "applied",
-      note: dryRun ? "沙盒演练：已校验原值与事务回滚结构，未修改真实系统" : "预览沙盒记录",
+      restoreCondition: "",
+      status: "failed",
+      note: "需要桌面客户端才能读写系统电源方案；网页环境未做任何修改",
     };
   },
 
@@ -259,15 +149,80 @@ export const desktopBridge = {
     if (isTauriRuntime()) {
       return tauriInvoke<{ ok: boolean; message: string }>("restore_optimization", { txId });
     }
-    return { ok: true, message: `沙盒事务 ${txId} 已恢复原始状态` };
+    return { ok: false, message: "仅桌面客户端可执行系统优化回滚" };
   },
 
   async saveAiApiKey(provider: string, apiKey: string): Promise<{ ok: boolean; masked: string }> {
     if (isTauriRuntime()) {
       return tauriInvoke<{ ok: boolean; masked: string }>("save_ai_key_secure", { provider, apiKey });
     }
-    const masked = apiKey.length > 8 ? `${apiKey.slice(0, 4)}****${apiKey.slice(-4)}` : "****";
-    return { ok: true, masked };
+    return { ok: false, masked: "" };
+  },
+
+  async getAiKeyStatus(provider: string): Promise<{ configured: boolean; masked: string }> {
+    if (isTauriRuntime()) {
+      return tauriInvoke<{ configured: boolean; masked: string }>("ai_key_status", { provider });
+    }
+    return { configured: false, masked: "" };
+  },
+
+  /** 调用用户自配的 OpenAI 兼容接口；未配置密钥时也可用于本地模型 */
+  async analyzeMatchWithAi(
+    endpoint: string,
+    model: string,
+    facts: string,
+  ): Promise<{ ok: boolean; content?: string; message?: string }> {
+    if (isTauriRuntime()) {
+      try {
+        const content = await tauriInvoke<string>("analyze_match_with_ai", { endpoint, model, facts });
+        return { ok: true, content };
+      } catch (err) {
+        return { ok: false, message: String(err) };
+      }
+    }
+    return { ok: false, message: "需要桌面客户端才能调用模型服务" };
+  },
+
+  /** 当前运行的可执行文件路径与文件时间，用于确认是否最新构建 */
+  async getRuntimeInfo(): Promise<{ exePath: string; exeModifiedMs: number; appVersion: string } | null> {
+    if (!isTauriRuntime()) return null;
+    return tauriInvoke<{ exePath: string; exeModifiedMs: number; appVersion: string }>("runtime_info");
+  },
+
+  async listConfigBackups(): Promise<ConfigBackupEntry[]> {
+    if (!isTauriRuntime()) return [];
+    return tauriInvoke<ConfigBackupEntry[]>("list_config_backups");
+  },
+
+  async createConfigBackup(
+    label: string,
+    customPath?: string | null,
+  ): Promise<{ ok: boolean; entry?: ConfigBackupEntry; message?: string }> {
+    if (!isTauriRuntime()) {
+      return { ok: false, message: "需要桌面客户端才能读取本地客户端设置" };
+    }
+    try {
+      const entry = await tauriInvoke<ConfigBackupEntry>("create_config_backup", {
+        label,
+        customPath: customPath ?? null,
+      });
+      return { ok: true, entry };
+    } catch (err) {
+      return { ok: false, message: String(err) };
+    }
+  },
+
+  async restoreConfigBackup(
+    backupId: string,
+    customPath?: string | null,
+  ): Promise<{ ok: boolean; message: string }> {
+    if (!isTauriRuntime()) {
+      return { ok: false, message: "需要桌面客户端才能恢复本地客户端设置" };
+    }
+    return tauriInvoke<{ ok: boolean; message: string }>("restore_config_backup", {
+      backupId,
+      customPath: customPath ?? null,
+    });
   },
 
   async getHostRoomContext(): Promise<HostRoomContext> {
@@ -291,6 +246,13 @@ export const desktopBridge = {
     };
   },
 
+  /** 从悬浮窗回到主界面：显示、取消最小化并聚焦主窗口 */
+  async focusMainWindow(): Promise<void> {
+    if (isTauriRuntime()) {
+      await tauriInvoke("focus_main_window");
+    }
+  },
+
   async windowControl(action: "minimize" | "toggleMaximize" | "close" | "exit" | "setAlwaysOnTop", value?: boolean): Promise<void> {
     if (isTauriRuntime()) {
       await tauriInvoke("window_control", { action, value: value ?? false });
@@ -302,8 +264,8 @@ export const desktopBridge = {
       return tauriInvoke<{ ok: boolean; message: string }>("toggle_overlay_window", { open: open ?? null });
     }
     return {
-      ok: true,
-      message: "当前为网页预览模式；可在地址栏后加 ?mode=overlay 直接预览悬浮窗效果。",
+      ok: false,
+      message: "需要桌面客户端的独立悬浮窗；网页环境不支持",
     };
   },
 
@@ -324,14 +286,14 @@ export const desktopBridge = {
     if (isTauriRuntime()) {
       return tauriInvoke<{ ok: boolean; message: string }>("set_lcu_availability", { availability });
     }
-    return { ok: true, message: `沙盒模式：已切换显示状态为 ${availability}` };
+    return { ok: false, message: "需要桌面客户端连接游戏后才能切换在线状态" };
   },
 
   async setLcuProfileBackground(skinId: number): Promise<{ ok: boolean; message: string }> {
     if (isTauriRuntime()) {
       return tauriInvoke<{ ok: boolean; message: string }>("set_lcu_profile_background", { skinId });
     }
-    return { ok: true, message: `预览沙盒：已模拟将生涯主页背景设置为皮肤 #${skinId}` };
+    return { ok: false, message: "需要桌面客户端连接游戏后才能设置生涯背景" };
   },
 
   async getFriendsLiveStatus(): Promise<FriendLiveStatus[]> {
@@ -341,72 +303,56 @@ export const desktopBridge = {
     return [];
   },
 
-  async getLiveLobbyScout(): Promise<LobbySlotAnalysis[]> {
+  async getLiveLobbyScout(rankLookup = false): Promise<LobbySlotAnalysis[]> {
     if (isTauriRuntime()) {
-      const slots = await tauriInvoke<LobbySlotAnalysis[]>("get_live_lobby_scout");
-      return slots.map((s) => ({
-        ...s,
-        championName: s.championId > 0 ? getChampionDisplayName(s.championId) : s.championName,
-        matches: s.matches.map((m) => ({
-          ...m,
-          championName: m.championId > 0 ? getChampionDisplayName(m.championId) : m.championName,
-        })),
-      }));
+      const slots = await tauriInvoke<LobbySlotAnalysis[]>("get_live_lobby_scout", { rankLookup });
+      return slots.map(enrichSlot);
     }
     return [];
   },
 
   async lookupSummonerMatches(
     query: string,
+    rankLookup = false,
   ): Promise<{ ok: boolean; message?: string; slot?: LobbySlotAnalysis }> {
     if (isTauriRuntime()) {
       const res = await tauriInvoke<{ ok: boolean; message?: string; slot?: LobbySlotAnalysis }>(
         "lookup_summoner_matches",
-        { query },
+        { query, rankLookup },
       );
       if (res.ok && res.slot) {
-        return {
-          ok: true,
-          slot: {
-            ...res.slot,
-            championName:
-              res.slot.championId > 0 ? getChampionDisplayName(res.slot.championId) : res.slot.championName,
-            matches: res.slot.matches.map((m) => ({
-              ...m,
-              championName: m.championId > 0 ? getChampionDisplayName(m.championId) : m.championName,
-            })),
-          },
-        };
+        return { ok: true, slot: enrichSlot(res.slot) };
       }
       return res;
     }
-    const { DEV_PREVIEW_SLOTS } = await import("@/features/prophet/previewData");
-    const q = query.trim().toLowerCase();
-    const matched =
-      DEV_PREVIEW_SLOTS.find((s) => !s.isAnonymous && (!q || s.displayName.toLowerCase().includes(q))) ??
-      DEV_PREVIEW_SLOTS[0];
-    return {
-      ok: true,
-      slot: matched,
-      message: "预览沙盒：已返回示例玩家近期战绩面板",
-    };
+    return { ok: false, message: "需要桌面客户端连接游戏后才能查询战绩" };
   },
-
   async sendLcuLobbyChat(lines: string[]): Promise<{ ok: boolean; message: string }> {
     if (isTauriRuntime()) {
       return tauriInvoke<{ ok: boolean; message: string }>("send_lcu_lobby_chat", { lines });
     }
-    return { ok: false, message: "当前处于预览沙盒，无法发送到实机选人聊天室" };
+    return { ok: false, message: "需要桌面客户端且进入选人阶段才能发送聊天室消息" };
   },
 
   async applyLcuRunesAndSpells(payload: RuneSyncPayload): Promise<{ ok: boolean; message: string }> {
     if (isTauriRuntime()) {
       return tauriInvoke<{ ok: boolean; message: string }>("apply_lcu_runes_and_spells", { payload });
     }
-    return {
-      ok: true,
-      message: `预览沙盒：已模拟为 ${payload.pageName} 同步符文与 ${payload.flashKey} 闪现`,
-    };
+    return { ok: false, message: "需要桌面客户端连接游戏后才能写入符文页" };
+  },
+
+  /** 仅同步 D/F 闪现与技能栏，不触碰符文页（符文数据不完整时的安全降级） */
+  async applyLcuSpellsOnly(
+    flashKey: "D" | "F",
+    secondarySpellId = 14,
+  ): Promise<{ ok: boolean; message: string }> {
+    if (isTauriRuntime()) {
+      return tauriInvoke<{ ok: boolean; message: string }>("apply_lcu_spells_only", {
+        flashKey,
+        secondarySpellId,
+      });
+    }
+    return { ok: false, message: "需要桌面客户端且进入选人阶段才能同步闪现键位" };
   },
 
   async grabAramBenchChampion(championId: number): Promise<{ ok: boolean; message: string }> {
@@ -423,6 +369,7 @@ export const desktopBridge = {
     pickCandidates: number[];
     banCandidates: number[];
     aramWishlist: number[];
+    aramAutoGrab: boolean;
     aramSwapDelayMs: number;
   }): Promise<void> {
     if (isTauriRuntime()) {
@@ -457,6 +404,6 @@ export const desktopBridge = {
     if (isTauriRuntime()) {
       return tauriInvoke<{ ok: boolean; message: string }>("publish_host_game_status", { summary });
     }
-    return { ok: true, message: "已准备对局摘要供上号语音房展示" };
+    return { ok: false, message: "仅桌面客户端支持对局状态上报" };
   },
 };

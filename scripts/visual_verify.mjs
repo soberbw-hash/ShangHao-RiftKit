@@ -55,66 +55,63 @@ try {
     await page.waitForTimeout(220);
   };
 
-  // 1. 概览（默认夜航深色模式 + 展开自动选人带搜索/头像下拉）
+  // 1. 默认落地页：战局洞察（首次上手引导 + 未连接时干净空状态）
   await page.goto(url, { waitUntil: "networkidle" });
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: path.join(outDir, "v2-01-overview-dark.png") });
-  await page.getByRole("button", { name: "自动选人首选英雄" }).click();
-  await page.waitForTimeout(180);
-  await page.screenshot({ path: path.join(outDir, "v2-01b-champion-picker-dark.png") });
-  await page.keyboard.press("Escape");
-  await page.waitForTimeout(120);
+  await page.waitForTimeout(320);
+  await page.screenshot({ path: path.join(outDir, "v2-01-prophet-dark.png") });
 
-  // 2. 战局洞察（5v5 预览 + 抽屉详情）
-  await navClick("战局");
-  await page.screenshot({ path: path.join(outDir, "v2-02-prophet-empty-dark.png") });
-  await page.getByRole("button", { name: "加载 5v5 演示预览" }).click();
-  await page.waitForTimeout(220);
-  await page.screenshot({ path: path.join(outDir, "v2-03-prophet-5v5-dark.png") });
-
-  // 点击一名玩家打开详情抽屉
-  await page.getByText("霜刃微凉#2026").first().click();
-  await page.waitForTimeout(180);
-  await page.screenshot({ path: path.join(outDir, "v2-03b-prophet-drawer-dark.png") });
+  // 2. 选禁自动化（独立主入口：自动接受 / 预置 / 战力档位 / 大乱斗秒抢）
+  await navClick("选禁自动化");
+  await page.screenshot({ path: path.join(outDir, "v2-02-autorules-dark.png") });
 
   // 3. 战绩与车队（个人战绩 / 避坑名单）
   await navClick("战绩");
-  await page.getByRole("button", { name: "加载开发演示样本" }).first().click();
   await page.waitForTimeout(220);
   await page.screenshot({ path: path.join(outDir, "v2-04-records-dark.png") });
-  await page.getByRole("button", { name: "避坑名单" }).click();
-  await page.waitForTimeout(180);
-  await page.screenshot({ path: path.join(outDir, "v2-04b-blacklist-dark.png") });
 
-  // 4. 出装与英雄（峡谷 T 级 / 62 符文 + 海克斯大乱斗强化 / 斗魂）
-  await navClick("出装");
+  // 4. 出装与英雄（峡谷 T 级 / 279 装备 / 62 符文 + 海克斯大乱斗强化 / 斗魂）
+  await navClick("资料");
   await page.waitForTimeout(220);
   await page.screenshot({ path: path.join(outDir, "v2-05-guides-dark.png") });
+  await page.getByRole("button", { name: /装备百科/ }).click();
+  await page.waitForTimeout(260);
+  await page.screenshot({ path: path.join(outDir, "v2-05i-items-dark.png") });
   await page.getByRole("button", { name: /符文库/ }).click();
   await page.waitForTimeout(220);
   await page.screenshot({ path: path.join(outDir, "v2-05r-runes-dark.png") });
   await page.getByRole("button", { name: "海克斯大乱斗", exact: true }).click();
   await page.waitForTimeout(260);
   await page.screenshot({ path: path.join(outDir, "v2-05b-aram-dark.png") });
-  await page.getByRole("button", { name: /大乱斗平衡修正/ }).click();
-  await page.waitForTimeout(220);
-  await page.screenshot({ path: path.join(outDir, "v2-05b-aram-balance-dark.png") });
   await page.getByRole("button", { name: "斗魂竞技场", exact: true }).click();
   await page.waitForTimeout(220);
   await page.screenshot({ path: path.join(outDir, "v2-05c-augments-dark.png") });
+  await page.locator("[data-augment-card]").first().hover();
+  await page.waitForTimeout(260);
+  await page.screenshot({ path: path.join(outDir, "v2-05c-augment-hover.png") });
 
-  // 5. 工具箱（上号联动演示 & 皮肤生涯背景）
-  await navClick("工具箱");
-  await page.getByRole("button", { name: "查看演示效果" }).click();
-  await page.waitForTimeout(200);
+  // 5. 工具箱（上号联动 5 人位 & 皮肤生涯背景）
+  await navClick("客户端");
+  await page.waitForTimeout(240);
   await page.screenshot({ path: path.join(outDir, "v2-06-hostlink-dark.png") });
-  await page.getByRole("button", { name: "皮肤与生涯背景" }).click();
   await page.waitForLoadState("networkidle").catch(() => {});
-  await page.waitForTimeout(1200);
+  // 皮肤缩略图走 ddragon CDN 懒加载，多等一会避免截到未加载的占位
+  await page.waitForTimeout(3500);
   await page.screenshot({ path: path.join(outDir, "v2-06b-skins-dark.png") });
+  await navClick("战绩");
+  await page.getByRole("button", { name: "单局复盘" }).click();
+  await page.waitForTimeout(260);
+  await page.screenshot({ path: path.join(outDir, "v2-06c-aicoach-dark.png") });
+  await navClick("客户端");
+  await page.getByRole("button", { name: "路径与保险箱" }).click();
+  await page.waitForTimeout(260);
+  await page.screenshot({ path: path.join(outDir, "v2-06d-tools-dark.png") });
 
   // 6. 设置（切回上号浅色模式并检查浅色截图）
   await navClick("设置");
+  // 标题栏也有一个「功能总览」按钮，这里限定在内容区，避免两个同名元素命中
+  await page.getByRole("main").getByRole("button", { name: "功能总览", exact: true }).click();
+  await page.waitForTimeout(260);
+  await page.screenshot({ path: path.join(outDir, "v2-06e-featuremap-dark.png") });
   await page.getByRole("button", { name: "外观个性化" }).click();
   await page.waitForLoadState("networkidle").catch(() => {});
   await page.waitForTimeout(900);
@@ -122,16 +119,46 @@ try {
   await page.waitForTimeout(250);
   await page.screenshot({ path: path.join(outDir, "v2-07-settings-light.png") });
 
-  await navClick("战局");
+  await page.getByRole("button", { name: "关于与更新" }).click();
+  await page.waitForTimeout(260);
+  await page.screenshot({ path: path.join(outDir, "v2-07b-about-light.png") });
+
+  await navClick("战局洞察");
   await page.waitForTimeout(200);
-  await page.screenshot({ path: path.join(outDir, "v2-08-prophet-5v5-light.png") });
+  await page.screenshot({ path: path.join(outDir, "v2-08-prophet-light.png") });
+
+  // 6b. 最小窗口尺寸（980 × 680，与 tauri.conf minWidth/minHeight 一致）适配检查
+  await page.setViewportSize({ width: 980, height: 680 });
+  const overflowPages = [];
+  const minShots = {
+    战局洞察: "prophet",
+    选禁自动化: "autorules",
+    战绩: "records",
+    资料: "library",
+    客户端: "client",
+  };
+  for (const [label, slug] of Object.entries(minShots)) {
+    await navClick(label);
+    await page.waitForTimeout(240);
+    const overflow = await page.evaluate(() => {
+      const main = document.querySelector("main");
+      if (!main) return 0;
+      return main.scrollWidth - main.clientWidth;
+    });
+    if (overflow > 1) overflowPages.push(`${label} + ${overflow}px`);
+    await page.screenshot({ path: path.join(outDir, `v2-10-min-${slug}.png`) });
+  }
+  await navClick("战局洞察");
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: path.join(outDir, "v2-10-prophet-min.png") });
+  if (overflowPages.length > 0) {
+    throw new Error(`窄屏横向溢出: ${overflowPages.join(", ")}`);
+  }
 
   // 7. 独立游戏悬浮窗验证 (?mode=overlay, 370x620)
   await page.setViewportSize({ width: 370, height: 620 });
   await page.goto(`${url}?mode=overlay`, { waitUntil: "networkidle" });
   await page.waitForTimeout(240);
-  await page.getByRole("button", { name: "预览 5 人战绩列表" }).click();
-  await page.waitForTimeout(180);
   await page.screenshot({ path: path.join(outDir, "v2-09-overlay-team.png") });
   await page.getByRole("button", { name: "海克斯推荐" }).click();
   await page.waitForTimeout(240);

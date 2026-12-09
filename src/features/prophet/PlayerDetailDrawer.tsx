@@ -44,7 +44,7 @@ export const PlayerDetailDrawer = ({
           />
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[15px] font-semibold text-[var(--sg-ink-0)]">
+              <span className="text-[16px] font-semibold text-[var(--sg-ink-0)]">
                 {item.slot.displayName}
               </span>
               {!item.slot.isAnonymous ? <RankCrestBadge tierText={item.slot.rankTier} compact /> : null}
@@ -64,7 +64,7 @@ export const PlayerDetailDrawer = ({
       <div className="mt-3 grid gap-4 md:grid-cols-2">
         {/* 近期详细战绩（最多 10 场） */}
         <div className="space-y-2">
-          <div className="text-[12.5px] font-semibold text-[var(--sg-ink-0)]">
+          <div className="text-[12px] font-semibold text-[var(--sg-ink-0)]">
             近期对局明细（{item.slot.matches.length} 场）
           </div>
           {item.slot.matches.length === 0 ? (
@@ -105,7 +105,7 @@ export const PlayerDetailDrawer = ({
         <div className="space-y-3">
           {!item.slot.isAnonymous ? (
             <div className="space-y-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] p-3">
-              <div className="flex items-center justify-between text-[12.5px] font-semibold">
+              <div className="flex items-center justify-between text-[12px] font-semibold">
                 <span>本地避坑小本本 / 大腿标记</span>
                 <SegmentedControl
                   value={noteTag}
@@ -138,7 +138,7 @@ export const PlayerDetailDrawer = ({
           {champMeta ? (
             <div className="space-y-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] p-3">
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold">
+                <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold">
                   <Sparkles className="h-3.5 w-3.5 text-[var(--sg-blue)]" /> {champMeta.name} 配装与符文同步
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -155,7 +155,7 @@ export const PlayerDetailDrawer = ({
                     variant="primary"
                     onClick={() => onApplyChampionBuild(champMeta.id, champMeta.name, flashKey)}
                   >
-                    <Wand2 className="h-3.5 w-3.5" /> 一键应用
+                    <Wand2 className="h-3.5 w-3.5" /> 同步闪现
                   </Button>
                 </div>
               </div>
@@ -169,6 +169,10 @@ export const PlayerDetailDrawer = ({
                 <span className="truncate text-[var(--sg-ink-2)]">
                   ({champMeta.recommendedRunes.subRunes.join(" / ")})
                 </span>
+              </div>
+
+              <div className="text-[11px] text-[var(--sg-ink-2)]">
+                推荐符文仅供参考，不会写入客户端；此处只同步 D/F 闪现与技能栏。
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5 pt-1">

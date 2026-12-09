@@ -5,7 +5,6 @@ import {
   Input,
   SectionCard,
   SegmentedControl,
-  Slider,
 } from "@/design-system/components";
 import { CompactFeatureControl } from "@/components/FeatureToggleRow";
 import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
@@ -22,7 +21,6 @@ export const PersonalizationPage = () => {
   const themeMode = useAppStore((s) => s.themeMode);
   const accentHex = useAppStore((s) => s.accentHex);
   const glassOpacity = useAppStore((s) => s.glassOpacity);
-  const entertainmentRank = useAppStore((s) => s.entertainmentRank);
   const wallpaperUrl = useAppStore((s) => s.wallpaperUrl);
   const wallpaperKind = useAppStore((s) => s.wallpaperKind);
   const [urlDraft, setUrlDraft] = useState(wallpaperUrl);
@@ -60,12 +58,16 @@ export const PersonalizationPage = () => {
       minimalMode: true,
       wallpaperUrl: "",
       wallpaperKind: "none",
+      particlesEnabled: false,
       nicknameGlow: true,
       entertainmentRank: "冰蓝领航员",
     });
     setUrlDraft("");
-    pushToast({ tone: "success", title: "已恢复默认夜航深色主题" });
+    pushToast({ tone: "success", title: "已恢复默认外观（夜航深色 / 无自定义壁纸）" });
   };
+
+  const themeModeLabel =
+    themeMode === "dark" ? "夜航深色" : themeMode === "light" ? "上号浅色" : "跟随系统";
 
   return (
     <div className="space-y-3">
@@ -74,15 +76,12 @@ export const PersonalizationPage = () => {
         description="调整浅色/深色主题、液态玻璃不透明度与强调色（默认开启极简专注与流光标题）"
         headerAction={
           <div className="flex items-center gap-2">
-            <Button size="sm" variant="ghost" onClick={resetDefaults}>
-              <RotateCcw className="h-3.5 w-3.5" /> 恢复上号默认
-            </Button>
             <CompactFeatureControl feature={themeFeature} />
           </div>
         }
       >
         <div className="grid gap-3.5 md:grid-cols-2">
-          <div className="space-y-3 rounded-[16px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] p-4">
+          <div className="space-y-3 rounded-[16px] bg-[var(--sg-fill-1)] p-4">
             <div className="text-[13px] font-semibold">主题模式</div>
             <SegmentedControl
               value={themeMode === "host" ? "light" : themeMode}
@@ -94,22 +93,9 @@ export const PersonalizationPage = () => {
               ]}
             />
 
-            <div className="pt-1">
-              <div className="mb-1.5 flex justify-between text-[12px]">
-                <span>毛玻璃面板不透明度</span>
-                <span className="tabular-nums font-semibold">{glassOpacity}%</span>
-              </div>
-              <Slider
-                value={glassOpacity}
-                min={50}
-                max={95}
-                onChange={(v) => setThemeConfig({ glassOpacity: v })}
-                ariaLabel="毛玻璃不透明度"
-              />
-            </div>
           </div>
 
-          <div className="space-y-4 rounded-[16px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] p-4">
+          <div className="space-y-4 rounded-[16px] bg-[var(--sg-fill-1)] p-4">
             <div className="flex items-center justify-between text-[13px]">
               <span className="font-semibold">强调色</span>
               <div className="flex items-center gap-2">
@@ -126,14 +112,6 @@ export const PersonalizationPage = () => {
               </div>
             </div>
 
-            <div>
-              <div className="mb-1.5 text-[12px] font-medium text-[var(--sg-ink-1)]">个人娱乐称号（仅本机展示）</div>
-              <Input
-                value={entertainmentRank}
-                onChange={(e) => setThemeConfig({ entertainmentRank: e.target.value })}
-                placeholder="例如：冰蓝领航员 / 夜航指挥官"
-              />
-            </div>
           </div>
         </div>
       </SectionCard>
@@ -214,7 +192,7 @@ export const PersonalizationPage = () => {
                     <div className="h-20 w-full overflow-hidden bg-[var(--sg-surface-panel)]">
                       <img src={wp.url} alt={wp.label} className="h-full w-full object-cover transition group-hover:scale-105" />
                     </div>
-                    <div className="truncate bg-[var(--sg-glass-bg-strong)] px-2.5 py-1.5 text-[11.5px] font-medium text-[var(--sg-ink-0)]">
+                    <div className="truncate bg-[var(--sg-glass-bg-strong)] px-2.5 py-1.5 text-[12px] font-medium text-[var(--sg-ink-0)]">
                       {wp.label}
                     </div>
                   </button>
@@ -222,6 +200,26 @@ export const PersonalizationPage = () => {
               })}
             </div>
           </div>
+        </div>
+      </SectionCard>
+
+      <SectionCard
+        title="恢复默认外观"
+        description="一键还原主题、强调色、毛玻璃不透明度、背景壁纸、金色标题光效与娱乐称号；不影响战绩、装备库与其它配置。"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-[var(--sg-fill-1)] px-3.5 py-3">
+          <div className="text-[12px] text-[var(--sg-ink-1)]">
+            当前：
+            <span className="font-semibold text-[var(--sg-ink-0)]">{themeModeLabel}</span>
+            <span className="text-[var(--sg-ink-2)]">
+              {" "}
+              · 强调色 {accentHex} · 不透明度 {glassOpacity}% ·
+              {wallpaperKind === "none" ? " 无自定义壁纸" : " 已设置自定义壁纸"}
+            </span>
+          </div>
+          <Button variant="secondary" onClick={resetDefaults}>
+            <RotateCcw className="h-3.5 w-3.5" /> 恢复默认外观
+          </Button>
         </div>
       </SectionCard>
     </div>

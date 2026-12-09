@@ -1,17 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Archive, FolderSearch, RefreshCw, ShieldCheck } from "lucide-react";
-import { Button, Input, SectionCard, StatusPill } from "@/design-system/components";
+import { Button, EmptyState, Input, SectionCard, StatusPill } from "@/design-system/components";
 import { CompactFeatureControl } from "@/components/FeatureToggleRow";
 import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
+import { desktopBridge, type ConfigBackupEntry } from "@/services/bridge";
 import { useAppStore } from "@/stores/appStore";
-
-interface ConfigBackupEntry {
-  id: string;
-  label: string;
-  createdAt: string;
-  gamePatch: string;
-  hashPreview: string;
-}
 
 export const ToolsPage = () => {
   const customClientPath = useAppStore((s) => s.customClientPath);
@@ -20,23 +13,58 @@ export const ToolsPage = () => {
   const refreshClientStatus = useAppStore((s) => s.refreshClientStatus);
   const pushToast = useAppStore((s) => s.pushToast);
 
-  const [backupName, setBackupName] = useState("默认排位按键存档");
-  const [backups, setBackups] = useState<ConfigBackupEntry[]>([
-    { id: "bk-01", label: "快捷施法 + 仅攻击英雄设置", createdAt: "2026-12-07 15:10", gamePatch: "15.23", hashPreview: "sha256:8a4f...e19c" },
-  ]);
+  const [backupName, setBackupName] = useState("");
+  const [backups, setBackups] = useState<ConfigBackupEntry[]>([]);
+  const [busy, setBusy] = useState(false);
 
   const toolsFeature = FEATURE_REGISTRY.find((f) => f.id === "tools.utilities")!;
 
-  const createBackup = () => {
-    const entry: ConfigBackupEntry = {
-      id: `bk-${Date.now()}`,
-      label: backupName.trim() || "未命名配置存档",
-      createdAt: new Date().toLocaleString("zh-CN", { hour12: false }),
-      gamePatch: clientStatus.patch,
-      hashPreview: `sha256:${Math.random().toString(16).slice(2, 6)}...${Math.random().toString(16).slice(2, 6)}`,
-    };
-    setBackups((prev) => [entry, ...prev]);
-    pushToast({ tone: "success", title: "已生成游戏配置快照备份", detail: entry.label });
+  const reloadBackups = async () => {
+    const list = await desktopBridge.listConfigBackups();
+    setBackups(list);
+  };
+
+  useEffect(() => {
+    void reloadBackups();
+  }, []);
+
+  const createBackup = async () => {
+    setBusy(true);
+    try {
+      const res = await desktopBridge.createConfigBackup(backupName, customClientPath);
+      if (!res.ok || !res.entry) {
+        pushToast({
+          tone: "warning",
+          title: "备份未创建",
+          detail: res.message ?? "未知原因",
+        });
+        return;
+      }
+      await reloadBackups();
+      setBackupName("");
+      pushToast({
+        tone: "success",
+        title: "已备份客户端设置",
+        detail: `${res.entry.label} · ${(res.entry.byteSize / 1024).toFixed(1)} KB`,
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const restoreBackup = async (entry: ConfigBackupEntry) => {
+    setBusy(true);
+    try {
+      const res = await desktopBridge.restoreConfigBackup(entry.id, customClientPath);
+      await reloadBackups();
+      pushToast({
+        tone: res.ok ? "success" : "warning",
+        title: res.ok ? "已恢复客户端设置" : "恢复失败",
+        detail: res.message,
+      });
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -63,65 +91,81 @@ export const ToolsPage = () => {
           </Button>
         </div>
 
-        <div className="mt-3 grid gap-2 md:grid-cols-3 text-[12px]">
-          <div className="rounded-[12px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] p-3">
+        <div className="mt-3 grid gap-2 text-[12px] md:grid-cols-3">
+          <div className="rounded-[12px] bg-[var(--sg-fill-1)] p-3">
             <div className="text-[var(--sg-ink-2)]">客户端路径状态</div>
             <div className="mt-1 font-semibold">{clientStatus.installPath ?? "未检测到本地安装"}</div>
           </div>
-          <div className="rounded-[12px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] p-3">
+          <div className="rounded-[12px] bg-[var(--sg-fill-1)] p-3">
             <div className="text-[var(--sg-ink-2)]">WeGame 环境</div>
-            <div className="mt-1 font-semibold">{clientStatus.wegameDetected ? "检测到 WeGame 进程" : "未运行"}</div>
+            <div className="mt-1 font-semibold">
+              {clientStatus.wegameDetected ? "检测到 WeGame 进程" : "未运行"}
+            </div>
           </div>
-          <div className="rounded-[12px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] p-3">
+          <div className="rounded-[12px] bg-[var(--sg-fill-1)] p-3">
             <div className="text-[var(--sg-ink-2)]">会话代次与错误</div>
-            <div className="mt-1 font-semibold">Gen #{clientStatus.sessionGeneration} · {clientStatus.lastError ?? "正常"}</div>
+            <div className="mt-1 font-semibold">
+              Gen #{clientStatus.sessionGeneration} · {clientStatus.lastError ?? "正常"}
+            </div>
           </div>
         </div>
       </SectionCard>
 
       <SectionCard
-        title="游戏按键与设置多存档备份"
-        description="恢复旧存档前会自动为当前 PersistedSettings 创建安全回滚快照，并校验版本兼容性。"
+        title="游戏按键与设置存档备份"
+        description="直接备份客户端 Config/PersistedSettings.json，并记录真实 SHA-256；恢复前会自动为当前设置再留一份回滚点。"
+        headerAction={
+          <Button size="sm" variant="ghost" onClick={() => void reloadBackups()}>
+            <RefreshCw className="h-3.5 w-3.5" /> 刷新列表
+          </Button>
+        }
       >
         <div className="mb-3 flex gap-2">
-          <Input value={backupName} onChange={(e) => setBackupName(e.target.value)} placeholder="存档名称..." />
-          <Button variant="primary" onClick={createBackup}>
+          <Input
+            value={backupName}
+            onChange={(e) => setBackupName(e.target.value)}
+            placeholder="存档名称（可选）..."
+          />
+          <Button variant="primary" onClick={() => void createBackup()} disabled={busy}>
             <Archive className="h-4 w-4" /> 立即备份
           </Button>
         </div>
-        <div className="space-y-2">
-          {backups.map((b) => (
-            <div
-              key={b.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] px-3.5 py-2.5 text-[12px]"
-            >
-              <div>
-                <div className="font-semibold text-[var(--sg-ink-0)]">{b.label}</div>
-                <div className="text-[11px] text-[var(--sg-ink-2)]">
-                  {b.createdAt} · 版本 {b.gamePatch} · {b.hashPreview}
+
+        {backups.length === 0 ? (
+          <EmptyState
+            title="还没有本地配置备份"
+            description="首次点击「立即备份」会读取客户端 Config/PersistedSettings.json 并留存快照。"
+          />
+        ) : (
+          <div className="space-y-2">
+            {backups.map((b) => (
+              <div
+                key={b.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] bg-[var(--sg-fill-1)] px-3.5 py-2.5 text-[12px]"
+              >
+                <div className="min-w-0">
+                  <div className="truncate font-semibold text-[var(--sg-ink-0)]">{b.label}</div>
+                  <div className="text-[11px] tabular-nums text-[var(--sg-ink-2)]">
+                    {b.createdAt} · {(b.byteSize / 1024).toFixed(1)} KB · sha256:{b.sha256.slice(0, 8)}…
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  <StatusPill tone="success">
+                    <ShieldCheck className="h-3 w-3" /> 已校验
+                  </StatusPill>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    disabled={busy}
+                    onClick={() => void restoreBackup(b)}
+                  >
+                    <RefreshCw className="h-3 w-3" /> 安全恢复
+                  </Button>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
-                <StatusPill tone="success">
-                  <ShieldCheck className="h-3 w-3" /> 结构校验通过
-                </StatusPill>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={() =>
-                    pushToast({
-                      tone: "info",
-                      title: `恢复「${b.label}」前置检查完成`,
-                      detail: "恢复前需在本地游戏目录存在时执行，已自动保留当前回滚点。",
-                    })
-                  }
-                >
-                  <RefreshCw className="h-3 w-3" /> 安全恢复
-                </Button>
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </SectionCard>
     </div>
   );

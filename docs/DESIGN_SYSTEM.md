@@ -36,10 +36,17 @@
 
 ## 3. 排版与字体
 - Font Family：`--sg-font-family: "HarmonyOS Sans SC", "Noto Sans SC Variable", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;`（内置开源 `@fontsource-variable/noto-sans-sc` 兜底，保证跨 Windows 机器无缺字）。
-- 窗口品牌 Eyebrow：`11px`、`tracking-[0.24em]`、`#98A2B3`（`SHANGHAO`）。
-- 窗口品牌主名：`15px`、`font-medium`（`500`）、`#111827`。
-- 分区标题：`17px`、`font-semibold`（`600`）、`tracking-[-0.015em]`。
-- 正文与设置行：`14px`（标题 `font-medium` `#111827`，描述 `#667085`），紧凑卡片/胶囊 `12px–13px`，数字使用 `tabular-nums`。
+- **字号阶梯（只有这 7 级，不允许出现半档）**：`10 / 11 / 12 / 13 / 14 / 16 / 20`。
+  - `10`：极小的角标、楼层号、时间戳
+  - `11`：辅助信息、标签、胶囊、列头
+  - `12`：次要正文（说明、KDA 明细、表格副行）
+  - `13`：正文与设置行（`<html>` 默认 13px）
+  - `14`：卡片标题、英雄名、品牌名
+  - `16`：评分等强调数字
+  - `20`：页面级大数字
+  - 数字统一加 `tabular-nums`，避免跳动。
+- 段落统一加 `.sg-pretty`（`text-wrap: pretty`），避免中文最后一行只剩一个字。
+- 说明文字一律走 `ClampText`：默认单行（空态两行），超长才可悬停查看全文；**不要**再把长解释直接铺在卡片里。
 
 ## 4. 圆角、阴影与玻璃层级
 - `--sg-radius-sm`: `12px`（按钮、输入框、小型图标按钮）

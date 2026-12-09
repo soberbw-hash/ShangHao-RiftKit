@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import { ChampionAvatar } from "@/components/LoLAssets";
 import {
+  championDisplayName,
   getChampionNicknames,
   matchChampionSearch,
   SELECTABLE_CHAMPIONS,
@@ -97,12 +98,23 @@ export const ChampionPicker: React.FC<ChampionPickerProps> = ({
       updatePosition();
     };
 
+    // 面板通过 portal 挂到 body，焦点可能在搜索框、列表项或触发按钮上；
+    // 在 document 上兜底监听 Esc，避免"焦点不在面板内就关不掉"。
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      setOpen(false);
+      triggerRef.current?.focus();
+    };
+
     document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEscape);
     window.addEventListener("resize", handleScrollOrResize);
     window.addEventListener("scroll", handleScrollOrResize, true);
     return () => {
       window.cancelAnimationFrame(raf);
       document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEscape);
       window.removeEventListener("resize", handleScrollOrResize);
       window.removeEventListener("scroll", handleScrollOrResize, true);
     };
@@ -224,17 +236,17 @@ export const ChampionPicker: React.FC<ChampionPickerProps> = ({
                             : "text-[var(--sg-ink-0)] hover:bg-[var(--sg-row-hover)]",
                       )}
                     >
-                      <ChampionAvatar champRef={champ.id} name={champ.label} size="sm" />
+                      <ChampionAvatar champRef={champ.id} name={championDisplayName(champ.label)} size="sm" />
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-[12.5px] font-medium leading-tight">
-                          {champ.label}
+                        <div className="truncate text-[12px] font-medium leading-tight">
+                          {championDisplayName(champ.label)}
                         </div>
                         {aliases.length > 0 ? (
-                          <div className="mt-0.5 truncate text-[10.5px] text-[var(--sg-ink-2)]">
+                          <div className="mt-0.5 truncate text-[11px] text-[var(--sg-ink-2)]">
                             外号: {aliases.slice(0, 3).join(" / ")}
                           </div>
                         ) : (
-                          <div className="mt-0.5 truncate text-[10.5px] text-[var(--sg-ink-2)]">
+                          <div className="mt-0.5 truncate text-[11px] text-[var(--sg-ink-2)]">
                             {champ.key}
                           </div>
                         )}
@@ -262,7 +274,7 @@ export const ChampionPicker: React.FC<ChampionPickerProps> = ({
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
         className={cn(
-          "flex h-9 w-full min-w-0 items-center gap-2 rounded-[10px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-2.5 text-left text-[12.5px] text-[var(--sg-ink-0)] outline-none transition hover:border-[var(--sg-blue)]/45 focus-visible:border-[var(--sg-blue)] focus-visible:ring-2 focus-visible:ring-[var(--sg-blue)]/20",
+          "flex h-9 w-full min-w-0 items-center gap-2 rounded-[10px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-2.5 text-left text-[12px] text-[var(--sg-ink-0)] outline-none transition hover:border-[var(--sg-blue)]/45 focus-visible:border-[var(--sg-blue)] focus-visible:ring-2 focus-visible:ring-[var(--sg-blue)]/20",
           open && "border-[var(--sg-blue)] ring-2 ring-[var(--sg-blue)]/20",
           className,
         )}
@@ -271,7 +283,7 @@ export const ChampionPicker: React.FC<ChampionPickerProps> = ({
           <ChampionAvatar champRef={selected.id} name={selected.label} size="xs" />
         ) : null}
         <span className="min-w-0 flex-1 truncate font-medium">
-          {selected?.label ?? "选择英雄"}
+          {selected ? championDisplayName(selected.label) : "选择英雄"}
         </span>
         <ChevronDown
           className={cn(

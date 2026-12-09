@@ -1,4 +1,6 @@
 fn main() {
+    // 前端产物变了就必须重跑构建脚本，否则 tauri 会把旧 dist 继续嵌在 exe 里
+    println!("cargo:rerun-if-changed=../dist");
     let is_release = std::env::var("PROFILE").as_deref() == Ok("release");
     if is_release {
         let manifest = r#"

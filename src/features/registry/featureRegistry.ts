@@ -3,14 +3,13 @@ import type { ClientPhase, FeatureRuntimeState, VerificationLevel } from "@/type
 export type FeatureCategoryId = "common" | "assistant" | "extensions" | "system";
 
 export type NavPageId =
-  | "overview"
   | "prophet"
+  | "autoRules"
   | "matches"
   | "automation"
   | "guides"
   | "specialModes"
   | "tools"
-  | "performance"
   | "personalization"
   | "collection"
   | "aiCoach"
@@ -51,7 +50,7 @@ export interface FeatureDefinition {
 export const FEATURE_REGISTRY: readonly FeatureDefinition[] = [
   {
     id: "overview.clientMonitor",
-    pageId: "overview",
+    pageId: "prophet",
     category: "common",
     name: "召唤师信号",
     aliases: ["连接", "状态机", "LCU", "大区"],
@@ -93,8 +92,8 @@ export const FEATURE_REGISTRY: readonly FeatureDefinition[] = [
     defaultEnabled: true,
     sharedDependencies: ["client-bus", "scoring-engine"],
     applicablePhases: ["champ-select", "loading", "in-game", "post-game"],
-    verification: "verified-local",
-    complianceNote: "仅展示公开资料。",
+    verification: "implemented-unverified",
+    complianceNote: "仅展示公开资料；队友段位查询需用户显式开启开关。",
     hasConfigDrawer: true,
   },
   {
@@ -140,8 +139,8 @@ export const FEATURE_REGISTRY: readonly FeatureDefinition[] = [
     disableRecovery: "关闭后保留本地历史记录。",
     defaultEnabled: true,
     sharedDependencies: ["scoring-engine", "sqlite-store"],
-    verification: "verified-local",
-    complianceNote: "仅读取本地缓存及公开战绩。",
+    verification: "implemented-unverified",
+    complianceNote: "仅读取本地缓存及公开战绩；缓存需实机连接客户端后写入。",
   },
   {
     id: "auto.matchNotify",
@@ -172,7 +171,7 @@ export const FEATURE_REGISTRY: readonly FeatureDefinition[] = [
     pageId: "automation",
     category: "assistant",
     name: "BP 策略预设",
-    aliases: ["选人预设", "Ban预设", "符文记忆", "快捷消息"],
+    aliases: ["选人预设", "Ban预设", "快捷消息", "分路配置"],
     shortDescription: "按分路配置首选、备选、Ban 位与快捷话术",
     whatItDoes: "设置常用英雄与禁用列表，队友已亮英雄时自动避让。",
     purpose: "加快选人节奏，避免误 Ban 队友。",
@@ -283,12 +282,12 @@ export const FEATURE_REGISTRY: readonly FeatureDefinition[] = [
     disableRecovery: "恢复前会自动保留原存档快照。",
     defaultEnabled: true,
     sharedDependencies: ["sqlite-store"],
-    verification: "verified-local",
-    complianceNote: "不会修改主程序以外文件。",
+    verification: "implemented-unverified",
+    complianceNote: "只读写客户端 Config/PersistedSettings.json，不改主程序文件；恢复前自动留存回滚点。",
   },
   {
     id: "perf.monitor",
-    pageId: "performance",
+    pageId: "tools",
     category: "extensions",
     name: "性能仪表盘",
     aliases: ["CPU", "内存", "延迟", "FPS", "卡顿"],
@@ -311,7 +310,7 @@ export const FEATURE_REGISTRY: readonly FeatureDefinition[] = [
   },
   {
     id: "perf.reversibleOpt",
-    pageId: "performance",
+    pageId: "tools",
     category: "extensions",
     name: "极速模式切换",
     aliases: ["电源方案", "游戏模式", "优化回滚"],
@@ -360,10 +359,10 @@ export const FEATURE_REGISTRY: readonly FeatureDefinition[] = [
     id: "collection.news",
     pageId: "collection",
     category: "extensions",
-    name: "藏品与速递",
-    aliases: ["皮肤", "周免", "公告", "LPL", "赛事"],
-    shortDescription: "浏览英雄皮肤收藏、心愿单与周免资讯",
-    whatItDoes: "记录喜欢的皮肤系列，查看周免与更新动态。",
+    name: "皮肤与生涯背景",
+    aliases: ["皮肤", "生涯背景", "壁纸", "原画"],
+    shortDescription: "浏览全英雄皮肤原画，并设为客户端生涯背景或工具箱壁纸",
+    whatItDoes: "按英雄浏览皮肤原画，支持设生涯背景、设壁纸与收藏心愿单。",
     purpose: "方便查阅收藏皮肤与近期公告。",
     triggerTiming: "随时查看。",
     applicableConditions: "本地心愿单离线可用。",
@@ -400,55 +399,9 @@ export const FEATURE_REGISTRY: readonly FeatureDefinition[] = [
     defaultEnabled: false,
     requiresConfirmationToEnable: true,
     sharedDependencies: ["sqlite-store"],
-    verification: "verified-local",
-    complianceNote: "API Key 加密存放在系统凭据区。",
+    verification: "implemented-unverified",
+    complianceNote: "API Key 经 DPAPI 加密存放；远程接口强制 https，明文 http 仅允许本机回环。",
     hasConfigDrawer: true,
-  },
-  {
-    id: "fun.training",
-    pageId: "funTraining",
-    category: "extensions",
-    name: "惩戒试炼场",
-    aliases: ["转盘", "BP", "猜谜", "补刀训练", "惩戒反应", "走A"],
-    shortDescription: "随机英雄转盘、惩戒反应测试与 BP 模拟",
-    whatItDoes: "排队时轻松测试惩戒毫秒反应、随机选人或练习 BP。",
-    purpose: "排队间隙练习反应与找乐子。",
-    triggerTiming: "打开页面随时游玩。",
-    applicableConditions: "离线独立运行。",
-    requiresNetwork: false,
-    requiresGameClient: false,
-    requiresHost: false,
-    permissionScope: "本地记录",
-    resourceCost: "低",
-    modifiesGameOrSystem: "不影响正式对局",
-    disableRecovery: "关闭后清空当前训练计时。",
-    defaultEnabled: false,
-    sharedDependencies: ["sqlite-store"],
-    verification: "verified-local",
-    complianceNote: "独立趣味小工具。",
-  },
-  {
-    id: "squad.archive",
-    pageId: "squadArchive",
-    category: "extensions",
-    name: "五黑荣誉簿",
-    aliases: ["战报", "默契", "宿主联动", "ASR对齐", "手机视图"],
-    shortDescription: "记录开黑战绩、好友默契与高光回顾",
-    whatItDoes: "汇总双排/多排开黑历史与胜率表现。",
-    purpose: "留存与好友的开黑战绩回忆。",
-    triggerTiming: "随时查看或生成战报。",
-    applicableConditions: "支持独立使用。",
-    requiresNetwork: false,
-    requiresGameClient: false,
-    requiresHost: false,
-    permissionScope: "本地战绩档案",
-    resourceCost: "低",
-    modifiesGameOrSystem: "不修改任何外部文件",
-    disableRecovery: "关闭后保留历史档案。",
-    defaultEnabled: true,
-    sharedDependencies: ["sqlite-store", "host-bridge"],
-    verification: "verified-local",
-    complianceNote: "本地开黑记录归档。",
   },
 ];
 

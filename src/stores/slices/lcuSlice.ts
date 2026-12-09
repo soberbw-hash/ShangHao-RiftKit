@@ -1,7 +1,11 @@
 import type { StateCreator } from "zustand";
-import type { ClientPhase, ClientStatusSnapshot, FriendLiveStatus } from "@/types/domain";
+import type { ClientStatusSnapshot, FriendLiveStatus } from "@/types/domain";
 import { desktopBridge } from "@/services/bridge";
 import type { AppState } from "@/stores/appStore";
+
+// 选人阶段轮询周期为 1s，单次探测可能超过 1s；不做在途去重会堆积并发请求
+let statusInFlight = false;
+let friendsInFlight = false;
 
 export type ClientAvailability = "chat" | "away" | "offline";
 
@@ -13,7 +17,6 @@ export interface LcuSlice {
   setCustomClientPath: (path: string) => void;
   setClientStatus: (snap: ClientStatusSnapshot) => void;
   refreshClientStatus: () => Promise<void>;
-  setPreviewPhase: (phase: ClientPhase) => Promise<void>;
   setClientAvailability: (status: ClientAvailability) => Promise<{ ok: boolean; message: string }>;
   refreshFriendsLive: () => Promise<void>;
 }
@@ -53,19 +56,20 @@ export const createLcuSlice = (
   setClientStatus: (clientStatus) => set({ clientStatus }),
 
   refreshClientStatus: async () => {
-    const snap = await desktopBridge.getClientStatus(get().customClientPath);
-    set((s) => ({
-      clientStatus: snap,
-      clientAvailability:
-        snap.availability === "chat" || snap.availability === "away" || snap.availability === "offline"
-          ? snap.availability
-          : s.clientAvailability,
-    }));
-  },
-
-  setPreviewPhase: async (phase) => {
-    const snap = await desktopBridge.simulatePreviewPhase(phase);
-    set({ clientStatus: snap });
+    if (statusInFlight) return;
+    statusInFlight = true;
+    try {
+      const snap = await desktopBridge.getClientStatus(get().customClientPath);
+      set((s) => ({
+        clientStatus: snap,
+        clientAvailability:
+          snap.availability === "chat" || snap.availability === "away" || snap.availability === "offline"
+            ? snap.availability
+            : s.clientAvailability,
+      }));
+    } finally {
+      statusInFlight = false;
+    }
   },
 
   setClientAvailability: async (clientAvailability) => {
@@ -77,7 +81,13 @@ export const createLcuSlice = (
   },
 
   refreshFriendsLive: async () => {
-    const friendsLive = await desktopBridge.getFriendsLiveStatus();
-    set({ friendsLive });
+    if (friendsInFlight) return;
+    friendsInFlight = true;
+    try {
+      const friendsLive = await desktopBridge.getFriendsLiveStatus();
+      set({ friendsLive });
+    } finally {
+      friendsInFlight = false;
+    }
   },
 });

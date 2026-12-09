@@ -4,16 +4,19 @@ import type { MatchParticipantStats, OptimizationTransaction, PerformanceSnapsho
 import { desktopBridge } from "@/services/bridge";
 import type { AppState } from "@/stores/appStore";
 
+// 轮询周期短（选人阶段 1s）而后端探测可能超过 1s，不做在途去重会堆积并发请求
+let matchesInFlight = false;
+let scoutInFlight = false;
+let perfInFlight = false;
+
 export interface ScoutSlice {
   cachedMatches: MatchParticipantStats[];
-  isMatchesSandboxSample: boolean;
-  devPreviewMatchesEnabled: boolean;
   liveLobbySlots: LobbySlotAnalysis[];
   perfSnapshot: PerformanceSnapshot | null;
   optimizationTxs: OptimizationTransaction[];
-  setDevPreviewMatchesEnabled: (enabled: boolean) => void;
   setLiveLobbySlots: (slots: LobbySlotAnalysis[]) => void;
   refreshMatches: () => Promise<void>;
+  syncSelfMatches: () => Promise<void>;
   refreshLiveLobbyScout: () => Promise<void>;
   refreshPerformance: () => Promise<void>;
   addOptimizationTx: (tx: OptimizationTransaction) => void;
@@ -22,32 +25,59 @@ export interface ScoutSlice {
 
 export const createScoutSlice = (): StateCreator<AppState, [], [], ScoutSlice> => (set, get) => ({
   cachedMatches: [],
-  isMatchesSandboxSample: false,
-  devPreviewMatchesEnabled: false,
   liveLobbySlots: [],
   perfSnapshot: null,
   optimizationTxs: [],
 
-  setDevPreviewMatchesEnabled: (devPreviewMatchesEnabled) => {
-    set({ devPreviewMatchesEnabled });
-    void get().refreshMatches();
-  },
-
   setLiveLobbySlots: (liveLobbySlots) => set({ liveLobbySlots }),
 
   refreshMatches: async () => {
-    const res = await desktopBridge.getCachedMatches(get().devPreviewMatchesEnabled);
-    set({ cachedMatches: res.matches, isMatchesSandboxSample: res.isSandboxSample });
+    if (matchesInFlight) return;
+    matchesInFlight = true;
+    try {
+      const matches = await desktopBridge.getCachedMatches();
+      set({ cachedMatches: matches });
+    } finally {
+      matchesInFlight = false;
+    }
+  },
+
+  /** 实机把本人近期对局写入 SQLite 缓存后再读回，让「战绩」页真正有数据 */
+  syncSelfMatches: async () => {
+    if (matchesInFlight) return;
+    matchesInFlight = true;
+    try {
+      await desktopBridge.syncSelfMatches();
+      const matches = await desktopBridge.getCachedMatches();
+      set({ cachedMatches: matches });
+    } finally {
+      matchesInFlight = false;
+    }
   },
 
   refreshLiveLobbyScout: async () => {
-    const slots = await desktopBridge.getLiveLobbyScout();
-    set({ liveLobbySlots: slots });
+    if (scoutInFlight) return;
+    scoutInFlight = true;
+    try {
+      const s = get();
+      const acc = s.accounts[s.activeAccountKey];
+      const rankLookup = Boolean(acc?.prophetConfig.rankLookupEnabled);
+      const slots = await desktopBridge.getLiveLobbyScout(rankLookup);
+      set({ liveLobbySlots: slots });
+    } finally {
+      scoutInFlight = false;
+    }
   },
 
   refreshPerformance: async () => {
-    const perfSnapshot = await desktopBridge.samplePerformance();
-    set({ perfSnapshot });
+    if (perfInFlight) return;
+    perfInFlight = true;
+    try {
+      const perfSnapshot = await desktopBridge.samplePerformance();
+      set({ perfSnapshot });
+    } finally {
+      perfInFlight = false;
+    }
   },
 
   addOptimizationTx: (tx) => set((s) => ({ optimizationTxs: [tx, ...s.optimizationTxs] })),

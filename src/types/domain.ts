@@ -89,9 +89,10 @@ export interface MatchParticipantStats {
   gold: number;
   damageDealt: number;
   damageTaken: number;
-  healingDone: number;
-  shieldDone: number;
-  ccScore: number;
+  /** 功能类数据。字段缺失时为 null/undefined，表示客户端未提供，而非真实的 0 */
+  healingDone?: number | null;
+  shieldDone?: number | null;
+  ccScore?: number | null;
   visionScore: number;
   teamKills: number;
   teamDamage: number;
@@ -149,6 +150,8 @@ export interface ChampionMeta {
     keystone: string;
     subRunes: string[];
     secondaryTree: string;
+    /** 副系的 2 个具体符文；静态库未收录时缺省，符文写入会因此被拒绝而不是写入错误配置 */
+    secondaryRunes?: string[];
     shards: string[];
   };
   recommendedBuilds: {

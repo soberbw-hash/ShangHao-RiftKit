@@ -62,7 +62,7 @@ export const PlayerScoutCard = ({
     <button
       type="button"
       onClick={onSelect}
-      className={`group relative flex w-full flex-col gap-1.5 overflow-hidden rounded-[10px] px-3 py-2.5 text-left transition-colors ${
+      className={`group relative flex h-[82px] w-full flex-col justify-between gap-1.5 overflow-hidden rounded-[10px] px-3 py-2.5 text-left transition-colors ${
         selected
           ? "bg-[var(--sg-blue-soft)] ring-1 ring-[var(--sg-blue)]/45"
           : "bg-[var(--sg-glass-bg-soft)] hover:bg-[var(--sg-row-hover)]"
@@ -83,7 +83,7 @@ export const PlayerScoutCard = ({
               size="md"
               teamBorder={slot.team}
             />
-            <span className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--sg-glass-bg-strong)] text-[9.5px] font-bold text-[var(--sg-ink-0)] shadow-xs">
+            <span className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--sg-glass-bg-strong)] text-[11px] font-bold text-[var(--sg-ink-0)] shadow-xs">
               {ROLE_BADGE[slot.roleLabel] ?? slot.roleLabel.slice(0, 1)}
             </span>
           </div>
@@ -142,17 +142,17 @@ export const PlayerScoutCard = ({
         )}
       </div>
 
-      {/* 底部：最多 3 个高信噪比短标签 */}
+      {/* 底部：最多 3 个高信噪比短标签（固定一行，保证左右两列逐行对齐） */}
       {slot.isAnonymous ? (
-        <div className="text-[11px] text-[var(--sg-ink-2)]">
+        <div className="h-[18px] truncate text-[11px] leading-[18px] text-[var(--sg-ink-2)]">
           {slot.noDataReason ?? "排位选人匿名机制保护中"}
         </div>
       ) : shortTags.length > 0 ? (
-        <div className="flex flex-wrap items-center gap-1.5 pl-0.5">
+        <div className="flex h-[18px] flex-nowrap items-center gap-1.5 overflow-hidden pl-0.5">
           {shortTags.map((tag) => (
             <span
               key={tag.label}
-              className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10.5px] font-medium ${
+              className={`inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium ${
                 tag.tone === "danger"
                   ? "bg-[var(--sg-danger-soft)] text-[var(--sg-danger)]"
                   : tag.tone === "success"
@@ -168,7 +168,9 @@ export const PlayerScoutCard = ({
             </span>
           ))}
         </div>
-      ) : null}
+      ) : (
+        <div className="h-[18px]" />
+      )}
     </button>
   );
 };

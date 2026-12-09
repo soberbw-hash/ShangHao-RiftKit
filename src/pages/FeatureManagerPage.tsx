@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Download, PowerOff, RotateCcw, Search, Sliders, Upload } from "lucide-react";
+import { Compass, Download, PowerOff, RotateCcw, Search, Sliders, Upload } from "lucide-react";
 import {
   Button,
   EmptyState,
@@ -23,8 +23,10 @@ export const FeatureManagerPage = () => {
   const clientStatus = useAppStore((s) => s.clientStatus);
   const hostContext = useAppStore((s) => s.hostContext);
   const profilePreset = useAppStore((s) => s.profilePreset);
+  const pinnedFeatures = useAppStore((s) => s.pinnedFeatures);
 
   const applyPresetScheme = useAppStore((s) => s.applyPresetScheme);
+  const setPrimaryAndTab = useAppStore((s) => s.setPrimaryAndTab);
   const disableAllFeatures = useAppStore((s) => s.disableAllFeatures);
   const resetAllFeatures = useAppStore((s) => s.resetAllFeatures);
   const exportConfigJson = useAppStore((s) => s.exportConfigJson);
@@ -51,8 +53,21 @@ export const FeatureManagerPage = () => {
         f.shortDescription.toLowerCase().includes(q) ||
         f.aliases.some((a) => a.toLowerCase().includes(q))
       );
-    });
-  }, [account.featureToggles, catFilter, clientStatus.phase, globalSearch, hostContext.connected, stateFilter]);
+    })
+      .slice()
+      .sort(
+        (a, b) =>
+          (pinnedFeatures.includes(b.id) ? 1 : 0) - (pinnedFeatures.includes(a.id) ? 1 : 0),
+      );
+  }, [
+    account.featureToggles,
+    catFilter,
+    clientStatus.phase,
+    globalSearch,
+    hostContext.connected,
+    pinnedFeatures,
+    stateFilter,
+  ]);
 
   const handleExport = () => {
     const raw = exportConfigJson();
@@ -69,11 +84,26 @@ export const FeatureManagerPage = () => {
   return (
     <div className="space-y-4">
       <SectionCard
-        title="功能注册中心与开关矩阵"
-        description="所有功能由统一 Feature Registry 驱动；悬停任一功能名称 360ms 或使用键盘 Tab 聚焦即可查看详尽用途、触发时机、权限与恢复方式。"
+        title="功能总览"
+        description="这里列出软件的每一项能力、默认状态与依赖条件。找不到某个功能时，先在这里搜关键词（支持别称，如「马匹」「海克斯」「DPAPI」）。"
         headerAction={
           <div className="flex flex-wrap items-center gap-2">
             <StatusPill tone="blue">当前方案：{profilePreset}</StatusPill>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                try {
+                  localStorage.removeItem("shanghao-onboarding-dismissed-v2");
+                } catch {
+                  // 忽略存储失败
+                }
+                setPrimaryAndTab("prophet");
+                pushToast({ tone: "info", title: "已重新显示三步上手引导" });
+              }}
+            >
+              <Compass className="h-3.5 w-3.5" /> 重新显示上手引导
+            </Button>
             <Button size="sm" variant="secondary" onClick={handleExport}>
               <Download className="h-3.5 w-3.5" /> 导出配置
             </Button>

@@ -1,9 +1,16 @@
 @import "tailwindcss";
 @import "@fontsource-variable/noto-sans-sc";
 
+/*
+ * Tailwind v4 的 dark: 默认跟随 prefers-color-scheme（系统主题），
+ * 但本应用的主题由 html[data-theme] 决定。不重定义就会出现「应用是深色、系统是浅色」
+ * 时 dark: 类不生效的问题（例如开关关闭态在深色界面里显示成浅灰）。
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
   /* ShangHao RiftKit 浅色纸感中性灰体系 */
-  --sg-bg-0: #f6f7f9;
+  --sg-bg-0: #f1f3f7;
   --sg-bg-1: #eef1f5;
   --sg-surface-panel: #ffffff;
   --sg-surface-elevated: #ffffff;
@@ -31,6 +38,13 @@
   --sg-glass-stroke: rgba(15, 23, 42, 0.07);
   --sg-divider: rgba(15, 23, 42, 0.07);
   --sg-row-hover: rgba(15, 23, 42, 0.035);
+
+  /* 内容面：实心、不参与模糊；层级靠留白与字号，不靠描边堆叠 */
+  --sg-content-surface: #ffffff;
+  --sg-content-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 18px rgba(15, 23, 42, 0.05);
+  --sg-hairline: rgba(15, 23, 42, 0.07);
+  --sg-fill-1: rgba(15, 23, 42, 0.045);
+  --sg-fill-2: rgba(15, 23, 42, 0.08);
 
   --sg-shadow-glass: 0 2px 10px rgba(15, 23, 42, 0.04);
   --sg-shadow-control: 0 1px 2px rgba(15, 23, 42, 0.05);
@@ -79,6 +93,12 @@ html[data-theme="dark"] {
   --sg-divider: rgba(255, 255, 255, 0.06);
   --sg-row-hover: rgba(255, 255, 255, 0.04);
 
+  --sg-content-surface: #15181f;
+  --sg-content-shadow: none;
+  --sg-hairline: rgba(255, 255, 255, 0.06);
+  --sg-fill-1: rgba(255, 255, 255, 0.04);
+  --sg-fill-2: rgba(255, 255, 255, 0.08);
+
   --sg-shadow-glass: 0 4px 16px rgba(0, 0, 0, 0.32);
   --sg-shadow-control: 0 1px 2px rgba(0, 0, 0, 0.35);
   --sg-shadow-popover: 0 14px 34px rgba(0, 0, 0, 0.55);
@@ -105,6 +125,16 @@ body {
 
 html[data-theme="dark"] body {
   background: radial-gradient(circle at 18% 0%, rgba(77, 163, 255, 0.06), transparent 42%), #0f1115;
+}
+
+/*
+ * 独立悬浮窗：窗口本身设为透明，让 CSS 圆角真实生效。
+ * 否则不透明窗口会在圆角外露出方形底色，四个角出现黑块。
+ */
+html[data-shell="overlay"],
+html[data-shell="overlay"] body,
+html[data-shell="overlay"] #root {
+  background: transparent !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -170,6 +200,70 @@ a,
 .tabular-nums {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
+}
+
+/* ---------- 排版与动效基础设施 ---------- */
+
+/* 中文段落避免最后一行只剩一个字符（孤字）。progressive enhancement，不支持的引擎忽略即可 */
+.sg-pretty {
+  text-wrap: pretty;
+}
+
+/* 页面切换：轻微上浮淡入，给「换了地方」一个空间感，不做位移过大的花活 */
+@keyframes sg-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.sg-page-in {
+  animation: sg-page-in 180ms var(--sg-ease-out) both;
+}
+
+@keyframes sg-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.sg-toast-in {
+  animation: sg-toast-in 200ms var(--sg-ease-out) both;
+}
+
+@keyframes sg-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.sg-pop-in {
+  animation: sg-pop-in 140ms var(--sg-ease-out) both;
+}
+
+
+/* 开关关闭态：用 background-image 而不是 background-color，
+   否则 dark:bg-[...] 只改底色、渐变仍盖在上面（深色界面会显示成浅灰） */
+.sg-switch-off {
+  background-image: linear-gradient(180deg, rgba(230, 237, 246, 0.92), rgba(212, 223, 236, 0.92));
+}
+
+html[data-theme="dark"] .sg-switch-off {
+  background-image: linear-gradient(180deg, #3b4a63, #2b3749);
 }
 
 .sg-slider {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aggregatePlayerScore, scoreSingleMatch } from "@/features/scoring/engine";
+import { aggregatePlayerScore, normalizeLaneRole, scoreSingleMatch } from "@/features/scoring/engine";
 import type { MatchParticipantStats } from "@/types/domain";
 
 const baseMatch: MatchParticipantStats = {
@@ -87,5 +87,26 @@ describe("评分引擎确定性与边界处理", () => {
     const emptyAgg = aggregatePlayerScore([]);
     expect(emptyAgg.sampleCount).toBe(0);
     expect(emptyAgg.tier.id).toBe("nodata");
+  });
+
+  it("LCU 原始位置字符串归一后不再退化成最低分", () => {
+    // 回归：LCU 返回 middle/bottom/utility，直接大写会查不到权重表，
+    // composite 变 NaN 并被 clamp 成 15 分（表现为「数据再好也判最低档」）
+    expect(normalizeLaneRole("middle")).toBe("MID");
+    expect(normalizeLaneRole("BOTTOM")).toBe("ADC");
+    expect(normalizeLaneRole("utility")).toBe("SUPPORT");
+    expect(normalizeLaneRole("top")).toBe("TOP");
+    expect(normalizeLaneRole("jungle")).toBe("JUNGLE");
+    expect(normalizeLaneRole("")).toBe("FLEX");
+    expect(normalizeLaneRole(undefined)).toBe("FLEX");
+
+    for (const raw of ["middle", "bottom", "utility", "garbage"]) {
+      const res = scoreSingleMatch({
+        ...baseMatch,
+        role: raw as MatchParticipantStats["role"],
+      });
+      expect(Number.isFinite(res.score)).toBe(true);
+      expect(res.score).toBeGreaterThan(15);
+    }
   });
 });

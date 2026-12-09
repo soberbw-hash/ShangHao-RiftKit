@@ -1,3 +1,5 @@
+pub mod ai;
+pub mod backup;
 pub mod core;
 pub mod database;
 pub mod features;
@@ -7,16 +9,18 @@ pub mod performance;
 pub mod security;
 pub mod updater;
 
+use crate::ai::validate_endpoint;
+use crate::backup::ConfigBackupEntry;
 use crate::core::resolve_app_paths;
 use crate::database::{AppDatabase, OptimizationTxRow, PlayerNoteRow};
 use crate::features::{AutomationRulesConfig, RuneSyncPayload};
 use crate::game::{ClientStatusSnapshot, FriendLiveStatus, LcuService};
 use crate::host::HostRoomContext;
 use crate::performance::{
-    apply_reversible_optimization, restore_all_pending_optimizations, sample_system_performance,
-    PerformanceSnapshot,
+    apply_reversible_optimization, restore_all_pending_optimizations, restore_optimization_by_id,
+    sample_system_performance, PerformanceSnapshot,
 };
-use crate::security::save_dpapi_secret;
+use crate::security::{load_dpapi_secret, save_dpapi_secret};
 use serde::Serialize;
 use serde_json::Value;
 use std::process::Command;
@@ -25,7 +29,7 @@ use std::sync::Arc;
 use tauri::{
     menu::{Menu, MenuItem},
     tray::{MouseButton, TrayIconBuilder, TrayIconEvent},
-    Manager, State, WindowEvent,
+    LogicalSize, Manager, State, WindowEvent,
 };
 
 /// 构造不弹出黑色控制台窗口的子进程（Windows 11 下防止触发 WindowsTerminal/conhost 弹窗）
@@ -91,9 +95,29 @@ pub fn decode_console_output(bytes: &[u8]) -> String {
 struct AppRuntime {
     db: Arc<AppDatabase>,
     vault_dir: std::path::PathBuf,
+    backup_dir: std::path::PathBuf,
     lcu: Arc<LcuService>,
     automation_rules: Arc<tokio::sync::RwLock<AutomationRulesConfig>>,
     exit_on_close: Arc<AtomicBool>,
+}
+
+/// 统一的退出入口。
+///
+/// 直接调用 `app.exit(0)` 时，Tauri 会先尝试关闭所有窗口，而 `on_window_event` 里的
+/// `CloseRequested` 会调用 `api.prevent_close()`（为了「最小化到托盘」），
+/// 结果退出请求被拦下、进程继续留在后台——这就是「点退出退不掉」的原因。
+/// 因此这里先把关闭标志置为放行，回滚系统优化，再真正退出，并留一个兜底强杀。
+fn shutdown_app(app: &tauri::AppHandle) {
+    if let Some(runtime) = app.try_state::<AppRuntime>() {
+        runtime.exit_on_close.store(true, Ordering::Relaxed);
+        let _ = restore_all_pending_optimizations(&runtime.db);
+    }
+    app.exit(0);
+    std::thread::spawn(|| {
+        std::thread::sleep(std::time::Duration::from_millis(1200));
+        // 事件循环若仍被窗口关闭拦截，这里强制结束进程
+        std::process::exit(0);
+    });
 }
 
 #[derive(Serialize)]
@@ -128,19 +152,53 @@ fn get_cached_matches(state: State<AppRuntime>) -> Vec<Value> {
 }
 
 #[tauri::command]
-async fn get_live_lobby_scout(state: State<'_, AppRuntime>) -> Result<Vec<Value>, String> {
-    Ok(state.lcu.fetch_live_lobby_scout(None).await)
+async fn get_live_lobby_scout(
+    state: State<'_, AppRuntime>,
+    rank_lookup: Option<bool>,
+) -> Result<Vec<Value>, String> {
+    Ok(state
+        .lcu
+        .fetch_live_lobby_scout(None, rank_lookup.unwrap_or(false))
+        .await)
 }
 
 #[tauri::command]
 async fn lookup_summoner_matches(
     state: State<'_, AppRuntime>,
     query: String,
+    rank_lookup: Option<bool>,
 ) -> Result<Value, String> {
-    match state.lcu.lookup_summoner_matches(None, &query).await {
+    match state
+        .lcu
+        .lookup_summoner_matches(None, &query, rank_lookup.unwrap_or(false))
+        .await
+    {
         Ok(slot) => Ok(serde_json::json!({ "ok": true, "slot": slot })),
         Err(msg) => Ok(serde_json::json!({ "ok": false, "message": msg })),
     }
+}
+
+/// 实机拉取本人近期对局并写入本地 SQLite 缓存（此前 match_cache 没有任何写入路径）
+#[tauri::command]
+async fn sync_self_matches(state: State<'_, AppRuntime>) -> Result<usize, String> {
+    let records = state.lcu.fetch_self_matches_for_cache(None, 30).await;
+    let mut written = 0usize;
+    for (match_id, queue_id, played_at, payload) in records {
+        let Some(puuid) = payload.get("puuid").and_then(|v| v.as_str()) else {
+            continue;
+        };
+        if puuid.is_empty() {
+            continue;
+        }
+        if state
+            .db
+            .upsert_match_cache(&match_id, "CN", queue_id, puuid, &payload, &played_at)
+            .is_ok()
+        {
+            written += 1;
+        }
+    }
+    Ok(written)
 }
 
 #[tauri::command]
@@ -204,6 +262,29 @@ async fn apply_lcu_runes_and_spells(
 }
 
 #[tauri::command]
+async fn apply_lcu_spells_only(
+    state: State<'_, AppRuntime>,
+    flash_key: String,
+    secondary_spell_id: Option<i64>,
+) -> Result<ActionResult, String> {
+    let (cred_opt, _, need_admin) = state.lcu.discover_credentials_with_diag(None).await;
+    let Some((_dir, cred)) = cred_opt else {
+        return Ok(ActionResult {
+            ok: false,
+            message: if need_admin {
+                "国服客户端以管理员权限运行，请点击「以管理员身份重启」后再同步闪现".into()
+            } else {
+                "未检测到运行中的客户端，无法同步闪现键位".into()
+            },
+        });
+    };
+    match crate::features::apply_lcu_spells_only(&state.lcu, &cred, &flash_key, secondary_spell_id).await {
+        Ok(msg) => Ok(ActionResult { ok: true, message: msg }),
+        Err(msg) => Ok(ActionResult { ok: false, message: msg }),
+    }
+}
+
+#[tauri::command]
 async fn grab_aram_bench_champion(
     state: State<'_, AppRuntime>,
     champion_id: i64,
@@ -258,9 +339,10 @@ fn delete_player_note(state: State<AppRuntime>, player_key: String) -> Result<()
 
 #[tauri::command]
 fn publish_host_game_status(_summary: Value) -> ActionResult {
+    // 助手 → 宿主方向的 publishGameStatus 尚未实现，如实返回未生效而不是伪装成功
     ActionResult {
-        ok: true,
-        message: "已写入共享状态队列，等待 ShangHao 主程序拉取".into(),
+        ok: false,
+        message: "对局状态上报通道尚未接通（助手→宿主 publishGameStatus 未实现），本次未同步".into(),
     }
 }
 
@@ -281,10 +363,19 @@ fn apply_optimization(
 
 #[tauri::command]
 fn restore_optimization(state: State<AppRuntime>, tx_id: String) -> Result<RestoreResult, String> {
-    let count = restore_all_pending_optimizations(&state.db)?;
+    // 按事务 ID 精确回滚；传入 "all" 时才回滚全部待恢复项
+    let count = if tx_id == "all" {
+        restore_all_pending_optimizations(&state.db)?
+    } else {
+        restore_optimization_by_id(&state.db, &tx_id)?
+    };
     Ok(RestoreResult {
         ok: true,
-        message: format!("已处理恢复请求（{tx_id}），共回滚 {count} 项记录"),
+        message: if count == 0 {
+            format!("未找到待恢复的事务 {tx_id}")
+        } else {
+            format!("已回滚事务 {tx_id}（共 {count} 项记录）")
+        },
     })
 }
 
@@ -298,9 +389,91 @@ fn save_ai_key_secure(
     Ok(SaveKeyResult { ok: true, masked })
 }
 
+/// 是否已配置过该提供方的密钥（只回传布尔与脱敏值，绝不回传明文）
+#[tauri::command]
+fn ai_key_status(state: State<AppRuntime>, provider: String) -> Result<Value, String> {
+    let secret = load_dpapi_secret(&state.vault_dir, &provider)?;
+    Ok(match secret {
+        Some(key) if !key.is_empty() => serde_json::json!({
+            "configured": true,
+            "masked": crate::security::mask_secret(&key)
+        }),
+        _ => serde_json::json!({ "configured": false, "masked": "" }),
+    })
+}
+
+/// 调用用户自配的 OpenAI 兼容接口做赛后复盘；未配置密钥也能调用本地模型
+#[tauri::command]
+async fn analyze_match_with_ai(
+    state: State<'_, AppRuntime>,
+    endpoint: String,
+    model: String,
+    facts: String,
+) -> Result<String, String> {
+    validate_endpoint(&endpoint)?;
+    let api_key = load_dpapi_secret(&state.vault_dir, "user_ai_provider")?;
+    crate::ai::analyze(&endpoint, &model, api_key.as_deref(), &facts).await
+}
+
+#[tauri::command]
+fn list_config_backups(state: State<AppRuntime>) -> Result<Vec<ConfigBackupEntry>, String> {
+    backup::list_backups(&state.backup_dir)
+}
+
+#[tauri::command]
+fn create_config_backup(
+    state: State<AppRuntime>,
+    label: String,
+    custom_path: Option<String>,
+) -> Result<ConfigBackupEntry, String> {
+    let install_dir = game::detect_lol_install_dir(custom_path.as_deref());
+    let patch = "国服客户端设置";
+    backup::create_backup(
+        &state.backup_dir,
+        install_dir.as_deref(),
+        &label,
+        patch,
+    )
+}
+
+#[tauri::command]
+fn restore_config_backup(
+    state: State<AppRuntime>,
+    backup_id: String,
+    custom_path: Option<String>,
+) -> Result<RestoreResult, String> {
+    let install_dir = game::detect_lol_install_dir(custom_path.as_deref());
+    match backup::restore_backup(&state.backup_dir, install_dir.as_deref(), &backup_id) {
+        Ok(message) => Ok(RestoreResult { ok: true, message }),
+        Err(message) => Ok(RestoreResult { ok: false, message }),
+    }
+}
+
+/// 返回当前真正在运行的可执行文件路径与文件时间，用于确认「我打开的是不是最新构建」
+#[tauri::command]
+fn runtime_info() -> serde_json::Value {
+    let exe = std::env::current_exe().ok();
+    let exe_path = exe
+        .as_ref()
+        .map(|p| p.to_string_lossy().to_string())
+        .unwrap_or_default();
+    let modified_ms = exe
+        .as_ref()
+        .and_then(|p| std::fs::metadata(p).ok())
+        .and_then(|m| m.modified().ok())
+        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0);
+    serde_json::json!({
+        "exePath": exe_path,
+        "exeModifiedMs": modified_ms,
+        "appVersion": env!("CARGO_PKG_VERSION")
+    })
+}
+
 #[tauri::command]
 fn get_host_room_context() -> HostRoomContext {
-    HostRoomContext::default()
+    host::current_host_context()
 }
 
 #[tauri::command]
@@ -356,8 +529,13 @@ fn relaunch_as_admin(app: tauri::AppHandle) -> ActionResult {
 }
 
 #[tauri::command]
-fn set_close_behavior(state: State<AppRuntime>, behavior: String) {
-    state.exit_on_close.store(behavior == "exit", Ordering::Relaxed);
+fn set_close_behavior(state: State<AppRuntime>, behavior: String) -> Result<(), String> {
+    let is_exit = behavior == "exit";
+    state.exit_on_close.store(is_exit, Ordering::Relaxed);
+    // 持久化到 SQLite，避免重启后与前端 localStorage 状态不一致
+    state
+        .db
+        .set_app_setting("close_behavior", if is_exit { "exit" } else { "minimize-to-tray" })
 }
 
 #[tauri::command]
@@ -366,6 +544,14 @@ fn toggle_overlay_window(app: tauri::AppHandle, open: Option<bool>) -> Result<Ac
         let currently_visible = win.is_visible().unwrap_or(false);
         let should_open = open.unwrap_or(!currently_visible);
         if should_open {
+            // 之前若被「收起成顶条」，这里把它还原成完整高度，避免只显示一条 44px 的窄条
+            if let Ok(size) = win.inner_size() {
+                let scale = win.scale_factor().unwrap_or(1.0);
+                let logical_height = size.height as f64 / scale;
+                if logical_height < 100.0 {
+                    let _ = win.set_size(LogicalSize::new(370.0, 620.0));
+                }
+            }
             let _ = win.show();
             let _ = win.set_always_on_top(true);
             return Ok(ActionResult {
@@ -395,6 +581,9 @@ fn toggle_overlay_window(app: tauri::AppHandle, open: Option<bool>) -> Result<Ac
     .inner_size(370.0, 620.0)
     .min_inner_size(280.0, 44.0)
     .position(18.0, 110.0)
+    // 透明窗口 + 无阴影，让前端 CSS 圆角真实生效（否则四角会露出方形底色）
+    .transparent(true)
+    .shadow(false)
     .decorations(false)
     .always_on_top(true)
     .resizable(true)
@@ -405,6 +594,17 @@ fn toggle_overlay_window(app: tauri::AppHandle, open: Option<bool>) -> Result<Ac
         ok: true,
         message: "已开启独立游戏悬浮洞察窗（可拖拽顶部或收起贴边）".into(),
     })
+}
+
+#[tauri::command]
+fn focus_main_window(app: tauri::AppHandle) -> Result<(), String> {
+    let window = app
+        .get_webview_window("main")
+        .ok_or_else(|| "主窗口不可用".to_string())?;
+    let _ = window.show();
+    let _ = window.unminimize();
+    let _ = window.set_focus();
+    Ok(())
 }
 
 #[tauri::command]
@@ -423,7 +623,7 @@ fn window_control(app: tauri::AppHandle, action: String, value: Option<bool>) ->
         }
         "close" => window.hide().map_err(|e| e.to_string()),
         "exit" => {
-            app.exit(0);
+            shutdown_app(&app);
             Ok(())
         }
         "setAlwaysOnTop" => window
@@ -442,11 +642,18 @@ pub fn run() {
 
     let lcu = Arc::new(LcuService::new());
     let automation_rules = Arc::new(tokio::sync::RwLock::new(AutomationRulesConfig::default()));
-    let exit_on_close = Arc::new(AtomicBool::new(false));
+    // 从 SQLite 恢复关闭行为；没有历史记录时按「直接退出」处理，与前端默认保持一致
+    let persisted_close = db
+        .get_app_setting("close_behavior")
+        .ok()
+        .flatten()
+        .unwrap_or_else(|| "exit".to_string());
+    let exit_on_close = Arc::new(AtomicBool::new(persisted_close != "minimize-to-tray"));
 
     let runtime = AppRuntime {
         db: Arc::clone(&db),
         vault_dir: paths.vault_dir.clone(),
+        backup_dir: paths.backup_dir.clone(),
         lcu: Arc::clone(&lcu),
         automation_rules: Arc::clone(&automation_rules),
         exit_on_close: Arc::clone(&exit_on_close),
@@ -464,11 +671,13 @@ pub fn run() {
             get_cached_matches,
             get_live_lobby_scout,
             lookup_summoner_matches,
+            sync_self_matches,
             get_lcu_friends_live,
             set_lcu_availability,
             set_lcu_profile_background,
             send_lcu_lobby_chat,
             apply_lcu_runes_and_spells,
+            apply_lcu_spells_only,
             grab_aram_bench_champion,
             sync_automation_rules,
             list_player_notes,
@@ -479,10 +688,17 @@ pub fn run() {
             apply_optimization,
             restore_optimization,
             save_ai_key_secure,
+            ai_key_status,
+            analyze_match_with_ai,
+            list_config_backups,
+            create_config_backup,
+            restore_config_backup,
+            runtime_info,
             get_host_room_context,
             relaunch_as_admin,
             set_close_behavior,
             toggle_overlay_window,
+            focus_main_window,
             window_control
         ])
         .setup(move |app| {
@@ -514,7 +730,7 @@ pub fn run() {
                         let _ = toggle_overlay_window(app.clone(), None);
                     }
                     "quit" => {
-                        app.exit(0);
+                        shutdown_app(app);
                     }
                     _ => {}
                 })
@@ -536,7 +752,9 @@ pub fn run() {
         })
         .on_window_event(move |window, event| {
             if let WindowEvent::CloseRequested { api, .. } = event {
-                if !exit_flag_on_close.load(Ordering::Relaxed) {
+                // 只有主窗口才受「关闭即退出」控制；关闭悬浮窗只隐藏自身，不能连带退出整个工具箱
+                let is_main = window.label() == "main";
+                if !is_main || !exit_flag_on_close.load(Ordering::Relaxed) {
                     api.prevent_close();
                     let _ = window.hide();
                 }

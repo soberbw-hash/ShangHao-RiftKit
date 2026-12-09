@@ -10,7 +10,7 @@ export const SettingsWorkspace = () => {
   const setPrimaryAndTab = useAppStore((s) => s.setPrimaryAndTab);
 
   return (
-    <div className="space-y-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex items-center justify-between">
         <SegmentedControl
           value={activeSection}
@@ -18,7 +18,7 @@ export const SettingsWorkspace = () => {
           options={[
             { value: "general", label: "通用与账号" },
             { value: "personalization", label: "外观个性化" },
-            { value: "featureManager", label: "功能管理" },
+            { value: "featureManager", label: "功能总览" },
             { value: "about", label: "关于与更新" },
           ]}
         />

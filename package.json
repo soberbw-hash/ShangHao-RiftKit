@@ -11,10 +11,12 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "assets:fetch": "node scripts/fetch_lol_assets.mjs",
+    "sync:items": "node scripts/sync_items.mjs",
     "verify:visual": "node scripts/visual_verify.mjs",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
-    "build:exe": "cargo build --release --features custom-protocol --manifest-path src-tauri/Cargo.toml"
+    "build:exe": "cargo build --release --features custom-protocol --manifest-path src-tauri/Cargo.toml",
+    "rebuild": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/rebuild-release.ps1"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-sc": "^5.2.5",

@@ -8,11 +8,11 @@ export const EncyclopediaWorkspace = () => {
   const setPrimaryAndTab = useAppStore((s) => s.setPrimaryAndTab);
 
   return (
-    <div className="space-y-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex items-center justify-between">
         <SegmentedControl
           value={mode}
-          onChange={(tab) => setPrimaryAndTab("guides", tab)}
+          onChange={(tab) => setPrimaryAndTab("library", tab)}
           options={[
             { value: "rift", label: "召唤师峡谷" },
             { value: "aram", label: "海克斯大乱斗" },

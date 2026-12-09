@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from "react";
-import { AlertCircle, CheckCircle2, Info, Loader2, Sparkles, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, ChevronDown, Info, Loader2, Sparkles, X } from "lucide-react";
 
 export function cn(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(" ");
@@ -37,7 +37,17 @@ export const GlassPanel = ({
   children: React.ReactNode;
   className?: string;
 }) => (
-  <div className={cn("sg-glass-panel rounded-[12px] transition-colors duration-200", className)}>
+  /**
+   * 内容面板：实心表面 + 1px 发丝线，不做 backdrop blur、不加投影。
+   * 玻璃材质只留给窗口 chrome（标题栏 / 侧栏 / 悬浮窗），
+   * 否则每一层卡片都在"模糊+描边+投影"，界面会和内容抢注意力。
+   */
+  <div
+    className={cn(
+      "rounded-[12px] border border-[var(--sg-hairline)] bg-[var(--sg-content-surface)] shadow-[var(--sg-content-shadow)] transition-colors duration-200",
+      className,
+    )}
+  >
     {children}
   </div>
 );
@@ -86,7 +96,102 @@ export const InfoHint = ({ text, label = "详细说明" }: { text: string; label
         <span
           role="tooltip"
           className={cn(
-            "sg-glass-panel-strong pointer-events-none absolute z-50 w-[280px] max-w-[calc(100vw-32px)] rounded-[12px] px-3 py-2 text-[11.5px] font-normal leading-relaxed text-[var(--sg-ink-1)]",
+            "sg-glass-panel-strong pointer-events-none absolute z-50 w-[280px] max-w-[calc(100vw-32px)] rounded-[12px] px-3 py-2 text-[12px] font-normal leading-relaxed text-[var(--sg-ink-1)]",
+            alignRight ? "right-0" : "left-0",
+            placeAbove ? "bottom-[calc(100%+6px)]" : "top-[calc(100%+6px)]",
+          )}
+        >
+          {text}
+        </span>
+      ) : null}
+    </span>
+  );
+};
+
+/**
+ * 单行/多行截断文本：默认收起，鼠标悬停或键盘聚焦时用浮层展示完整内容。
+ * 用途是让说明文字"缩进去"——不因为一句长解释把卡片撑高、也不在末尾掉一个孤字。
+ * 只有真的被截断时才可悬停（未截断时不该有可交互暗示）。
+ */
+export const ClampText = ({
+  text,
+  lines = 1,
+  className,
+}: {
+  text: string;
+  lines?: 1 | 2 | 3;
+  className?: string;
+}) => {
+  const [overflows, setOverflows] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [alignRight, setAlignRight] = useState(false);
+  const [placeAbove, setPlaceAbove] = useState(false);
+  const anchorRef = useRef<HTMLSpanElement>(null);
+  const clampRef = useRef<HTMLSpanElement>(null);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const el = clampRef.current;
+    if (!el) return;
+    const measure = () => setOverflows(el.scrollHeight - el.clientHeight > 1);
+    measure();
+    // 窗口尺寸变化时重新判断，避免"宽屏没截断却显示可悬停"
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [text, lines]);
+
+  useEffect(
+    () => () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    },
+    [],
+  );
+
+  const show = () => {
+    if (!overflows) return;
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => {
+      const rect = anchorRef.current?.getBoundingClientRect();
+      if (rect) {
+        setAlignRight(rect.left + 320 > window.innerWidth - 16);
+        setPlaceAbove(window.innerHeight - rect.bottom < 110);
+      }
+      setOpen(true);
+    }, 180);
+  };
+
+  const hide = () => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    setOpen(false);
+  };
+
+  return (
+    <span
+      ref={anchorRef}
+      className="relative block min-w-0"
+      onMouseEnter={show}
+      onMouseLeave={hide}
+      onFocus={show}
+      onBlur={hide}
+      tabIndex={overflows ? 0 : -1}
+    >
+      <span
+        ref={clampRef}
+        className={cn(
+          lines === 1 ? "line-clamp-1" : lines === 2 ? "line-clamp-2" : "line-clamp-3",
+          "sg-pretty block",
+          overflows && "cursor-help",
+          className,
+        )}
+      >
+        {text}
+      </span>
+      {open && overflows ? (
+        <span
+          role="tooltip"
+          className={cn(
+            "sg-glass-panel-strong pointer-events-none absolute z-50 w-[300px] max-w-[calc(100vw-32px)] rounded-[12px] px-3 py-2 text-[12px] font-normal leading-relaxed text-[var(--sg-ink-1)]",
             alignRight ? "right-0" : "left-0",
             placeAbove ? "bottom-[calc(100%+6px)]" : "top-[calc(100%+6px)]",
           )}
@@ -112,18 +217,85 @@ export const SectionCard = ({
   className?: string;
 }) => (
   <GlassPanel className={cn("px-4 py-3.5", className)}>
-    <div className={cn("flex min-h-7 flex-wrap items-center justify-between gap-2", children ? "mb-3" : "")}>
-      <div className="flex items-center gap-1.5">
-        <h3 className="text-[14px] font-semibold tracking-[-0.01em] text-[var(--sg-ink-0)]">
+    <div className={cn("flex flex-wrap items-start justify-between gap-x-3 gap-y-2", children ? "mb-3" : "")}>
+      <div className="flex min-w-[180px] flex-1 items-center gap-1.5">
+        <h3 className="truncate text-[15px] font-semibold tracking-[-0.012em] text-[var(--sg-ink-0)]">
           {title}
         </h3>
+        {/* 说明默认不占版面：标题已足够清楚，细节收进 ⓘ */}
         {description ? <InfoHint text={description} label={`${title}说明`} /> : null}
       </div>
-      {headerAction}
+      {headerAction ? <div className="shrink-0 pt-0.5">{headerAction}</div> : null}
     </div>
     {children}
   </GlassPanel>
 );
+
+/**
+ * 可折叠卡片：默认收起，只露标题 + 一行说明 + 右侧摘要。
+ * 用于把"不常用但必须存在"的设置收起来，降低首屏信息密度。
+ */
+export const CollapsibleCard = ({
+  title,
+  description,
+  summary,
+  headerAction,
+  defaultOpen = false,
+  children,
+  className,
+}: {
+  title: string;
+  description?: string;
+  summary?: string;
+  headerAction?: React.ReactNode;
+  defaultOpen?: boolean;
+  children?: React.ReactNode;
+  className?: string;
+}) => {
+  const [open, setOpen] = useState(defaultOpen);
+  const panelId = useId();
+  return (
+    <GlassPanel className={cn("px-4 py-3", className)}>
+      <div className="flex items-start justify-between gap-3">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => setOpen((v) => !v)}
+          className="min-w-0 flex-1 rounded-[8px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sg-blue)]/40"
+        >
+          <h3 className="truncate text-[15px] font-semibold tracking-[-0.012em] text-[var(--sg-ink-0)]">
+            {title}
+          </h3>
+          {description ? <InfoHint text={description} label={`${title}说明`} /> : null}
+        </button>
+        <div className="flex shrink-0 items-center gap-2 pt-0.5">
+          {headerAction}
+          {!headerAction && summary ? (
+            <span className="hidden text-[11px] text-[var(--sg-ink-2)] sm:inline">{summary}</span>
+          ) : null}
+          <button
+            type="button"
+            aria-label={open ? "收起" : "展开"}
+            aria-expanded={open}
+            aria-controls={panelId}
+            onClick={() => setOpen((v) => !v)}
+            className="inline-flex h-6 w-6 items-center justify-center rounded-[8px] text-[var(--sg-ink-2)] transition-colors hover:bg-[var(--sg-row-hover)] hover:text-[var(--sg-ink-0)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sg-blue)]/40"
+          >
+            <ChevronDown
+              className={cn("h-4 w-4 transition-transform duration-200", open && "rotate-180")}
+            />
+          </button>
+        </div>
+      </div>
+      {open ? (
+        <div id={panelId} className="sg-pop-in mt-3">
+          {children}
+        </div>
+      ) : null}
+    </GlassPanel>
+  );
+};
 
 type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 
@@ -136,7 +308,7 @@ const variantStyles: Record<ButtonVariant, string> = {
   primary:
     "border border-[#4A96EE] bg-[linear-gradient(180deg,#62B1FF_0%,#438FEA_100%)] text-white shadow-[0_7px_18px_rgba(47,111,204,.2),inset_0_1px_0_rgba(255,255,255,.38)] hover:brightness-[1.03]",
   secondary:
-    "border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] text-[var(--sg-ink-0)] shadow-[var(--sg-shadow-control)] hover:border-[var(--sg-blue)]/45",
+    "border border-transparent bg-[var(--sg-fill-1)] text-[var(--sg-ink-0)] hover:bg-[var(--sg-fill-2)]",
   ghost:
     "border border-transparent bg-transparent text-[var(--sg-ink-1)] hover:border-[var(--sg-glass-stroke)] hover:bg-[var(--sg-row-hover)] hover:text-[var(--sg-ink-0)]",
   danger:
@@ -154,7 +326,7 @@ export const Button = ({
   <button
     type={type}
     className={cn(
-      "inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[12px] font-medium transition-[background,border-color,box-shadow,filter] duration-150 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sg-blue)]/40",
+      "inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[12px] font-medium transition-[background,border-color,box-shadow,filter,transform] duration-150 active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sg-blue)]/40",
       size === "sm" ? "h-8 px-3 text-[12px]" : "h-9 px-3.5 text-[13px]",
       variantStyles[variant],
       className,
@@ -182,7 +354,7 @@ export const IconButton = ({
     <button
       type={type}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center border border-transparent text-[var(--sg-ink-1)] transition-colors duration-150 hover:border-[var(--sg-glass-stroke)] hover:bg-[var(--sg-row-hover)] hover:text-[var(--sg-ink-0)] disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sg-blue)]/40",
+        "inline-flex shrink-0 items-center justify-center border border-transparent text-[var(--sg-ink-1)] transition-[background,border-color,color,transform] duration-150 hover:border-[var(--sg-glass-stroke)] hover:bg-[var(--sg-row-hover)] hover:text-[var(--sg-ink-0)] active:scale-[0.94] disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sg-blue)]/40",
         sizeClass,
         className,
       )}
@@ -215,7 +387,7 @@ export const Switch = ({
       "relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-[background,border-color,opacity] duration-150 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sg-blue)]/45",
       checked
         ? "border-[#4A96EE] bg-[linear-gradient(180deg,#62B3FF,#3D8FEE)] shadow-[inset_0_1px_2px_rgba(255,255,255,0.28),0_2px_8px_rgba(61,143,238,0.25)]"
-        : "border-[var(--sg-glass-stroke)] bg-[linear-gradient(180deg,rgba(230,237,246,0.9),rgba(212,223,236,0.9))] dark:bg-[rgba(48,64,89,0.75)]",
+        : "sg-switch-off border-[var(--sg-glass-stroke)]",
     )}
   >
     <span
@@ -291,25 +463,38 @@ export function SegmentedControl<T extends string>({
   options,
   value,
   onChange,
+  disabled = false,
+  title,
 }: {
   options: Array<{ value: T; label: string; badge?: string | number }>;
   value: T;
   onChange: (next: T) => void;
+  disabled?: boolean;
+  title?: string;
 }) {
   return (
-    <div className="inline-flex flex-wrap items-center gap-1 rounded-[14px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] p-1">
+    <div
+      className={cn(
+        "inline-flex flex-wrap items-center gap-0.5 rounded-[14px] bg-[var(--sg-fill-1)] p-1",
+        disabled && "opacity-55",
+      )}
+      title={title}
+      aria-disabled={disabled || undefined}
+    >
       {options.map((opt) => {
         const active = opt.value === value;
         return (
           <button
             key={opt.value}
             type="button"
+            disabled={disabled}
             onClick={() => onChange(opt.value)}
             className={cn(
-              "inline-flex items-center gap-1.5 whitespace-nowrap rounded-[10px] px-3 py-1.5 text-[12px] font-medium transition-colors duration-150",
+              "inline-flex items-center gap-1.5 whitespace-nowrap rounded-[10px] px-3 py-1.5 text-[12px] font-medium transition-[background,color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sg-blue)]/40",
+              disabled ? "cursor-not-allowed" : "active:scale-[0.97]",
               active
-                ? "bg-[var(--sg-glass-bg-strong)] text-[var(--sg-blue-deep)] shadow-[0_2px_8px_rgba(63,102,160,0.12)]"
-                : "text-[var(--sg-ink-1)] hover:text-[var(--sg-ink-0)]",
+                ? "bg-[var(--sg-glass-bg-strong)] text-[var(--sg-blue-deep)] shadow-[0_2px_8px_rgba(63,102,160,0.12)] ring-1 ring-[var(--sg-blue)]/15"
+                : "text-[var(--sg-ink-1)] hover:bg-[var(--sg-row-hover)] hover:text-[var(--sg-ink-0)]",
             )}
           >
             <span>{opt.label}</span>
@@ -373,10 +558,15 @@ export const EmptyState = ({
     <div className="mb-2.5 flex h-9 w-9 items-center justify-center rounded-[10px] bg-[var(--sg-blue-soft)] text-[var(--sg-blue-deep)]">
       {icon ?? <Sparkles className="h-4.5 w-4.5" />}
     </div>
-    <div className="flex items-center gap-1.5 text-[14px] font-semibold text-[var(--sg-ink-0)]">
-      <span>{title}</span>
-      {description ? <InfoHint text={description} /> : null}
-    </div>
+    <div className="text-[14px] font-semibold text-[var(--sg-ink-0)]">{title}</div>
+    {/* 空态说明直接可见，但最多两行——更长的解释收进悬停浮层，避免把空态撑成一段散文 */}
+    {description ? (
+      <ClampText
+        text={description}
+        lines={2}
+        className="mt-1.5 max-w-[46ch] text-center text-[12px] leading-relaxed text-[var(--sg-ink-2)]"
+      />
+    ) : null}
     {action ? <div className="mt-3">{action}</div> : null}
   </div>
 );
@@ -489,11 +679,18 @@ export const FeatureHoverPopover = ({
   );
 };
 
+export interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
+
 export interface ToastItem {
   id: string;
   tone: "info" | "success" | "warning" | "danger";
   title: string;
   detail?: string;
+  /** 可选操作按钮，用于「提示 + 一键跳转到该去的地方」 */
+  action?: ToastAction;
 }
 
 export const ToastStack = ({
@@ -512,7 +709,7 @@ export const ToastStack = ({
       {items.map((item) => (
         <div
           key={item.id}
-          className="sg-glass-panel-strong pointer-events-auto flex items-start gap-2.5 rounded-[16px] p-3"
+          className="sg-glass-panel-strong sg-toast-in pointer-events-auto flex items-start gap-2.5 rounded-[16px] p-3"
         >
           {item.tone === "success" ? (
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--sg-success)]" />
@@ -529,7 +726,21 @@ export const ToastStack = ({
           <div className="min-w-0 flex-1">
             <div className="text-[12px] font-semibold text-[var(--sg-ink-0)]">{item.title}</div>
             {item.detail ? (
-              <div className="mt-0.5 text-[11px] text-[var(--sg-ink-2)]">{item.detail}</div>
+              <div className="sg-pretty mt-0.5 text-[11px] leading-relaxed text-[var(--sg-ink-2)]">
+                {item.detail}
+              </div>
+            ) : null}
+            {item.action ? (
+              <button
+                type="button"
+                onClick={() => {
+                  item.action?.onClick();
+                  onDismiss(item.id);
+                }}
+                className="mt-1.5 inline-flex items-center gap-1 rounded-[8px] bg-[var(--sg-blue-soft)] px-2 py-1 text-[11px] font-semibold text-[var(--sg-blue-deep)] transition hover:brightness-95"
+              >
+                {item.action.label}
+              </button>
             ) : null}
           </div>
           <button

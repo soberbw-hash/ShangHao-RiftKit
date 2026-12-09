@@ -14,6 +14,8 @@ export interface LobbySlotAnalysis {
   championName: string;
   roleLabel: LaneRole | string;
   rankTier: string;
+  /** 段位是否真的向客户端查询过；false 时 rankTier 为「未查询」占位 */
+  rankQueried?: boolean;
   damageType: "AD" | "AP" | "MIXED";
   summonerSpells?: [number, number];
   keystoneRune?: number;

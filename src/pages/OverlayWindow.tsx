@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ChevronDown,
   ChevronUp,
   Copy,
-  Eye,
+  ExternalLink,
   RefreshCw,
   Send,
   Sparkles,
@@ -26,7 +26,6 @@ import { applyThemeToDocument } from "@/design-system/tokens";
 import { recommendAugmentsForChampion } from "@/features/augments/championAugmentRecommender";
 import { buildTidyLobbyReport, type ComputedScoutSlot } from "@/features/prophet/chatReportFormatter";
 import { applyPremadeAnnotations } from "@/features/prophet/premadeDetector";
-import { DEV_PREVIEW_SLOTS } from "@/features/prophet/previewData";
 import { aggregatePlayerScore } from "@/features/scoring/engine";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
@@ -35,9 +34,10 @@ export const OverlayWindow = () => {
   const [tab, setTab] = useState<"team" | "augments" | "build">("team");
   const [augMode, setAugMode] = useState<"海克斯大乱斗" | "斗魂竞技场">("海克斯大乱斗");
   const [collapsed, setCollapsed] = useState(false);
-  const [showDemo, setShowDemo] = useState(false);
   const [selectedChampId, setSelectedChampId] = useState<number>(103);
   const [inspectSlotId, setInspectSlotId] = useState<string | null>(null);
+  /** 记住展开时的尺寸，收起再展开不会丢失用户手动调整过的大小 */
+  const expandedSizeRef = useRef({ width: 370, height: 620 });
 
   const clientStatus = useAppStore((s) => s.clientStatus);
   const liveLobbySlots = useAppStore((s) => s.liveLobbySlots);
@@ -58,12 +58,39 @@ export const OverlayWindow = () => {
   useEffect(() => {
     void refreshClientStatus();
     if (!isTauriRuntime()) return;
+    // 按客户端阶段调整轮询：选人高频、局内低频，避免对局中持续抢 CPU
+    const intervalMs =
+      clientStatus.phase === "champ-select" || clientStatus.phase === "ready-check"
+        ? 1000
+        : clientStatus.phase === "loading" || clientStatus.phase === "in-game"
+          ? 6000
+          : 2500;
     const timer = window.setInterval(() => {
       void refreshClientStatus();
       void refreshLiveLobbyScout();
-    }, 1800);
+    }, intervalMs);
     return () => window.clearInterval(timer);
-  }, [refreshClientStatus, refreshLiveLobbyScout]);
+  }, [clientStatus.phase, refreshClientStatus, refreshLiveLobbyScout]);
+
+  // 悬浮窗被重新呼出时，若还停在收起状态就自动展开，避免只看到一条窄条
+  useEffect(() => {
+    if (!isTauriRuntime()) return;
+    const onVisibility = () => {
+      if (document.hidden) return;
+      setCollapsed(false);
+      void (async () => {
+        const { getCurrentWindow, LogicalSize } = await import("@tauri-apps/api/window");
+        const win = getCurrentWindow();
+        const size = await win.innerSize();
+        const scale = await win.scaleFactor();
+        if (size.height / scale < 100) {
+          await win.setSize(new LogicalSize(expandedSizeRef.current.width, expandedSizeRef.current.height));
+        }
+      })();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
 
   // 选人阶段自动同步自己锁定的英雄与对局模式
   useEffect(() => {
@@ -78,7 +105,7 @@ export const OverlayWindow = () => {
   }, [clientStatus.currentChampionId, clientStatus.currentQueueId]);
 
   const activeLobby = ["champ-select", "loading", "in-game", "post-game"].includes(clientStatus.phase);
-  const rawSlots = activeLobby ? liveLobbySlots : showDemo ? DEV_PREVIEW_SLOTS : [];
+  const rawSlots = activeLobby ? liveLobbySlots : [];
   const hostMembers = useMemo(
     () => (hostContext.connected ? hostContext.members.map((m) => m.nickname) : []),
     [hostContext.connected, hostContext.members],
@@ -103,9 +130,21 @@ export const OverlayWindow = () => {
   const toggleCollapse = async () => {
     const next = !collapsed;
     setCollapsed(next);
-    if (isTauriRuntime()) {
-      const { getCurrentWindow, LogicalSize } = await import("@tauri-apps/api/window");
-      await getCurrentWindow().setSize(new LogicalSize(370, next ? 44 : 620));
+    if (!isTauriRuntime()) return;
+    const { getCurrentWindow, LogicalSize } = await import("@tauri-apps/api/window");
+    const win = getCurrentWindow();
+    if (next) {
+      // 收起前记录当前展开尺寸（用户可能手动拖过）
+      const size = await win.innerSize();
+      const scale = await win.scaleFactor();
+      const width = Math.max(280, Math.round(size.width / scale));
+      const height = Math.round(size.height / scale);
+      if (height > 100) expandedSizeRef.current = { width, height };
+      await win.setSize(new LogicalSize(expandedSizeRef.current.width, 44));
+    } else {
+      await win.setSize(
+        new LogicalSize(expandedSizeRef.current.width, expandedSizeRef.current.height),
+      );
     }
   };
 
@@ -113,8 +152,7 @@ export const OverlayWindow = () => {
     if (isTauriRuntime()) {
       const { getCurrentWindow } = await import("@tauri-apps/api/window");
       await getCurrentWindow().hide();
-    } else {
-      pushToast({ tone: "info", title: "网页预览模式下可通过地址恢复主界面" });
+      pushToast({ tone: "info", title: "悬浮窗已隐藏", detail: "可从托盘图标或主界面顶部按钮重新呼出" });
     }
   };
 
@@ -137,17 +175,14 @@ export const OverlayWindow = () => {
     pushToast({ tone: res.ok ? "success" : "warning", title: res.message });
   };
 
-  const applyRunes = async () => {
-    const res = await desktopBridge.applyLcuRunesAndSpells({
-      championId: champMeta.id,
-      pageName: `RiftKit · ${champMeta.name}`,
-      primaryStyleId: 8100,
-      subStyleId: 8200,
-      selectedPerkIds: [8112, 8139, 8138, 8106, 8226, 8210, 5008, 5008, 5001],
-      flashKey: account.prophetConfig.flashKey,
-      secondarySpellId: augMode === "海克斯大乱斗" ? 32 : 14,
+  const applySpells = async () => {
+    // 符文写入已下线：本地静态库缺副系符文，写入会覆盖用户真实符文页
+    const res = await desktopBridge.applyLcuSpellsOnly(account.prophetConfig.flashKey);
+    pushToast({
+      tone: res.ok ? "success" : "warning",
+      title: res.ok ? `已同步 ${account.prophetConfig.flashKey} 闪现键位` : "闪现同步未生效",
+      detail: res.message,
     });
-    pushToast({ tone: res.ok ? "success" : "info", title: res.message });
   };
 
   return (
@@ -159,7 +194,7 @@ export const OverlayWindow = () => {
       >
         <div data-tauri-drag-region className="flex min-w-0 items-center gap-2">
           <BrandMark size="sm" />
-          <span data-tauri-drag-region className="truncate text-[12.5px] font-semibold text-[#6cb4ff]">
+          <span data-tauri-drag-region className="truncate text-[12px] font-semibold text-[#6cb4ff]">
             对局悬浮窗
           </span>
           <StatusPill tone={activeLobby ? "success" : "neutral"} dot>
@@ -186,6 +221,14 @@ export const OverlayWindow = () => {
             aria-label={collapsed ? "展开浮窗" : "收起成顶条"}
           >
             {collapsed ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronUp className="h-3.5 w-3.5" />}
+          </IconButton>
+          <IconButton
+            size="sm"
+            onClick={() => void desktopBridge.focusMainWindow()}
+            title="回到主界面"
+            aria-label="回到主界面"
+          >
+            <ExternalLink className="h-3.5 w-3.5" />
           </IconButton>
           <IconButton size="sm" onClick={() => void hideOverlay()} title="隐藏悬浮窗" aria-label="隐藏悬浮窗">
             <X className="h-3.5 w-3.5" />
@@ -234,8 +277,8 @@ export const OverlayWindow = () => {
                     teamBorder="blue"
                   />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[13.5px] font-semibold">{inspectedSlot.slot.displayName}</div>
-                    <div className="mt-0.5 tabular-nums text-[11.5px] text-[var(--sg-ink-2)]">
+                    <div className="truncate text-[14px] font-semibold">{inspectedSlot.slot.displayName}</div>
+                    <div className="mt-0.5 tabular-nums text-[12px] text-[var(--sg-ink-2)]">
                       {inspectedSlot.agg.tier.label} · 胜率 {inspectedSlot.agg.winRate}% · 均 KDA{" "}
                       {inspectedSlot.agg.avgKda}
                     </div>
@@ -251,13 +294,13 @@ export const OverlayWindow = () => {
                     inspectedSlot.slot.matches.slice(0, 10).map((m, i) => (
                       <div
                         key={`${m.playedAt}-${i}`}
-                        className="flex items-center justify-between gap-2 rounded-[9px] border border-[var(--sg-glass-stroke)] bg-[#15181f] px-2.5 py-1.5 text-[11.5px] tabular-nums"
+                        className="flex items-center justify-between gap-2 rounded-[9px] border border-[var(--sg-glass-stroke)] bg-[#15181f] px-2.5 py-1.5 text-[12px] tabular-nums"
                       >
                         <div className="flex min-w-0 items-center gap-2">
                           <ChampionAvatar champRef={m.championId} name={m.championName} size="xs" />
                           <div className="min-w-0">
                             <div className="truncate font-medium text-[var(--sg-ink-0)]">{m.championName}</div>
-                            <div className="text-[10.5px] text-[var(--sg-ink-2)]">
+                            <div className="text-[11px] text-[var(--sg-ink-2)]">
                               {m.mode === "aram_hex"
                                 ? "海克斯大乱斗"
                                 : m.mode === "aram"
@@ -273,7 +316,7 @@ export const OverlayWindow = () => {
                             {m.kills}/{m.deaths}/{m.assists}
                           </span>
                           <span
-                            className={`rounded px-1.5 py-0.5 text-[10.5px] font-semibold ${
+                            className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${
                               m.win
                                 ? "bg-[var(--sg-success-soft)] text-[var(--sg-success)]"
                                 : "bg-[var(--sg-danger-soft)] text-[var(--sg-danger)]"
@@ -293,13 +336,10 @@ export const OverlayWindow = () => {
                 {computedSlots.length === 0 ? (
                   <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-[10px] bg-[#15181f] p-4 text-center">
                     <Users className="h-5 w-5 text-[#4da3ff]" />
-                    <div className="text-[12.5px] font-semibold">进入选人后自动展示队友战绩</div>
+                    <div className="text-[12px] font-semibold">进入选人后自动展示队友战绩</div>
                     <div className="text-[11px] text-[var(--sg-ink-2)]">
                       点击任意队友卡片即可展开他的近 10 场战绩面板
                     </div>
-                    <Button size="sm" variant="secondary" onClick={() => setShowDemo(true)}>
-                      <Eye className="h-3.5 w-3.5" /> 预览 5 人战绩列表
-                    </Button>
                   </div>
                 ) : (
                   <>
@@ -317,7 +357,7 @@ export const OverlayWindow = () => {
                               <span className="text-[11px] tabular-nums text-[var(--sg-ink-2)]">
                                 {slot.floorIndex}L
                               </span>
-                              <span className="truncate text-[12.5px] font-semibold">{slot.displayName}</span>
+                              <span className="truncate text-[12px] font-semibold">{slot.displayName}</span>
                             </div>
                             <div className="mt-0.5 flex items-center gap-2 text-[11px] tabular-nums text-[var(--sg-ink-2)]">
                               <span>{slot.championName}</span>
@@ -423,7 +463,7 @@ export const OverlayWindow = () => {
                           cdnFallbackUrl={aug.cdnFallbackUrl}
                         />
                         <div className="min-w-0 flex-1">
-                          <div className="text-[12.5px] font-semibold text-[var(--sg-ink-0)]">{aug.name}</div>
+                          <div className="text-[12px] font-semibold text-[var(--sg-ink-0)]">{aug.name}</div>
                           <div className="mt-0.5 text-[11px] leading-snug text-[var(--sg-ink-2)]">
                             {aug.description}
                           </div>
@@ -467,25 +507,28 @@ export const OverlayWindow = () => {
                   <span className="font-semibold">
                     {champMeta.name} · {champMeta.recommendedBuilds.skillOrder}
                   </span>
-                  <Button size="sm" variant="primary" onClick={() => void applyRunes()}>
-                    <Wand2 className="h-3 w-3" /> 写入符文+闪现
+                  <Button size="sm" variant="primary" onClick={() => void applySpells()}>
+                    <Wand2 className="h-3 w-3" /> 同步闪现
                   </Button>
                 </div>
-                <div className="flex items-center gap-2 rounded-[8px] bg-[#181c24] px-2.5 py-1.5 text-[11.5px]">
+                <div className="text-[11px] text-[var(--sg-ink-2)]">
+                  推荐符文仅供对照，不会写入客户端；此处只同步 D/F 闪现与技能栏。
+                </div>
+                <div className="flex items-center gap-2 rounded-[8px] bg-[#181c24] px-2.5 py-1.5 text-[12px]">
                   <RuneBadge runeRef={champMeta.recommendedRunes.primaryTree} size="sm" />
                   <RuneBadge runeRef={champMeta.recommendedRunes.keystone} size="md" />
                   <div className="min-w-0 flex-1">
                     <div className="font-semibold">
                       {champMeta.recommendedRunes.primaryTree} · {champMeta.recommendedRunes.keystone}
                     </div>
-                    <div className="truncate text-[10.5px] text-[var(--sg-ink-2)]">
+                    <div className="truncate text-[11px] text-[var(--sg-ink-2)]">
                       {champMeta.recommendedRunes.subRunes.join(" / ")} · 副系 {champMeta.recommendedRunes.secondaryTree}
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="space-y-2 rounded-[10px] bg-[#15181f] p-2.5 text-[11.5px]">
+              <div className="space-y-2 rounded-[10px] bg-[#15181f] p-2.5 text-[12px]">
                 <div className="font-semibold text-[var(--sg-ink-0)]">推荐出装路线</div>
                 {[
                   { label: "出门", items: champMeta.recommendedBuilds.starter },

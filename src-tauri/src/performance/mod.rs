@@ -157,19 +157,37 @@ pub fn apply_reversible_optimization(
     Ok(tx)
 }
 
+fn restore_single_tx(db: &AppDatabase, tx: &OptimizationTxRow) -> Result<(), String> {
+    if tx.target == "power_plan_high_perf" && tx.original_value.len() == 36 {
+        #[cfg(windows)]
+        {
+            let _ = crate::silent_command("powercfg")
+                .args(["/setactive", &tx.original_value])
+                .output();
+        }
+    }
+    db.mark_optimization_restored(&tx.id)
+}
+
+/// 按事务 ID 精确回滚单条记录（不牵连其他仍在生效的事务）
+pub fn restore_optimization_by_id(db: &AppDatabase, tx_id: &str) -> Result<usize, String> {
+    let pending = db.list_pending_optimizations()?;
+    let mut restored = 0usize;
+    for tx in pending {
+        if tx.id != tx_id {
+            continue;
+        }
+        restore_single_tx(db, &tx)?;
+        restored += 1;
+    }
+    Ok(restored)
+}
+
 pub fn restore_all_pending_optimizations(db: &AppDatabase) -> Result<usize, String> {
     let pending = db.list_pending_optimizations()?;
     let mut restored = 0usize;
     for tx in pending {
-        if tx.target == "power_plan_high_perf" && tx.original_value.len() == 36 {
-            #[cfg(windows)]
-            {
-                let _ = crate::silent_command("powercfg")
-                    .args(["/setactive", &tx.original_value])
-                    .output();
-            }
-        }
-        db.mark_optimization_restored(&tx.id)?;
+        restore_single_tx(db, &tx)?;
         restored += 1;
     }
     Ok(restored)

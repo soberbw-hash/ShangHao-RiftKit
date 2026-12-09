@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { cn } from "@/design-system/components";
 import {
   getAbilityCdnFallbackUrl,
@@ -28,34 +28,51 @@ interface FallbackImgProps {
   fallbackNode?: React.ReactNode;
 }
 
+/**
+ * 资源最终兜底：直接显示首字，保证「图挂了」时仍能认出是谁，
+ * 而不是留下一个看不出内容的深色方块。
+ */
 const VectorMonogramFallback = ({ alt, className }: { alt: string; className?: string }) => (
   <span
     className={cn(
-      "inline-flex items-center justify-center bg-[var(--sg-glass-bg-strong)] text-[10px] font-semibold text-[var(--sg-ink-2)]",
+      "inline-flex items-center justify-center bg-[var(--sg-glass-bg-strong)] text-[11px] font-semibold text-[var(--sg-ink-1)]",
       className,
     )}
-    title={alt}
+    title={`${alt}（图标加载失败）`}
   >
-    <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] opacity-75" fill="none">
-      <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="currentColor" strokeWidth="1.6" />
-      <text x="12" y="15.5" textAnchor="middle" fill="currentColor" fontSize="9.5" fontWeight="700">
-        {alt.slice(0, 1)}
-      </text>
-    </svg>
+    {alt.slice(0, 1)}
   </span>
 );
 
+/**
+ * 图片加载策略：本地 → CDN → 本地重试（带缓存失效参数）→ 兜底占位。
+ * 另外对每一次尝试加超时判定——Tauri 内嵌资源在启动瞬间偶尔会挂起，
+ * 只靠 onError 会一直停在空白（表现为一个深色方块）。
+ */
 const AssetImage = ({ primarySrc, fallbackSrc, alt, title, className, fallbackNode }: FallbackImgProps) => {
-  const [srcState, setSrcState] = useState<"primary" | "fallback" | "error">(
-    primarySrc ? "primary" : fallbackSrc ? "fallback" : "error",
-  );
+  const retrySrc = primarySrc ? `${primarySrc}${primarySrc.includes("?") ? "&" : "?"}retry=1` : null;
+  const candidates = [primarySrc, fallbackSrc, retrySrc].filter((s): s is string => Boolean(s));
+  const signature = candidates.join("|");
+
+  const [index, setIndex] = useState(0);
+  const settledRef = useRef(false);
 
   useEffect(() => {
-    setSrcState(primarySrc ? "primary" : fallbackSrc ? "fallback" : "error");
-  }, [primarySrc, fallbackSrc]);
+    setIndex(0);
+    settledRef.current = false;
+  }, [signature]);
 
-  const activeSrc =
-    srcState === "primary" ? primarySrc : srcState === "fallback" ? (fallbackSrc ?? null) : null;
+  const activeSrc = candidates[index] ?? null;
+
+  useEffect(() => {
+    if (!activeSrc) return;
+    settledRef.current = false;
+    // 6 秒还没加载完就当作失败，进入下一个候选；加载成功后由 onLoad 置位，定时器不再推进
+    const timer = window.setTimeout(() => {
+      if (!settledRef.current) setIndex((i) => i + 1);
+    }, 6000);
+    return () => window.clearTimeout(timer);
+  }, [activeSrc, index]);
 
   if (!activeSrc) {
     return <>{fallbackNode ?? <VectorMonogramFallback alt={alt} className={className} />}</>;
@@ -66,14 +83,13 @@ const AssetImage = ({ primarySrc, fallbackSrc, alt, title, className, fallbackNo
       src={activeSrc}
       alt={alt}
       title={title ?? alt}
-      loading="lazy"
       decoding="async"
+      onLoad={() => {
+        settledRef.current = true;
+      }}
       onError={() => {
-        if (srcState === "primary" && fallbackSrc) {
-          setSrcState("fallback");
-        } else {
-          setSrcState("error");
-        }
+        settledRef.current = false;
+        setIndex((i) => i + 1);
       }}
       className={className}
     />
@@ -154,7 +170,7 @@ export const AbilityIcon = ({
         title={`${slot} · ${name}`}
         className="h-full w-full object-cover"
       />
-      <span className="absolute bottom-0 right-0 rounded-tl-[4px] bg-black/75 px-1 text-[8.5px] font-bold leading-tight text-[#f4d786]">
+      <span className="absolute bottom-0 right-0 rounded-tl-[4px] bg-black/75 px-1 text-[10px] font-bold leading-tight text-[#f4d786]">
         {slot}
       </span>
     </div>
@@ -183,7 +199,7 @@ export const ItemIcon = ({
     return (
       <div
         className={cn(
-          "shrink-0 border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)]/70 opacity-60",
+          "shrink-0 bg-[var(--sg-fill-1)]/70 opacity-60",
           dimMap[size],
           className,
         )}
@@ -207,6 +223,15 @@ export const ItemIcon = ({
         alt={label}
         title={label}
         className="h-full w-full object-cover"
+        fallbackNode={
+          // 加载失败时给一个能看懂、能定位的占位，而不是一个黑方块
+          <span
+            className="flex h-full w-full items-center justify-center bg-[var(--sg-glass-bg-strong)] text-[10px] font-semibold text-[var(--sg-ink-2)]"
+            title={`${label}（图标加载失败：${src}）`}
+          >
+            {label.slice(0, 1)}
+          </span>
+        }
       />
     </div>
   );

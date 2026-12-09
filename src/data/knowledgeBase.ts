@@ -1,7 +1,9 @@
 import type { AugmentMeta, ChampionMeta } from "@/types/domain";
 import { GENERATED_AUGMENTS_DB } from "@/data/generatedAugments";
 import { GENERATED_CHAMPIONS_META } from "@/data/generatedChampions";
+import { GENERATED_ITEMS_DB } from "@/data/generatedItems";
 import { GENERATED_RUNES_DB } from "@/data/generatedRunes";
+import { ITEM_DISPLAY_OVERRIDES } from "@/data/lolAssets";
 
 export const STATIC_KNOWLEDGE_META = {
   patch: "16.23 (静态离线快照)",
@@ -99,7 +101,7 @@ export const CURATED_CHAMPIONS_DB: ChampionMeta[] = [
       keystone: "征服者",
       subRunes: ["凯旋", "传说：欢欣", "致命一击"],
       secondaryTree: "启迪",
-      shards: ["攻速", "适应之力", "成长生命"],
+      shards: ["攻速", "适应之力", "固定生命"],
     },
     recommendedBuilds: {
       starter: ["焰爪猫幼崽", "生命药水"],
@@ -176,7 +178,7 @@ export const CURATED_CHAMPIONS_DB: ChampionMeta[] = [
       keystone: "余震",
       subRunes: ["生命源泉", "骸骨镀层", "坚定"],
       secondaryTree: "启迪",
-      shards: ["技能急速", "成长生命", "固定生命"],
+      shards: ["技能急速", "固定生命", "固定生命"],
     },
     recommendedBuilds: {
       starter: ["云游图鉴", "生命药水 x2"],
@@ -252,7 +254,7 @@ export const CURATED_CHAMPIONS_DB: ChampionMeta[] = [
       keystone: "致命节奏",
       subRunes: ["气定神闲", "传说：血统", "砍倒"],
       secondaryTree: "启迪",
-      shards: ["攻速", "适应之力", "成长生命"],
+      shards: ["攻速", "适应之力", "固定生命"],
     },
     recommendedBuilds: {
       starter: ["多兰之刃", "生命药水"],
@@ -290,7 +292,7 @@ export const CURATED_CHAMPIONS_DB: ChampionMeta[] = [
       keystone: "致命节奏",
       subRunes: ["吸收生命", "传说：欢欣", "坚毅不倒"],
       secondaryTree: "坚决",
-      shards: ["攻速", "适应之力", "成长生命"],
+      shards: ["攻速", "适应之力", "固定生命"],
     },
     recommendedBuilds: {
       starter: ["多兰之盾", "生命药水"],
@@ -351,14 +353,68 @@ export const CHAMPIONS_DB: ChampionMeta[] = [
   ...GENERATED_CHAMPIONS_META,
 ];
 
-export const ITEMS_DB = [
-  { id: 3078, name: "三相之力", gold: 3333, tags: ["战士", "耀光", "攻速"], stats: "+45 攻击力 · +30% 攻速 · +300 生命 · +20 技能急速", buildsFrom: ["耀光", "净蚀", "缚炉之斧"], note: "高频技能穿插普攻战士核心。" },
-  { id: 6655, name: "卢登的伙伴", gold: 2850, tags: ["法师", "法力", "爆发"], stats: "+100 法强 · +600 法力 · +20 技能急速", buildsFrom: ["遗失的章节", "海克斯科技发电机"], note: "清线与远程消耗核心神话级传说装。" },
-  { id: 3031, name: "无尽之刃", gold: 3600, tags: ["射手", "暴击"], stats: "+70 攻击力 · +25% 暴击几率 · +40% 暴击伤害", buildsFrom: ["暴风之大剑", "十字镐", "灵巧披风"], note: "传统暴击流 ADC 输出质变件。" },
-  { id: 3157, name: "中娅沙漏", gold: 3250, tags: ["法师", "保命", "护甲"], stats: "+105 法强 · +50 护甲 · 凝滞 2.5 秒", buildsFrom: ["探索者的护臂", "无用大棒"], note: "应对强开与爆发刺客的终极保命装。" },
-  { id: 3190, name: "钢铁烈阳之匣", gold: 2200, tags: ["辅助", "坦克", "团队护盾"], stats: "+200 生命 · +25 护甲 · +25 魔抗 · 主动团队护盾", buildsFrom: ["军团圣盾", "燃烧宝石"], note: "性价比极高的团战群盾辅助装。" },
-  { id: 6692, name: "星蚀", gold: 2900, tags: ["战士", "刺客", "护盾"], stats: "+60 攻击力 · +15 技能急速 · 两击触发百分比伤害与护盾", buildsFrom: ["锯齿短匕", "考尔菲德的战锤"], note: "短CD换血极强的半肉穿甲/战士装。" },
-];
+export type ItemTier = "基础" | "进阶" | "传说" | "鞋类" | "消耗品" | "打野" | "对线";
+
+export const ITEM_TIER_ORDER: ItemTier[] = ["传说", "进阶", "基础", "鞋类", "打野", "对线", "消耗品"];
+
+export interface ItemMeta {
+  id: number;
+  name: string;
+  tier: ItemTier;
+  gold: number;
+  sellGold: number;
+  tags: string[];
+  stats: string;
+  buildsFrom: number[];
+  buildsInto: number[];
+  plaintext: string;
+  description: string;
+  /** 人工撰写的实战注解；未收录的装备为空串 */
+  note: string;
+}
+
+/** 少量人工注解，其余装备完全来自 Data Dragon 正式数据 */
+const CURATED_ITEM_NOTES: Record<number, string> = {
+  3078: "高频技能穿插普攻的战士核心，咒刃触发依赖技能节奏。",
+  6655: "清线与远程消耗核心，法力值与技能急速双补。",
+  3031: "传统暴击流 ADC 的输出质变件，需配合暴击率堆叠。",
+  3157: "应对强开与爆发的保命装，凝滞可换取队友跟上时间。",
+  3190: "性价比极高的团战群盾，适合先手开团的辅助。",
+  6692: "两击触发百分比伤害与护盾，短 CD 换血强势。",
+};
+
+export const ITEMS_DB: ItemMeta[] = GENERATED_ITEMS_DB.map((item) => ({
+  id: item.id,
+  name: ITEM_DISPLAY_OVERRIDES[item.id] ?? item.name,
+  tier: item.tier,
+  gold: item.gold,
+  sellGold: item.sellGold,
+  tags: item.tags,
+  stats: item.stats,
+  buildsFrom: item.from,
+  buildsInto: item.into,
+  plaintext: item.plaintext,
+  description: item.description,
+  note: CURATED_ITEM_NOTES[item.id] ?? "",
+}));
+
+const ITEM_BY_ID = new Map<number, ItemMeta>(ITEMS_DB.map((item) => [item.id, item]));
+
+export function getItemMeta(itemId: number): ItemMeta | undefined {
+  return ITEM_BY_ID.get(itemId);
+}
+
+/** 把合成配件 ID 列表渲染成名称列表（用于合成路径展示） */
+export function resolveItemNames(itemIds: number[]): string[] {
+  return itemIds.map((id) => ITEM_BY_ID.get(id)?.name ?? `装备 #${id}`);
+}
+
+/** 合成配件去重汇总：同一配件出现多次时合并为「名称 ×N」 */
+export function groupItemIds(itemIds: number[]): Array<{ id: number; count: number }> {
+  const counter = new Map<number, number>();
+  for (const id of itemIds) counter.set(id, (counter.get(id) ?? 0) + 1);
+  return Array.from(counter, ([id, count]) => ({ id, count }));
+}
 
 export const RUNES_DB = GENERATED_RUNES_DB;
 

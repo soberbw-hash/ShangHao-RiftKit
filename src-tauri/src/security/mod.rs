@@ -141,13 +141,16 @@ pub fn dpapi_unprotect(cipher: &[u8]) -> Result<Vec<u8>, String> {
     }
 }
 
-pub fn save_dpapi_secret(vault_dir: &Path, key_name: &str, secret: &str) -> Result<String, String> {
-    std::fs::create_dir_all(vault_dir).map_err(|e| e.to_string())?;
-    let safe_name: String = key_name
+fn safe_key_name(key_name: &str) -> String {
+    key_name
         .chars()
         .map(|c| if c.is_ascii_alphanumeric() || c == '_' || c == '-' { c } else { '_' })
-        .collect();
-    let target = vault_dir.join(format!("{safe_name}.dpapi"));
+        .collect()
+}
+
+pub fn save_dpapi_secret(vault_dir: &Path, key_name: &str, secret: &str) -> Result<String, String> {
+    std::fs::create_dir_all(vault_dir).map_err(|e| e.to_string())?;
+    let target = vault_dir.join(format!("{}.dpapi", safe_key_name(key_name)));
     #[cfg(windows)]
     let cipher = dpapi_protect(secret.as_bytes())?;
     #[cfg(not(windows))]
@@ -156,6 +159,23 @@ pub fn save_dpapi_secret(vault_dir: &Path, key_name: &str, secret: &str) -> Resu
     std::fs::write(&target, &cipher).map_err(|e| e.to_string())?;
     let _ = Utc::now();
     Ok(mask_secret(secret))
+}
+
+/// 读取已加密保存的凭据；未保存过时返回 None
+pub fn load_dpapi_secret(vault_dir: &Path, key_name: &str) -> Result<Option<String>, String> {
+    let target = vault_dir.join(format!("{}.dpapi", safe_key_name(key_name)));
+    if !target.is_file() {
+        return Ok(None);
+    }
+    let cipher = std::fs::read(&target).map_err(|e| format!("读取凭据文件失败: {e}"))?;
+    if cipher.is_empty() {
+        return Ok(None);
+    }
+    #[cfg(windows)]
+    let plain = dpapi_unprotect(&cipher)?;
+    #[cfg(not(windows))]
+    let plain = cipher;
+    Ok(Some(String::from_utf8_lossy(&plain).to_string()))
 }
 
 #[cfg(test)]

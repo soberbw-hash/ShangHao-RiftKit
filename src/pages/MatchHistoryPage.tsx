@@ -1,15 +1,15 @@
 import { useMemo, useState } from "react";
-import { Bot, Download, Eye, EyeOff, Pin, Search, Star, Tag } from "lucide-react";
+import { Bot, Pin, RefreshCw, Search, Star, Tag } from "lucide-react";
 import {
   Button,
   EmptyState,
-  IconButton,
   Input,
   SectionCard,
   Select,
   StatusPill,
 } from "@/design-system/components";
 import { CompactFeatureControl } from "@/components/FeatureToggleRow";
+import { formatPlayedAt } from "@/lib/format";
 import {
   ChampionAvatar,
   ItemSlotRow,
@@ -35,9 +35,7 @@ const MODE_LABELS: Record<GameModeId, string> = {
 
 export const MatchHistoryPage = () => {
   const cachedMatches = useAppStore((s) => s.cachedMatches);
-  const isSandbox = useAppStore((s) => s.isMatchesSandboxSample);
-  const devPreviewMatchesEnabled = useAppStore((s) => s.devPreviewMatchesEnabled);
-  const setDevPreviewMatchesEnabled = useAppStore((s) => s.setDevPreviewMatchesEnabled);
+  const syncSelfMatches = useAppStore((s) => s.syncSelfMatches);
   const account = useAppStore(getActiveAccount);
   const navigate = useAppStore((s) => s.navigate);
   const updateActiveAccount = useAppStore((s) => s.updateActiveAccount);
@@ -104,58 +102,13 @@ export const MatchHistoryPage = () => {
     [selectedMatch, account.horseTiers],
   );
 
-  const exportData = (format: "json" | "csv") => {
-    const content =
-      format === "json"
-        ? JSON.stringify({ region: regionFilter, query: queryName, matches: filteredMatches }, null, 2)
-        : [
-            "playedAt,champion,mode,win,kills,deaths,assists,cs,gold,damageDealt",
-            ...filteredMatches.map(
-              (m) =>
-                `${m.playedAt},${m.championName},${m.mode},${m.win},${m.kills},${m.deaths},${m.assists},${m.cs},${m.gold},${m.damageDealt}`,
-            ),
-          ].join("\n");
-    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `shanghao-lol-matches.${format}`;
-    a.click();
-    URL.revokeObjectURL(url);
-    pushToast({ tone: "success", title: `已导出 ${format.toUpperCase()} 战绩文件` });
-  };
-
   return (
-    <div className="space-y-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
       <SectionCard
         title="战绩档案"
-        description="按召唤师名称与大区检索近期战绩，支持 CSV / JSON 导出"
+        description="按召唤师名称与大区检索近期战绩"
         headerAction={
           <div className="flex flex-wrap items-center gap-2">
-            {isSandbox ? (
-              <IconButton
-                onClick={() => setDevPreviewMatchesEnabled(false)}
-                title="关闭开发演示样本"
-                aria-label="关闭开发演示样本"
-                className="bg-[var(--sg-blue-soft)] text-[var(--sg-blue-deep)]"
-              >
-                <EyeOff className="h-4 w-4" />
-              </IconButton>
-            ) : !devPreviewMatchesEnabled && cachedMatches.length === 0 ? (
-              <IconButton
-                onClick={() => setDevPreviewMatchesEnabled(true)}
-                title="加载开发演示样本（正式版移除）"
-                aria-label="加载开发演示样本"
-              >
-                <Eye className="h-4 w-4" />
-              </IconButton>
-            ) : null}
-            <Button size="sm" variant="secondary" onClick={() => exportData("csv")}>
-              <Download className="h-3.5 w-3.5" /> CSV
-            </Button>
-            <Button size="sm" variant="secondary" onClick={() => exportData("json")}>
-              <Download className="h-3.5 w-3.5" /> JSON
-            </Button>
             <CompactFeatureControl feature={matchFeature} />
           </div>
         }
@@ -217,8 +170,9 @@ export const MatchHistoryPage = () => {
           description="已停止战绩预取与缓存同步，打开上方开关即可查看记录。"
         />
       ) : (
-        <div className="grid gap-3.5 lg:grid-cols-[1.25fr_1fr]">
+        <div className="grid min-h-0 flex-1 gap-3.5 lg:grid-cols-[1.55fr_1fr]">
           <SectionCard
+            className="flex min-h-0 flex-col overflow-hidden"
             title={`对局流水 (${filteredMatches.length} 场)`}
             description={`综合均分 ${agg.adjustedScore} · 胜率 ${agg.winRate}% · 平均 KDA ${agg.avgKda}`}
           >
@@ -227,24 +181,28 @@ export const MatchHistoryPage = () => {
                 title={cachedMatches.length === 0 ? "暂无本地战绩记录" : "没有匹配的战绩"}
                 description={
                   cachedMatches.length === 0
-                    ? "游戏未启动或尚未缓存对局，启动游戏后自动收录。"
+                    ? "战绩只来自本机：启动并登录国服客户端后，打完一局或进入结算界面就会自动收录；也可以点下方按钮立即读取本地缓存。"
                     : "请放宽模式或胜负筛选条件。"
                 }
                 action={
                   cachedMatches.length === 0 ? (
-                    <IconButton
-                      onClick={() => setDevPreviewMatchesEnabled(true)}
-                      title="加载开发演示样本（正式版移除）"
-                      aria-label="加载开发演示样本"
-                      className="border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)]"
-                    >
-                      <Eye className="h-4 w-4" />
-                    </IconButton>
+                    <Button size="sm" variant="secondary" onClick={() => void syncSelfMatches()}>
+                      <RefreshCw className="h-3.5 w-3.5" /> 重新读取本地缓存
+                    </Button>
                   ) : undefined
                 }
               />
             ) : (
-              <div className="space-y-2">
+              <div className="sg-scroll min-h-0 flex-1 space-y-2 overflow-y-auto pb-1 pr-1 [scrollbar-gutter:auto]">
+                {/* 列头：与下方每一行使用同一套网格列宽，保证纵向对齐 */}
+                <div className="grid grid-cols-[76px_minmax(84px,1fr)_44px_116px_140px_70px] items-center gap-x-2 px-3 text-[11px] font-semibold text-[var(--sg-ink-2)]">
+                  <span>英雄</span>
+                  <span>对局</span>
+                  <span>结果</span>
+                  <span>模式 · 时长</span>
+                  <span>装备</span>
+                  <span className="text-right">评分</span>
+                </div>
                 {filteredMatches.map((m, idx) => {
                   const res = scoreSingleMatch(m, account.horseTiers);
                   const active = idx === selectedMatchIdx;
@@ -253,7 +211,7 @@ export const MatchHistoryPage = () => {
                       key={`${m.playedAt}-${m.championId}-${idx}`}
                       type="button"
                       onClick={() => setSelectedMatchIdx(idx)}
-                      className={`flex w-full items-center justify-between gap-3 rounded-[14px] border border-l-4 px-3 py-2.5 text-left transition ${
+                      className={`grid w-full grid-cols-[76px_minmax(84px,1fr)_44px_116px_140px_70px] items-center gap-x-2 gap-y-0.5 rounded-[14px] border border-l-4 px-3 py-2.5 text-left transition ${
                         m.win ? "border-l-[#3b82f6]" : "border-l-[#ef4444]"
                       } ${
                         active
@@ -263,7 +221,8 @@ export const MatchHistoryPage = () => {
                             : "border-[var(--sg-glass-stroke)] bg-[#ef4444]/[0.05] hover:bg-[#ef4444]/[0.10]"
                       }`}
                     >
-                      <div className="flex min-w-0 items-center gap-2.5">
+                      {/* 第 1 列：头像 + 技能符文（跨两行） */}
+                      <div className="col-start-1 row-span-2 row-start-1 flex items-center gap-1.5">
                         <ChampionAvatar
                           champRef={m.championId}
                           name={m.championName}
@@ -271,31 +230,37 @@ export const MatchHistoryPage = () => {
                           teamBorder={m.win ? "blue" : "red"}
                         />
                         <SpellRuneCluster spells={m.summonerSpells} keystoneRune={m.keystoneRune} size="xs" />
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-[13.5px] font-semibold text-[var(--sg-ink-0)]">
-                              {m.championName}
-                            </span>
-                            <StatusPill tone={m.win ? "success" : "danger"}>
-                              {m.win ? "胜利" : "失败"}
-                            </StatusPill>
-                            <span className="text-[11px] text-[var(--sg-ink-2)]">
-                              {MODE_LABELS[m.mode]} · {Math.round(m.durationSec / 60)}分钟
-                            </span>
-                          </div>
-                          <div className="mt-1 flex flex-wrap items-center gap-2">
-                            <span className="text-[11.5px] font-medium tabular-nums text-[var(--sg-ink-1)]">
-                              {m.kills}/{m.deaths}/{m.assists} · {m.cs} 刀 · {(m.damageDealt / 1000).toFixed(1)}k 伤害
-                            </span>
-                            <ItemSlotRow items={m.items} maxSlots={6} size="xs" />
-                          </div>
-                        </div>
                       </div>
-                      <div className="shrink-0 text-right">
-                        <div className="tabular-nums text-[16px] font-bold text-[var(--sg-blue-deep)]">
-                          {res.score}
-                        </div>
-                        <div className="text-[10px] text-[var(--sg-ink-2)]">{m.playedAt.slice(5)}</div>
+
+                      {/* 第 2 列：英雄名 / 下方 KDA 明细 */}
+                      <div className="col-start-2 row-start-1 truncate text-[14px] font-semibold text-[var(--sg-ink-0)]">
+                        {m.championName}
+                      </div>
+                      <div className="col-span-3 col-start-2 row-start-2 truncate text-[12px] font-medium tabular-nums text-[var(--sg-ink-1)]">
+                        {m.kills}/{m.deaths}/{m.assists} · {m.cs} 刀 · {(m.damageDealt / 1000).toFixed(1)}k 伤害
+                      </div>
+
+                      {/* 第 3 列：胜负 */}
+                      <div className="col-start-3 row-start-1">
+                        <StatusPill tone={m.win ? "success" : "danger"}>{m.win ? "胜利" : "失败"}</StatusPill>
+                      </div>
+
+                      {/* 第 4 列：模式 · 时长 */}
+                      <div className="col-start-4 row-start-1 truncate whitespace-nowrap text-[11px] text-[var(--sg-ink-2)]">
+                        {MODE_LABELS[m.mode]} · {Math.round(m.durationSec / 60)}分
+                      </div>
+
+                      {/* 第 5 列：装备（固定列宽，六格始终对齐） */}
+                      <div className="col-start-5 row-start-1">
+                        <ItemSlotRow items={m.items} maxSlots={6} size="xs" />
+                      </div>
+
+                      {/* 第 6 列：评分 / 时间 */}
+                      <div className="col-start-6 row-start-1 text-right tabular-nums text-[16px] font-bold text-[var(--sg-blue-deep)]">
+                        {res.score}
+                      </div>
+                      <div className="col-start-6 row-start-2 whitespace-nowrap text-right text-[10px] tabular-nums text-[var(--sg-ink-2)]">
+                        {formatPlayedAt(m.playedAt)}
                       </div>
                     </button>
                   );
@@ -304,8 +269,9 @@ export const MatchHistoryPage = () => {
             )}
           </SectionCard>
 
-          <div className="space-y-3">
+          <div className="flex min-h-0 flex-col gap-3">
             <SectionCard
+              className="flex min-h-0 flex-1 flex-col"
               title="单局评分拆解与记分板"
               headerAction={
                 selectedMatch ? (
@@ -327,14 +293,14 @@ export const MatchHistoryPage = () => {
                       />
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-[15px] font-semibold">
+                          <span className="text-[16px] font-semibold">
                             {selectedMatch.championName} · {selectedMatch.role}
                           </span>
                           {clientStatus.rankedTier ? (
                             <RankCrestBadge tierText={clientStatus.rankedTier} compact />
                           ) : null}
                         </div>
-                        <div className="mt-0.5 text-[11.5px] text-[var(--sg-ink-2)]">
+                        <div className="mt-0.5 text-[12px] text-[var(--sg-ink-2)]">
                           经济 {selectedMatch.gold} · 视野 {selectedMatch.visionScore} · 承伤 {selectedMatch.damageTaken}
                         </div>
                         <div className="mt-1.5 flex items-center gap-2">
@@ -408,7 +374,7 @@ export const MatchHistoryPage = () => {
                 {Object.entries(account.playerNotes).map(([key, info]) => (
                   <div
                     key={key}
-                    className="flex items-center justify-between rounded-[12px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] px-3 py-2 text-[12px]"
+                    className="flex items-center justify-between rounded-[12px] bg-[var(--sg-fill-1)] px-3 py-2 text-[12px]"
                   >
                     <div>
                       <span className="font-semibold text-[var(--sg-ink-0)]">{key}</span>

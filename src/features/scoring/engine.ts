@@ -62,6 +62,33 @@ function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
 }
 
+/**
+ * 把任意来源的位置字符串归一到 LaneRole。
+ * 未归一时 ROLE_WEIGHT_TABLE 查不到会得到 undefined 权重，composite 变 NaN，
+ * 最终被 clamp 成最低分 15——表现就是「无论数据多好都判成最低档」。
+ */
+export function normalizeLaneRole(raw: string | undefined | null): LaneRole {
+  const key = (raw ?? "").trim().toUpperCase();
+  switch (key) {
+    case "TOP":
+      return "TOP";
+    case "JUNGLE":
+      return "JUNGLE";
+    case "MID":
+    case "MIDDLE":
+      return "MID";
+    case "ADC":
+    case "BOTTOM":
+    case "BOT":
+      return "ADC";
+    case "SUPPORT":
+    case "UTILITY":
+      return "SUPPORT";
+    default:
+      return "FLEX";
+  }
+}
+
 function safeDiv(num: number, den: number, fallback = 0): number {
   if (!Number.isFinite(num) || !Number.isFinite(den) || den <= 0) return fallback;
   return num / den;
@@ -99,8 +126,8 @@ export function scoreSingleMatch(
     };
   }
 
-  const weights = { ...ROLE_WEIGHT_TABLE[m.role ?? "FLEX"] };
-  const arch = ARCHETYPE_BONUS[m.archetype ?? "fighter"];
+  const weights = { ...ROLE_WEIGHT_TABLE[normalizeLaneRole(m.role)] };
+  const arch = ARCHETYPE_BONUS[m.archetype ?? "fighter"] ?? ARCHETYPE_BONUS.fighter;
   const breakdown: ScoreBreakdownItem[] = [];
 
   // 1. KDA 标准化（0 死亡采用 0.65 分母上限修正并封顶，防止 1/0/2 虚高到 100）
@@ -125,8 +152,16 @@ export function scoreSingleMatch(
   const tankFactor = clamp((dmgTakenPerMin * arch.tankMul) / 1150, 0, 1.2);
 
   // 5. 治疗/护盾/控制功能性（辅助与功能英雄重要指标）
-  const utilityScore = (m.healingDone + m.shieldDone) / 9000 + m.ccScore / 35;
-  const utilFactor = clamp((utilityScore * arch.utilMul) / 1.4, 0, 1.25);
+  // 三个字段都可能缺失；缺失时不能当 0 计算，否则辅助/坦克会被系统性判成零贡献
+  const hasUtilityData =
+    typeof m.healingDone === "number" ||
+    typeof m.shieldDone === "number" ||
+    typeof m.ccScore === "number";
+  const utilityScore = hasUtilityData
+    ? ((m.healingDone ?? 0) + (m.shieldDone ?? 0)) / 9000 + (m.ccScore ?? 0) / 35
+    : 0;
+  const utilFactor = hasUtilityData ? clamp((utilityScore * arch.utilMul) / 1.4, 0, 1.25) : 0;
+  if (!hasUtilityData) weights.utilWeight = 0;
 
   // 6. 经济与补刀转化
   const csPerMin = safeDiv(m.cs, durationMin, 0);

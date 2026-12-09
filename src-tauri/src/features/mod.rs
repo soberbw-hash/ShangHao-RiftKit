@@ -11,6 +11,8 @@ pub struct AutomationRulesConfig {
     pub pick_candidates: Vec<i64>,
     pub ban_candidates: Vec<i64>,
     pub aram_wishlist: Vec<i64>,
+    /// 大乱斗替补席自动换人总开关；为 false 时即使 wishlist 非空也绝不换人
+    pub aram_auto_grab: bool,
     pub aram_swap_delay_ms: u64,
 }
 
@@ -99,11 +101,50 @@ pub async fn grab_aram_bench_champion(
     Ok(format!("已尝试从替补席换入英雄 #{champion_id}"))
 }
 
+/// 符文页结构校验：任何无法确认合法的载荷一律拒绝写入，避免覆盖用户真实符文页。
+/// LCU `/lol-perks/v1/pages` 需要 9 个 perk：基石 + 3 主系 + 2 副系 + 3 属性碎片。
+pub fn validate_rune_payload(payload: &RuneSyncPayload) -> Result<(), String> {
+    const STYLE_IDS: [i64; 5] = [8000, 8100, 8200, 8300, 8400];
+
+    if !STYLE_IDS.contains(&payload.primary_style_id) {
+        return Err(format!("主系符文树 ID 非法: {}", payload.primary_style_id));
+    }
+    if !STYLE_IDS.contains(&payload.sub_style_id) {
+        return Err(format!("副系符文树 ID 非法: {}", payload.sub_style_id));
+    }
+    if payload.sub_style_id == payload.primary_style_id {
+        return Err("主系与副系不能是同一棵符文树".into());
+    }
+    if payload.selected_perk_ids.len() != 9 {
+        return Err(format!(
+            "符文页必须正好 9 个符文（基石+3主系+2副系+3碎片），当前 {} 个",
+            payload.selected_perk_ids.len()
+        ));
+    }
+    for (idx, &perk) in payload.selected_perk_ids.iter().enumerate() {
+        let is_shard_slot = idx >= 6;
+        if is_shard_slot {
+            if !(5001..=5008).contains(&perk) {
+                return Err(format!("第 {} 个属性碎片 ID 非法: {}", idx + 1, perk));
+            }
+        } else if !(8000..=8999).contains(&perk) {
+            return Err(format!("第 {} 个符文 ID 非法: {}", idx + 1, perk));
+        }
+    }
+    if payload.page_name.trim().is_empty() {
+        return Err("符文页名称不能为空".into());
+    }
+    Ok(())
+}
+
 pub async fn apply_lcu_runes_and_spells(
     lcu: &LcuService,
     cred: &LcuLockfile,
     payload: &RuneSyncPayload,
 ) -> Result<String, String> {
+    // 先校验再动客户端：校验不过绝不删除或创建任何符文页
+    validate_rune_payload(payload)?;
+
     if let Ok(Value::Array(pages)) = lcu
         .lcu_request(cred, reqwest::Method::GET, "/lol-perks/v1/pages", None)
         .await
@@ -147,6 +188,28 @@ pub async fn apply_lcu_runes_and_spells(
     ))
 }
 
+/// 仅同步 D/F 闪现与技能栏，绝不触碰符文页。
+/// 用于本地静态库缺少完整符文数据时，仍能安全完成闪现键位设置。
+pub async fn apply_lcu_spells_only(
+    lcu: &LcuService,
+    cred: &LcuLockfile,
+    flash_key: &str,
+    secondary_spell: Option<i64>,
+) -> Result<String, String> {
+    let (spell1, spell2) = resolve_adaptive_spell_ids(flash_key, secondary_spell);
+    lcu.lcu_request(
+        cred,
+        reqwest::Method::PATCH,
+        "/lol-champ-select/v1/session/my-selection",
+        Some(json!({ "spell1Id": spell1, "spell2Id": spell2 })),
+    )
+    .await?;
+    Ok(format!(
+        "已同步 {} 闪现与技能栏（未改动符文页）",
+        flash_key.to_ascii_uppercase()
+    ))
+}
+
 pub async fn tick_champ_select_automation(
     lcu: &LcuService,
     cred: &LcuLockfile,
@@ -158,8 +221,8 @@ pub async fn tick_champ_select_automation(
 
     let self_cell = session.get("localPlayerCellId").and_then(|v| v.as_i64()).unwrap_or(-1);
 
-    // 大乱斗替补席自动换人
-    if !cfg.aram_wishlist.is_empty() {
+    // 大乱斗替补席自动换人（必须显式开启总开关，wishlist 非空本身不构成授权）
+    if cfg.aram_auto_grab && !cfg.aram_wishlist.is_empty() {
         if let Some(bench) = session.get("benchChampions").and_then(|v| v.as_array()) {
             let bench_ids: Vec<i64> = bench
                 .iter()
@@ -269,5 +332,45 @@ mod tests {
     fn maps_adaptive_flash_key() {
         assert_eq!(resolve_adaptive_spell_ids("D", Some(12)), (4, 12));
         assert_eq!(resolve_adaptive_spell_ids("F", Some(12)), (12, 4));
+    }
+
+    fn sample_rune_payload() -> RuneSyncPayload {
+        RuneSyncPayload {
+            champion_id: 103,
+            page_name: "RiftKit · 阿狸".into(),
+            primary_style_id: 8100,
+            sub_style_id: 8200,
+            selected_perk_ids: vec![8112, 8139, 8138, 8106, 8226, 8210, 5008, 5008, 5001],
+            flash_key: "F".into(),
+            secondary_spell_id: Some(14),
+        }
+    }
+
+    #[test]
+    fn accepts_well_formed_rune_page() {
+        assert!(validate_rune_payload(&sample_rune_payload()).is_ok());
+    }
+
+    #[test]
+    fn rejects_incomplete_or_illegal_rune_page() {
+        let mut short = sample_rune_payload();
+        short.selected_perk_ids.truncate(6);
+        assert!(validate_rune_payload(&short).is_err());
+
+        let mut bad_shard = sample_rune_payload();
+        bad_shard.selected_perk_ids[8] = 9999;
+        assert!(validate_rune_payload(&bad_shard).is_err());
+
+        let mut bad_perk = sample_rune_payload();
+        bad_perk.selected_perk_ids[0] = 1234;
+        assert!(validate_rune_payload(&bad_perk).is_err());
+
+        let mut same_tree = sample_rune_payload();
+        same_tree.sub_style_id = same_tree.primary_style_id;
+        assert!(validate_rune_payload(&same_tree).is_err());
+
+        let mut bad_style = sample_rune_payload();
+        bad_style.primary_style_id = 7000;
+        assert!(validate_rune_payload(&bad_style).is_err());
     }
 }

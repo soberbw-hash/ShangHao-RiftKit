@@ -6,10 +6,71 @@ import {
 } from "@/features/automation/pickBanGuard";
 import { buildTidyLobbyReport } from "@/features/prophet/chatReportFormatter";
 import { detectPremadeGroups } from "@/features/prophet/premadeDetector";
-import { DEV_PREVIEW_SLOTS } from "@/features/prophet/previewData";
+import type { LobbySlotAnalysis } from "@/features/prophet/types";
 import { recommendAugmentsForChampion } from "@/features/augments/championAugmentRecommender";
 import { matchChampionSearch, SELECTABLE_CHAMPIONS } from "@/data/lolAssets";
 import { aggregatePlayerScore } from "@/features/scoring/engine";
+import type { MatchParticipantStats } from "@/types/domain";
+
+/** 测试专用fixture：5 个己方席位，1 楼是本人、5 楼匿名 */
+function buildFixtureSlot(floorIndex: number, opts: { isSelf?: boolean; isAnonymous?: boolean } = {}): LobbySlotAnalysis {
+  const playedAt = "2026-12-07";
+  const match: MatchParticipantStats = {
+    puuid: `puuid-${floorIndex}`,
+    summonerName: `测试${floorIndex}号`,
+    tag: "CN",
+    teamId: 100,
+    championId: 103,
+    championName: "阿狸",
+    role: "MID",
+    archetype: "mage",
+    mode: "ranked_solo",
+    win: true,
+    durationSec: 1800,
+    kills: 6,
+    deaths: 3,
+    assists: 9,
+    cs: 200,
+    gold: 13000,
+    damageDealt: 26000,
+    damageTaken: 15000,
+    healingDone: 2000,
+    shieldDone: 0,
+    ccScore: 20,
+    visionScore: 26,
+    teamKills: 26,
+    teamDamage: 95000,
+    items: [],
+    summonerSpells: [4, 14],
+    keystoneRune: 8112,
+    playedAt,
+  };
+  return {
+    slotId: `b${floorIndex}`,
+    floorIndex,
+    team: "blue",
+    puuid: `puuid-${floorIndex}`,
+    displayName: `测试${floorIndex}号#CN`,
+    isAnonymous: Boolean(opts.isAnonymous),
+    isSelf: Boolean(opts.isSelf),
+    championId: 103,
+    championName: "阿狸",
+    roleLabel: "MID",
+    rankTier: "未查询",
+    damageType: "AP",
+    summonerSpells: [4, 14],
+    keystoneRune: 8112,
+    matches: [match],
+  };
+}
+
+const FIXTURE_SLOTS: LobbySlotAnalysis[] = [
+  buildFixtureSlot(1, { isSelf: true }),
+  buildFixtureSlot(2),
+  buildFixtureSlot(3),
+  buildFixtureSlot(4),
+  buildFixtureSlot(5, { isAnonymous: true }),
+];
 
 describe("Phase 3 实战自动化决策、开黑识别与战报排版测试", () => {
   it("防误 Ban 保护：自动跳过队友预选英雄并选取下一个安全目标", () => {
@@ -63,7 +124,7 @@ describe("Phase 3 实战自动化决策、开黑识别与战报排版测试", ()
   });
 
   it("生成整齐 1楼~5楼 战报并尊重自身过滤设置", () => {
-    const computed = DEV_PREVIEW_SLOTS.map((slot) => ({
+    const computed = FIXTURE_SLOTS.map((slot) => ({
       slot,
       agg: aggregatePlayerScore(slot.matches),
     }));
