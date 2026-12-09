@@ -1,9 +1,8 @@
 import { useMemo, useState } from "react";
-import { Bot, Pin, RefreshCw, Search, Star, Tag } from "lucide-react";
+import { Bot, RefreshCw } from "lucide-react";
 import {
   Button,
   EmptyState,
-  Input,
   SectionCard,
   Select,
   StatusPill,
@@ -18,8 +17,6 @@ import {
 } from "@/components/LoLAssets";
 import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
 import { aggregatePlayerScore, scoreSingleMatch } from "@/features/scoring/engine";
-import { CN_REGIONS } from "@/data/knowledgeBase";
-import { desktopBridge } from "@/services/bridge";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 import type { GameModeId, MatchParticipantStats } from "@/types/domain";
 
@@ -38,21 +35,13 @@ export const MatchHistoryPage = () => {
   const syncSelfMatches = useAppStore((s) => s.syncSelfMatches);
   const account = useAppStore(getActiveAccount);
   const navigate = useAppStore((s) => s.navigate);
-  const updateActiveAccount = useAppStore((s) => s.updateActiveAccount);
-  const pushToast = useAppStore((s) => s.pushToast);
 
   const clientStatus = useAppStore((s) => s.clientStatus);
-  const [queryName, setQueryName] = useState(
-    clientStatus.summonerName ? `${clientStatus.summonerName}#${clientStatus.summonerTag ?? "CN"}` : "",
-  );
-  const [regionFilter, setRegionFilter] = useState("HN1");
   const [modeFilter, setModeFilter] = useState<string>("all");
   const [winFilter, setWinFilter] = useState<"all" | "win" | "loss">("all");
   const [selectedMatchIdx, setSelectedMatchIdx] = useState<number>(0);
-  const [newNoteAlias, setNewNoteAlias] = useState("");
   const [liveMatches, setLiveMatches] = useState<MatchParticipantStats[] | null>(null);
   const [liveTitle, setLiveTitle] = useState<string>("");
-  const [lookupBusy, setLookupBusy] = useState(false);
 
   const matchFeature = FEATURE_REGISTRY.find((f) => f.id === "matches.center")!;
   const isEnabled = Boolean(account.featureToggles[matchFeature.id]);
@@ -67,29 +56,7 @@ export const MatchHistoryPage = () => {
     });
   }, [baseMatches, modeFilter, winFilter]);
 
-  const handleLookupSummoner = async () => {
-    setLookupBusy(true);
-    try {
-      const res = await desktopBridge.lookupSummonerMatches(queryName);
-      if (res.ok && res.slot) {
-        setLiveMatches(res.slot.matches);
-        setLiveTitle(`${res.slot.displayName} · ${res.slot.rankTier}`);
-        setSelectedMatchIdx(0);
-        pushToast({
-          tone: "success",
-          title: `已加载 ${res.slot.displayName} 最近 ${res.slot.matches.length} 场战绩`,
-        });
-      } else {
-        pushToast({
-          tone: "warning",
-          title: "未能获取实时战绩",
-          detail: res.message ?? "请确认客户端已连接且召唤师昵称#编号正确",
-        });
-      }
-    } finally {
-      setLookupBusy(false);
-    }
-  };
+;
 
   const agg = useMemo(
     () => aggregatePlayerScore(filteredMatches, account.horseTiers),
@@ -106,7 +73,7 @@ export const MatchHistoryPage = () => {
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <SectionCard
         title="战绩档案"
-        description="按召唤师名称与大区检索近期战绩"
+        description="本机收录的对局；查别人请用战局洞察页的「查人」"
         headerAction={
           <div className="flex flex-wrap items-center gap-2">
             <CompactFeatureControl feature={matchFeature} />
@@ -114,22 +81,6 @@ export const MatchHistoryPage = () => {
         }
       >
         <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-[210px] flex-1">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[var(--sg-ink-2)]" />
-            <Input
-              value={queryName}
-              onChange={(e) => setQueryName(e.target.value)}
-              placeholder="输入 召唤师名称#Tag..."
-              className="pl-9"
-            />
-          </div>
-          <Select value={regionFilter} onChange={(e) => setRegionFilter(e.target.value)}>
-            {CN_REGIONS.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name} ({r.group})
-              </option>
-            ))}
-          </Select>
           <Select value={modeFilter} onChange={(e) => setModeFilter(e.target.value)}>
             <option value="all">全部模式</option>
             {Object.entries(MODE_LABELS).map(([k, v]) => (
@@ -143,9 +94,6 @@ export const MatchHistoryPage = () => {
             <option value="win">仅胜场</option>
             <option value="loss">仅败场</option>
           </Select>
-          <Button variant="primary" disabled={lookupBusy} onClick={() => void handleLookupSummoner()}>
-            {lookupBusy ? "查询中..." : "查询战绩"}
-          </Button>
           {liveMatches ? (
             <Button
               size="sm"
@@ -344,54 +292,7 @@ export const MatchHistoryPage = () => {
               )}
             </SectionCard>
 
-            <SectionCard title="收藏与玩家备注分组">
-              <div className="mb-2.5 flex gap-2">
-                <Input
-                  value={newNoteAlias}
-                  onChange={(e) => setNewNoteAlias(e.target.value)}
-                  placeholder={`给 ${queryName} 添加备注（如：稳定上单）`}
-                />
-                <Button
-                  size="sm"
-                  variant="primary"
-                  onClick={() => {
-                    if (!newNoteAlias.trim()) return;
-                    updateActiveAccount((acc) => ({
-                      ...acc,
-                      playerNotes: {
-                        ...acc.playerNotes,
-                        [queryName]: { alias: newNoteAlias.trim(), tags: ["关注"], pinned: false },
-                      },
-                    }));
-                    setNewNoteAlias("");
-                    pushToast({ tone: "success", title: "已保存玩家备注" });
-                  }}
-                >
-                  <Star className="h-3.5 w-3.5" /> 收藏
-                </Button>
-              </div>
-              <div className="space-y-1.5">
-                {Object.entries(account.playerNotes).map(([key, info]) => (
-                  <div
-                    key={key}
-                    className="flex items-center justify-between rounded-[12px] bg-[var(--sg-fill-1)] px-3 py-2 text-[12px]"
-                  >
-                    <div>
-                      <span className="font-semibold text-[var(--sg-ink-0)]">{key}</span>
-                      <span className="ml-2 text-[var(--sg-ink-1)]">({info.alias})</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      {info.tags.map((t) => (
-                        <StatusPill key={t} tone="neutral">
-                          <Tag className="h-3 w-3" /> {t}
-                        </StatusPill>
-                      ))}
-                      {info.pinned ? <Pin className="h-3.5 w-3.5 text-[var(--sg-blue)]" /> : null}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </SectionCard>
+
           </div>
         </div>
       )}
