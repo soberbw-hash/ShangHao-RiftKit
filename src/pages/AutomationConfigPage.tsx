@@ -95,7 +95,7 @@ export const AutomationConfigPage = () => {
             />
           </div>
 
-          <div className="flex items-center justify-between gap-3 md:col-span-2">
+          <div className="flex items-center justify-between gap-3">
             <span>战报附带自身战力标签</span>
             <Switch
               checked={cfg.includeSelfHorse}
