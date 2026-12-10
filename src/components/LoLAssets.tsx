@@ -158,9 +158,9 @@ export const AbilityIcon = ({
   champKey: string;
   slot: "P" | "Q" | "W" | "E" | "R";
   name: string;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
 }) => {
-  const dim = size === "md" ? "h-8 w-8" : "h-6 w-6";
+  const dim = size === "lg" ? "h-10 w-10" : size === "md" ? "h-8 w-8" : "h-6 w-6";
   return (
     <div className={cn("relative shrink-0 overflow-hidden rounded-[7px] border border-white/50 bg-[#0d192b] shadow-xs", dim)}>
       <AssetImage

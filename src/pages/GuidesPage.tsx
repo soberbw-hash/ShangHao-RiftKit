@@ -26,7 +26,6 @@ import {
   STATIC_KNOWLEDGE_META,
   type ItemTier,
 } from "@/data/knowledgeBase";
-import { CHAMPION_SKINS } from "@/data/skinsDb";
 import { matchChampionSearch } from "@/data/lolAssets";
 import {
   buildLocalChampionStats,
@@ -61,7 +60,6 @@ export const GuidesPage = ({
   const [selectedChampId, setSelectedChampId] = useState(103);
   const focusChampionId = useAppStore((s) => s.focusChampionId);
   const setFocusChampionId = useAppStore((s) => s.setFocusChampionId);
-  const skinBundle = CHAMPION_SKINS[selectedChampId];
 
   useEffect(() => {
     setTab(section);
@@ -241,8 +239,9 @@ export const GuidesPage = ({
             </div>
           </SectionCard>
 
-          <div className="min-h-0 space-y-3">
+          <div className="flex min-h-0 flex-1 flex-col gap-3">
             <SectionCard
+              className="flex min-h-0 flex-1 flex-col"
               title={selectedChamp.name}
               description={selectedChamp.patchNotes}
               headerAction={
@@ -371,55 +370,31 @@ export const GuidesPage = ({
                 </div>
               </div>
 
-              {/* 技能只留图标 + 名称：具体说明移到悬停气泡，避免五张卡各占三行 */}
-              <div className="mt-2.5 grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:grid-cols-5">
-                {selectedChamp.spells.map((sp, idx) => (
+              {/* 技能：图标 + 名称 + 一句话说明；用摘要而不是长文案 */}
+              <div className="mt-3 grid min-h-0 flex-1 grid-cols-2 gap-1.5 sm:grid-cols-3 md:grid-cols-5">
+                {selectedChamp.spells.map((sp) => (
                   <div
                     key={sp.slot}
-                    className="group relative flex min-w-0 items-center gap-1.5 rounded-[10px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-2 py-1.5"
+                    className="flex min-h-0 flex-col items-center justify-center gap-1.5 rounded-[12px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-2 py-3 text-center"
                   >
-                    <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] bg-[var(--sg-blue-soft)] text-[10px] font-bold text-[var(--sg-blue-deep)]">
-                      {sp.slot}
-                    </span>
-                    <AbilityIcon champKey={selectedChamp.key} slot={sp.slot} name={sp.name} size="sm" />
-                    <span className="truncate text-[11px] font-medium text-[var(--sg-ink-0)]">{sp.name}</span>
-
-                    <div
-                      className={`pointer-events-none absolute top-full z-30 mt-1.5 hidden w-[240px] rounded-[10px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] p-2.5 text-[11px] shadow-[var(--sg-shadow-popover)] group-hover:block ${
-                        idx >= 3 ? "right-0" : "left-0"
-                      }`}
-                    >
-                      <div className="mb-1 font-semibold text-[var(--sg-ink-0)]">
-                        {sp.slot} · {sp.name}
-                      </div>
-                      <p className="leading-relaxed text-[var(--sg-ink-1)]">{sp.summary}</p>
+                    <div className="flex items-center gap-1.5">
+                      <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] bg-[var(--sg-blue-soft)] text-[10px] font-bold text-[var(--sg-blue-deep)]">
+                        {sp.slot}
+                      </span>
+                      <AbilityIcon champKey={selectedChamp.key} slot={sp.slot} name={sp.name} size="lg" />
                     </div>
+                    <div className="w-full truncate text-[12px] font-semibold text-[var(--sg-ink-0)]">
+                      {sp.name}
+                    </div>
+                    <p className="line-clamp-5 text-[11px] leading-[16px] text-[var(--sg-ink-1)]">
+                      {sp.summary}
+                    </p>
                   </div>
                 ))}
               </div>
             </SectionCard>
 
-            <SectionCard
-              title={`皮肤 · ${skinBundle?.skins.length ?? 0} 款`}
-              description="仅作资料浏览；原画来自官方 CDN，可在此查看当前英雄的全部皮肤名称。"
-            >
-              {skinBundle && skinBundle.skins.length > 0 ? (
-                <div className="grid grid-cols-2 gap-1 md:grid-cols-4">
-                  {skinBundle.skins.map((skin) => (
-                    <div
-                      key={skin.id}
-                      className="flex items-center justify-between gap-2 rounded-[6px] bg-[var(--sg-fill-1)] px-2 py-0.5 text-[11px]"
-                      title={`${skin.name} · #${skin.num}`}
-                    >
-                      <span className="truncate text-[var(--sg-ink-1)]">{skin.name}</span>
-                      <span className="shrink-0 tabular-nums text-[var(--sg-ink-2)]">#{skin.num}</span>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-[12px] text-[var(--sg-ink-2)]">该英雄暂无皮肤资料。</p>
-              )}
-            </SectionCard>
+
 
           </div>
         </div>
