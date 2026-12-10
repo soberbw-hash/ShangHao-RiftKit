@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Search, Star } from "lucide-react";
+import { roleLabel, roleShort } from "@/data/roleLabels";
 import {
   Button,
   EmptyState,
@@ -43,13 +44,6 @@ export type GuidesSection = "champions" | "items" | "runes";
  * 二级导航由外部（攻略工作区）提供，这里只负责当前分区的渲染，
  * 避免页面里出现两套同义切换器。
  */
-const ROLE_SHORT: Record<string, string> = {
-  TOP: "上",
-  JUNGLE: "野",
-  MID: "中",
-  ADC: "下",
-  SUPPORT: "辅",
-};
 
 export const GuidesPage = ({
   section = "champions",
@@ -228,7 +222,7 @@ export const GuidesPage = ({
                         </div>
                         <div className="mt-0.5 flex items-center gap-2 whitespace-nowrap text-[11px] text-[var(--sg-ink-2)]">
                           <span className="truncate">
-                            {c.roles.map((r) => ROLE_SHORT[r] ?? r).join("/")}
+                            {c.roles.map(roleShort).join("/")}
                           </span>
                           {localStat ? (
                             <span className="shrink-0 tabular-nums text-[var(--sg-ink-2)]">
@@ -286,7 +280,7 @@ export const GuidesPage = ({
                           ? ` · 本机 ${selectedLocalStat.games} 场 ${selectedLocalStat.winRate}%`
                           : " · 参考"}
                       </StatusPill>
-                      <StatusPill tone="blue">{selectedChamp.roles.join(" / ")}</StatusPill>
+                      <StatusPill tone="blue">{selectedChamp.roles.map(roleLabel).join(" / ")}</StatusPill>
                       <StatusPill tone="neutral">{selectedChamp.damageType} 输出</StatusPill>
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[var(--sg-ink-2)]">

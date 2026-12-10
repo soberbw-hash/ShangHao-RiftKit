@@ -1,4 +1,5 @@
 import { ShieldAlert, ShieldCheck, Star } from "lucide-react";
+import { roleShort } from "@/data/roleLabels";
 import { ChampionAvatar, RankCrestBadge, SpellRuneCluster } from "@/components/LoLAssets";
 import type { ComputedScoutSlot } from "./chatReportFormatter";
 import { getPremadeStyle, PremadeBadge } from "./PremadeBadge";
@@ -31,13 +32,6 @@ function buildShortTags(
   return tags.slice(0, 3);
 }
 
-const ROLE_BADGE: Record<string, string> = {
-  TOP: "上",
-  JUNGLE: "野",
-  MID: "中",
-  ADC: "下",
-  SUPPORT: "辅",
-};
 
 export const PlayerScoutCard = ({
   item,
@@ -84,7 +78,7 @@ export const PlayerScoutCard = ({
               teamBorder={slot.team}
             />
             <span className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--sg-glass-bg-strong)] text-[11px] font-bold text-[var(--sg-ink-0)] shadow-xs">
-              {ROLE_BADGE[slot.roleLabel] ?? slot.roleLabel.slice(0, 1)}
+              {roleShort(slot.roleLabel)}
             </span>
           </div>
 

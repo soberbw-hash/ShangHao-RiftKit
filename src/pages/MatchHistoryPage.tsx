@@ -13,6 +13,7 @@ import {
 import { CompactFeatureControl } from "@/components/FeatureToggleRow";
 import { formatPlayedAt } from "@/lib/format";
 import { MODE_LABELS } from "@/data/modeLabels";
+import { roleLabel } from "@/data/roleLabels";
 import {
   ChampionAvatar,
   ItemSlotRow,
@@ -228,7 +229,7 @@ export const MatchHistoryPage = () => {
                       <div>
                         <div className="flex items-center gap-2">
                           <span className="text-[16px] font-semibold">
-                            {selectedMatch.championName} · {selectedMatch.role}
+                            {selectedMatch.championName} · {roleLabel(selectedMatch.role)}
                           </span>
                           {clientStatus.rankedTier ? (
                             <RankCrestBadge tierText={clientStatus.rankedTier} compact />
