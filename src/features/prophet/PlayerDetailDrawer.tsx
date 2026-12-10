@@ -33,7 +33,7 @@ export const PlayerDetailDrawer = ({
   const augRec = champMeta ? recommendAugmentsForChampion(champMeta.id, "海克斯大乱斗") : null;
 
   return (
-    <div className="sg-glass-panel rounded-[12px] p-4">
+    <div className="relative z-10 shrink-0 rounded-[12px] border border-[var(--sg-hairline)] bg-[var(--sg-content-surface)] p-4 shadow-[var(--sg-content-shadow)]">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--sg-divider)] pb-3">
         <div className="flex items-center gap-3">
           <ChampionAvatar
@@ -68,7 +68,7 @@ export const PlayerDetailDrawer = ({
             近期对局明细（{item.slot.matches.length} 场）
           </div>
           {item.slot.matches.length === 0 ? (
-            <div className="rounded-[10px] bg-[var(--sg-glass-bg-soft)] p-3 text-[12px] text-[var(--sg-ink-2)]">
+            <div className="rounded-[10px] bg-[var(--sg-fill-2)] p-3 text-[12px] text-[var(--sg-ink-2)]">
               匿名保护或无公开对局记录
             </div>
           ) : (
@@ -76,7 +76,7 @@ export const PlayerDetailDrawer = ({
               {item.slot.matches.slice(0, 10).map((m, idx) => (
                 <div
                   key={`${m.playedAt}-${idx}`}
-                  className="flex items-center justify-between rounded-[8px] bg-[var(--sg-glass-bg-soft)] px-3 py-1.5 text-[12px] tabular-nums"
+                  className="flex items-center justify-between rounded-[8px] bg-[var(--sg-fill-2)] px-3 py-1.5 text-[12px] tabular-nums"
                 >
                   <div className="flex items-center gap-2">
                     <ChampionAvatar champRef={m.championId} name={m.championName} size="xs" />
@@ -104,7 +104,7 @@ export const PlayerDetailDrawer = ({
         {/* 右侧：避坑/大腿快速标记 + 对局实时符文出装联动 */}
         <div className="space-y-3">
           {!item.slot.isAnonymous ? (
-            <div className="space-y-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] p-3">
+            <div className="space-y-2 rounded-[10px] bg-[var(--sg-fill-2)] p-3">
               <div className="flex items-center justify-between text-[12px] font-semibold">
                 <span>本地避坑小本本 / 大腿标记</span>
                 <SegmentedControl
@@ -136,7 +136,7 @@ export const PlayerDetailDrawer = ({
           ) : null}
 
           {champMeta ? (
-            <div className="space-y-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] p-3">
+            <div className="space-y-2 rounded-[10px] bg-[var(--sg-fill-2)] p-3">
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold">
                   <Sparkles className="h-3.5 w-3.5 text-[var(--sg-blue)]" /> {champMeta.name} 配装与符文同步
@@ -179,7 +179,7 @@ export const PlayerDetailDrawer = ({
                 {champMeta.recommendedBuilds.core.map((it) => (
                   <span
                     key={it}
-                    className="inline-flex items-center gap-1 rounded bg-[var(--sg-glass-bg-strong)] px-1.5 py-0.5 text-[11px]"
+                    className="inline-flex items-center gap-1 rounded bg-[var(--sg-fill-2)] px-1.5 py-0.5 text-[11px]"
                   >
                     <ItemIcon itemRef={it} size="xs" /> {it}
                   </span>
@@ -195,7 +195,7 @@ export const PlayerDetailDrawer = ({
                     {[...augRec.prismatic.slice(0, 2), ...augRec.gold.slice(0, 2)].map((aug) => (
                       <div
                         key={aug.id}
-                        className="inline-flex items-center gap-1.5 rounded-[7px] bg-[var(--sg-glass-bg-strong)] px-1.5 py-1 text-[11px]"
+                        className="inline-flex items-center gap-1.5 rounded-[7px] bg-[var(--sg-fill-2)] px-1.5 py-1 text-[11px]"
                         title={aug.description}
                       >
                         <AugmentCrest

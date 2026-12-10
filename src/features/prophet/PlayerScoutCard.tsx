@@ -65,7 +65,7 @@ export const PlayerScoutCard = ({
       className={`group relative flex h-[82px] w-full flex-col justify-between gap-1.5 overflow-hidden rounded-[10px] px-3 py-2.5 text-left transition-colors ${
         selected
           ? "bg-[var(--sg-blue-soft)] ring-1 ring-[var(--sg-blue)]/45"
-          : "bg-[var(--sg-glass-bg-soft)] hover:bg-[var(--sg-row-hover)]"
+          : "bg-[var(--sg-fill-2)] hover:bg-[var(--sg-row-hover)]"
       }`}
     >
       {/* 开黑同车左侧高亮竖条 */}

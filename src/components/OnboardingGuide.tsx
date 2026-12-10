@@ -55,7 +55,7 @@ export const OnboardingGuide = () => {
   ];
 
   return (
-    <section className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[12px] border border-[var(--sg-blue)]/18 bg-[var(--sg-blue-soft)]/70 px-3.5 py-2">
+    <section className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-[12px] border border-[var(--sg-blue)]/18 bg-[var(--sg-blue-soft)]/70 px-3.5 py-2">
       <span className="shrink-0 text-[12px] font-semibold text-[var(--sg-blue-deep)]">三步上手</span>
 
       <ol className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--sg-ink-1)]">

@@ -139,11 +139,13 @@ export const ProphetPage = () => {
 
   const clientLabel = clientStatus.summonerName
     ? `${clientStatus.summonerName}${clientStatus.summonerTag ? ` #${clientStatus.summonerTag}` : ""}`
-    : clientStatus.needAdmin
-      ? "客户端运行中（需管理员权限）"
-      : clientStatus.installPath
-        ? "客户端待机（未登录或未启动游戏）"
-        : "未识别游戏安装目录";
+    : clientStatus.phase === "login"
+      ? "客户端已启动（未登录）"
+      : clientStatus.needAdmin
+        ? "客户端运行中（需管理员权限）"
+        : clientStatus.installPath
+          ? "客户端待机（未登录或未启动游戏）"
+          : "未识别游戏安装目录";
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
@@ -232,7 +234,9 @@ export const ProphetPage = () => {
       <OnboardingGuide />
 
       <SectionCard
-        className="flex min-h-[240px] flex-col"
+        className={`flex min-h-[240px] flex-col ${
+          isProphetEnabled && sourceSlots.length > 0 ? "shrink-0" : "flex-1"
+        }`}
         title="战局洞察 · 5v5"
       >
         {!isProphetEnabled ? (

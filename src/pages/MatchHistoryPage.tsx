@@ -128,7 +128,7 @@ export const MatchHistoryPage = () => {
                 }
               />
             ) : (
-              <div className="sg-scroll min-h-0 flex-1 space-y-2 overflow-y-auto pb-1 pr-1 [scrollbar-gutter:auto]">
+              <div className="sg-scroll min-h-0 flex-1 space-y-2 overflow-y-auto pb-3 pr-1 [scrollbar-gutter:auto]">
                 {/* 列头：与下方每一行使用同一套网格列宽，保证纵向对齐 */}
                 <div className="grid grid-cols-[76px_minmax(84px,1fr)_44px_116px_140px_70px] items-center gap-x-2 px-3 text-[11px] font-semibold text-[var(--sg-ink-2)]">
                   <span>英雄</span>
@@ -204,7 +204,7 @@ export const MatchHistoryPage = () => {
             )}
           </SectionCard>
 
-          <div className="flex min-h-0 flex-col gap-3">
+          <div className="sg-scroll flex min-h-0 flex-col gap-3 overflow-y-auto pb-1 pr-1">
             {growthProfile ? (
               <GrowthRadarCard profile={growthProfile} className="shrink-0" />
             ) : null}
