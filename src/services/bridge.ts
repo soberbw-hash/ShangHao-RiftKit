@@ -460,30 +460,14 @@ export const desktopBridge = {
     }
     return { ok: false, message: "需要桌面客户端连接游戏后才能查询战绩" };
   },
-  /** 自动化最近一次真实执行结果（用于解释为什么没有动作） */
-  async automationDiagnostics(): Promise<{
-    report: {
-      at: string | null;
-      phase: string;
-      rulesActive: boolean;
-      action: string | null;
-      reason: string;
-    };
-    rules: {
-      autoAccept: boolean;
-      autoPick: boolean;
-      autoBan: boolean;
-      pickCandidates: number[];
-      banCandidates: number[];
-      autoChatEnabled: boolean;
-      autoChatMessage: string;
-    };
-    phase: string;
-    needAdmin: boolean;
-    summonerName: string | null;
-  } | null> {
-    if (!isTauriRuntime()) return null;
-    return tauriInvoke("automation_diagnostics");
+  /** 把当前对局的战报行交给后台，进入选人后自动发到队伍聊天 */
+  async setAutoBroadcast(lines: string[]): Promise<void> {
+    if (!isTauriRuntime()) return;
+    try {
+      await tauriInvoke("set_auto_broadcast", { lines });
+    } catch {
+      // 播报同步失败不影响主流程，下次对局刷新时会重试
+    }
   },
 
   async sendLcuLobbyChat(lines: string[]): Promise<{ ok: boolean; message: string }> {
@@ -503,7 +487,6 @@ export const desktopBridge = {
   async syncAutomationRules(config: {
     autoAccept: boolean;
     autoChatEnabled: boolean;
-    autoChatMessage: string;
     autoPick: boolean;
     autoBan: boolean;
     pickCandidates: number[];

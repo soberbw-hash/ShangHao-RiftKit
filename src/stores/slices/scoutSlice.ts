@@ -67,7 +67,10 @@ export const createScoutSlice = (): StateCreator<AppState, [], [], ScoutSlice> =
     try {
       const s = get();
       const acc = s.accounts[s.activeAccountKey];
-      const rankLookup = Boolean(acc?.prophetConfig.rankLookupEnabled);
+      // 自动播报要用队友战绩：开启播报时即使没勾「查询队友段位」也要取数据
+      const rankLookup = Boolean(
+        acc?.prophetConfig.rankLookupEnabled || acc?.prophetConfig.autoSendLobbyMsg,
+      );
       const slots = await desktopBridge.getLiveLobbyScout(rankLookup);
       set({ liveLobbySlots: slots });
     } finally {

@@ -10,6 +10,7 @@ import { SettingsWorkspace } from "@/pages/workspaces/SettingsWorkspace";
 import type { NavPageId } from "@/features/registry/featureRegistry";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
+import { buildAutoBroadcastLines } from "@/features/prophet/autoBroadcast";
 
 export const App = () => {
   const activePrimaryNav = useAppStore((s) => s.activePrimaryNav);
@@ -54,7 +55,6 @@ export const App = () => {
     void desktopBridge.syncAutomationRules({
       autoAccept: prophetConfig.autoAccept,
       autoChatEnabled: prophetConfig.autoSendLobbyMsg,
-      autoChatMessage: prophetConfig.autoChatMessage,
       autoPick: prophetConfig.autoPick,
       autoBan: prophetConfig.autoBan,
       pickCandidates: prophetConfig.autoPickPriorityIds,
@@ -64,6 +64,16 @@ export const App = () => {
       aramSwapDelayMs: prophetConfig.aramSwapDelayMs,
     });
   }, [prophetConfig]);
+
+  useEffect(() => {
+    if (!isTauriRuntime()) return;
+    // 选人阶段把当前战报交给 Rust：后台只在进入选人时发一次，前端不直接发聊天
+    const lines = buildAutoBroadcastLines(liveLobbySlots, {
+      horseTiers: activeAccount.horseTiers,
+      includeSelf: prophetConfig.includeSelfHorse,
+    });
+    void desktopBridge.setAutoBroadcast(lines);
+  }, [liveLobbySlots, activeAccount.horseTiers, prophetConfig.includeSelfHorse]);
 
   // 初始化：先订阅状态事件，再拉一次快照。版本号会丢弃初始化期间乱序到达的事件。
   useEffect(() => {

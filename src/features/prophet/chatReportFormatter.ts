@@ -45,8 +45,17 @@ export function buildTidyLobbyReport(
     options.titlePrefix ??
     `[RiftKit · ${scope === "red" ? "敌方情报" : "我方战力"}速览（近 ${filtered[0]?.agg.validCount ?? 0}+ 场）]`;
 
+  const ROLE_LABEL: Record<string, string> = {
+    TOP: "上单",
+    JUNGLE: "打野",
+    MID: "中单",
+    ADC: "下路",
+    SUPPORT: "辅助",
+  };
+
   const lines = filtered.map((item) => {
     const kdaCompact = item.agg.avgKda.replace(/\s*\/\s*/g, "/");
+    const role = ROLE_LABEL[item.slot.roleLabel] ?? item.slot.roleLabel;
     const premade = item.slot.duoGroup ? ` · ${item.slot.duoGroup}` : "";
     const tagIcon =
       item.agg.tier.id === "tongtian"
@@ -58,7 +67,7 @@ export function buildTidyLobbyReport(
             : item.agg.tier.id === "zhong"
               ? "●"
               : "▽";
-    return `${item.slot.floorIndex}楼｜${tagIcon} ${item.agg.tier.label}｜${item.slot.championName}｜胜率 ${item.agg.winRate}%｜KDA ${kdaCompact}｜评分 ${item.agg.adjustedScore}${premade}`;
+    return `${item.slot.floorIndex}楼｜${role}｜${tagIcon} ${item.agg.tier.label}｜${item.slot.championName}｜胜率 ${item.agg.winRate}%｜KDA ${kdaCompact}｜评分 ${item.agg.adjustedScore}${premade}`;
   });
 
   return [header, ...lines];

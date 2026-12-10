@@ -188,6 +188,7 @@ impl GameStateService {
         self: Arc<Self>,
         app: AppHandle,
         rules: Arc<tokio::sync::RwLock<AutomationRulesConfig>>,
+        broadcast: Arc<tokio::sync::RwLock<Vec<String>>>,
     ) {
         if self.started.swap(true, Ordering::SeqCst) {
             return;
@@ -216,8 +217,12 @@ impl GameStateService {
                                     let _ = features::accept_ready_check(&self.lcu, &cred).await;
                                 }
                                 ClientPhase::ChampSelect => {
+                                    let lines = broadcast.read().await.clone();
                                     let _ = features::tick_champ_select_automation(
-                                        &self.lcu, &cred, &cfg,
+                                        &self.lcu,
+                                        &cred,
+                                        &cfg,
+                                        &lines,
                                     )
                                     .await;
                                 }
@@ -225,10 +230,6 @@ impl GameStateService {
                             }
                         }
                     }
-                } else if snap.status.need_admin {
-                    features::record_external_note(
-                        "客户端已运行但暂时读不到凭证：可能还在登录界面，或客户端以管理员权限运行",
-                    );
                 }
 
                 tokio::time::sleep(poll_interval(&snap.status)).await;

@@ -17,8 +17,6 @@ export interface ProphetOptionsConfig {
   autoBanChampionId: number;
   autoBanPriorityIds: number[];
   autoSendLobbyMsg: boolean;
-  /** 选人期自动播报的具体话术（配合 autoSendLobbyMsg 使用） */
-  autoChatMessage: string;
   includeSelfHorse: boolean;
   autoOpenOverview: boolean;
   sendTierIds: string[];
@@ -62,7 +60,6 @@ export const DEFAULT_PROPHET_CONFIG: ProphetOptionsConfig = {
   aramWishlist: [103, 145, 222, 81],
   aramAutoGrab: false,
   aramSwapDelayMs: 350,
-  autoChatMessage: "上等马，这把稳了",
   rankLookupEnabled: false,
 };
 
@@ -122,7 +119,6 @@ function syncRules(account: AccountProfileConfig) {
   void desktopBridge.syncAutomationRules({
     autoAccept: account.prophetConfig.autoAccept,
     autoChatEnabled: account.prophetConfig.autoSendLobbyMsg,
-    autoChatMessage: account.prophetConfig.autoChatMessage,
     autoPick: account.prophetConfig.autoPick,
     autoBan: account.prophetConfig.autoBan,
     pickCandidates: account.prophetConfig.autoPickPriorityIds,
@@ -249,7 +245,6 @@ export const createAutomationSlice = (
       void desktopBridge.syncAutomationRules({
         autoAccept: updated.prophetConfig.autoAccept,
         autoChatEnabled: updated.prophetConfig.autoSendLobbyMsg,
-        autoChatMessage: updated.prophetConfig.autoChatMessage,
         autoPick: updated.prophetConfig.autoPick,
         autoBan: updated.prophetConfig.autoBan,
         pickCandidates: updated.prophetConfig.autoPickPriorityIds,

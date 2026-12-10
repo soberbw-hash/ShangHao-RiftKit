@@ -1302,25 +1302,31 @@ impl LcuService {
         };
 
         let path = format!("/lol-chat/v1/conversations/{conv_id}/messages");
+        let mut sent = 0usize;
+        let mut last_error: Option<String> = None;
         for line in lines.iter().take(6) {
             let trimmed = line.trim();
             if trimmed.is_empty() {
                 continue;
             }
-            let _ = self
+            match self
                 .lcu_request(
                     &cred,
                     reqwest::Method::POST,
                     &path,
                     Some(json!({ "body": trimmed })),
                 )
-                .await;
-            tokio::time::sleep(Duration::from_millis(80)).await;
+                .await
+            {
+                Ok(_) => sent += 1,
+                Err(e) => last_error = Some(e),
+            }
+            tokio::time::sleep(Duration::from_millis(120)).await;
         }
-        Ok(format!(
-            "已发送 {} 行战力简报到选人聊天室",
-            lines.len().min(6)
-        ))
+        if sent == 0 {
+            return Err(last_error.unwrap_or_else(|| "聊天接口没有接受任何一行".into()));
+        }
+        Ok(format!("已发送 {sent} 行战力简报到选人聊天室"))
     }
 
     /// 拉取本人近期对局并返回可直接落库的记录（matchId / queueId / playedAt / 解析后的统计）

@@ -97,6 +97,8 @@ struct AppRuntime {
     backup_dir: std::path::PathBuf,
     lcu: Arc<LcuService>,
     automation_rules: Arc<tokio::sync::RwLock<AutomationRulesConfig>>,
+    /// 前端生成的战力速览行，选人阶段由后台直接发到队伍聊天
+    auto_broadcast: Arc<tokio::sync::RwLock<Vec<String>>>,
     exit_on_close: Arc<AtomicBool>,
 }
 
@@ -664,25 +666,18 @@ fn runtime_info() -> serde_json::Value {
 
 /// 自动化执行诊断：界面用它解释「为什么没有动作」，而不是让开关变成一个黑盒。
 #[tauri::command]
-async fn automation_diagnostics(state: State<'_, AppRuntime>) -> Result<serde_json::Value, String> {
-    let rules = state.automation_rules.read().await.clone();
-    let report = crate::features::last_report();
-    let snapshot = state.state.snapshot();
-    Ok(serde_json::json!({
-        "report": report,
-        "rules": {
-            "autoAccept": rules.auto_accept,
-            "autoPick": rules.auto_pick,
-            "autoBan": rules.auto_ban,
-            "pickCandidates": rules.pick_candidates,
-            "banCandidates": rules.ban_candidates,
-            "autoChatEnabled": rules.auto_chat_enabled,
-            "autoChatMessage": rules.auto_chat_message,
-        },
-        "phase": snapshot.status.phase,
-        "needAdmin": snapshot.status.need_admin,
-        "summonerName": snapshot.status.summoner_name,
-    }))
+async fn set_auto_broadcast(
+    state: State<'_, AppRuntime>,
+    lines: Vec<String>,
+) -> Result<(), String> {
+    let cleaned: Vec<String> = lines
+        .into_iter()
+        .map(|l| l.trim().to_string())
+        .filter(|l| !l.is_empty())
+        .take(8)
+        .collect();
+    *state.auto_broadcast.write().await = cleaned;
+    Ok(())
 }
 
 #[tauri::command]
@@ -1018,6 +1013,7 @@ pub fn run() {
 
     let lcu = Arc::new(LcuService::new());
     let automation_rules = Arc::new(tokio::sync::RwLock::new(AutomationRulesConfig::default()));
+    let auto_broadcast = Arc::new(tokio::sync::RwLock::new(Vec::<String>::new()));
     // 从 SQLite 恢复关闭行为；没有历史记录时按「直接退出」处理，与前端默认保持一致
     let persisted_close = db
         .get_app_setting("close_behavior")
@@ -1070,12 +1066,14 @@ pub fn run() {
         backup_dir: paths.backup_dir.clone(),
         lcu: Arc::clone(&lcu),
         automation_rules: Arc::clone(&automation_rules),
+        auto_broadcast: Arc::clone(&auto_broadcast),
         exit_on_close: Arc::clone(&exit_on_close),
     };
 
     let db_on_exit = Arc::clone(&db);
     let state_bg = Arc::clone(&state_service);
     let rules_bg = Arc::clone(&automation_rules);
+    let broadcast_bg = Arc::clone(&auto_broadcast);
     let exit_flag_on_close = Arc::clone(&exit_on_close);
     let updater_bg = Arc::clone(&updater);
     let data_dir_bg = paths.data_dir.clone();
@@ -1126,7 +1124,7 @@ pub fn run() {
             update_restart,
             update_configure,
             get_host_room_context,
-            automation_diagnostics,
+            set_auto_broadcast,
             relaunch_as_admin,
             set_close_behavior,
             toggle_overlay_window,
@@ -1136,7 +1134,9 @@ pub fn run() {
         .setup(move |app| {
             host::spawn_named_pipe_server(app.handle().clone());
             // 唯一的客户端状态轮询与自动化调度入口
-            state_bg.clone().spawn_loop(app.handle().clone(), rules_bg);
+            state_bg
+                .clone()
+                .spawn_loop(app.handle().clone(), rules_bg, broadcast_bg);
             // 正式版后台自动检查更新（签名有效才下载，失败退避）
             spawn_auto_update(Arc::clone(&updater_bg), data_dir_bg.clone());
 
