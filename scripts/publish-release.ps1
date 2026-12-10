@@ -86,17 +86,23 @@ try {
 Step "创建 GitHub Release 并上传安装包"
 if (-not (Test-Path $gh)) { throw "找不到 gh.exe: $gh" }
 
-$exists = & $gh release view $tag 2>$null
-if ($LASTEXITCODE -eq 0) {
-    Write-Host "    Release 已存在，改为覆盖附件"
-    & $gh release upload $tag $zip --clobber
-} else {
-    & $gh release create $tag $zip `
-        --title "上号 · 峡谷工具箱 $tag" `
-        --notes-file $notes `
-        --target main
-}
-if ($LASTEXITCODE -ne 0) { throw "创建 Release 失败" }
+# gh 依赖当前目录识别仓库，必须切到仓库根
+Push-Location $root
+try {
+    $exists = & $gh release view $tag 2>$null
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "    Release 已存在，改为覆盖附件"
+        & $gh release upload $tag $zip --clobber
+    } else {
+        & $gh release create $tag $zip `
+            --title "上号 · 峡谷工具箱 $tag" `
+            --notes-file $notes `
+            --target main
+    }
+    if ($LASTEXITCODE -ne 0) { throw "创建 Release 失败" }
 
-Step "完成"
-& $gh release view $tag --json url,tagName,assets --jq '"    ${{.tagName}}  ${{.url}}\n" + (.assets[] | "    附件: \(.name)  \(.size/1048576*10|floor/10) MB")'
+    Step "完成"
+    & $gh release view $tag --json url,tagName,assets --jq '"    ${{.tagName}}  ${{.url}}\n" + (.assets[] | "    附件: \(.name)  \(.size/1048576*10|floor/10) MB")'
+} finally {
+    Pop-Location
+}
