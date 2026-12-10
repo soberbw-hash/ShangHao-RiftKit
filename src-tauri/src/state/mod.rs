@@ -40,6 +40,8 @@ pub struct GameStateService {
     /// 单飞：并发调用 refresh 时只真正探测一次
     probing: AsyncMutex<()>,
     started: AtomicBool,
+    /// 供宿主协议等模块订阅状态变化（与 WebView 事件同一份数据）
+    broadcaster: std::sync::OnceLock<tokio::sync::broadcast::Sender<GameStateSnapshot>>,
 }
 
 fn initial_snapshot() -> GameStateSnapshot {
@@ -112,7 +114,20 @@ impl GameStateService {
             version: AtomicU64::new(0),
             probing: AsyncMutex::new(()),
             started: AtomicBool::new(false),
+            broadcaster: std::sync::OnceLock::new(),
         })
+    }
+
+    /// 接入广播通道：宿主协议用它把状态变化推给已订阅的宿主
+    pub fn attach_broadcaster(&self, tx: tokio::sync::broadcast::Sender<GameStateSnapshot>) {
+        let _ = self.broadcaster.set(tx);
+    }
+
+    fn publish(&self, snapshot: &GameStateSnapshot) {
+        if let Some(tx) = self.broadcaster.get() {
+            // 无订阅者时 send 会返回 Err，属于正常情况
+            let _ = tx.send(snapshot.clone());
+        }
     }
 
     pub fn set_custom_path(&self, path: Option<String>) {
@@ -162,6 +177,8 @@ impl GameStateService {
         if let Some(app) = app {
             let _ = app.emit(EVENT_GAME_STATE, next.clone());
         }
+        // 同一份快照同时推给宿主订阅者，避免宿主另开一条探测链路
+        self.publish(&next);
         next
     }
 

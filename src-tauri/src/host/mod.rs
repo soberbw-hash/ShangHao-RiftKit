@@ -64,6 +64,58 @@ pub fn pairing_token() -> &'static str {
     PAIRING_TOKEN.as_str()
 }
 
+/// 已认证连接中显式订阅了状态事件的下游。
+/// 连接断开时发送端会失效，下一次广播时自动清理。
+static SUBSCRIBERS: LazyLock<Mutex<Vec<tokio::sync::mpsc::UnboundedSender<String>>>> =
+    LazyLock::new(|| Mutex::new(Vec::new()));
+
+pub fn register_subscriber(tx: tokio::sync::mpsc::UnboundedSender<String>) {
+    if let Ok(mut list) = SUBSCRIBERS.lock() {
+        list.retain(|item| !item.is_closed());
+        list.push(tx);
+    }
+}
+
+pub fn unregister_subscriber(tx: &tokio::sync::mpsc::UnboundedSender<String>) {
+    if let Ok(mut list) = SUBSCRIBERS.lock() {
+        list.retain(|item| !item.same_channel(tx));
+    }
+}
+
+fn broadcast_line(line: &str) {
+    if let Ok(mut list) = SUBSCRIBERS.lock() {
+        list.retain(|tx| tx.send(line.to_string()).is_ok());
+    }
+}
+
+/// 把游戏状态广播转换成协议事件，推给所有已订阅的宿主连接。
+pub fn spawn_event_forwarder(
+    mut rx: tokio::sync::broadcast::Receiver<crate::state::GameStateSnapshot>,
+) {
+    tauri::async_runtime::spawn(async move {
+        loop {
+            match rx.recv().await {
+                Ok(snapshot) => {
+                    let event = json!({
+                        "protocolVersion": PROTOCOL_VERSION,
+                        "type": "event",
+                        "event": "game-state",
+                        "payload": {
+                            "sessionId": snapshot.session_id,
+                            "version": snapshot.version,
+                            "status": snapshot.status,
+                        }
+                    });
+                    broadcast_line(&format!("{event}\n"));
+                }
+                // 事件积压时丢弃旧值继续跑，不阻塞状态服务
+                Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => continue,
+                Err(_) => break,
+            }
+        }
+    });
+}
+
 pub fn mark_host_connected() {
     HOST_CONNECTED.store(true, Ordering::Relaxed);
 }
@@ -364,8 +416,8 @@ pub fn dispatch_with_app(raw: &str, app: Option<&tauri::AppHandle>) -> Value {
         ),
         "subscribeEvents" | "unsubscribeEvents" => err_resp(
             request_id,
-            "UNSUPPORTED",
-            "宿主事件订阅通道尚未实现：当前由应用内部状态事件驱动，宿主侧订阅无效",
+            "NO_SUBSCRIPTION_CONTEXT",
+            "订阅需要连接级通道：请在已认证的 Named Pipe 连接内调用",
         ),
         _ => err_resp(request_id, "UNKNOWN_METHOD", "未知协议方法"),
     }
@@ -478,76 +530,117 @@ async fn handle_host_connection(
     let mut chunk = [0u8; 8192];
     let mut authenticated = false;
 
+    // 订阅通道：只有显式 subscribeEvents 的连接才会收到推送
+    let (event_tx, mut event_rx) = tokio::sync::mpsc::unbounded_channel::<String>();
+    let mut subscribed = false;
+
     loop {
         let deadline = if authenticated {
             IDLE_TIMEOUT
         } else {
             AUTH_TIMEOUT
         };
-        let read = match tokio::time::timeout(deadline, reader.read(&mut chunk)).await {
-            Ok(Ok(n)) if n > 0 => n,
-            _ => break,
-        };
-        buf.extend_from_slice(&chunk[..read]);
 
-        while let Some(pos) = buf.iter().position(|b| *b == b'\n') {
-            let line_bytes: Vec<u8> = buf.drain(..=pos).collect();
-            let line = String::from_utf8_lossy(&line_bytes).trim().to_string();
-            if line.is_empty() {
-                continue;
-            }
-            if line.len() > MAX_MESSAGE_BYTES {
-                let resp = err_resp(
-                    "unknown",
-                    "PAYLOAD_TOO_LARGE",
-                    "单条消息超过 1 MiB，连接已断开",
-                );
-                let _ = writer.write_all(format!("{resp}\n").as_bytes()).await;
-                return;
+        tokio::select! {
+            biased;
+
+            // 有事件且已订阅：直接转发，不打断读取
+            maybe_event = event_rx.recv(), if subscribed => {
+                match maybe_event {
+                    Some(line) => {
+                        if writer.write_all(line.as_bytes()).await.is_err() {
+                            break;
+                        }
+                    }
+                    None => subscribed = false,
+                }
             }
 
-            if !authenticated {
-                let parsed: Value = serde_json::from_str(&line).unwrap_or(Value::Null);
-                let is_hello = parsed.get("method").and_then(|v| v.as_str()) == Some("hello");
-                let token_ok = parsed
-                    .pointer("/payload/pairingToken")
-                    .and_then(|v| v.as_str())
-                    .map(|t| t == pairing_token())
-                    .unwrap_or(false);
-                if !is_hello || !token_ok {
-                    let resp = err_resp(
-                        "unknown",
-                        "UNAUTHORIZED",
-                        "首个请求必须是携带有效配对令牌的 hello",
-                    );
+            read = tokio::time::timeout(deadline, reader.read(&mut chunk)) => {
+                let read = match read {
+                    Ok(Ok(n)) if n > 0 => n,
+                    _ => break,
+                };
+                buf.extend_from_slice(&chunk[..read]);
+
+                while let Some(pos) = buf.iter().position(|b| *b == b'\n') {
+                    let line_bytes: Vec<u8> = buf.drain(..=pos).collect();
+                    let line = String::from_utf8_lossy(&line_bytes).trim().to_string();
+                    if line.is_empty() {
+                        continue;
+                    }
+                    if line.len() > MAX_MESSAGE_BYTES {
+                        let resp = err_resp("unknown", "PAYLOAD_TOO_LARGE", "单条消息超过 1 MiB，连接已断开");
+                        let _ = writer.write_all(format!("{resp}\n").as_bytes()).await;
+                        return;
+                    }
+
+                    if !authenticated {
+                        let parsed: Value = serde_json::from_str(&line).unwrap_or(Value::Null);
+                        let is_hello = parsed.get("method").and_then(|v| v.as_str()) == Some("hello");
+                        let token_ok = parsed
+                            .pointer("/payload/pairingToken")
+                            .and_then(|v| v.as_str())
+                            .map(|t| t == pairing_token())
+                            .unwrap_or(false);
+                        if !is_hello || !token_ok {
+                            let resp = err_resp(
+                                "unknown",
+                                "UNAUTHORIZED",
+                                "首个请求必须是携带有效配对令牌的 hello",
+                            );
+                            let _ = writer.write_all(format!("{resp}\n").as_bytes()).await;
+                            return;
+                        }
+                        authenticated = true;
+                        mark_host_connected();
+                    }
+
+                    record_hello_if_any(&line);
+
+                    // 订阅类请求需要连接级的通道，不能由无上下文的 dispatch 处理
+                    let parsed: Value = serde_json::from_str(&line).unwrap_or(Value::Null);
+                    let method = parsed.get("method").and_then(|v| v.as_str()).unwrap_or("");
+                    let request_id = parsed
+                        .get("requestId")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("unknown");
+
+                    let resp = match method {
+                        "subscribeEvents" => {
+                            if !subscribed {
+                                register_subscriber(event_tx.clone());
+                                subscribed = true;
+                            }
+                            ok_resp(request_id, json!({ "subscribed": true, "event": "game-state" }))
+                        }
+                        "unsubscribeEvents" => {
+                            if subscribed {
+                                unregister_subscriber(&event_tx);
+                                subscribed = false;
+                            }
+                            ok_resp(request_id, json!({ "subscribed": false }))
+                        }
+                        _ => dispatch_with_app(&line, Some(&app)),
+                    };
+
+                    if writer.write_all(format!("{resp}\n").as_bytes()).await.is_err() {
+                        return;
+                    }
+                }
+
+                // 没有换行但已经超大：不继续增长内存
+                if buf.len() > MAX_MESSAGE_BYTES {
+                    let resp = err_resp("unknown", "PAYLOAD_TOO_LARGE", "单条消息超过 1 MiB，连接已断开");
                     let _ = writer.write_all(format!("{resp}\n").as_bytes()).await;
                     return;
                 }
-                authenticated = true;
-                mark_host_connected();
-            }
-
-            record_hello_if_any(&line);
-            let resp = dispatch_with_app(&line, Some(&app));
-            if writer
-                .write_all(format!("{resp}\n").as_bytes())
-                .await
-                .is_err()
-            {
-                return;
             }
         }
+    }
 
-        // 没有换行但已经超大：不继续增长内存
-        if buf.len() > MAX_MESSAGE_BYTES {
-            let resp = err_resp(
-                "unknown",
-                "PAYLOAD_TOO_LARGE",
-                "单条消息超过 1 MiB，连接已断开",
-            );
-            let _ = writer.write_all(format!("{resp}\n").as_bytes()).await;
-            return;
-        }
+    if subscribed {
+        unregister_subscriber(&event_tx);
     }
 }
 

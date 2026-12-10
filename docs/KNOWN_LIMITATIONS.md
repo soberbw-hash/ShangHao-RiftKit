@@ -7,10 +7,14 @@
 
 ## v0.4.0 新增的明确未完成项
 
-5. **单实例机制**：尚未接入 Windows 用户级命名互斥量。重复双击仍可能创建第二个实例，两个实例会各自初始化数据库与宿主管道（管道用 `first_pipe_instance(false)`，不会崩，但状态会各自独立）。这是下一轮优先级最高的项。
-6. **自动更新闭环**：`updater/` 只有清单签名校验与更新前快照，没有下载、替换、回滚。宿主协议 `checkUpdate` / `getUpdateStatus` / `requestUpdate` 返回 `UPDATE_NOT_CONFIGURED`，不使用假成功。
-7. **宿主事件订阅**：`subscribeEvents` / `unsubscribeEvents` 返回 `UNSUPPORTED`。当前宿主只能请求-响应，不能接收应用推送。
-8. **`game/mod.rs` 拆包**：已移除内部轮询与自动化调度，但安装探测、进程扫描、LCU 传输、战绩解析仍在同一模块（约 1700 行）。目标是拆成 `discovery` / `process` / `transport` / `parser` 四个子模块。
-9. **SQLite 一致性备份**：当前仍是「WAL checkpoint 后复制文件」，未改用 SQLite Online Backup API；并发写入时快照可能不一致。
-10. **评分引擎分模式与版本化**：`features/scoring` 仍使用统一权重，未按模式/分路重排权重，也没有评分规则版本号与历史重算机制。
-11. **静态数据包外置**：英雄/装备/符文/皮肤/强化仍是 TypeScript 模块直接打包，未拆成可独立更新的版本化数据包。
+5. **独立更新闭环**：`updater/` 只有清单签名校验与更新前快照，没有下载、替换、回滚；宿主 `checkUpdate` / `requestUpdate` 返回 `UPDATE_NOT_CONFIGURED`。生产签名材料未配置，因此不搭建「看起来能用」的假闭环。
+6. **静态数据包外置**：英雄 / 装备 / 符文 / 皮肤 / 强化仍是 TypeScript 模块直接打包，未拆成可独立更新的版本化数据包。
+7. **`game` 模块第二层拆分**：安装发现与进程扫描已移出（`discovery.rs` / `process.rs`），LCU 传输与战绩解析仍在 `mod.rs` 的 `impl` 里。
+8. **评分历史重算**：已有规则版本号与「跨版本不可比较」判定，但没有对历史对局按新版本批量重算的入口。
+
+## v0.4.0 收尾已完成（此前列在未完成项里）
+
+- 单实例：Windows 用户级互斥量 + 按窗口标题聚焦已有实例，且在数据库初始化之前判定
+- SQLite 一致性备份：改用官方 Online Backup API，备份后实际打开并做 `integrity_check`
+- 宿主事件订阅：`subscribeEvents` / `unsubscribeEvents` 可用，状态变化以 `game-state` 事件推送
+- 评分引擎：按模式重排权重（大乱斗 / 斗技场不吃视野与经济权重），规则版本 `sh-lol-score-v1.3.0`

@@ -439,14 +439,50 @@ impl AppDatabase {
         Ok(())
     }
 
+    /// 一致性备份。
+    ///
+    /// 旧实现是「WAL checkpoint 后复制文件」：checkpoint 与复制之间存在窗口，
+    /// 期间有写入就会拿到撕裂的快照。这里改用 SQLite 官方 Online Backup API，
+    /// 由引擎保证并发写下的快照一致；备份完成后还会实际打开一次并校验完整性。
     pub fn backup_to(&self, backup_dir: &Path, label: &str) -> Result<PathBuf, String> {
+        use rusqlite::backup::Backup;
+        use std::time::Duration;
+
         std::fs::create_dir_all(backup_dir).map_err(|e| e.to_string())?;
         let target = backup_dir.join(format!("shanghao-lol-{label}.db"));
-        let conn = self.conn.lock().map_err(|_| "数据库锁异常".to_string())?;
-        conn.execute_batch("PRAGMA wal_checkpoint(TRUNCATE);")
-            .map_err(|e| e.to_string())?;
-        drop(conn);
-        std::fs::copy(&self.db_path, &target).map_err(|e| format!("备份 SQLite 失败: {e}"))?;
+        if target.exists() {
+            std::fs::remove_file(&target).map_err(|e| format!("清理旧备份失败: {e}"))?;
+        }
+
+        {
+            let conn = self.conn.lock().map_err(|_| "数据库锁异常".to_string())?;
+            let mut dst = rusqlite::Connection::open(&target)
+                .map_err(|e| format!("创建备份数据库失败: {e}"))?;
+            let backup = Backup::new(&conn, &mut dst).map_err(|e| e.to_string())?;
+            backup
+                .run_to_completion(256, Duration::from_millis(5), None)
+                .map_err(|e| format!("SQLite 在线备份失败: {e}"))?;
+        }
+
+        // 验证：能打开、完整性检查通过、Schema 版本可读
+        let verify =
+            rusqlite::Connection::open(&target).map_err(|e| format!("备份无法打开: {e}"))?;
+        let integrity: String = verify
+            .query_row("PRAGMA integrity_check", [], |r| r.get(0))
+            .map_err(|e| format!("完整性检查失败: {e}"))?;
+        if integrity != "ok" {
+            let _ = std::fs::remove_file(&target);
+            return Err(format!("备份完整性检查未通过：{integrity}"));
+        }
+        let schema_version: Option<i64> = verify
+            .query_row("SELECT MAX(version) FROM schema_migrations", [], |r| {
+                r.get(0)
+            })
+            .ok();
+        if schema_version.is_none() {
+            let _ = std::fs::remove_file(&target);
+            return Err("备份缺少 schema_migrations，判定为不可用".into());
+        }
         Ok(target)
     }
 }
@@ -513,5 +549,39 @@ mod tests {
             .is_empty());
 
         let _ = std::fs::remove_file(tmp);
+    }
+
+    #[test]
+    fn online_backup_is_consistent_and_readable() {
+        let tmp = std::env::temp_dir().join(format!("sh_lol_bk_{}.db", rand::random::<u32>()));
+        let db = AppDatabase::open(tmp.clone()).expect("open db");
+        db.upsert_match_cache(
+            "CN_2002",
+            "CN",
+            420,
+            "puuid-backup",
+            &json!({"championId": 145}),
+            "2026-12-10T09:00:00Z",
+        )
+        .expect("seed");
+
+        let backup_dir =
+            std::env::temp_dir().join(format!("sh_lol_bkdir_{}", rand::random::<u32>()));
+        let path = db.backup_to(&backup_dir, "unit").expect("backup");
+
+        // 备份必须能独立打开、完整性通过、内容一致
+        let verify = rusqlite::Connection::open(&path).expect("open backup");
+        let integrity: String = verify
+            .query_row("PRAGMA integrity_check", [], |r| r.get(0))
+            .expect("integrity");
+        assert_eq!(integrity, "ok");
+        let count: i64 = verify
+            .query_row("SELECT COUNT(*) FROM match_cache", [], |r| r.get(0))
+            .expect("count");
+        assert_eq!(count, 1);
+
+        let _ = std::fs::remove_file(tmp);
+        let _ = std::fs::remove_file(path);
+        let _ = std::fs::remove_dir_all(backup_dir);
     }
 }

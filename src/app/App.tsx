@@ -7,6 +7,7 @@ import { EncyclopediaWorkspace } from "@/pages/workspaces/EncyclopediaWorkspace"
 import { RecordsWorkspace } from "@/pages/workspaces/RecordsWorkspace";
 import { SettingsWorkspace } from "@/pages/workspaces/SettingsWorkspace";
 import { ClientWorkspace } from "@/pages/workspaces/ClientWorkspace";
+import type { NavPageId } from "@/features/registry/featureRegistry";
 import { buildTidyLobbyReport } from "@/features/prophet/chatReportFormatter";
 import { aggregatePlayerScore } from "@/features/scoring/engine";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
@@ -179,6 +180,47 @@ export const App = () => {
       });
     });
   }, [activeAccount.horseTiers, clientPhase, liveLobbySlots, prophetConfig]);
+
+  // 宿主协议的真实落到界面：openPage / setTheme 会推这两个事件，
+  // 没有监听时宿主那边「成功」了却什么都不会发生——那等于假成功。
+  useEffect(() => {
+    if (!isTauriRuntime()) return;
+    let disposed = false;
+    const unlisteners: Array<() => void> = [];
+
+    void (async () => {
+      const { listen } = await import("@tauri-apps/api/event");
+      const offNavigate = await listen<{ pageId: string }>("riftkit://navigate", (event) => {
+        const pageId = event.payload?.pageId;
+        if (!pageId) return;
+        // 宿主传来的 pageId 已由 Rust 侧白名单校验，这里只做类型收窄
+        useAppStore.getState().navigate(pageId as NavPageId);
+      });
+      const offTheme = await listen<{ theme: "light" | "dark" | "system"; accent: string | null }>(
+        "riftkit://theme",
+        (event) => {
+          const { theme, accent } = event.payload ?? {};
+          if (!theme) return;
+          useAppStore.getState().setThemeConfig({
+            themeMode: theme,
+            ...(accent ? { accentHex: accent } : {}),
+          });
+        },
+      );
+
+      if (disposed) {
+        offNavigate();
+        offTheme();
+        return;
+      }
+      unlisteners.push(offNavigate, offTheme);
+    })();
+
+    return () => {
+      disposed = true;
+      unlisteners.forEach((off) => off());
+    };
+  }, []);
 
   const renderPage = () => {
     switch (activePrimaryNav) {

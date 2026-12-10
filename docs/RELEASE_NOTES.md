@@ -62,6 +62,15 @@ LCU → GameStateService（单飞探测） → 快照(version, sessionId) → �
 - 样本少于 4 场标注「样本不足」，不给确定的结论
 - 没有对局时不显示该卡片
 
+## 收尾补齐（同一版本）
+
+- **单实例**：用户级互斥量 + 聚焦已有窗口；第二个实例在打开数据库之前就退出。
+- **一致性备份**：改用 SQLite Online Backup API，备份后真实打开校验（`integrity_check` + schema 版本）。
+- **宿主事件订阅**：`subscribeEvents` 现在真的会推送 `game-state`，断开自动退订。
+- **`game` 拆包**：安装发现 → `discovery.rs`，进程扫描与探测 → `process.rs`。
+- **评分分模式**：大乱斗 / 斗技场不再按视野与补刀评价，规则版本升到 `sh-lol-score-v1.3.0`，并提供「跨版本不可直接比较」判定。
+- **宿主命令落到界面**：`openPage` / `setTheme` 由前端监听 `riftkit://navigate` / `riftkit://theme` 真实执行。
+
 ## 安装
 
 便携版，解压即用。Windows 10/11 64 位 + WebView2 运行时，需要管理员权限读取客户端公开接口。

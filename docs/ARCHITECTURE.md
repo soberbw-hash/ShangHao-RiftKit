@@ -22,7 +22,7 @@
 | 模块 | 职责 | 备注 |
 |---|---|---|
 | `state/` | **单一游戏状态真源**：自适应轮询、会话代次、版本号、事件广播（`riftkit://game-state`） | v0.4.0 新增 |
-| `game/` | 安装路径发现、进程检测、锁文件解析、LCU 受控 HTTP、阶段映射、战绩解析 | 已移除内部轮询 |
+| `game/` | LCU 会话与受控 HTTP、阶段映射、战绩解析 | `discovery.rs` 负责安装发现与凭证，`process.rs` 负责进程扫描与轻量探测 |
 | `features/` | 自动化规则、准备确认、选人 tick、符文/召唤师技能写入 | 由 `state` 循环驱动 |
 | `database/` | SQLite 连接、迁移、战绩缓存（按 puuid 隔离）、设置、笔记 | |
 | `host/` | Named Pipe 服务端：配对令牌握手、长度限制、超时、真实命令执行 | v0.4.0 重写 |
@@ -74,7 +74,9 @@ GameStateService ── snapshot(version, sessionId) ── event: riftkit://gam
 - 单条消息在读取过程中即受限（1 MiB），超限直接断开，不会先读满内存。
 - 未认证 20s、已认证空闲 300s 自动断开；同时最多 4 个连接。
 - 已实现真实执行：`showWindow` / `hideWindow` / `focusWindow` / `openPage` / `setTheme` / `getStatus` / `requestShutdown`。
-- 未实现并如实报错：`checkUpdate` / `getUpdateStatus` / `requestUpdate`（`UPDATE_NOT_CONFIGURED`）、`subscribeEvents`（`UNSUPPORTED`）。
+- 事件订阅已实现：连接内调用 `subscribeEvents` 后，状态变化以 `type: "event", event: "game-state"` 推送；断开自动退订。
+- 未实现并如实报错：`checkUpdate` / `getUpdateStatus` / `requestUpdate`（`UPDATE_NOT_CONFIGURED`）。
+- 配对令牌位于 `host_pairing_token.txt`；测试宿主读取同一文件即可完成握手。
 
 ## 7. 前端结构
 

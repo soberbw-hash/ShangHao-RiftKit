@@ -1,0 +1,118 @@
+//! 进程扫描与轻量状态探测。
+//!
+//! 全系统进程枚举代价高，这里统一走带 TTL 的缓存，避免一次探测触发多次扫描。
+
+use super::discovery::{detect_lol_install_dir, read_valid_lockfile};
+use super::{ClientPhase, ClientStatusSnapshot};
+use chrono::Utc;
+use std::path::{Path, PathBuf};
+use std::time::{Duration, Instant};
+use sysinfo::System;
+
+/// 进程枚举结果快照。全系统进程扫描很贵，而状态探测一次会触发 2~3 次，
+/// 后台监听器又以 650ms 周期运行，因此统一走带 TTL 的缓存。
+#[derive(Clone, Debug, Default)]
+pub(crate) struct ProcessScan {
+    pub(crate) lcu_running: bool,
+    pub(crate) game_running: bool,
+    pub(crate) wegame_detected: bool,
+    pub(crate) process_install_dir: Option<PathBuf>,
+}
+
+const PROCESS_SCAN_TTL_MS: u64 = 800;
+
+static PROCESS_SCAN_CACHE: std::sync::LazyLock<std::sync::Mutex<Option<(Instant, ProcessScan)>>> =
+    std::sync::LazyLock::new(|| std::sync::Mutex::new(None));
+
+pub(crate) fn cached_process_scan() -> ProcessScan {
+    if let Ok(guard) = PROCESS_SCAN_CACHE.lock() {
+        if let Some((at, scan)) = guard.as_ref() {
+            if at.elapsed() < Duration::from_millis(PROCESS_SCAN_TTL_MS) {
+                return scan.clone();
+            }
+        }
+    }
+    let scan = perform_process_scan();
+    if let Ok(mut guard) = PROCESS_SCAN_CACHE.lock() {
+        *guard = Some((Instant::now(), scan.clone()));
+    }
+    scan
+}
+
+pub(crate) fn perform_process_scan() -> ProcessScan {
+    let mut sys = System::new();
+    sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
+
+    let mut scan = ProcessScan::default();
+    for proc_info in sys.processes().values() {
+        let name = proc_info.name().to_string_lossy().to_ascii_lowercase();
+        if name.contains("leagueclientux") || name == "leagueclient.exe" {
+            scan.lcu_running = true;
+            if let Some(exe) = proc_info.exe() {
+                scan.process_install_dir = exe
+                    .parent()
+                    .and_then(|p| {
+                        if p.ends_with("LeagueClient") {
+                            p.parent()
+                        } else {
+                            Some(p)
+                        }
+                    })
+                    .map(Path::to_path_buf);
+            }
+        } else if name == "league of legends.exe" {
+            scan.game_running = true;
+        } else if name.contains("wegame") {
+            scan.wegame_detected = true;
+        }
+    }
+    scan
+}
+
+pub fn probe_client_status(custom_path: Option<&str>, generation: u64) -> ClientStatusSnapshot {
+    let scan = cached_process_scan();
+    let lcu_running = scan.lcu_running;
+    let game_running = scan.game_running;
+    let wegame_detected = scan.wegame_detected;
+    let process_install_dir = scan.process_install_dir;
+
+    let install_dir = process_install_dir.or_else(|| detect_lol_install_dir(custom_path));
+    let phase = if game_running {
+        ClientPhase::InGame
+    } else if lcu_running {
+        if let Some(ref dir) = install_dir {
+            if read_valid_lockfile(dir).is_some() {
+                ClientPhase::Lobby
+            } else {
+                ClientPhase::Login
+            }
+        } else {
+            ClientPhase::Login
+        }
+    } else if install_dir.is_some() {
+        ClientPhase::Stopped
+    } else {
+        ClientPhase::NotInstalled
+    };
+
+    ClientStatusSnapshot {
+        phase,
+        runtime_source: "tauri-live".into(),
+        install_path: install_dir.map(|p| p.to_string_lossy().to_string()),
+        wegame_detected,
+        summoner_name: None,
+        summoner_tag: None,
+        puuid: None,
+        region: "CN · 国服自动识别".into(),
+        patch: "16.23".into(),
+        ranked_tier: None,
+        ranked_lp: None,
+        current_champion_id: None,
+        current_queue_id: None,
+        availability: None,
+        need_admin: false,
+        session_generation: generation,
+        last_error: None,
+        updated_at: Utc::now().to_rfc3339(),
+    }
+}

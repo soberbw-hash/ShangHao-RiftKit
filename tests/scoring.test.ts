@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { aggregatePlayerScore, normalizeLaneRole, scoreSingleMatch } from "@/features/scoring/engine";
+import {
+  aggregatePlayerScore,
+  isScoreComparable,
+  normalizeLaneRole,
+  SCORING_RULE_VERSION,
+  scoreSingleMatch,
+} from "@/features/scoring/engine";
 import type { MatchParticipantStats } from "@/types/domain";
 
 const baseMatch: MatchParticipantStats = {
@@ -108,5 +114,35 @@ describe("评分引擎确定性与边界处理", () => {
       expect(Number.isFinite(res.score)).toBe(true);
       expect(res.score).toBeGreaterThan(15);
     }
+  });
+
+  it("大乱斗不按补刀与视野评价：cs 为 0 也不会被系统性压低分段", () => {
+    const aram = {
+      ...baseMatch,
+      mode: "aram" as const,
+      cs: 0,
+      visionScore: 0,
+      durationSec: 1200,
+      kills: 12,
+      deaths: 6,
+      assists: 24,
+      teamKills: 55,
+      damageDealt: 42000,
+      teamDamage: 150000,
+    };
+    const aramScore = scoreSingleMatch(aram);
+    // 若沿用排位权重，cs=0/vision=0 会把分数压到中低段
+    expect(aramScore.score).toBeGreaterThan(60);
+
+    // 同样数据放到排位，经济权重生效，分数应低于大乱斗口径
+    const rankedSameStats = scoreSingleMatch({ ...aram, mode: "ranked_solo" as const });
+    expect(aramScore.score).toBeGreaterThan(rankedSameStats.score);
+  });
+
+  it("评分带规则版本，跨版本不可直接比较", () => {
+    const res = scoreSingleMatch(baseMatch);
+    expect(res.ruleVersion).toBe(SCORING_RULE_VERSION);
+    expect(isScoreComparable(res.ruleVersion, SCORING_RULE_VERSION)).toBe(true);
+    expect(isScoreComparable(res.ruleVersion, "sh-lol-score-v1.2.0")).toBe(false);
   });
 });

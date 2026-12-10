@@ -792,8 +792,102 @@ fn window_control(
     }
 }
 
+/// 单实例互斥体名称。
+///
+/// 用 `Local\` 前缀：作用域是当前登录会话。这符合桌面工具的语义——
+/// 同一用户重复双击应当聚焦已有窗口，而不同用户各自运行互不干扰。
+#[cfg(windows)]
+const SINGLE_INSTANCE_MUTEX: &str = "Local\\ShangHaoRiftKit.SingleInstance.v1";
+
+/// 申请单实例锁。返回 false 表示已有实例在运行。
+///
+/// 句柄故意不释放：它必须在整个进程生命周期内持有，进程退出时由系统回收。
+#[cfg(windows)]
+fn acquire_single_instance() -> bool {
+    use std::ffi::OsStr;
+    use std::os::windows::ffi::OsStrExt;
+
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn CreateMutexW(
+            attributes: *const std::ffi::c_void,
+            initial_owner: i32,
+            name: *const u16,
+        ) -> isize;
+        fn GetLastError() -> u32;
+        fn SetLastError(error: u32);
+    }
+
+    const ERROR_ALREADY_EXISTS: u32 = 183;
+
+    let name: Vec<u16> = OsStr::new(SINGLE_INSTANCE_MUTEX)
+        .encode_wide()
+        .chain(std::iter::once(0))
+        .collect();
+
+    unsafe {
+        SetLastError(0);
+        let handle = CreateMutexW(std::ptr::null(), 0, name.as_ptr());
+        if handle == 0 {
+            // 创建失败（极端权限问题）时不阻断启动，宁可多开也不要打不开
+            return true;
+        }
+        GetLastError() != ERROR_ALREADY_EXISTS
+    }
+}
+
+/// 把已有实例的主窗口拉到前台。
+///
+/// 不依赖进程间通信：直接按窗口标题查找。标题改名前需要同步修改这里。
+#[cfg(windows)]
+fn focus_existing_window() {
+    #[link(name = "user32")]
+    extern "system" {
+        fn EnumWindows(callback: extern "system" fn(isize, isize) -> i32, param: isize) -> i32;
+        fn GetWindowTextW(window: isize, buffer: *mut u16, max_count: i32) -> i32;
+        fn IsWindowVisible(window: isize) -> i32;
+        fn ShowWindow(window: isize, command: i32) -> i32;
+        fn SetForegroundWindow(window: isize) -> i32;
+    }
+
+    extern "system" fn find_and_focus(window: isize, _param: isize) -> i32 {
+        const SW_RESTORE: i32 = 9;
+        let mut buffer = [0u16; 256];
+        let len = unsafe { GetWindowTextW(window, buffer.as_mut_ptr(), buffer.len() as i32) };
+        if len <= 0 {
+            return 1;
+        }
+        let title = String::from_utf16_lossy(&buffer[..len as usize]);
+        if title.contains("峡谷工具箱") || title.contains("ShangHao RiftKit") {
+            unsafe {
+                if IsWindowVisible(window) == 0 {
+                    ShowWindow(window, SW_RESTORE);
+                }
+                ShowWindow(window, SW_RESTORE);
+                SetForegroundWindow(window);
+            }
+            return 0; // 找到即停止枚举
+        }
+        1
+    }
+
+    unsafe {
+        EnumWindows(find_and_focus, 0);
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // 单实例必须在任何初始化之前判定：否则第二个实例会先打开数据库，
+    // 再因为抢锁失败退出，期间可能与主实例的写入冲突。
+    #[cfg(windows)]
+    {
+        if !acquire_single_instance() {
+            focus_existing_window();
+            return;
+        }
+    }
+
     let paths = resolve_app_paths();
     let db = Arc::new(AppDatabase::open(paths.db_path.clone()).expect("初始化 SQLite 失败"));
 
@@ -810,6 +904,11 @@ pub fn run() {
     let exit_on_close = Arc::new(AtomicBool::new(persisted_close != "minimize-to-tray"));
 
     let state_service = GameStateService::new(Arc::clone(&lcu));
+    // 状态变化既推 WebView，也推给订阅了事件的宿主连接
+    let (state_events_tx, state_events_rx) =
+        tokio::sync::broadcast::channel::<GameStateSnapshot>(64);
+    state_service.attach_broadcaster(state_events_tx);
+    host::spawn_event_forwarder(state_events_rx);
 
     let runtime = AppRuntime {
         db: Arc::clone(&db),

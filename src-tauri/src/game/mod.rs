@@ -1,12 +1,21 @@
+mod discovery;
+mod process;
+
+pub use discovery::{
+    build_lcu_loopback_url, detect_lol_install_dir, parse_lockfile, parse_ux_cmdline_credentials,
+};
+pub(crate) use discovery::{query_ux_cmdline_via_cim, read_valid_lockfile};
+pub(crate) use process::cached_process_scan;
+pub use process::probe_client_status;
+
 use base64::{engine::general_purpose::STANDARD as B64, Engine as _};
 use chrono::Utc;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::HashMap;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
-use sysinfo::System;
 use tokio::sync::{Mutex, Semaphore};
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
@@ -71,198 +80,6 @@ pub struct LcuLockfile {
     pub protocol: String,
 }
 
-pub fn parse_lockfile(content: &str) -> Result<LcuLockfile, String> {
-    let parts: Vec<&str> = content.trim().split(':').collect();
-    if parts.len() != 5 {
-        return Err("lockfile 格式不符合 LeagueClient 标准 5 段结构".into());
-    }
-    let pid = parts[1].parse::<u32>().map_err(|_| "lockfile PID 无效")?;
-    let port = parts[2].parse::<u16>().map_err(|_| "lockfile 端口无效")?;
-    Ok(LcuLockfile {
-        process_name: parts[0].to_string(),
-        pid,
-        port,
-        password_ephemeral: parts[3].to_string(),
-        protocol: parts[4].to_string(),
-    })
-}
-
-/// 解析 Windows LeagueClientUx 命令行参数中的 --app-port 与 --remoting-auth-token（仅驻留内存，绝不写日志）
-pub fn parse_ux_cmdline_credentials(cmdline: &str) -> Option<LcuLockfile> {
-    let mut port: Option<u16> = None;
-    let mut token: Option<String> = None;
-
-    for raw_part in cmdline.split('"').flat_map(|seg| seg.split_whitespace()) {
-        if let Some(p) = raw_part.strip_prefix("--app-port=") {
-            port = p.trim().parse::<u16>().ok();
-        } else if let Some(t) = raw_part.strip_prefix("--remoting-auth-token=") {
-            let trimmed = t.trim();
-            if !trimmed.is_empty() {
-                token = Some(trimmed.to_string());
-            }
-        }
-    }
-
-    match (port, token) {
-        (Some(p), Some(pw)) => Some(LcuLockfile {
-            process_name: "LeagueClientUx".into(),
-            pid: 0,
-            port: p,
-            password_ephemeral: pw,
-            protocol: "https".into(),
-        }),
-        _ => None,
-    }
-}
-
-/// 严格校验 LCU 请求目标仅限本机回环 127.0.0.1（严禁向任意外部域名开放无证书校验客户端）
-pub fn build_lcu_loopback_url(port: u16, path: &str) -> Result<String, String> {
-    if !path.starts_with('/')
-        || path.starts_with("//")
-        || path.contains("://")
-        || path.contains('@')
-    {
-        return Err("非法 LCU 端点路径，仅允许本地相对路径".into());
-    }
-    Ok(format!("https://127.0.0.1:{port}{path}"))
-}
-
-fn read_valid_lockfile(dir: &Path) -> Option<LcuLockfile> {
-    let lf_candidates = [
-        dir.join("LeagueClient").join("lockfile"),
-        dir.join("lockfile"),
-    ];
-    for lf in lf_candidates {
-        if lf.exists() {
-            if let Ok(content) = std::fs::read_to_string(&lf) {
-                if !content.trim().is_empty() {
-                    if let Ok(parsed) = parse_lockfile(&content) {
-                        return Some(parsed);
-                    }
-                }
-            }
-        }
-    }
-    None
-}
-
-fn looks_like_lol_dir(dir: &Path) -> bool {
-    if !dir.exists() || !dir.is_dir() {
-        return false;
-    }
-    dir.join("LeagueClient").exists()
-        || dir.join("Game").exists()
-        || dir.join("TCLS").exists()
-        || dir.join("LeagueClient.exe").exists()
-}
-
-#[cfg(windows)]
-fn query_lol_path_from_registry() -> Option<PathBuf> {
-    let reg_queries = [
-        (r"HKCU\Software\Tencent\LOL", "InstallPath"),
-        (r"HKCU\Software\Tencent\英雄联盟", "InstallPath"),
-        (r"HKLM\SOFTWARE\WOW6432Node\Tencent\LOL", "InstallPath"),
-        (r"HKLM\SOFTWARE\Tencent\LOL", "InstallPath"),
-        (r"HKCU\Software\Riot Games\League of Legends", "Location"),
-    ];
-    for (key, value_name) in reg_queries {
-        if let Ok(out) = crate::silent_command("reg")
-            .args(["query", key, "/v", value_name])
-            .output()
-        {
-            if out.status.success() {
-                let text = crate::decode_console_output(&out.stdout);
-                for line in text.lines() {
-                    if line.contains(value_name) {
-                        if let Some(idx) = line.find("REG_SZ") {
-                            let val = line[idx + 6..].trim();
-                            let p = PathBuf::from(val);
-                            if p.exists() {
-                                return Some(p);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    None
-}
-
-#[cfg(windows)]
-fn query_ux_cmdline_via_cim() -> Option<LcuLockfile> {
-    let out = crate::silent_command("powershell")
-        .args([
-            "-NoProfile",
-            "-Command",
-            "(Get-CimInstance Win32_Process -Filter \"Name='LeagueClientUx.exe'\" | Select-Object -First 1 -ExpandProperty CommandLine)",
-        ])
-        .output()
-        .ok()?;
-    if !out.status.success() {
-        return None;
-    }
-    let text = crate::decode_console_output(&out.stdout);
-    parse_ux_cmdline_credentials(&text)
-}
-
-#[cfg(not(windows))]
-fn query_ux_cmdline_via_cim() -> Option<LcuLockfile> {
-    None
-}
-
-pub fn detect_lol_install_dir(custom_path: Option<&str>) -> Option<PathBuf> {
-    if let Some(p) = custom_path {
-        let trimmed = p.trim();
-        if !trimmed.is_empty() {
-            let pb = PathBuf::from(trimmed);
-            if pb.exists() {
-                return Some(pb);
-            }
-        }
-    }
-
-    #[cfg(windows)]
-    if let Some(reg_path) = query_lol_path_from_registry() {
-        return Some(reg_path);
-    }
-
-    let subdirs = [
-        r"WeGameApps\英雄联盟",
-        r"WeGameApps\英雄联盟(体验服)",
-        r"WeGameApps\LOL",
-        r"WeGameApps\League of Legends",
-        r"Tencent\英雄联盟",
-        r"Program Files\Tencent\英雄联盟",
-        r"Program Files (x86)\Tencent\英雄联盟",
-        r"英雄联盟",
-        r"Riot Games\League of Legends",
-    ];
-    for drive in ['C', 'D', 'E', 'F', 'G'] {
-        let root = format!("{drive}:\\");
-        if !Path::new(&root).exists() {
-            continue;
-        }
-        for sub in subdirs {
-            let candidate = PathBuf::from(format!("{root}{sub}"));
-            if looks_like_lol_dir(&candidate) {
-                return Some(candidate);
-            }
-        }
-        let wegame_apps = PathBuf::from(format!("{root}WeGameApps"));
-        if let Ok(entries) = std::fs::read_dir(&wegame_apps) {
-            for entry in entries.flatten() {
-                let p = entry.path();
-                if looks_like_lol_dir(&p) {
-                    return Some(p);
-                }
-            }
-        }
-    }
-    None
-}
-
-/// 会话代次隔离守卫：切换账号或重启客户端时递增代次，丢弃过期异步结果
 pub struct SessionGenerationGuard {
     current_generation: u64,
     last_port: Option<u16>,
@@ -1740,114 +1557,6 @@ impl LcuService {
             }
         }
         Ok(out)
-    }
-}
-
-/// 进程枚举结果快照。全系统进程扫描很贵，而状态探测一次会触发 2~3 次，
-/// 后台监听器又以 650ms 周期运行，因此统一走带 TTL 的缓存。
-#[derive(Clone, Debug, Default)]
-struct ProcessScan {
-    lcu_running: bool,
-    game_running: bool,
-    wegame_detected: bool,
-    process_install_dir: Option<PathBuf>,
-}
-
-const PROCESS_SCAN_TTL_MS: u64 = 800;
-
-static PROCESS_SCAN_CACHE: std::sync::LazyLock<std::sync::Mutex<Option<(Instant, ProcessScan)>>> =
-    std::sync::LazyLock::new(|| std::sync::Mutex::new(None));
-
-fn cached_process_scan() -> ProcessScan {
-    if let Ok(guard) = PROCESS_SCAN_CACHE.lock() {
-        if let Some((at, scan)) = guard.as_ref() {
-            if at.elapsed() < Duration::from_millis(PROCESS_SCAN_TTL_MS) {
-                return scan.clone();
-            }
-        }
-    }
-    let scan = perform_process_scan();
-    if let Ok(mut guard) = PROCESS_SCAN_CACHE.lock() {
-        *guard = Some((Instant::now(), scan.clone()));
-    }
-    scan
-}
-
-fn perform_process_scan() -> ProcessScan {
-    let mut sys = System::new();
-    sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
-
-    let mut scan = ProcessScan::default();
-    for proc_info in sys.processes().values() {
-        let name = proc_info.name().to_string_lossy().to_ascii_lowercase();
-        if name.contains("leagueclientux") || name == "leagueclient.exe" {
-            scan.lcu_running = true;
-            if let Some(exe) = proc_info.exe() {
-                scan.process_install_dir = exe
-                    .parent()
-                    .and_then(|p| {
-                        if p.ends_with("LeagueClient") {
-                            p.parent()
-                        } else {
-                            Some(p)
-                        }
-                    })
-                    .map(Path::to_path_buf);
-            }
-        } else if name == "league of legends.exe" {
-            scan.game_running = true;
-        } else if name.contains("wegame") {
-            scan.wegame_detected = true;
-        }
-    }
-    scan
-}
-
-pub fn probe_client_status(custom_path: Option<&str>, generation: u64) -> ClientStatusSnapshot {
-    let scan = cached_process_scan();
-    let lcu_running = scan.lcu_running;
-    let game_running = scan.game_running;
-    let wegame_detected = scan.wegame_detected;
-    let process_install_dir = scan.process_install_dir;
-
-    let install_dir = process_install_dir.or_else(|| detect_lol_install_dir(custom_path));
-    let phase = if game_running {
-        ClientPhase::InGame
-    } else if lcu_running {
-        if let Some(ref dir) = install_dir {
-            if read_valid_lockfile(dir).is_some() {
-                ClientPhase::Lobby
-            } else {
-                ClientPhase::Login
-            }
-        } else {
-            ClientPhase::Login
-        }
-    } else if install_dir.is_some() {
-        ClientPhase::Stopped
-    } else {
-        ClientPhase::NotInstalled
-    };
-
-    ClientStatusSnapshot {
-        phase,
-        runtime_source: "tauri-live".into(),
-        install_path: install_dir.map(|p| p.to_string_lossy().to_string()),
-        wegame_detected,
-        summoner_name: None,
-        summoner_tag: None,
-        puuid: None,
-        region: "CN · 国服自动识别".into(),
-        patch: "16.23".into(),
-        ranked_tier: None,
-        ranked_lp: None,
-        current_champion_id: None,
-        current_queue_id: None,
-        availability: None,
-        need_admin: false,
-        session_generation: generation,
-        last_error: None,
-        updated_at: Utc::now().to_rfc3339(),
     }
 }
 

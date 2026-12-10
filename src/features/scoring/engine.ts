@@ -8,7 +8,21 @@ import type {
   ScoreBreakdownItem,
 } from "@/types/domain";
 
-export const SCORING_RULE_VERSION = "sh-lol-score-v1.2.0";
+export const SCORING_RULE_VERSION = "sh-lol-score-v1.3.0";
+
+/**
+ * 评分规则版本历史。
+ * v1.3.0 起按模式调整权重（大乱斗/斗技场不吃视野与经济权重）。
+ * 跨版本分数**不可直接比较**：算法变化会表现为「水平突然变化」，比较时必须先重算。
+ */
+export const SCORING_RULE_HISTORY = [
+  { version: "sh-lol-score-v1.2.0", note: "统一角色权重 + 模式基线" },
+  { version: "sh-lol-score-v1.3.0", note: "按模式重排权重，缺失字段重归一" },
+] as const;
+
+export function isScoreComparable(a: string, b: string): boolean {
+  return a === b;
+}
 
 export const DEFAULT_HORSE_TIERS: HorseTierRule[] = [
   { id: "tongtian", label: "通天代", minScore: 92, color: "#9333ea", description: "近期数据极为突出（纯趣味称号，非代练认定）" },
@@ -45,6 +59,51 @@ const ARCHETYPE_BONUS: Record<ChampionArchetype, { tankMul: number; utilMul: num
   mage: { tankMul: 0.75, utilMul: 1.0, dmgMul: 1.15 },
   marksman: { tankMul: 0.7, utilMul: 0.85, dmgMul: 1.25 },
   support: { tankMul: 1.0, utilMul: 1.4, dmgMul: 0.75 },
+};
+
+/**
+ * 模式权重覆盖。
+ *
+ * 大乱斗与斗技场没有视野与补刀概念：如果沿用排位权重，
+ * 一个打得很好的人会因为 visionScore=0、cs 极低被系统性地压低分段。
+ */
+const MODE_WEIGHT_OVERRIDE: Partial<Record<GameModeId, Partial<RoleWeights>>> = {
+  aram: {
+    kdaWeight: 0.24,
+    kpWeight: 0.3,
+    dmgShareWeight: 0.3,
+    tankWeight: 0.12,
+    utilWeight: 0.02,
+    econWeight: 0.02,
+    visionWeight: 0,
+  },
+  aram_hex: {
+    kdaWeight: 0.24,
+    kpWeight: 0.3,
+    dmgShareWeight: 0.3,
+    tankWeight: 0.12,
+    utilWeight: 0.02,
+    econWeight: 0.02,
+    visionWeight: 0,
+  },
+  arena: {
+    kdaWeight: 0.26,
+    kpWeight: 0.26,
+    dmgShareWeight: 0.32,
+    tankWeight: 0.1,
+    utilWeight: 0.02,
+    econWeight: 0.04,
+    visionWeight: 0,
+  },
+  urf: {
+    kdaWeight: 0.26,
+    kpWeight: 0.24,
+    dmgShareWeight: 0.28,
+    tankWeight: 0.1,
+    utilWeight: 0.04,
+    econWeight: 0.06,
+    visionWeight: 0.02,
+  },
 };
 
 const MODE_BASELINE: Record<GameModeId, { csPerMinTarget: number; visionPerMinTarget: number; minValidSec: number }> = {
@@ -126,7 +185,10 @@ export function scoreSingleMatch(
     };
   }
 
-  const weights = { ...ROLE_WEIGHT_TABLE[normalizeLaneRole(m.role)] };
+  const weights = {
+    ...ROLE_WEIGHT_TABLE[normalizeLaneRole(m.role)],
+    ...(MODE_WEIGHT_OVERRIDE[m.mode] ?? {}),
+  };
   const arch = ARCHETYPE_BONUS[m.archetype ?? "fighter"] ?? ARCHETYPE_BONUS.fighter;
   const breakdown: ScoreBreakdownItem[] = [];
 

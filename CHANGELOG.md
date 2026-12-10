@@ -27,6 +27,16 @@
 - 功能注册表中的失效条目（秒排提醒 / BP 策略预设 / 准备阶段辅助 / 性能仪表盘 / 极速模式 / 视觉定制）。
 - `game::spawn_lcu_event_monitor`（被状态服务取代）。
 
+### Added (0.4.0 收尾)
+- 单实例：用户级命名互斥量 + 按窗口标题聚焦已有实例，在任何初始化之前判定。
+- 宿主事件订阅：`subscribeEvents` / `unsubscribeEvents`，状态变化以 `game-state` 事件推送。
+- 评分引擎按模式重排权重（大乱斗 / 斗技场不计视野与经济），规则版本 `sh-lol-score-v1.3.0`。
+
+### Changed (0.4.0 收尾)
+- SQLite 备份改用官方 Online Backup API，备份后实际打开做 `integrity_check`。
+- `game` 模块拆出 `discovery.rs`（安装发现 / 凭证）与 `process.rs`（进程扫描 / 探测）。
+- 宿主 `openPage` / `setTheme` 在前端真正落到导航与主题（此前宿主侧成功、界面无反应）。
+
 ### Known limitations
 - 宿主 `checkUpdate` / `subscribeEvents` 仍返回明确的「未配置 / 未实现」，不使用假成功。
 - 本机无运行中的国服客户端，选人期与对局内的真实数据流未做实机验证。
