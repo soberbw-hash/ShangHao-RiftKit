@@ -5,9 +5,8 @@ import {
   FEATURE_REGISTRY,
   resolveFeatureRuntimeState,
 } from "@/features/registry/featureRegistry";
-import { useAppStore } from "@/stores/appStore";
 
-describe("Feature Registry 状态机与配置导入导出", () => {
+describe("Feature Registry 状态机", () => {
   it("所有功能 ID 唯一且高风险项默认关闭", () => {
     const ids = FEATURE_REGISTRY.map((f) => f.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -29,26 +28,6 @@ describe("Feature Registry 状态机与配置导入导出", () => {
     expect(resolveFeatureRuntimeState(prophet, true, "lobby", false)).toBe("waiting-phase");
     expect(resolveFeatureRuntimeState(prophet, true, "champ-select", false)).toBe("running");
     expect(resolveFeatureRuntimeState(prophet, true, "not-installed", false)).toBe("unavailable");
-  });
-
-  it("导入配置强制保持需二次确认的高风险功能关闭", () => {
-    const store = useAppStore.getState();
-    const exported = JSON.parse(store.exportConfigJson());
-    exported.account.featureToggles["auto.accept"] = true;
-    // 导入配置也不能激活自动化：prophetConfig 会被强制压回关闭
-    exported.account.prophetConfig = {
-      ...exported.account.prophetConfig,
-      autoAccept: true,
-      autoPick: true,
-      aramAutoGrab: true,
-    };
-    const res = store.importConfigJson(JSON.stringify(exported));
-    expect(res.ok).toBe(true);
-    const updatedAcc = useAppStore.getState().accounts[useAppStore.getState().activeAccountKey];
-    expect(updatedAcc.featureToggles["auto.accept"]).toBe(false);
-    expect(updatedAcc.prophetConfig.autoAccept).toBe(false);
-    expect(updatedAcc.prophetConfig.autoPick).toBe(false);
-    expect(updatedAcc.prophetConfig.aramAutoGrab).toBe(false);
   });
 
   it("全量英雄、符文、海克斯强化与官方皮肤库均已完整挂载", () => {

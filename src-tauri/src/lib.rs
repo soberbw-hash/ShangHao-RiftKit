@@ -1,5 +1,4 @@
 pub mod ai;
-pub mod backup;
 pub mod core;
 pub mod database;
 pub mod features;
@@ -13,7 +12,6 @@ pub mod state;
 pub mod updater;
 
 use crate::ai::validate_endpoint;
-use crate::backup::ConfigBackupEntry;
 use crate::core::resolve_app_paths;
 use crate::database::{AppDatabase, OptimizationTxRow, PlayerNoteRow};
 use crate::features::AutomationRulesConfig;
@@ -94,7 +92,6 @@ struct AppRuntime {
     state: Arc<GameStateService>,
     updater: Arc<crate::updater::service::UpdateService>,
     vault_dir: std::path::PathBuf,
-    backup_dir: std::path::PathBuf,
     lcu: Arc<LcuService>,
     automation_rules: Arc<tokio::sync::RwLock<AutomationRulesConfig>>,
     /// 前端生成的战力速览行，选人阶段由后台直接发到队伍聊天
@@ -509,37 +506,6 @@ async fn analyze_match_with_ai(
 }
 
 #[tauri::command]
-fn list_config_backups(state: State<AppRuntime>) -> Result<Vec<ConfigBackupEntry>, String> {
-    backup::list_backups(&state.backup_dir)
-}
-
-#[tauri::command]
-fn create_config_backup(
-    state: State<AppRuntime>,
-    label: String,
-    custom_path: Option<String>,
-) -> Result<ConfigBackupEntry, String> {
-    let install_dir = game::detect_lol_install_dir(custom_path.as_deref());
-    let patch = "国服客户端设置";
-    backup::create_backup(&state.backup_dir, install_dir.as_deref(), &label, patch)
-}
-
-#[tauri::command]
-fn restore_config_backup(
-    state: State<AppRuntime>,
-    backup_id: String,
-    custom_path: Option<String>,
-) -> Result<RestoreResult, String> {
-    let install_dir = game::detect_lol_install_dir(custom_path.as_deref());
-    match backup::restore_backup(&state.backup_dir, install_dir.as_deref(), &backup_id) {
-        Ok(message) => Ok(RestoreResult { ok: true, message }),
-        Err(message) => Ok(RestoreResult { ok: false, message }),
-    }
-}
-
-/// 返回当前真正在运行的可执行文件路径与文件时间，用于确认「我打开的是不是最新构建」
-/// 记录同队遇到的玩家（仅公开昵称与英雄，用于本机开黑档案）
-#[tauri::command]
 fn record_teammates(
     state: State<AppRuntime>,
     entries: Vec<serde_json::Value>,
@@ -755,6 +721,25 @@ fn set_close_behavior(state: State<AppRuntime>, behavior: String) -> Result<(), 
     )
 }
 
+/// Windows 11 圆角：不透明窗口也能有圆角，避免之前为了圆角去开透明合成。
+#[cfg(windows)]
+fn apply_rounded_corners(win: &tauri::WebviewWindow) {
+    #[link(name = "dwmapi")]
+    extern "system" {
+        fn DwmSetWindowAttribute(hwnd: isize, attr: u32, value: *const i32, size: u32) -> i32;
+    }
+    if let Ok(hwnd) = win.hwnd() {
+        // DWMWA_WINDOW_CORNER_PREFERENCE = 33, DWMWCP_ROUND = 2
+        let preference: i32 = 2;
+        unsafe {
+            DwmSetWindowAttribute(hwnd.0 as isize, 33, &preference, 4);
+        }
+    }
+}
+
+#[cfg(not(windows))]
+fn apply_rounded_corners(_win: &tauri::WebviewWindow) {}
+
 /// 悬浮窗统一创建入口：不透明窗口 + 启动时预创建，
 /// 避免运行时临时创建 WebView2 阻塞主线程，也避免透明合成导致的白屏。
 fn ensure_overlay_window(
@@ -762,6 +747,7 @@ fn ensure_overlay_window(
     visible: bool,
 ) -> Result<tauri::WebviewWindow, String> {
     if let Some(win) = app.get_webview_window("overlay") {
+        apply_rounded_corners(&win);
         if visible {
             let _ = win.show();
             let _ = win.set_always_on_top(true);
@@ -786,7 +772,9 @@ fn ensure_overlay_window(
     .skip_taskbar(true)
     .focused(false);
 
-    builder.build().map_err(|e| format!("创建悬浮窗失败: {e}"))
+    let win = builder.build().map_err(|e| format!("创建悬浮窗失败: {e}"))?;
+    apply_rounded_corners(&win);
+    Ok(win)
 }
 
 #[tauri::command]
@@ -1077,7 +1065,6 @@ pub fn run() {
         state: Arc::clone(&state_service),
         updater: Arc::clone(&updater),
         vault_dir: paths.vault_dir.clone(),
-        backup_dir: paths.backup_dir.clone(),
         lcu: Arc::clone(&lcu),
         automation_rules: Arc::clone(&automation_rules),
         auto_broadcast: Arc::clone(&auto_broadcast),
@@ -1124,9 +1111,6 @@ pub fn run() {
             save_ai_key_secure,
             ai_key_status,
             analyze_match_with_ai,
-            list_config_backups,
-            create_config_backup,
-            restore_config_backup,
             runtime_info,
             record_teammates,
             list_teammates,

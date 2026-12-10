@@ -110,8 +110,6 @@ export interface AutomationSlice {
   togglePinFeature: (featureId: string) => void;
   updateActiveAccount: (updater: (acc: AccountProfileConfig) => AccountProfileConfig) => void;
   switchAccount: (accountKey: string) => void;
-  exportConfigJson: () => string;
-  importConfigJson: (raw: string) => { ok: boolean; message: string };
 }
 
 /** 把账号里的自动化配置推给 Rust。任何改动开关的路径都必须经过它，否则 UI 与后端会脱节 */
@@ -137,7 +135,7 @@ export const createAutomationSlice = (
     pinnedFeatures?: string[];
   },
   persist: (state: AppState) => void,
-): StateCreator<AppState, [], [], AutomationSlice> => (set, get) => ({
+): StateCreator<AppState, [], [], AutomationSlice> => (set) => ({
   profilePreset: initial.profilePreset,
   activeAccountKey: initial.activeAccountKey,
   accounts: initial.accounts,
@@ -272,76 +270,4 @@ export const createAutomationSlice = (
       return next;
     }),
 
-  exportConfigJson: () => {
-    const s = get();
-    return JSON.stringify(
-      {
-        schemaVersion: 1,
-        exportedAt: new Date().toISOString(),
-        themeMode: s.themeMode,
-        accentHex: s.accentHex,
-        glassOpacity: s.glassOpacity,
-        activeAccountKey: s.activeAccountKey,
-        account: s.accounts[s.activeAccountKey] ?? DEFAULT_ACCOUNT_CONFIG,
-      },
-      null,
-      2,
-    );
-  },
-
-  importConfigJson: (raw) => {
-    try {
-      const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== "object" || parsed.schemaVersion !== 1 || !parsed.account) {
-        return { ok: false, message: "配置 Schema 版本不匹配或缺少 account 字段" };
-      }
-      const safeToggles: Record<string, boolean> = { ...DEFAULT_FEATURE_TOGGLES };
-      const incomingToggles = parsed.account.featureToggles ?? {};
-      for (const f of FEATURE_REGISTRY) {
-        if (typeof incomingToggles[f.id] === "boolean") {
-          safeToggles[f.id] = f.requiresConfirmationToEnable ? false : incomingToggles[f.id];
-        }
-      }
-      set((s) => {
-        const key = typeof parsed.activeAccountKey === "string" ? parsed.activeAccountKey : s.activeAccountKey;
-        // 自动化项在 prophetConfig 里另有一份，导入时必须一并压回关闭，
-        // 否则「导入配置」会成为绕过二次确认的后门
-        const importedAcc: AccountProfileConfig = {
-          ...DEFAULT_ACCOUNT_CONFIG,
-          ...parsed.account,
-          accountKey: key,
-          featureToggles: safeToggles,
-        };
-        const guarded = setFeaturesEnabled(
-          importedAcc,
-          Object.fromEntries(
-            FEATURE_REGISTRY.filter((f) => f.requiresConfirmationToEnable).map((f) => [f.id, false]),
-          ),
-        );
-        const nextAcc: AccountProfileConfig = {
-          ...guarded,
-          prophetConfig: {
-            ...guarded.prophetConfig,
-            autoAccept: false,
-            autoPick: false,
-            autoBan: false,
-            aramAutoGrab: false,
-            autoSendLobbyMsg: false,
-          },
-        };
-        const next: AppState = {
-          ...s,
-          themeMode: parsed.themeMode === "light" || parsed.themeMode === "system" ? parsed.themeMode : "dark",
-          activeAccountKey: key,
-          accounts: { ...s.accounts, [key]: nextAcc },
-        };
-        persist(next);
-        syncRules(nextAcc);
-        return next;
-      });
-      return { ok: true, message: "已校验并导入配置（高风险自动项保持关闭）" };
-    } catch {
-      return { ok: false, message: "JSON 格式无效，已忽略导入" };
-    }
-  },
 });

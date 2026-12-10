@@ -29,14 +29,6 @@ export interface GameStateSnapshot {
   status: ClientStatusSnapshot;
 }
 
-export interface ConfigBackupEntry {
-  id: string;
-  label: string;
-  createdAt: string;
-  gamePatch: string;
-  byteSize: number;
-  sha256: string;
-}
 import type { HostRoomContext } from "@shanghao-lol/host-sdk";
 
 declare global {
@@ -320,42 +312,6 @@ export const desktopBridge = {
   async getRuntimeInfo(): Promise<{ exePath: string; exeModifiedMs: number; appVersion: string } | null> {
     if (!isTauriRuntime()) return null;
     return tauriInvoke<{ exePath: string; exeModifiedMs: number; appVersion: string }>("runtime_info");
-  },
-
-  async listConfigBackups(): Promise<ConfigBackupEntry[]> {
-    if (!isTauriRuntime()) return [];
-    return tauriInvoke<ConfigBackupEntry[]>("list_config_backups");
-  },
-
-  async createConfigBackup(
-    label: string,
-    customPath?: string | null,
-  ): Promise<{ ok: boolean; entry?: ConfigBackupEntry; message?: string }> {
-    if (!isTauriRuntime()) {
-      return { ok: false, message: "需要桌面客户端才能读取本地客户端设置" };
-    }
-    try {
-      const entry = await tauriInvoke<ConfigBackupEntry>("create_config_backup", {
-        label,
-        customPath: customPath ?? null,
-      });
-      return { ok: true, entry };
-    } catch (err) {
-      return { ok: false, message: String(err) };
-    }
-  },
-
-  async restoreConfigBackup(
-    backupId: string,
-    customPath?: string | null,
-  ): Promise<{ ok: boolean; message: string }> {
-    if (!isTauriRuntime()) {
-      return { ok: false, message: "需要桌面客户端才能恢复本地客户端设置" };
-    }
-    return tauriInvoke<{ ok: boolean; message: string }>("restore_config_backup", {
-      backupId,
-      customPath: customPath ?? null,
-    });
   },
 
   async getHostRoomContext(): Promise<HostRoomContext> {
