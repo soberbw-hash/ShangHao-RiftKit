@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { isFeatureEnabled } from "@/features/registry/featureState";
 import { ChevronDown, ChevronUp, Pin, RotateCcw, ShieldAlert } from "lucide-react";
 import {
   Button,
@@ -34,7 +35,7 @@ export const FeatureToggleRow = ({
   const togglePinFeature = useAppStore((s) => s.togglePinFeature);
   const pushToast = useAppStore((s) => s.pushToast);
 
-  const enabled = Boolean(account.featureToggles[feature.id]);
+  const enabled = isFeatureEnabled(account, feature.id);
   const runtime = resolveFeatureRuntimeState(feature, enabled, clientStatus.phase, hostContext.connected);
   const badge = runtimeStateLabel(runtime);
   const pinned = pinnedFeatures.includes(feature.id);
@@ -160,7 +161,7 @@ export const CompactFeatureControl = ({ feature }: { feature: FeatureDefinition 
   const toggleFeature = useAppStore((s) => s.toggleFeature);
   const pushToast = useAppStore((s) => s.pushToast);
 
-  const enabled = Boolean(account.featureToggles[feature.id]);
+  const enabled = isFeatureEnabled(account, feature.id);
   const runtime = resolveFeatureRuntimeState(feature, enabled, clientStatus.phase, hostContext.connected);
   const badge = runtimeStateLabel(runtime);
 

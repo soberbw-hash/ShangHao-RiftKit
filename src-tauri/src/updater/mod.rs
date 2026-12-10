@@ -52,7 +52,10 @@ pub fn verify_update_package(
     let cur = parse_semver_tuple(current_version)?;
     let target = parse_semver_tuple(&manifest.version)?;
     if target <= cur {
-        return Err(format!("拒绝同版本或降级安装: {} <= {}", manifest.version, current_version));
+        return Err(format!(
+            "拒绝同版本或降级安装: {} <= {}",
+            manifest.version, current_version
+        ));
     }
 
     let actual_hash = sha256_hex(package_bytes);
@@ -61,7 +64,9 @@ pub fn verify_update_package(
     }
 
     let sig_raw = hex::decode(&manifest.signature_hex).map_err(|_| "签名 Hex 解码失败")?;
-    let sig_arr: [u8; 64] = sig_raw.try_into().map_err(|_| "Ed25519 签名长度必须为 64 字节")?;
+    let sig_arr: [u8; 64] = sig_raw
+        .try_into()
+        .map_err(|_| "Ed25519 签名长度必须为 64 字节")?;
     let signature = Signature::from_bytes(&sig_arr);
     let vk = VerifyingKey::from_bytes(verifying_key_bytes).map_err(|_| "内置公钥无效")?;
 
@@ -76,7 +81,11 @@ pub fn verify_update_package(
 }
 
 /// 更新前安全准备：回滚系统优化并备份 SQLite 数据库
-pub fn prepare_safe_update(db: &AppDatabase, backup_dir: &Path, current_version: &str) -> Result<String, String> {
+pub fn prepare_safe_update(
+    db: &AppDatabase,
+    backup_dir: &Path,
+    current_version: &str,
+) -> Result<String, String> {
     let restored = restore_all_pending_optimizations(db)?;
     let backup_path = db.backup_to(backup_dir, &format!("pre-update-{current_version}"))?;
     Ok(format!(
@@ -114,7 +123,10 @@ mod tests {
         assert!(verify_update_package(&manifest, "0.1.0", pkg, &verifying_key, staging).is_ok());
 
         // 篡改包内容
-        assert!(verify_update_package(&manifest, "0.1.0", b"tampered", &verifying_key, staging).is_err());
+        assert!(
+            verify_update_package(&manifest, "0.1.0", b"tampered", &verifying_key, staging)
+                .is_err()
+        );
         // 拒绝降级
         assert!(verify_update_package(&manifest, "0.3.0", pkg, &verifying_key, staging).is_err());
     }

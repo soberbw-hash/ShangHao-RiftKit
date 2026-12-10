@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { isFeatureEnabled } from "@/features/registry/featureState";
 import { Bot, KeyRound, Play, Settings2, ShieldCheck, Trash2 } from "lucide-react";
 import {
   Button,
@@ -96,7 +97,7 @@ export const AiCoachPage = () => {
   const configRef = useRef<HTMLDivElement>(null);
 
   const fAi = FEATURE_REGISTRY.find((f) => f.id === "ai.coach")!;
-  const aiEnabled = Boolean(account.featureToggles[fAi.id]);
+  const aiEnabled = isFeatureEnabled(account, fAi.id);
 
   useEffect(() => {
     void (async () => {
@@ -131,7 +132,8 @@ export const AiCoachPage = () => {
       });
       return;
     }
-    const res = await desktopBridge.saveAiApiKey(AI_PROVIDER, value);
+    // 带上当前地址：密钥会与它绑定，换地址后再调用会被要求重新保存
+    const res = await desktopBridge.saveAiApiKey(AI_PROVIDER, value, endpoint);
     if (!res.ok) {
       pushToast({ tone: "warning", title: "密钥未保存", detail: "需要桌面客户端才能写入系统安全存储" });
       return;

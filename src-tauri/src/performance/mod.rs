@@ -31,7 +31,10 @@ pub struct PerformanceSnapshot {
 pub fn read_active_power_plan() -> String {
     #[cfg(windows)]
     {
-        if let Ok(out) = crate::silent_command("powercfg").arg("/getactivescheme").output() {
+        if let Ok(out) = crate::silent_command("powercfg")
+            .arg("/getactivescheme")
+            .output()
+        {
             let text = crate::decode_console_output(&out.stdout).trim().to_string();
             if let Some(guid) = extract_guid(&text) {
                 let known_label = match guid.to_ascii_lowercase().as_str() {
@@ -134,7 +137,11 @@ pub fn apply_reversible_optimization(
         target_value: target_value.to_string(),
         applied_at: Utc::now().to_rfc3339(),
         restore_condition: "退出游戏 / 关闭功能 / 退出助手 / 更新前自动恢复".into(),
-        status: if dry_run { "dry-run".into() } else { "applied".into() },
+        status: if dry_run {
+            "dry-run".into()
+        } else {
+            "applied".into()
+        },
         note: if dry_run {
             "演练模式：已校验当前原值并模拟写入事务日志，未修改系统".into()
         } else {

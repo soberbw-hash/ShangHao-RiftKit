@@ -35,7 +35,10 @@ export const createScoutSlice = (): StateCreator<AppState, [], [], ScoutSlice> =
     if (matchesInFlight) return;
     matchesInFlight = true;
     try {
-      const matches = await desktopBridge.getCachedMatches();
+      const matches = await desktopBridge.getCachedMatches(
+        get().clientStatus.puuid ?? null,
+        "CN",
+      );
       set({ cachedMatches: matches });
     } finally {
       matchesInFlight = false;
@@ -48,7 +51,10 @@ export const createScoutSlice = (): StateCreator<AppState, [], [], ScoutSlice> =
     matchesInFlight = true;
     try {
       await desktopBridge.syncSelfMatches();
-      const matches = await desktopBridge.getCachedMatches();
+      const matches = await desktopBridge.getCachedMatches(
+        get().clientStatus.puuid ?? null,
+        "CN",
+      );
       set({ cachedMatches: matches });
     } finally {
       matchesInFlight = false;

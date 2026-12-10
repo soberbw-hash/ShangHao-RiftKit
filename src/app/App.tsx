@@ -19,6 +19,7 @@ export const App = () => {
   const glassOpacity = useAppStore((s) => s.glassOpacity);
   const closeBehavior = useAppStore((s) => s.closeBehavior);
   const clientPhase = useAppStore((s) => s.clientStatus.phase);
+  const customClientPath = useAppStore((s) => s.customClientPath);
   const activeAccount = useAppStore(getActiveAccount);
   const prophetConfig = activeAccount.prophetConfig;
   const liveLobbySlots = useAppStore((s) => s.liveLobbySlots);
@@ -55,53 +56,63 @@ export const App = () => {
     });
   }, [prophetConfig]);
 
+  // 初始化：先订阅状态事件，再拉一次快照。版本号会丢弃初始化期间乱序到达的事件。
   useEffect(() => {
-    void refreshClientStatus();
-    void refreshMatches();
-    if (isTauriRuntime()) {
-      void refreshFriendsLive();
-      void loadPlayerNotes();
+    if (!isTauriRuntime()) {
+      void refreshClientStatus();
+      void refreshMatches();
+      return;
     }
+    let disposed = false;
+    let unlisten: (() => void) | null = null;
+
+    void (async () => {
+      await desktopBridge.setClientPath(useAppStore.getState().customClientPath || null);
+      if (disposed) return;
+      unlisten = await desktopBridge.onGameState((snapshot) => {
+        useAppStore.getState().applyGameState(snapshot);
+      });
+      await useAppStore.getState().refreshClientStatus();
+      void refreshMatches();
+      void loadPlayerNotes();
+      void refreshFriendsLive();
+    })();
+
+    return () => {
+      disposed = true;
+      unlisten?.();
+    };
   }, [loadPlayerNotes, refreshClientStatus, refreshFriendsLive, refreshMatches]);
 
+  // 自定义客户端路径变化：交给状态中心并立即重探
   useEffect(() => {
     if (!isTauriRuntime()) return;
-    const intervalMs =
-      clientPhase === "champ-select" || clientPhase === "ready-check" || clientPhase === "matchmaking"
-        ? 1000
-        : clientPhase === "in-game"
-          ? 6000
-          : 2500;
-    const timer = window.setInterval(() => {
-      void refreshClientStatus();
-      if (clientPhase === "champ-select" || clientPhase === "loading" || clientPhase === "in-game") {
-        void refreshLiveLobbyScout();
-      }
-      if (clientPhase === "lobby" || clientPhase === "matchmaking") {
-        void refreshFriendsLive();
-      }
-    }, intervalMs);
-    return () => window.clearInterval(timer);
-  }, [clientPhase, refreshClientStatus, refreshFriendsLive, refreshLiveLobbyScout]);
+    void desktopBridge.setClientPath(customClientPath || null).then(() => {
+      void useAppStore.getState().requestClientRefresh();
+    });
+  }, [customClientPath]);
 
+  // 只在阶段切换 / 窗口可见时按需拉取，不再定时轮询
   useEffect(() => {
-    if (!isTauriRuntime()) return;
-    // 进入大厅或结算时把本人近期对局写入本地缓存（只在阶段切换时触发，不跟随轮询）
-    if (clientPhase === "lobby" || clientPhase === "post-game") {
-      void syncSelfMatches();
-    }
-  }, [clientPhase, syncSelfMatches]);
-
-  useEffect(() => {
-    if (!isTauriRuntime()) return;
+    if (!isTauriRuntime() || document.hidden) return;
     if (clientPhase === "champ-select" || clientPhase === "loading" || clientPhase === "in-game") {
       void refreshLiveLobbyScout();
     }
+    if (clientPhase === "lobby" || clientPhase === "matchmaking" || clientPhase === "champ-select") {
+      void refreshFriendsLive();
+    }
+    if (clientPhase === "lobby" || clientPhase === "post-game") {
+      void syncSelfMatches();
+    }
+  }, [clientPhase, refreshFriendsLive, refreshLiveLobbyScout, syncSelfMatches]);
+
+  useEffect(() => {
+    if (!isTauriRuntime()) return;
     if (autoOpenOverview && clientPhase === "champ-select") {
       setPrimaryAndTab("prophet");
       void desktopBridge.toggleOverlayWindow(true);
     }
-  }, [autoOpenOverview, clientPhase, refreshLiveLobbyScout, setPrimaryAndTab]);
+  }, [autoOpenOverview, clientPhase, setPrimaryAndTab]);
 
   useEffect(() => {
     const root = document.documentElement;

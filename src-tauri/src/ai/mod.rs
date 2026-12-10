@@ -9,29 +9,50 @@ inferences 是基于事实的合理推断，uncertainties 是数据不足导致�
 
 /// 校验 Endpoint：只允许 https，或指向本机的 http（本地 Ollama 等）。
 /// 明文 HTTP 一律拒绝，避免把 API Key 通过明文链路发到公网。
+/// 校验并规范化模型服务地址。
+///
+/// 用真实 URL 解析代替前缀字符串比较：后者会放过 `http://127.0.0.1@evil.com`
+/// 这类地址，也无法识别不合法的端口/用户信息。这里同时禁止 URL 内嵌凭据，
+/// 避免把 API Key 发到与预期不同的主机。
 pub fn validate_endpoint(endpoint: &str) -> Result<String, String> {
     let trimmed = endpoint.trim();
     if trimmed.is_empty() {
         return Err("请先填写 API Endpoint".into());
     }
-    let lower = trimmed.to_ascii_lowercase();
-    let https = lower.starts_with("https://");
-    let http = lower.starts_with("http://");
-    if !https && !http {
-        return Err("Endpoint 必须以 http:// 或 https:// 开头".into());
-    }
-    if http {
-        let host = lower["http://".len()..].split('/').next().unwrap_or("");
-        let host_no_port = host.split(':').next().unwrap_or("");
-        let is_loopback =
-            host_no_port == "127.0.0.1" || host_no_port == "localhost" || host_no_port == "[::1]";
-        if !is_loopback {
-            return Err(
-                "http:// 仅允许 127.0.0.1 / localhost（本地模型）；远程服务必须使用 https://".into(),
-            );
+    let url = reqwest::Url::parse(trimmed).map_err(|e| format!("Endpoint 不是合法 URL：{e}"))?;
+    match url.scheme() {
+        "https" => {}
+        "http" => {
+            let host = url.host_str().unwrap_or("");
+            let is_loopback =
+                host == "127.0.0.1" || host == "localhost" || host == "[::1]" || host == "::1";
+            if !is_loopback {
+                return Err(
+                    "http:// 仅允许本机地址（127.0.0.1 / localhost）；远程服务必须使用 https://"
+                        .into(),
+                );
+            }
         }
+        other => return Err(format!("不支持的协议 {other}：只允许 http / https")),
     }
-    Ok(trimmed.to_string())
+    if !url.username().is_empty() || url.password().is_some() {
+        return Err("Endpoint 不允许内嵌用户名或密码，请改用请求头携带密钥".into());
+    }
+    if url.fragment().is_some() {
+        return Err("Endpoint 不应包含 # 片段".into());
+    }
+    if url.host_str().is_none() {
+        return Err("Endpoint 缺少主机名".into());
+    }
+    Ok(url.to_string())
+}
+
+/// 地址的「来源」（协议 + 主机 + 端口），用于判断密钥是否会被发往新的服务
+pub fn endpoint_origin(endpoint: &str) -> Option<String> {
+    let url = reqwest::Url::parse(endpoint.trim()).ok()?;
+    let host = url.host_str()?;
+    let port = url.port_or_known_default()?;
+    Some(format!("{}://{}:{}", url.scheme(), host, port))
 }
 
 fn truncate(text: &str, limit: usize) -> String {
@@ -127,5 +148,26 @@ mod tests {
         assert!(validate_endpoint("ftp://example.com").is_err());
         assert!(validate_endpoint("").is_err());
         assert!(validate_endpoint("api.example.com").is_err());
+    }
+
+    #[test]
+    fn rejects_userinfo_and_fragment_in_endpoint() {
+        // 带用户信息的地址会把凭据带进请求，必须拒绝
+        assert!(validate_endpoint("https://user:pass@api.example.com/v1").is_err());
+        assert!(validate_endpoint("https://api.example.com/v1#frag").is_err());
+        // 域名伪装成 loopback 也要拒绝
+        assert!(validate_endpoint("http://127.0.0.1.evil.com/v1").is_err());
+    }
+
+    #[test]
+    fn endpoint_origin_normalizes_default_ports() {
+        assert_eq!(
+            endpoint_origin("https://api.example.com/v1/chat").as_deref(),
+            Some("https://api.example.com:443")
+        );
+        assert_eq!(
+            endpoint_origin("http://127.0.0.1:11434/v1").as_deref(),
+            Some("http://127.0.0.1:11434")
+        );
     }
 }

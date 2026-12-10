@@ -1,4 +1,5 @@
 import type { StateCreator } from "zustand";
+import { setFeatureEnabled, setFeaturesEnabled } from "@/features/registry/featureState";
 import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
 import { DEFAULT_HORSE_TIERS } from "@/features/scoring/engine";
 import { desktopBridge } from "@/services/bridge";
@@ -115,6 +116,20 @@ export interface AutomationSlice {
   importConfigJson: (raw: string) => { ok: boolean; message: string };
 }
 
+/** 把账号里的自动化配置推给 Rust。任何改动开关的路径都必须经过它，否则 UI 与后端会脱节 */
+function syncRules(account: AccountProfileConfig) {
+  void desktopBridge.syncAutomationRules({
+    autoAccept: account.prophetConfig.autoAccept,
+    autoPick: account.prophetConfig.autoPick,
+    autoBan: account.prophetConfig.autoBan,
+    pickCandidates: account.prophetConfig.autoPickPriorityIds,
+    banCandidates: account.prophetConfig.autoBanPriorityIds,
+    aramWishlist: account.prophetConfig.aramWishlist,
+    aramAutoGrab: account.prophetConfig.aramAutoGrab,
+    aramSwapDelayMs: account.prophetConfig.aramSwapDelayMs,
+  });
+}
+
 export const createAutomationSlice = (
   initial: {
     profilePreset: ProfilePresetId;
@@ -137,16 +152,15 @@ export const createAutomationSlice = (
   toggleFeature: (featureId, nextValue) =>
     set((s) => {
       const acc = s.accounts[s.activeAccountKey] ?? DEFAULT_ACCOUNT_CONFIG;
-      const updated: AccountProfileConfig = {
-        ...acc,
-        featureToggles: { ...acc.featureToggles, [featureId]: nextValue },
-      };
+      // 由 prophetConfig 驱动的功能会写进真实配置，而不是只改 UI 开关
+      const updated = setFeatureEnabled(acc, featureId, nextValue);
       const next: AppState = {
         ...s,
         profilePreset: "custom",
         accounts: { ...s.accounts, [s.activeAccountKey]: updated },
       };
       persist(next);
+      syncRules(updated);
       return next;
     }),
 
@@ -165,40 +179,47 @@ export const createAutomationSlice = (
           toggles[f.id] = !f.requiresNetwork && !f.requiresConfirmationToEnable;
         }
       }
+      const updated = setFeaturesEnabled(acc, toggles);
       const next: AppState = {
         ...s,
         profilePreset: scheme,
-        accounts: { ...s.accounts, [s.activeAccountKey]: { ...acc, featureToggles: toggles } },
+        accounts: { ...s.accounts, [s.activeAccountKey]: updated },
       };
       persist(next);
+      syncRules(updated);
       return next;
     }),
 
   disableAllFeatures: () =>
     set((s) => {
       const acc = s.accounts[s.activeAccountKey] ?? DEFAULT_ACCOUNT_CONFIG;
+      // 「全部关闭」必须让后端真正停下来：自动化项会被写成 false 并推给 Rust
       const toggles = Object.fromEntries(FEATURE_REGISTRY.map((f) => [f.id, false]));
+      const updated = setFeaturesEnabled(acc, toggles);
       const next: AppState = {
         ...s,
         profilePreset: "custom",
-        accounts: { ...s.accounts, [s.activeAccountKey]: { ...acc, featureToggles: toggles } },
+        accounts: { ...s.accounts, [s.activeAccountKey]: updated },
       };
       persist(next);
+      syncRules(updated);
       return next;
     }),
 
   resetAllFeatures: () =>
     set((s) => {
       const acc = s.accounts[s.activeAccountKey] ?? DEFAULT_ACCOUNT_CONFIG;
+      const updated = setFeaturesEnabled(
+        { ...acc, featureToggles: { ...acc.featureToggles } },
+        { ...DEFAULT_FEATURE_TOGGLES },
+      );
       const next: AppState = {
         ...s,
         profilePreset: "balanced",
-        accounts: {
-          ...s.accounts,
-          [s.activeAccountKey]: { ...acc, featureToggles: { ...DEFAULT_FEATURE_TOGGLES } },
-        },
+        accounts: { ...s.accounts, [s.activeAccountKey]: updated },
       };
       persist(next);
+      syncRules(updated);
       return next;
     }),
 
@@ -283,11 +304,30 @@ export const createAutomationSlice = (
       }
       set((s) => {
         const key = typeof parsed.activeAccountKey === "string" ? parsed.activeAccountKey : s.activeAccountKey;
-        const nextAcc: AccountProfileConfig = {
+        // 自动化项在 prophetConfig 里另有一份，导入时必须一并压回关闭，
+        // 否则「导入配置」会成为绕过二次确认的后门
+        const importedAcc: AccountProfileConfig = {
           ...DEFAULT_ACCOUNT_CONFIG,
           ...parsed.account,
           accountKey: key,
           featureToggles: safeToggles,
+        };
+        const guarded = setFeaturesEnabled(
+          importedAcc,
+          Object.fromEntries(
+            FEATURE_REGISTRY.filter((f) => f.requiresConfirmationToEnable).map((f) => [f.id, false]),
+          ),
+        );
+        const nextAcc: AccountProfileConfig = {
+          ...guarded,
+          prophetConfig: {
+            ...guarded.prophetConfig,
+            autoAccept: false,
+            autoPick: false,
+            autoBan: false,
+            aramAutoGrab: false,
+            autoSendLobbyMsg: false,
+          },
         };
         const next: AppState = {
           ...s,
@@ -296,6 +336,7 @@ export const createAutomationSlice = (
           accounts: { ...s.accounts, [key]: nextAcc },
         };
         persist(next);
+        syncRules(nextAcc);
         return next;
       });
       return { ok: true, message: "已校验并导入配置（高风险自动项保持关闭）" };

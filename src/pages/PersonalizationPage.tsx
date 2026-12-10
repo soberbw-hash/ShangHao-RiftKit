@@ -6,8 +6,6 @@ import {
   SectionCard,
   SegmentedControl,
 } from "@/design-system/components";
-import { CompactFeatureControl } from "@/components/FeatureToggleRow";
-import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
 import { useAppStore } from "@/stores/appStore";
 
 const PRESET_WALLPAPERS = [
@@ -28,8 +26,6 @@ export const PersonalizationPage = () => {
 
   const setThemeConfig = useAppStore((s) => s.setThemeConfig);
   const pushToast = useAppStore((s) => s.pushToast);
-
-  const themeFeature = FEATURE_REGISTRY.find((f) => f.id === "theme.personalization")!;
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -73,12 +69,7 @@ export const PersonalizationPage = () => {
     <div className="space-y-3">
       <SectionCard
         title="外观个性化"
-        description="调整浅色/深色主题、液态玻璃不透明度与强调色（默认开启极简专注与流光标题）"
-        headerAction={
-          <div className="flex items-center gap-2">
-            <CompactFeatureControl feature={themeFeature} />
-          </div>
-        }
+        description="调整浅色/深色主题、壁纸与强调色；设置立即生效并跨窗口同步。"
       >
         <div className="grid gap-3.5 md:grid-cols-2">
           <div className="space-y-3 rounded-[16px] bg-[var(--sg-fill-1)] p-4">

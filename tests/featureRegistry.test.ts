@@ -12,11 +12,13 @@ describe("Feature Registry 状态机与配置导入导出", () => {
     const ids = FEATURE_REGISTRY.map((f) => f.id);
     expect(new Set(ids).size).toBe(ids.length);
 
-    const candidate = FEATURE_REGISTRY.find((f) => f.id === "auto.candidateActions")!;
-    const perfOpt = FEATURE_REGISTRY.find((f) => f.id === "perf.reversibleOpt")!;
+    // 会替用户操作客户端的功能一律默认关闭
+    for (const id of ["auto.accept", "auto.pickBan", "auto.aramGrab", "auto.sendReport"]) {
+      const feature = FEATURE_REGISTRY.find((f) => f.id === id)!;
+      expect(feature.defaultEnabled, id).toBe(false);
+      expect(feature.requiresConfirmationToEnable, id).toBe(true);
+    }
     const ai = FEATURE_REGISTRY.find((f) => f.id === "ai.coach")!;
-    expect(candidate.defaultEnabled).toBe(false);
-    expect(perfOpt.defaultEnabled).toBe(false);
     expect(ai.defaultEnabled).toBe(false);
   });
 
@@ -32,11 +34,21 @@ describe("Feature Registry 状态机与配置导入导出", () => {
   it("导入配置强制保持需二次确认的高风险功能关闭", () => {
     const store = useAppStore.getState();
     const exported = JSON.parse(store.exportConfigJson());
-    exported.account.featureToggles["auto.candidateActions"] = true;
+    exported.account.featureToggles["auto.accept"] = true;
+    // 导入配置也不能激活自动化：prophetConfig 会被强制压回关闭
+    exported.account.prophetConfig = {
+      ...exported.account.prophetConfig,
+      autoAccept: true,
+      autoPick: true,
+      aramAutoGrab: true,
+    };
     const res = store.importConfigJson(JSON.stringify(exported));
     expect(res.ok).toBe(true);
     const updatedAcc = useAppStore.getState().accounts[useAppStore.getState().activeAccountKey];
-    expect(updatedAcc.featureToggles["auto.candidateActions"]).toBe(false);
+    expect(updatedAcc.featureToggles["auto.accept"]).toBe(false);
+    expect(updatedAcc.prophetConfig.autoAccept).toBe(false);
+    expect(updatedAcc.prophetConfig.autoPick).toBe(false);
+    expect(updatedAcc.prophetConfig.aramAutoGrab).toBe(false);
   });
 
   it("全量英雄、符文、海克斯强化与官方皮肤库均已完整挂载", () => {

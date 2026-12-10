@@ -102,7 +102,8 @@ pub fn create_backup(
         settings_raw,
     };
     let json = serde_json::to_string_pretty(&stored).map_err(|e| e.to_string())?;
-    std::fs::write(dir.join(format!("{id}.json")), json).map_err(|e| format!("写入备份失败: {e}"))?;
+    std::fs::write(dir.join(format!("{id}.json")), json)
+        .map_err(|e| format!("写入备份失败: {e}"))?;
     Ok(entry)
 }
 
@@ -118,7 +119,8 @@ pub fn restore_backup(
     let dir = presets_dir(backup_dir);
     let file = dir.join(format!("{backup_id}.json"));
     let raw = std::fs::read_to_string(&file).map_err(|_| "找不到该备份文件".to_string())?;
-    let stored: StoredBackup = serde_json::from_str(&raw).map_err(|e| format!("备份文件损坏: {e}"))?;
+    let stored: StoredBackup =
+        serde_json::from_str(&raw).map_err(|e| format!("备份文件损坏: {e}"))?;
 
     // 校验内容完整性，避免恢复一个被篡改或损坏的快照
     let actual = sha256_hex(stored.settings_raw.as_bytes());
@@ -181,8 +183,9 @@ mod tests {
         let msg = restore_backup(&backup, Some(&install), &entry.id).expect("restore");
         assert!(msg.contains("已恢复"));
 
-        let restored = std::fs::read_to_string(install.join("Config").join("PersistedSettings.json"))
-            .expect("read");
+        let restored =
+            std::fs::read_to_string(install.join("Config").join("PersistedSettings.json"))
+                .expect("read");
         assert!(restored.contains("game"));
 
         // 恢复前自动快照会多出一条记录

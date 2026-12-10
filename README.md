@@ -14,12 +14,14 @@
 
 最新便携版（免安装，解压即用）：
 
-**[⬇ ShangHao-RiftKit-v0.3.0-portable.zip](https://github.com/soberbw-hash/ShangHao-RiftKit/releases/latest)**
+**[⬇ 前往 Releases 下载](https://github.com/soberbw-hash/ShangHao-RiftKit/releases/latest)**
 
 - Windows 10 / 11 64 位，需要 WebView2 运行时（Win11 自带）
 - 需要管理员权限（读取游戏客户端公开接口）
 - 首次运行若提示「未知发布者」，点「更多信息 → 仍要运行」
 - 完整更新记录见 [Releases](https://github.com/soberbw-hash/ShangHao-RiftKit/releases)
+
+> 当前源码版本 v0.4.0。正式发布只由版本标签触发，已发布的版本不可变。
 
 ---
 
@@ -88,8 +90,11 @@ cargo build --offline --release --features custom-protocol --manifest-path src-t
 # 构建 release（会先关掉运行中的实例，再校验 exe 里嵌的确实是本轮前端）
 pnpm run rebuild
 
-# 构建 + 提交 + 打标签 + 推送 + 建 GitHub Release 并上传便携包
-powershell -ExecutionPolicy Bypass -File scripts/publish-release.ps1 -Version 0.3.0
+# 版本一致性（package.json 是唯一真源，不一致会中止）
+pnpm run version:check
+
+# 构建 + 提交 + 打标签 + 推送 + 建 GitHub Release（已存在的标签/Release 会中止）
+powershell -ExecutionPolicy Bypass -File scripts/publish-release.ps1 -Version 0.4.0
 ```
 
 > 程序以管理员权限运行时无法被普通权限结束，`rebuild-release.ps1 -AllowRunning` 会把被占用的 exe 改名让路，从而在不退出程序的情况下完成构建。

@@ -11,6 +11,13 @@ import type {
   RuneSyncPayload,
 } from "@/types/domain";
 
+/** Rust 状态中心推送的完整快照：version 用于解决初始化期间的竞争 */
+export interface GameStateSnapshot {
+  sessionId: number;
+  version: number;
+  status: ClientStatusSnapshot;
+}
+
 export interface ConfigBackupEntry {
   id: string;
   label: string;
@@ -67,6 +74,37 @@ function enrichSlot(s: LobbySlotAnalysis): LobbySlotAnalysis {
 }
 
 export const desktopBridge = {
+  /** 读取状态中心的内存快照，不触发 IO */
+  async getGameState(): Promise<GameStateSnapshot | null> {
+    if (!isTauriRuntime()) return null;
+    return tauriInvoke<GameStateSnapshot>("get_game_state");
+  },
+
+  /** 主动要求 Rust 立刻探测一次（用户点「重新探测」时用） */
+  async refreshGameState(): Promise<GameStateSnapshot | null> {
+    if (!isTauriRuntime()) return null;
+    return tauriInvoke<GameStateSnapshot>("refresh_game_state");
+  },
+
+  /** 把自定义客户端路径交给状态中心 */
+  async setClientPath(path: string | null): Promise<void> {
+    if (!isTauriRuntime()) return;
+    await tauriInvoke<void>("set_client_path", { path: path || null });
+  },
+
+  /**
+   * 订阅状态变化。返回取消订阅函数。
+   * 调用方必须在组件卸载/窗口关闭时调用返回值，避免重复注册监听器。
+   */
+  async onGameState(handler: (snapshot: GameStateSnapshot) => void): Promise<() => void> {
+    if (!isTauriRuntime()) return () => {};
+    const { listen } = await import("@tauri-apps/api/event");
+    const unlisten = await listen<GameStateSnapshot>("riftkit://game-state", (event) => {
+      handler(event.payload);
+    });
+    return unlisten;
+  },
+
   async getClientStatus(customPath?: string | null): Promise<ClientStatusSnapshot> {
     if (isTauriRuntime()) {
       return tauriInvoke<ClientStatusSnapshot>("get_client_status", { customPath: customPath ?? null });
@@ -79,6 +117,7 @@ export const desktopBridge = {
       wegameDetected: false,
       summonerName: null,
       summonerTag: null,
+    puuid: null,
       region: "未连接",
       patch: "-",
       rankedTier: null,
@@ -89,9 +128,12 @@ export const desktopBridge = {
     };
   },
 
-  async getCachedMatches(): Promise<MatchParticipantStats[]> {
+  async getCachedMatches(puuid?: string | null, region?: string | null): Promise<MatchParticipantStats[]> {
     if (!isTauriRuntime()) return [];
-    const matches = await tauriInvoke<MatchParticipantStats[]>("get_cached_matches");
+    const matches = await tauriInvoke<MatchParticipantStats[]>("get_cached_matches", {
+      puuid: puuid ?? null,
+      region: region ?? null,
+    });
     return matches.map(enrichMatch);
   },
 
@@ -152,9 +194,17 @@ export const desktopBridge = {
     return { ok: false, message: "仅桌面客户端可执行系统优化回滚" };
   },
 
-  async saveAiApiKey(provider: string, apiKey: string): Promise<{ ok: boolean; masked: string }> {
+  async saveAiApiKey(
+    provider: string,
+    apiKey: string,
+    endpoint?: string | null,
+  ): Promise<{ ok: boolean; masked: string }> {
     if (isTauriRuntime()) {
-      return tauriInvoke<{ ok: boolean; masked: string }>("save_ai_key_secure", { provider, apiKey });
+      return tauriInvoke<{ ok: boolean; masked: string }>("save_ai_key_secure", {
+        provider,
+        apiKey,
+        endpoint: endpoint ?? null,
+      });
     }
     return { ok: false, masked: "" };
   },

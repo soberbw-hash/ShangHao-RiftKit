@@ -1,57 +1,128 @@
-name: ShangHao-RiftKit CI & Release
+name: CI & Release
 
 on:
-  workflow_dispatch:
   push:
     branches: [main]
     tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
 
+# 默认最小权限：常规 CI 只能读仓库
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   verify:
+    name: 类型检查 / 测试 / 构建
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: pnpm/action-setup@v4
         with:
           version: 10
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
+
       - uses: dtolnay/rust-toolchain@stable
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm run typecheck
-      - run: pnpm run test
-      - run: cargo test --manifest-path src-tauri/Cargo.toml
-      - run: pnpm run build
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: 安装依赖
+        run: pnpm install --frozen-lockfile
+
+      - name: 版本一致性
+        run: node scripts/version.mjs check
+
+      - name: TypeScript 类型检查
+        run: pnpm run typecheck
+
+      - name: 前端单元测试
+        run: pnpm run test
+
+      - name: 前端生产构建
+        run: pnpm run build
+
+      - name: Rust 格式检查
+        run: cargo fmt --manifest-path src-tauri/Cargo.toml --check
+
+      - name: Rust Clippy
+        run: cargo clippy --offline --manifest-path src-tauri/Cargo.toml --all-targets
+
+      - name: Rust 单元测试
+        run: cargo test --offline --manifest-path src-tauri/Cargo.toml
 
   release:
+    name: 正式发布（仅标签触发）
     needs: verify
-    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    # 只有明确的版本标签才发布；workflow_dispatch 不允许覆盖既有版本
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: windows-latest
+    environment: release
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
+
       - uses: pnpm/action-setup@v4
         with:
           version: 10
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
+
       - uses: dtolnay/rust-toolchain@stable
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm run build
-      - run: cargo build --release --features custom-protocol --manifest-path src-tauri/Cargo.toml
-      - name: Package Portable ZIP and NSIS Installer
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: 安装依赖
+        run: pnpm install --frozen-lockfile
+
+      - name: 标签与代码版本必须一致
+        shell: pwsh
+        run: |
+          $ver = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $tag = "${{ github.ref_name }}"
+          if ("v$ver" -ne $tag) {
+            Write-Error "标签 $tag 与 package.json 版本 $ver 不一致，停止发布"
+            exit 1
+          }
+
+      - name: 构建前端
+        run: pnpm run build
+
+      - name: 构建 release 可执行文件
+        run: cargo build --release --features custom-protocol --manifest-path src-tauri/Cargo.toml
+
+      - name: 打包便携版与安装包
         shell: pwsh
         run: |
           $ver = (Get-Content package.json -Raw | ConvertFrom-Json).version
           New-Item -ItemType Directory -Force -Path artifacts/release | Out-Null
-          Copy-Item "src-tauri/target/release/shanghao-lol.exe" "artifacts/release/ShangHao-RiftKit-$ver-win64-portable.exe"
-          Compress-Archive -Path "artifacts/release/ShangHao-RiftKit-$ver-win64-portable.exe", "README.md" -DestinationPath "artifacts/release/ShangHao-RiftKit-$ver-win64-portable.zip" -Force
+          $exeName = "ShangHao-RiftKit-$ver-win64.exe"
+          Copy-Item "src-tauri/target/release/shanghao-lol.exe" "artifacts/release/$exeName"
+          Compress-Archive -Path "artifacts/release/$exeName", "README.md" `
+            -DestinationPath "artifacts/release/ShangHao-RiftKit-$ver-portable.zip" -Force
+
+      - name: 打包安装程序（NSIS，可用则打包）
+        shell: pwsh
+        run: |
+          $ver = (Get-Content package.json -Raw | ConvertFrom-Json).version
           $makensis = (Get-Command makensis -ErrorAction SilentlyContinue).Source
           if (-not $makensis -and (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) {
             $makensis = "C:\Program Files (x86)\NSIS\makensis.exe"
@@ -62,13 +133,30 @@ jobs:
           }
           if (Test-Path $makensis) {
             & $makensis "/INPUTCHARSET" "UTF8" "/DAPP_VERSION=$ver" "scripts/build_installer.nsi"
+            $installer = Get-ChildItem -Recurse -Filter "*.exe" -Path . |
+              Where-Object { $_.Name -match "Setup|installer" } | Select-Object -First 1
+            if ($installer) { Copy-Item $installer.FullName "artifacts/release/" -Force }
+          } else {
+            Write-Warning "未找到 NSIS，本次只发布便携版"
           }
-      - name: Publish GitHub Release
+
+      - name: 生成 SHA-256 清单
+        shell: pwsh
+        run: |
+          $lines = @()
+          Get-ChildItem artifacts/release -File | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            $lines += "$hash  $($_.Name)"
+          }
+          $lines | Set-Content "artifacts/release/SHA256SUMS.txt" -Encoding utf8
+          Get-Content "artifacts/release/SHA256SUMS.txt"
+
+      - name: 上传发布产物
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v0.2.0' }}
-          name: "ShangHao RiftKit v0.2.0"
+          fail_on_unmatched_files: true
           generate_release_notes: true
           files: |
             artifacts/release/*.exe
             artifacts/release/*.zip
+            artifacts/release/SHA256SUMS.txt

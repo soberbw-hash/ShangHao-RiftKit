@@ -34,6 +34,20 @@ function Step($text) {
     Write-Host "==> $text" -ForegroundColor Cyan
 }
 
+# ---------- 0. 版本一致性（不一致直接中止，避免打出「版本号对不上」的包） ----------
+Step "校验版本一致性"
+$nodeBin = "C:\Users\sober\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe"
+if (-not (Test-Path $nodeBin)) { $nodeBin = (Get-Command node -ErrorAction SilentlyContinue).Source }
+if (-not $nodeBin) {
+    Write-Host "[中止] 找不到 node，无法校验版本" -ForegroundColor Red
+    exit 1
+}
+& $nodeBin (Join-Path $root "scripts\version.mjs") check
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "[中止] 版本不一致，未发布任何内容" -ForegroundColor Red
+    exit 1
+}
+
 # ---------- 1. 重建 ----------
 if ($SkipBuild) {
     Write-Host "    已跳过（复用现有 exe）"
@@ -61,7 +75,9 @@ Write-Host "    压缩包 $zipMB MB"
 Step "提交代码与安装包"
 Push-Location $root
 try {
-    & $git add -A
+    # 只提交已跟踪文件的改动与发布产物，避免把无关文件裹进发布提交
+    & $git add -u
+    & $git add release 2>$null
     $pending = & $git status --porcelain
     if ($pending) {
         & $git -c user.name="sober" -c user.email="sober@local" commit -q -m "release: $tag"
@@ -70,18 +86,26 @@ try {
         Write-Host "    无待提交改动"
     }
 
-    # ---------- 4. 打标签（已存在则移动，标签只用于发布，不承载历史） ----------
+    # ---------- 4. 打标签（已发布的版本不可变：存在就中止） ----------
     Step "标记 $tag"
-    $existingTag = & $git tag -l $tag
-    if ($existingTag) { & $git tag -d $tag | Out-Null }
+    $localTag = & $git tag -l $tag
+    if ($localTag) {
+        Write-Host "[中止] 本地已存在标签 $tag。已发布的版本不可变，请使用新的版本号。" -ForegroundColor Red
+        exit 1
+    }
+    $remoteTag = & $git ls-remote --tags origin "refs/tags/$tag"
+    if ($remoteTag) {
+        Write-Host "[中止] 远端已存在标签 $tag。已发布的版本不可变，请使用新的版本号。" -ForegroundColor Red
+        exit 1
+    }
     & $git tag -a $tag -m "ShangHao RiftKit $tag"
     if ($LASTEXITCODE -ne 0) { throw "打标签失败" }
 
-    # ---------- 5. 推送 ----------
+    # ---------- 5. 推送（不使用强制推送） ----------
     Step "推送到 GitHub"
     & $git push origin main
     if ($LASTEXITCODE -ne 0) { throw "推送 main 失败" }
-    & $git push origin $tag --force
+    & $git push origin $tag
     if ($LASTEXITCODE -ne 0) { throw "推送标签失败" }
 } finally {
     Pop-Location
@@ -105,15 +129,16 @@ try {
 
     $exists = & $gh release view $tag 2>$null
     if ($LASTEXITCODE -eq 0) {
-        Write-Host "    Release 已存在，改用覆盖附件"
-        & $gh release upload $tag $assetPath --clobber 2>$null | Out-Null
-        & $gh release edit $tag --title "上号 · 峡谷工具箱 $tag" --notes-file $notes 2>$null | Out-Null
-    } else {
-        & $gh release create $tag $assetPath `
-            --title "上号 · 峡谷工具箱 $tag" `
-            --notes-file $notes `
-            --target main
+        # 已发布的 Release 不允许被覆盖：附件一换，下载过的人拿到的就是另一份东西
+        Write-Host "[中止] Release $tag 已存在。正式版本不可变，请提升版本号后重新发布。" -ForegroundColor Red
+        Remove-Item $assetPath -Force -ErrorAction SilentlyContinue
+        exit 1
     }
+
+    & $gh release create $tag $assetPath `
+        --title "上号 · 峡谷工具箱 $tag" `
+        --notes-file $notes `
+        --target main
     if ($LASTEXITCODE -ne 0) { throw "创建 Release 失败" }
     Remove-Item $assetPath -Force -ErrorAction SilentlyContinue
 

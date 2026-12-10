@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { isFeatureEnabled } from "@/features/registry/featureState";
 import { Compass, Download, PowerOff, RotateCcw, Search, Sliders, Upload } from "lucide-react";
 import {
   Button,
@@ -40,7 +41,7 @@ export const FeatureManagerPage = () => {
     const q = globalSearch.trim().toLowerCase();
     return FEATURE_REGISTRY.filter((f) => {
       if (catFilter !== "all" && f.category !== catFilter) return false;
-      const enabled = Boolean(account.featureToggles[f.id]);
+      const enabled = isFeatureEnabled(account, f.id);
       const runtime = resolveFeatureRuntimeState(f, enabled, clientStatus.phase, hostContext.connected);
       if (stateFilter === "on" && !enabled) return false;
       if (stateFilter === "off" && enabled) return false;

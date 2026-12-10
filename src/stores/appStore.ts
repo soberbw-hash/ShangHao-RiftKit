@@ -49,6 +49,26 @@ function readCloseBehavior(parsed: Record<string, unknown> | null): CloseBehavio
   return "exit";
 }
 
+/**
+ * 已执行的配置迁移标记。
+ * 迁移必须是幂等的、只跑一次——不能每次启动都去「纠正」用户数据。
+ */
+let appliedMigrations: Record<string, boolean> = {};
+
+const MIGRATION_FAVORITE_CLEANUP = "favoriteDefaultCleanupV1";
+
+/** 把迁移标记写回磁盘配置（与主快照共用同一份 JSON） */
+function persistMigrations(migrations: Record<string, boolean>) {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    parsed.migrations = migrations;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+  } catch {
+    // 存储不可用时忽略：下一次成功持久化会补上
+  }
+}
+
 function loadInitialPersisted(): {
   themeMode: ThemeMode;
   accentHex: string;
@@ -77,18 +97,27 @@ function loadInitialPersisted(): {
         for (const [k, v] of Object.entries(rawAccounts)) {
           normalizedAccounts[k] = normalizeAccount(v, k);
         }
-        // 旧版本把 [阿狸, 盲僧, 卡莎] 当作默认收藏写进了配置，
-        // 用户从未收藏过却显示三颗星；读到这组默认值时清空（只清完全一致的，保留真实收藏）
-        const LEGACY_DEFAULT_FAV = [103, 64, 145];
-        for (const acc of Object.values(normalizedAccounts)) {
-          if (
-            Array.isArray(acc.favoriteChampions) &&
-            acc.favoriteChampions.length === LEGACY_DEFAULT_FAV.length &&
-            LEGACY_DEFAULT_FAV.every((id) => acc.favoriteChampions.includes(id))
-          ) {
-            acc.favoriteChampions = [];
+        // 旧版本把 [阿狸, 盲僧, 卡莎] 当作默认收藏写进了配置。这是一次性迁移：
+        // 只清空「完全等于旧默认值」的那一组，已执行过就跳过，绝不每次启动都动用户数据。
+        const migrations: Record<string, boolean> = {
+          ...(parsed.migrations && typeof parsed.migrations === "object" ? parsed.migrations : {}),
+        };
+        if (!migrations[MIGRATION_FAVORITE_CLEANUP]) {
+          const LEGACY_DEFAULT_FAV = [103, 64, 145];
+          for (const acc of Object.values(normalizedAccounts)) {
+            const fav = acc.favoriteChampions;
+            if (
+              Array.isArray(fav) &&
+              fav.length === LEGACY_DEFAULT_FAV.length &&
+              LEGACY_DEFAULT_FAV.every((id) => fav.includes(id))
+            ) {
+              acc.favoriteChampions = [];
+            }
           }
+          migrations[MIGRATION_FAVORITE_CLEANUP] = true;
+          persistMigrations(migrations);
         }
+        appliedMigrations = migrations;
 
         const activeKey = parsed.activeAccountKey ?? "default-standalone";
         if (!normalizedAccounts[activeKey]) {
@@ -143,6 +172,7 @@ function persistSnapshot(state: AppState) {
       STORAGE_KEY,
       JSON.stringify({
         schemaVersion: 1,
+        migrations: appliedMigrations,
         themeMode: state.themeMode,
         accentHex: state.accentHex,
         glassOpacity: state.glassOpacity,

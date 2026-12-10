@@ -7,7 +7,7 @@ use std::path::{Component, Path, PathBuf};
 use windows_sys::Win32::Foundation::LocalFree;
 #[cfg(windows)]
 use windows_sys::Win32::Security::Cryptography::{
-    CryptProtectData, CryptUnprotectData, CRYPT_INTEGER_BLOB, CRYPTPROTECT_UI_FORBIDDEN,
+    CryptProtectData, CryptUnprotectData, CRYPTPROTECT_UI_FORBIDDEN, CRYPT_INTEGER_BLOB,
 };
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -66,12 +66,15 @@ pub fn sha256_hex(bytes: &[u8]) -> String {
     hex::encode(hasher.finalize())
 }
 
+/// 脱敏展示。必须按字符边界切分：按字节切片 `&s[..4]` 在遇到中文或 emoji 密钥时会直接 panic。
 pub fn mask_secret(secret: &str) -> String {
-    if secret.len() <= 8 {
-        "****".to_string()
-    } else {
-        format!("{}****{}", &secret[..4], &secret[secret.len() - 4..])
+    let chars: Vec<char> = secret.chars().collect();
+    if chars.len() <= 8 {
+        return "****".to_string();
     }
+    let head: String = chars[..4].iter().collect();
+    let tail: String = chars[chars.len() - 4..].iter().collect();
+    format!("{head}****{tail}")
 }
 
 /// Windows DPAPI 加密当前用户敏感凭据
@@ -144,7 +147,13 @@ pub fn dpapi_unprotect(cipher: &[u8]) -> Result<Vec<u8>, String> {
 fn safe_key_name(key_name: &str) -> String {
     key_name
         .chars()
-        .map(|c| if c.is_ascii_alphanumeric() || c == '_' || c == '-' { c } else { '_' })
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '_' || c == '-' {
+                c
+            } else {
+                '_'
+            }
+        })
         .collect()
 }
 
@@ -208,5 +217,15 @@ mod tests {
             let dec = dpapi_unprotect(&enc).expect("decrypt");
             assert_eq!(dec, plain);
         }
+    }
+
+    #[test]
+    fn mask_secret_handles_multibyte_without_panic() {
+        // 旧实现按字节切片，遇到中文/emoji 会 panic
+        let masked = mask_secret("密钥中文测试一二三四五六");
+        assert!(masked.contains("****"));
+        let emoji = mask_secret("sk-🎉🎉🎉🎉🎉🎉🎉🎉");
+        assert!(emoji.contains("****"));
+        assert_eq!(mask_secret("short"), "****");
     }
 }

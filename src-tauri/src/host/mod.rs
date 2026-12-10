@@ -1,11 +1,21 @@
+use rand::RngCore;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{LazyLock, Mutex};
+use std::time::Duration;
 
 pub const PROTOCOL_VERSION: &str = "1.0";
 pub const PIPE_NAME: &str = r"\\.\pipe\ShangHao.Toolbox.LoL.v1";
 pub const MAX_MESSAGE_BYTES: usize = 1024 * 1024;
+
+/// 收到连接后必须在此时间内完成 hello 认证，否则断开
+const AUTH_TIMEOUT: Duration = Duration::from_secs(20);
+/// 已认证连接的空闲上限
+const IDLE_TIMEOUT: Duration = Duration::from_secs(300);
+/// 同时允许的宿主连接数
+const MAX_CONNECTIONS: usize = 4;
 
 /// 宿主握手后记录的信息（房间成员等需宿主授权推送，未授权前保持为空）
 #[derive(Debug, Clone, Default)]
@@ -15,15 +25,63 @@ pub struct HostSessionInfo {
 }
 
 static HOST_CONNECTED: AtomicBool = AtomicBool::new(false);
+static ACTIVE_CONNECTIONS: AtomicUsize = AtomicUsize::new(0);
 static HOST_INFO: LazyLock<Mutex<HostSessionInfo>> =
     LazyLock::new(|| Mutex::new(HostSessionInfo::default()));
+
+/// 本机配对令牌：首次运行时随机生成并落盘，宿主必须带上它才能通过握手。
+///
+/// 信任边界说明：管道与令牌都属于「当前 Windows 用户」。这可以挡住其它用户、
+/// 以及误连到同名管道的普通程序；它不是对抗同用户恶意进程的强隔离。
+static PAIRING_TOKEN: LazyLock<String> = LazyLock::new(load_or_create_pairing_token);
+
+fn token_path() -> PathBuf {
+    crate::core::resolve_app_paths()
+        .data_dir
+        .join("host_pairing_token.txt")
+}
+
+fn load_or_create_pairing_token() -> String {
+    let path = token_path();
+    if let Ok(existing) = std::fs::read_to_string(&path) {
+        let trimmed = existing.trim().to_string();
+        if trimmed.len() >= 32 {
+            return trimmed;
+        }
+    }
+    let mut bytes = [0u8; 24];
+    rand::thread_rng().fill_bytes(&mut bytes);
+    let token = hex::encode(bytes);
+    if let Some(dir) = path.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let _ = std::fs::write(&path, &token);
+    token
+}
+
+/// 供测试宿主 / 集成对接读取（同一用户下可读）
+pub fn pairing_token() -> &'static str {
+    PAIRING_TOKEN.as_str()
+}
 
 pub fn mark_host_connected() {
     HOST_CONNECTED.store(true, Ordering::Relaxed);
 }
 
-pub fn mark_host_disconnected() {
-    HOST_CONNECTED.store(false, Ordering::Relaxed);
+/// 连接计数归零才认为宿主真的断开，避免任一连接断开就改变全局状态
+pub fn mark_connection_opened() {
+    ACTIVE_CONNECTIONS.fetch_add(1, Ordering::SeqCst);
+}
+
+pub fn mark_connection_closed() {
+    let previous = ACTIVE_CONNECTIONS.fetch_sub(1, Ordering::SeqCst);
+    if previous <= 1 {
+        ACTIVE_CONNECTIONS.store(0, Ordering::SeqCst);
+        HOST_CONNECTED.store(false, Ordering::Relaxed);
+        if let Ok(mut guard) = HOST_INFO.lock() {
+            *guard = HostSessionInfo::default();
+        }
+    }
 }
 
 /// 解析 hello 报文并记录宿主标识；仅在握手成功后才会被调用
@@ -58,10 +116,7 @@ pub fn record_hello_if_any(raw: &str) {
 /// 读取真实宿主连接状态（此前恒返回未连接，界面上的「上号联动」因此永远是假的）
 pub fn current_host_context() -> HostRoomContext {
     let connected = HOST_CONNECTED.load(Ordering::Relaxed);
-    let info = HOST_INFO
-        .lock()
-        .map(|g| g.clone())
-        .unwrap_or_default();
+    let info = HOST_INFO.lock().map(|g| g.clone()).unwrap_or_default();
     HostRoomContext {
         connected,
         host_version: if connected && !info.host_version.is_empty() {
@@ -132,20 +187,17 @@ impl Default for HostRoomContext {
 }
 
 const ALLOWED_PAGES: &[&str] = &[
-    "overview",
     "prophet",
-    "matches",
     "automation",
-    "guides",
-    "specialModes",
-    "tools",
-    "performance",
-    "personalization",
-    "collection",
+    "matches",
     "aiCoach",
-    "funTraining",
-    "squadArchive",
+    "guides",
+    "collection",
+    "tools",
     "hostLink",
+    "specialModes",
+    "library",
+    "client",
     "featureManager",
     "settings",
     "about",
@@ -171,8 +223,15 @@ fn ok_resp(request_id: &str, result: Value) -> Value {
     })
 }
 
-/// 处理 ShangHao Toolbox Protocol v1 单条 JSON 请求
+/// 不依赖 AppHandle 的纯分发（单元测试与协议校验用）。
+/// 需要窗口/系统能力的请求在这里一律返回「需要运行环境」，绝不假装成功。
 pub fn dispatch_protocol_message(raw: &str) -> Value {
+    dispatch_with_app(raw, None)
+}
+
+/// 真实分发：窗口控制、页面跳转、主题同步、停机等都会真正执行。
+pub fn dispatch_with_app(raw: &str, app: Option<&tauri::AppHandle>) -> Value {
+    use tauri::Manager;
     if raw.len() > MAX_MESSAGE_BYTES {
         return err_resp("unknown", "PAYLOAD_TOO_LARGE", "消息体积超过 1 MiB 限制");
     }
@@ -198,98 +257,297 @@ pub fn dispatch_protocol_message(raw: &str) -> Value {
 
     let payload = parsed.get("payload").cloned().unwrap_or_else(|| json!({}));
 
-    match method {
-        "hello" => ok_resp(
+    // 握手：必须携带本机配对令牌，否则不建立可信会话
+    if method == "hello" {
+        let token = payload
+            .get("pairingToken")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        if token != pairing_token() {
+            return err_resp(
+                request_id,
+                "UNAUTHORIZED",
+                "配对令牌无效：请读取本机 host_pairing_token.txt 后重试",
+            );
+        }
+        return ok_resp(
             request_id,
             json!({
                 "productId": "com.shanghao.riftkit",
                 "appVersion": env!("CARGO_PKG_VERSION"),
-                "protocolVersion": PROTOCOL_VERSION
+                "protocolVersion": PROTOCOL_VERSION,
+                "capabilities": capabilities_list()
             }),
-        ),
+        );
+    }
+
+    match method {
         "getVersion" => ok_resp(request_id, json!({ "version": env!("CARGO_PKG_VERSION") })),
-        "getCapabilities" => ok_resp(
-            request_id,
-            json!({
-                "capabilities": ["showWindow", "hideWindow", "focusWindow", "openPage", "setTheme", "getUpdateStatus"]
-            }),
-        ),
-        "getStatus" => ok_resp(request_id, json!({ "state": "ready", "standalone": true })),
+        "getCapabilities" => ok_resp(request_id, json!({ "capabilities": capabilities_list() })),
+        "getStatus" => match app {
+            None => err_resp(request_id, "NO_RUNTIME", "需要在运行中的应用内调用"),
+            Some(app) => ok_resp(request_id, host_status(app)),
+        },
+        "showWindow" | "hideWindow" | "focusWindow" => match app {
+            None => err_resp(request_id, "NO_RUNTIME", "需要在运行中的应用内调用"),
+            Some(app) => match app.get_webview_window("main") {
+                None => err_resp(request_id, "WINDOW_UNAVAILABLE", "主窗口不可用"),
+                Some(win) => {
+                    let result = match method {
+                        "showWindow" => win.show().and_then(|_| win.set_focus()),
+                        "hideWindow" => win.hide(),
+                        _ => win.set_focus(),
+                    };
+                    match result {
+                        Ok(()) => ok_resp(request_id, json!({ "ok": true, "method": method })),
+                        Err(e) => err_resp(request_id, "WINDOW_OPERATION_FAILED", &e.to_string()),
+                    }
+                }
+            },
+        },
         "openPage" => {
             let page_id = payload.get("pageId").and_then(|v| v.as_str()).unwrap_or("");
             if !ALLOWED_PAGES.contains(&page_id) {
                 return err_resp(request_id, "PERMISSION_DENIED", "页面 ID 不在白名单内");
             }
-            ok_resp(request_id, json!({ "navigated": page_id }))
+            match app {
+                None => err_resp(request_id, "NO_RUNTIME", "需要在运行中的应用内调用"),
+                Some(app) => {
+                    use tauri::Emitter;
+                    match app.emit("riftkit://navigate", json!({ "pageId": page_id })) {
+                        Ok(()) => ok_resp(request_id, json!({ "navigated": page_id })),
+                        Err(e) => err_resp(request_id, "NAVIGATE_FAILED", &e.to_string()),
+                    }
+                }
+            }
         }
         "setTheme" => {
             let theme = payload.get("theme").and_then(|v| v.as_str()).unwrap_or("");
             if !matches!(theme, "light" | "dark" | "system") {
                 return err_resp(request_id, "INVALID_MESSAGE", "不支持的主题标识");
             }
-            if let Some(acc) = payload.get("accent").and_then(|v| v.as_str()) {
-                let valid = acc.len() == 7
-                    && acc.starts_with('#')
-                    && acc[1..].chars().all(|c| c.is_ascii_hexdigit());
+            let accent = payload.get("accent").and_then(|v| v.as_str()).unwrap_or("");
+            if !accent.is_empty() {
+                let valid = accent.len() == 7
+                    && accent.starts_with('#')
+                    && accent[1..].chars().all(|c| c.is_ascii_hexdigit());
                 if !valid {
                     return err_resp(request_id, "INVALID_MESSAGE", "accent 必须是合法 6 位 Hex");
                 }
             }
-            ok_resp(request_id, json!({ "appliedTheme": theme }))
+            match app {
+                None => err_resp(request_id, "NO_RUNTIME", "需要在运行中的应用内调用"),
+                Some(app) => {
+                    use tauri::Emitter;
+                    match app.emit(
+                        "riftkit://theme",
+                        json!({ "theme": theme, "accent": if accent.is_empty() { Value::Null } else { json!(accent) } }),
+                    ) {
+                        Ok(()) => ok_resp(request_id, json!({ "appliedTheme": theme })),
+                        Err(e) => err_resp(request_id, "THEME_FAILED", &e.to_string()),
+                    }
+                }
+            }
         }
-        "showWindow" | "hideWindow" | "focusWindow" | "getUpdateStatus" | "checkUpdate"
-        | "requestUpdate" | "requestShutdown" | "subscribeEvents" | "unsubscribeEvents" => {
-            ok_resp(request_id, json!({ "accepted": true, "method": method }))
-        }
+        "requestShutdown" => match app {
+            None => err_resp(request_id, "NO_RUNTIME", "需要在运行中的应用内调用"),
+            Some(app) => {
+                crate::request_shutdown(app);
+                ok_resp(request_id, json!({ "shuttingDown": true }))
+            }
+        },
+        // 更新通道尚未接入可信更新源：如实返回未配置，不用 accepted 伪装成功
+        "checkUpdate" | "getUpdateStatus" | "requestUpdate" => err_resp(
+            request_id,
+            "UPDATE_NOT_CONFIGURED",
+            "自动更新源与生产签名尚未配置，当前只能手动替换安装包",
+        ),
+        "subscribeEvents" | "unsubscribeEvents" => err_resp(
+            request_id,
+            "UNSUPPORTED",
+            "宿主事件订阅通道尚未实现：当前由应用内部状态事件驱动，宿主侧订阅无效",
+        ),
         _ => err_resp(request_id, "UNKNOWN_METHOD", "未知协议方法"),
     }
 }
 
-/// 在 Windows 上启动受限单实例 Named Pipe 监听，响应 ShangHao 主程序握手与控制请求
-pub fn spawn_named_pipe_server() {
+fn capabilities_list() -> Vec<&'static str> {
+    vec![
+        "showWindow",
+        "hideWindow",
+        "focusWindow",
+        "openPage",
+        "setTheme",
+        "getStatus",
+        "getVersion",
+        "getCapabilities",
+        "requestShutdown",
+    ]
+}
+
+fn host_status(app: &tauri::AppHandle) -> Value {
+    use tauri::Manager;
+    let context = current_host_context();
+    let snapshot = app
+        .try_state::<std::sync::Arc<crate::state::GameStateService>>()
+        .map(|s| s.snapshot());
+    match snapshot {
+        Some(snap) => json!({
+            "state": "ready",
+            "standalone": !context.connected,
+            "hostConnected": context.connected,
+            "hostVersion": context.host_version,
+            "game": {
+                "phase": snap.status.phase,
+                "sessionId": snap.session_id,
+                "version": snap.version,
+                "summonerName": snap.status.summoner_name,
+                "summonerTag": snap.status.summoner_tag,
+                "region": snap.status.region,
+                "needAdmin": snap.status.need_admin,
+                "updatedAt": snap.status.updated_at,
+            }
+        }),
+        None => json!({
+            "state": "ready",
+            "standalone": !context.connected,
+            "hostConnected": context.connected,
+        }),
+    }
+}
+
+/// 在 Windows 上启动受限 Named Pipe 监听。
+///
+/// 安全约束：
+/// - 同一时间最多 `MAX_CONNECTIONS` 个连接
+/// - 首个请求必须是携带本机配对令牌的 `hello`，否则立即断开且不计入「已连接」
+/// - 单条消息在读取过程中就受 1 MiB 限制，不会先无限读入再检查
+/// - 未认证 20 秒、已认证空闲 5 分钟自动断开
+pub fn spawn_named_pipe_server(app: tauri::AppHandle) {
     #[cfg(windows)]
     {
         tauri::async_runtime::spawn(async move {
-            use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
             use tokio::net::windows::named_pipe::ServerOptions;
 
             loop {
+                if ACTIVE_CONNECTIONS.load(Ordering::SeqCst) >= MAX_CONNECTIONS {
+                    tokio::time::sleep(Duration::from_secs(1)).await;
+                    continue;
+                }
+
                 let server = match ServerOptions::new()
                     .first_pipe_instance(false)
                     .create(PIPE_NAME)
                 {
                     Ok(s) => s,
                     Err(_) => {
-                        tokio::time::sleep(std::time::Duration::from_secs(3)).await;
+                        tokio::time::sleep(Duration::from_secs(3)).await;
                         continue;
                     }
                 };
 
                 if server.connect().await.is_err() {
-                    tokio::time::sleep(std::time::Duration::from_millis(250)).await;
+                    tokio::time::sleep(Duration::from_millis(250)).await;
                     continue;
                 }
 
+                mark_connection_opened();
+                let conn_app = app.clone();
                 tokio::spawn(async move {
-                    mark_host_connected();
-                    let (reader, mut writer) = tokio::io::split(server);
-                    let mut lines = BufReader::new(reader).lines();
-                    while let Ok(Some(line)) = lines.next_line().await {
-                        if line.len() > MAX_MESSAGE_BYTES {
-                            let err = err_resp("unknown", "PAYLOAD_TOO_LARGE", "消息超过 1 MiB 限制");
-                            let _ = writer.write_all(format!("{err}\n").as_bytes()).await;
-                            break;
-                        }
-                        record_hello_if_any(&line);
-                        let resp = dispatch_protocol_message(&line);
-                        if writer.write_all(format!("{resp}\n").as_bytes()).await.is_err() {
-                            break;
-                        }
-                    }
-                    mark_host_disconnected();
+                    handle_host_connection(server, conn_app).await;
+                    mark_connection_closed();
                 });
             }
         });
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = app;
+    }
+}
+
+#[cfg(windows)]
+async fn handle_host_connection(
+    server: tokio::net::windows::named_pipe::NamedPipeServer,
+    app: tauri::AppHandle,
+) {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+    let (mut reader, mut writer) = tokio::io::split(server);
+    let mut buf: Vec<u8> = Vec::with_capacity(4096);
+    let mut chunk = [0u8; 8192];
+    let mut authenticated = false;
+
+    loop {
+        let deadline = if authenticated {
+            IDLE_TIMEOUT
+        } else {
+            AUTH_TIMEOUT
+        };
+        let read = match tokio::time::timeout(deadline, reader.read(&mut chunk)).await {
+            Ok(Ok(n)) if n > 0 => n,
+            _ => break,
+        };
+        buf.extend_from_slice(&chunk[..read]);
+
+        while let Some(pos) = buf.iter().position(|b| *b == b'\n') {
+            let line_bytes: Vec<u8> = buf.drain(..=pos).collect();
+            let line = String::from_utf8_lossy(&line_bytes).trim().to_string();
+            if line.is_empty() {
+                continue;
+            }
+            if line.len() > MAX_MESSAGE_BYTES {
+                let resp = err_resp(
+                    "unknown",
+                    "PAYLOAD_TOO_LARGE",
+                    "单条消息超过 1 MiB，连接已断开",
+                );
+                let _ = writer.write_all(format!("{resp}\n").as_bytes()).await;
+                return;
+            }
+
+            if !authenticated {
+                let parsed: Value = serde_json::from_str(&line).unwrap_or(Value::Null);
+                let is_hello = parsed.get("method").and_then(|v| v.as_str()) == Some("hello");
+                let token_ok = parsed
+                    .pointer("/payload/pairingToken")
+                    .and_then(|v| v.as_str())
+                    .map(|t| t == pairing_token())
+                    .unwrap_or(false);
+                if !is_hello || !token_ok {
+                    let resp = err_resp(
+                        "unknown",
+                        "UNAUTHORIZED",
+                        "首个请求必须是携带有效配对令牌的 hello",
+                    );
+                    let _ = writer.write_all(format!("{resp}\n").as_bytes()).await;
+                    return;
+                }
+                authenticated = true;
+                mark_host_connected();
+            }
+
+            record_hello_if_any(&line);
+            let resp = dispatch_with_app(&line, Some(&app));
+            if writer
+                .write_all(format!("{resp}\n").as_bytes())
+                .await
+                .is_err()
+            {
+                return;
+            }
+        }
+
+        // 没有换行但已经超大：不继续增长内存
+        if buf.len() > MAX_MESSAGE_BYTES {
+            let resp = err_resp(
+                "unknown",
+                "PAYLOAD_TOO_LARGE",
+                "单条消息超过 1 MiB，连接已断开",
+            );
+            let _ = writer.write_all(format!("{resp}\n").as_bytes()).await;
+            return;
+        }
     }
 }
 
@@ -310,6 +568,43 @@ mod tests {
         );
         assert_eq!(r2["success"], false);
         assert_eq!(r2["error"]["code"], "UNKNOWN_METHOD");
+    }
+
+    #[test]
+    fn rejects_hello_without_pairing_token() {
+        let r = dispatch_protocol_message(
+            r#"{"protocolVersion":"1.0","requestId":"1","type":"request","method":"hello","payload":{}}"#,
+        );
+        assert_eq!(r["success"], false);
+        assert_eq!(r["error"]["code"], "UNAUTHORIZED");
+    }
+
+    #[test]
+    fn accepts_hello_with_pairing_token() {
+        let msg = format!(
+            r#"{{"protocolVersion":"1.0","requestId":"1","type":"request","method":"hello","payload":{{"pairingToken":"{}"}}}}"#,
+            pairing_token()
+        );
+        let r = dispatch_protocol_message(&msg);
+        assert_eq!(r["success"], true);
+        assert_eq!(r["result"]["protocolVersion"], "1.0");
+    }
+
+    #[test]
+    fn window_operations_require_runtime() {
+        let r = dispatch_protocol_message(
+            r#"{"protocolVersion":"1.0","requestId":"1","type":"request","method":"showWindow","payload":{}}"#,
+        );
+        assert_eq!(r["success"], false);
+        assert_eq!(r["error"]["code"], "NO_RUNTIME");
+    }
+
+    #[test]
+    fn update_channel_reports_not_configured() {
+        let r = dispatch_protocol_message(
+            r#"{"protocolVersion":"1.0","requestId":"1","type":"request","method":"checkUpdate","payload":{}}"#,
+        );
+        assert_eq!(r["error"]["code"], "UPDATE_NOT_CONFIGURED");
     }
 
     #[test]

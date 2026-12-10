@@ -1,0 +1,192 @@
+import type { MatchParticipantStats } from "@/types/domain";
+
+/**
+ * 个人英雄成长画像。
+ *
+ * 所有数值都由本地真实对局计算，没有任何演示数据、也没有伪造的胜率或强度排名。
+ * 样本不足时会显式标注可信度，而不是给一个看起来很确定的分数。
+ */
+export interface GrowthDimension {
+  key: string;
+  label: string;
+  /** 0..1，用于雷达图半径 */
+  ratio: number;
+  /** 展示用的原始说明，例如「每分钟 812 伤害」 */
+  detail: string;
+}
+
+export interface ChampionGrowthProfile {
+  championId: number;
+  championName: string;
+  sample: number;
+  winRate: number;
+  avgKda: number;
+  /** 0..100 的综合评分，由六维加权得到 */
+  overall: number;
+  dims: GrowthDimension[];
+  confidence: "low" | "medium" | "high";
+}
+
+const DIMENSION_LABELS = [
+  "输出效率",
+  "生存能力",
+  "经济发育",
+  "团队贡献",
+  "参团能力",
+  "稳定程度",
+] as const;
+
+const clamp01 = (v: number) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
+
+/** 大乱斗/斗魂没有补刀概念，发育维度改用金币效率 */
+const isAramLike = (mode: string) => mode.startsWith("aram") || mode.startsWith("arena");
+
+function perMinute(total: number, durationSec: number): number {
+  if (durationSec <= 0) return 0;
+  return (total / durationSec) * 60;
+}
+
+/** 单局综合表现，用于计算稳定性（不需要绝对精确，只要同口径可比） */
+function matchRating(m: MatchParticipantStats): number {
+  const kp = m.teamKills > 0 ? (m.kills + m.assists) / m.teamKills : 0;
+  const damageShare = m.teamDamage > 0 ? m.damageDealt / m.teamDamage : 0;
+  const deathsPerMin = perMinute(m.deaths, m.durationSec);
+  const survival = clamp01(1 - deathsPerMin / 0.4);
+  return 0.4 * clamp01(damageShare * 2.2) + 0.3 * clamp01(kp * 1.6) + 0.3 * survival;
+}
+
+function stdev(values: number[]): number {
+  if (values.length < 2) return 0;
+  const mean = values.reduce((s, v) => s + v, 0) / values.length;
+  const variance =
+    values.reduce((s, v) => s + (v - mean) * (v - mean), 0) / (values.length - 1);
+  return Math.sqrt(variance);
+}
+
+/**
+ * 生成某个英雄的成长画像。
+ * @param matches 该账号的本地对局（只取 `isSelf` 的场次）
+ * @param championId 不传则取使用场次最多的英雄
+ */
+export function buildGrowthProfile(
+  matches: MatchParticipantStats[],
+  championId?: number,
+): ChampionGrowthProfile | null {
+  const selfMatches = matches.filter((m) => m.isSelf !== false);
+  if (selfMatches.length === 0) return null;
+
+  let targetId = championId;
+  if (!targetId) {
+    const counts = new Map<number, number>();
+    for (const m of selfMatches) {
+      counts.set(m.championId, (counts.get(m.championId) ?? 0) + 1);
+    }
+    targetId = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+  }
+  if (!targetId) return null;
+
+  const samples = selfMatches.filter((m) => m.championId === targetId);
+  if (samples.length === 0) return null;
+
+  const n = samples.length;
+  const sum = (pick: (m: MatchParticipantStats) => number) =>
+    samples.reduce((s, m) => s + pick(m), 0);
+
+  const durationMin = Math.max(1, sum((m) => m.durationSec) / 60);
+  const damagePerMin = sum((m) => m.damageDealt) / durationMin;
+  const deathsPerMin = sum((m) => m.deaths) / durationMin;
+  const csPerMin = sum((m) => m.cs) / durationMin;
+  const goldPerMin = sum((m) => m.gold) / durationMin;
+  const kpRaw =
+    sum((m) => (m.teamKills > 0 ? (m.kills + m.assists) / m.teamKills : 0)) / n;
+  const killParticipationPerMin =
+    sum((m) => perMinute(m.kills + m.assists, m.durationSec)) / n;
+  const winRate = sum((m) => (m.win ? 1 : 0)) / n;
+  const avgKda = sum((m) => (m.deaths === 0 ? m.kills + m.assists : (m.kills + m.assists) / m.deaths)) / n;
+
+  const ratings = samples.map(matchRating);
+  const ratingMean = ratings.reduce((s, v) => s + v, 0) / n;
+  // 波动越小越稳定；样本只有 1 场时不给满分
+  const consistency = n < 2 ? 0.5 : clamp01(1 - stdev(ratings) / Math.max(0.08, ratingMean));
+
+  const aram = isAramLike(samples[0].mode);
+  const farming = aram
+    ? clamp01(goldPerMin / 520)
+    : clamp01(csPerMin / 8.5) * 0.6 + clamp01(goldPerMin / 430) * 0.4;
+
+  const dims: GrowthDimension[] = [
+    {
+      key: "damage",
+      label: DIMENSION_LABELS[0],
+      ratio: clamp01(damagePerMin / 1100),
+      detail: `每分钟 ${Math.round(damagePerMin)} 伤害`,
+    },
+    {
+      key: "survival",
+      label: DIMENSION_LABELS[1],
+      ratio: clamp01(1 - deathsPerMin / 0.45),
+      detail: `每分钟 ${deathsPerMin.toFixed(2)} 次阵亡`,
+    },
+    {
+      key: "farming",
+      label: DIMENSION_LABELS[2],
+      ratio: farming,
+      detail: aram
+        ? `每分钟 ${Math.round(goldPerMin)} 金币`
+        : `每分钟 ${csPerMin.toFixed(1)} 补刀 · ${Math.round(goldPerMin)} 金币`,
+    },
+    {
+      key: "teamfight",
+      label: DIMENSION_LABELS[3],
+      ratio: clamp01(kpRaw / 0.72),
+      detail: `参团率 ${Math.round(kpRaw * 100)}%`,
+    },
+    {
+      key: "participation",
+      label: DIMENSION_LABELS[4],
+      ratio: clamp01(killParticipationPerMin / 1.1),
+      detail: `每分钟 ${killParticipationPerMin.toFixed(2)} 次击杀参与`,
+    },
+    {
+      key: "consistency",
+      label: DIMENSION_LABELS[5],
+      ratio: consistency,
+      detail: n < 2 ? "样本不足" : `单局波动 ${(stdev(ratings) * 100).toFixed(1)}`,
+    },
+  ];
+
+  // 胜率是结果而非过程，只占很小权重，避免「躺赢」把画像抬高
+  const dimScore = dims.reduce((s, d) => s + d.ratio, 0) / dims.length;
+  const overall = Math.round((dimScore * 0.85 + clamp01(winRate) * 0.15) * 1000) / 10;
+
+  return {
+    championId: targetId,
+    championName: samples[0].championName,
+    sample: n,
+    winRate: Math.round(winRate * 100),
+    avgKda: Math.round(avgKda * 10) / 10,
+    overall,
+    dims,
+    confidence: n >= 10 ? "high" : n >= 4 ? "medium" : "low",
+  };
+}
+
+/** 返回该账号使用最多的几个英雄，供切换查看 */
+export function listPlayedChampions(
+  matches: MatchParticipantStats[],
+  limit = 5,
+): Array<{ championId: number; championName: string; sample: number }> {
+  const map = new Map<number, { championId: number; championName: string; sample: number }>();
+  for (const m of matches) {
+    if (m.isSelf === false) continue;
+    const existing = map.get(m.championId);
+    if (existing) existing.sample += 1;
+    else
+      map.set(m.championId, {
+        championId: m.championId,
+        championName: m.championName,
+        sample: 1,
+      });
+  }
+  return [...map.values()].sort((a, b) => b.sample - a.sample).slice(0, limit);
+}

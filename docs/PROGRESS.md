@@ -39,3 +39,15 @@
 - 新增首次上手引导（三步，状态由真实 clientStatus 驱动，可关闭并持久化）；标题栏新增「功能总览」入口，「功能管理」更名为「功能总览」并支持置顶排序（置顶状态改为持久化）。
 - `SectionCard` 的说明从隐藏的 ⓘ tooltip 改为可见副标题（最多两行），全局可读性提升。
 - 新增最小窗口（980×680）横向溢出检查到 visual_verify；截图脚本同步新导航。
+
+## 架构重构（v0.4.0，2026-12-10）
+
+- **状态中心**：新增 `src-tauri/src/state/`，Rust 成为唯一客户端状态真源；主窗口与悬浮窗改为订阅 `riftkit://game-state`，删除两处 `setInterval` 轮询与旧的 `spawn_lcu_event_monitor`。
+- **快照协议**：`version` 单调递增 + `sessionId` 会话代次；前端丢弃乱序旧事件。
+- **功能开关**：新增 `src/features/registry/featureState.ts`，`auto.*` 类开关读写 `prophetConfig`；「全部关闭/预设/恢复默认/导入」统一走该入口并即时同步 Rust；导入配置不再能激活自动化。
+- **功能注册表**：删除 6 个已下线条目，新增 4 个真实自动化条目（auto.accept / auto.pickBan / auto.aramGrab / auto.sendReport）。
+- **数据隔离**：`list_matches_for_identity(region, puuid, limit)` 取代无过滤查询；TTL 缓存 Key 加查询范围；拉取失败与空结果区分；收藏清理改为一次性迁移。
+- **安全**：`mask_secret` 字符边界、AI Endpoint URL 解析校验、密钥与地址绑定、Named Pipe 配对令牌握手 + 读取期长度限制 + 超时、窗口命令真实执行。
+- **版本**：`scripts/version.mjs` 单一真源；发布脚本不可变（不删标签/不强推/不覆盖附件）；CI 拆分读写权限，发布仅由标签触发。
+- **UI**：战绩页新增「个人英雄表现」六维雷达（纯本地数据计算，样本不足标注）。
+- **验证**：tsc 0 错误；vitest 8 文件 40 用例；cargo test 29 用例；visual_verify 0 破图 0 报错；exe 0.4.0（23.9 MB）已构建。
