@@ -9,9 +9,9 @@ import type { ChampionGrowthProfile } from "@/features/growth/profile";
  * 底部样本量 / 胜率 / KDA，最下方说明数据口径。
  * 颜色全部走设计系统变量，深色与浅色主题都成立。
  */
-const CENTER = { x: 150, y: 122 };
-const RADIUS = 74;
-const LABEL_RADIUS = 104;
+const CENTER = { x: 150, y: 100 };
+const RADIUS = 62;
+const LABEL_RADIUS = 88;
 
 const axisPoint = (index: number, radius: number) => {
   const angle = (Math.PI * 2 * index) / 6 - Math.PI / 2;
@@ -53,7 +53,7 @@ export const GrowthRadarCard = ({
   return (
     <div
       className={cn(
-        "rounded-[12px] border border-[var(--sg-hairline)] bg-[var(--sg-content-surface)] px-4 py-3.5 shadow-[var(--sg-content-shadow)]",
+        "rounded-[12px] border border-[var(--sg-hairline)] bg-[var(--sg-content-surface)] px-3.5 py-3 shadow-[var(--sg-content-shadow)]",
         className,
       )}
     >
@@ -65,7 +65,7 @@ export const GrowthRadarCard = ({
               个人英雄表现
             </div>
             <div className="truncate text-[11px] text-[var(--sg-ink-2)]">
-              {profile.championName} · {CONFIDENCE_TEXT[profile.confidence]}
+              {profile.championName} · 近 {profile.sample} 场 · {CONFIDENCE_TEXT[profile.confidence]}
             </div>
           </div>
         </div>
@@ -78,8 +78,8 @@ export const GrowthRadarCard = ({
       </div>
 
       <svg
-        viewBox="0 0 300 244"
-        className="mt-1 w-full"
+        viewBox="0 0 300 208"
+        className="mt-0.5 w-full"
         role="img"
         aria-label={`${profile.championName} 六维表现：${profile.dims
           .map((d) => `${d.label} ${Math.round(d.ratio * 100)}`)
@@ -145,7 +145,7 @@ export const GrowthRadarCard = ({
         })}
       </svg>
 
-      <div className="mt-1 grid grid-cols-3 gap-2 border-t border-[var(--sg-divider)] pt-2.5 text-center">
+      <div className="mt-0.5 grid grid-cols-3 gap-2 border-t border-[var(--sg-divider)] pt-2 text-center">
         {[
           { label: "样本数量", value: `${profile.sample} 场` },
           { label: "近期胜率", value: `${profile.winRate}%` },
@@ -160,9 +160,6 @@ export const GrowthRadarCard = ({
         ))}
       </div>
 
-      <p className="mt-2 text-[10px] leading-relaxed text-[var(--sg-ink-2)]">
-        基于本地收录的 {profile.sample} 场对局计算，只统计本机记录；样本越少波动越大。
-      </p>
     </div>
   );
 };

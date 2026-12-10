@@ -60,7 +60,11 @@ export const MatchHistoryPage = () => {
 ;
 
   // 六维画像只依赖当前筛选后的本机对局，不引入任何演示数据
-  const growthProfile = useMemo(() => buildGrowthProfile(filteredMatches), [filteredMatches]);
+  // 六维画像按「当前选中对局的英雄」聚合；同英雄之间切换不会变，换英雄才会变
+  const growthProfile = useMemo(
+    () => buildGrowthProfile(filteredMatches, filteredMatches[selectedMatchIdx]?.championId),
+    [filteredMatches, selectedMatchIdx],
+  );
 
   const agg = useMemo(
     () => aggregatePlayerScore(filteredMatches, account.horseTiers),
@@ -204,7 +208,7 @@ export const MatchHistoryPage = () => {
             )}
           </SectionCard>
 
-          <div className="sg-scroll flex min-h-0 flex-col gap-3 overflow-y-auto pb-1 pr-1">
+          <div className="sg-scroll flex min-h-0 flex-col gap-2.5 overflow-y-auto pb-1 pr-1">
             {growthProfile ? (
               <GrowthRadarCard profile={growthProfile} className="shrink-0" />
             ) : null}
@@ -220,8 +224,8 @@ export const MatchHistoryPage = () => {
               }
             >
               {selectedMatch && selectedScore ? (
-                <div className="space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[14px] bg-[var(--sg-glass-bg-soft)] p-3">
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[12px] bg-[var(--sg-fill-2)] p-2.5">
                     <div className="flex items-center gap-2.5">
                       <ChampionAvatar
                         champRef={selectedMatch.championId}
@@ -263,7 +267,7 @@ export const MatchHistoryPage = () => {
                     {selectedScore.breakdown.map((b) => (
                       <div
                         key={b.label}
-                        className="flex items-center justify-between rounded-[10px] border border-[var(--sg-glass-stroke)] px-3 py-1.5 text-[12px]"
+                        className="flex items-center justify-between rounded-[9px] border border-[var(--sg-glass-stroke)] px-3 py-1 text-[12px]"
                       >
                         <div>
                           <span className="font-medium text-[var(--sg-ink-0)]">{b.label}</span>
@@ -275,7 +279,6 @@ export const MatchHistoryPage = () => {
                       </div>
                     ))}
                   </div>
-                  <p className="text-[11px] text-[var(--sg-ink-2)]">{selectedScore.heuristicNotice}</p>
                 </div>
               ) : (
                 <EmptyState title="请选择一场对局" description="点击左侧列表查看单局分项加减分详情。" />
