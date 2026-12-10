@@ -27,7 +27,12 @@ import {
 } from "@/data/knowledgeBase";
 import { CHAMPION_SKINS } from "@/data/skinsDb";
 import { matchChampionSearch } from "@/data/lolAssets";
-import { buildLocalChampionStats, hasEnoughSamples, sortChampions } from "@/features/tiering/localTiering";
+import {
+  buildLocalChampionStats,
+  buildRecentChampionGames,
+  FREQUENT_GAMES_THRESHOLD,
+  sortChampions,
+} from "@/features/tiering/localTiering";
 import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 
@@ -38,6 +43,14 @@ export type GuidesSection = "champions" | "items" | "runes";
  * 二级导航由外部（攻略工作区）提供，这里只负责当前分区的渲染，
  * 避免页面里出现两套同义切换器。
  */
+const ROLE_SHORT: Record<string, string> = {
+  TOP: "上",
+  JUNGLE: "野",
+  MID: "中",
+  ADC: "下",
+  SUPPORT: "辅",
+};
+
 export const GuidesPage = ({
   section = "champions",
   hideSectionSwitch = false,
@@ -50,7 +63,6 @@ export const GuidesPage = ({
   const [runeTreeFilter, setRuneTreeFilter] = useState<string>("全部");
   const [itemTierFilter, setItemTierFilter] = useState<"全部" | ItemTier>("全部");
   /** 档位来源：默认用本机真实统计，无样本的英雄自动回退到内置参考档位 */
-  const [tierSource, setTierSource] = useState<"local" | "reference">("local");
   const [search, setSearch] = useState("");
   const [selectedChampId, setSelectedChampId] = useState(103);
   const focusChampionId = useAppStore((s) => s.focusChampionId);
@@ -75,6 +87,8 @@ export const GuidesPage = ({
   const guideFeature = FEATURE_REGISTRY.find((f) => f.id === "guides.encyclopedia")!;
 
   const localStats = useMemo(() => buildLocalChampionStats(cachedMatches), [cachedMatches]);
+  /** 最近 20 场每个英雄用了几场：≥3 场算「常玩」 */
+  const recentGames = useMemo(() => buildRecentChampionGames(cachedMatches), [cachedMatches]);
 
   /**
    * 英雄列表排序：收藏置顶，其余按档位从上到下（T1 → T2 → T3）。
@@ -87,16 +101,14 @@ export const GuidesPage = ({
     });
     return sortChampions(matched, {
       favoriteIds: account.favoriteChampions,
-      localStats,
-      useLocal: tierSource === "local",
+      recentGames,
     });
-  }, [account.favoriteChampions, localStats, roleFilter, search, tierSource]);
+  }, [account.favoriteChampions, recentGames, roleFilter, search]);
 
   const selectedChamp = CHAMPIONS_DB.find((c) => c.id === selectedChampId) ?? CHAMPIONS_DB[0];
   const isFav = account.favoriteChampions.includes(selectedChamp.id);
   const selectedLocalStat = localStats.get(selectedChamp.id);
-  const selectedUseLocal = tierSource === "local" && hasEnoughSamples(selectedLocalStat);
-  const selectedTier = selectedUseLocal ? selectedLocalStat!.tier : selectedChamp.tier;
+  const selectedTier = selectedChamp.tier;
 
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -166,23 +178,15 @@ export const GuidesPage = ({
         <div className="grid min-h-0 flex-1 gap-3 md:grid-cols-[260px_1fr]">
           <SectionCard
             title={`英雄列表 (${filteredChamps.length})`}
+            description={`排序：收藏置顶 → 最近 20 场用满 ${FREQUENT_GAMES_THRESHOLD} 场的「常玩」 → 其余按内置 T 级`}
             className="flex h-full min-h-[360px] flex-col"
-            headerAction={
-              <SegmentedControl
-                value={tierSource}
-                onChange={setTierSource}
-                options={[
-                  { value: "local", label: "我的表现" },
-                  { value: "reference", label: "内置参考" },
-                ]}
-              />
-            }
           >
             <div className="sg-scroll min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1">
               {filteredChamps.map((c) => {
                 const localStat = localStats.get(c.id);
-                const useLocal = tierSource === "local" && hasEnoughSamples(localStat);
-                const shownTier = useLocal ? localStat!.tier : c.tier;
+                const shownTier = c.tier;
+                const frequentGames = recentGames.get(c.id) ?? 0;
+                const isFrequent = frequentGames >= FREQUENT_GAMES_THRESHOLD;
                 return (
                   <button
                     key={c.id}
@@ -209,19 +213,26 @@ export const GuidesPage = ({
                                   ? "bg-[var(--sg-success-soft)] text-[var(--sg-success)]"
                                   : "bg-[var(--sg-glass-bg-strong)] text-[var(--sg-ink-2)]"
                             }`}
-                            title={useLocal ? "基于本机对局统计" : "内置参考档位（无官方来源）"}
+                            title="内置参考档位（无官方来源）"
                           >
                             {shownTier}
                           </span>
+                          {isFrequent ? (
+                            <span
+                              className="shrink-0 rounded bg-[var(--sg-blue-soft)] px-1 text-[10px] font-medium text-[var(--sg-blue-deep)]"
+                              title={`最近 20 场用了 ${frequentGames} 场`}
+                            >
+                              常玩
+                            </span>
+                          ) : null}
                         </div>
                         <div className="mt-0.5 flex items-center gap-2 whitespace-nowrap text-[11px] text-[var(--sg-ink-2)]">
                           <span className="truncate">
-                            {c.roles.join("/")}
-                            {c.roles.length === 1 ? ` · ${c.damageType}` : ""}
+                            {c.roles.map((r) => ROLE_SHORT[r] ?? r).join("/")}
                           </span>
-                          {useLocal ? (
-                            <span className="shrink-0 tabular-nums text-[var(--sg-blue-deep)]">
-                              {localStat!.games}场 · {localStat!.winRate}%
+                          {localStat ? (
+                            <span className="shrink-0 tabular-nums text-[var(--sg-ink-2)]">
+                              {localStat.games}场 {localStat.winRate}%
                             </span>
                           ) : null}
                         </div>
@@ -271,8 +282,8 @@ export const GuidesPage = ({
                         tone={selectedTier === "T1" ? "blue" : selectedTier === "T2" ? "success" : "neutral"}
                       >
                         {selectedTier}
-                        {selectedUseLocal
-                          ? ` · 本机 ${selectedLocalStat!.games} 场 ${selectedLocalStat!.winRate}%`
+                        {selectedLocalStat
+                          ? ` · 本机 ${selectedLocalStat.games} 场 ${selectedLocalStat.winRate}%`
                           : " · 参考"}
                       </StatusPill>
                       <StatusPill tone="blue">{selectedChamp.roles.join(" / ")}</StatusPill>

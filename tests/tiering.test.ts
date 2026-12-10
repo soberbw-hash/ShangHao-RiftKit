@@ -69,21 +69,24 @@ function match(championId: number, win: boolean, index: number): MatchParticipan
 describe("英雄档位排序与本地表现统计", () => {
   it("收藏永远置顶，其余按参考档位 T1→T2→T3", () => {
     const list = [champ(1, "A", "T3"), champ(2, "B", "T1"), champ(3, "C", "T2"), champ(4, "D", "T3")];
-    const sorted = sortChampions(list, {
-      favoriteIds: [4],
-      localStats: new Map(),
-      useLocal: false,
-    });
+    const sorted = sortChampions(list, { favoriteIds: [4], recentGames: new Map() });
     expect(sorted.map((c) => c.id)).toEqual([4, 2, 3, 1]);
   });
 
-  it("本地模式下有样本的英雄整体排在无样本英雄之前", () => {
+  it("常玩（近 20 场 ≥3 场）排在收藏之后、其余之前", () => {
     const list = [champ(1, "A", "T1"), champ(2, "B", "T3"), champ(3, "C", "T1")];
-    // 给 2 号英雄 5 场全胜，1/3 号没有样本
-    const matches = Array.from({ length: 5 }, (_, i) => match(2, true, i));
-    const stats = buildLocalChampionStats(matches);
-    const sorted = sortChampions(list, { favoriteIds: [], localStats: stats, useLocal: true });
+    const recent = new Map([[2, 5]]);
+    const sorted = sortChampions(list, { favoriteIds: [], recentGames: recent });
     expect(sorted[0].id).toBe(2);
+  });
+
+  it("收藏优先于常玩", () => {
+    const list = [champ(1, "A", "T3"), champ(2, "B", "T3"), champ(3, "C", "T1")];
+    const sorted = sortChampions(list, {
+      favoriteIds: [1],
+      recentGames: new Map([[2, 9]]),
+    });
+    expect(sorted.map((c) => c.id)).toEqual([1, 2, 3]);
   });
 
   it("样本不足 3 场不给个人档位", () => {
@@ -96,14 +99,15 @@ describe("英雄档位排序与本地表现统计", () => {
     expect(hasEnoughSamples(full.get(9))).toBe(true);
   });
 
-  it("同档位内场次多的排在前面", () => {
+  it("常玩之间按最近场次从多到少", () => {
     const list = [champ(1, "A", "T1"), champ(2, "B", "T1")];
-    const matches = [
-      ...Array.from({ length: 6 }, (_, i) => match(1, true, i)),
-      ...Array.from({ length: 3 }, (_, i) => match(2, true, i)),
-    ];
-    const stats = buildLocalChampionStats(matches);
-    const sorted = sortChampions(list, { favoriteIds: [], localStats: stats, useLocal: true });
+    const sorted = sortChampions(list, {
+      favoriteIds: [],
+      recentGames: new Map([
+        [1, 6],
+        [2, 3],
+      ]),
+    });
     expect(sorted.map((c) => c.id)).toEqual([1, 2]);
   });
 
