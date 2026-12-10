@@ -30,7 +30,7 @@ export const GrowthAnalysisPage = () => {
       if (m.win) entry.wins += 1;
       map.set(m.championId, entry);
     }
-    return listPlayedChampions(self, 6).map((c) => {
+    return listPlayedChampions(self, 5).map((c) => {
       const stat = map.get(c.championId);
       return { ...c, winRate: stat ? Math.round((stat.wins / stat.games) * 100) : 0 };
     });
@@ -223,24 +223,31 @@ export const GrowthAnalysisPage = () => {
             )}
           </SectionCard>
 
-          <SectionCard title="常用英雄" description={`近 ${cachedMatches.length} 场`} className="min-h-0 flex-1">
-            <div className="space-y-1.5">
+          <SectionCard
+            title="常用英雄"
+            description={`近 ${cachedMatches.length} 场 · 使用最多的 5 个`}
+            className="flex min-h-0 flex-1 flex-col"
+          >
+            <div
+              className="grid min-h-0 flex-1 gap-1 overflow-hidden"
+              style={{ gridTemplateRows: `repeat(${Math.max(1, championStats.length)}, minmax(0, 1fr))` }}
+            >
               {championStats.map((c) => (
                 <div
                   key={c.championId}
-                  className="flex items-center gap-2.5 rounded-[10px] bg-[var(--sg-fill-1)] px-2.5 py-1.5"
+                  className="flex min-h-0 items-center gap-2 overflow-hidden rounded-[9px] bg-[var(--sg-fill-1)] px-2"
                 >
                   <ChampionAvatar champRef={c.championId} name={c.championName} size="sm" />
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2 text-[12px]">
+                    <div className="flex items-center justify-between gap-2 text-[11px] leading-[14px]">
                       <span className="truncate font-medium text-[var(--sg-ink-0)]">{c.championName}</span>
                       <span className="shrink-0 tabular-nums text-[var(--sg-ink-2)]">
-                        {c.sample} 场 · 胜率 {c.winRate}%
+                        {c.sample} 场 · {c.winRate}%
                       </span>
                     </div>
-                    <div className="mt-1 h-1 rounded-full bg-[var(--sg-fill-2)]">
+                    <div className="mt-1 h-[3px] rounded-full bg-[var(--sg-fill-2)]">
                       <div
-                        className="h-1 rounded-full bg-[var(--sg-blue)]"
+                        className="h-[3px] rounded-full bg-[var(--sg-blue)]"
                         style={{
                           width: `${Math.max(6, Math.round((c.sample / Math.max(1, championStats[0]?.sample ?? 1)) * 100))}%`,
                         }}
@@ -252,7 +259,7 @@ export const GrowthAnalysisPage = () => {
             </div>
           </SectionCard>
 
-          <SectionCard title="模式分布">
+          <SectionCard className="shrink-0" title="模式分布">
             <div className="space-y-2">
               {modeSplit.map((m, i) => {
                 const palette = [
