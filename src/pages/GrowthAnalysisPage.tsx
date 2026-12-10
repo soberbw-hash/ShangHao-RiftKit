@@ -1,8 +1,9 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { EmptyState, SectionCard } from "@/design-system/components";
 import { GrowthRadarCard } from "@/components/GrowthRadarCard";
 import { ChampionAvatar } from "@/components/LoLAssets";
 import { modeLabel } from "@/data/modeLabels";
+import { formatPlayedAt } from "@/lib/format";
 import { aggregatePlayerScore, scoreSingleMatch } from "@/features/scoring/engine";
 import { buildAccountGrowthProfile, listPlayedChampions } from "@/features/growth/profile";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
@@ -36,13 +37,16 @@ export const GrowthAnalysisPage = () => {
     });
   }, [cachedMatches]);
 
-  /** 最近 20 场单局评分，用于趋势折线（按时间正序） */
-  const trend = useMemo(() => {
+  /** 最近 20 场：既给折线，也给悬停卡（英雄、胜负、KDA、时间） */
+  const trendPoints = useMemo(() => {
     const ordered = [...cachedMatches]
       .sort((a, b) => (a.playedAt ?? "").localeCompare(b.playedAt ?? ""))
       .slice(-20);
-    return ordered.map((m) => scoreSingleMatch(m, account.horseTiers).score);
+    return ordered.map((m) => ({ match: m, score: scoreSingleMatch(m, account.horseTiers).score }));
   }, [cachedMatches, account.horseTiers]);
+  const trend = useMemo(() => trendPoints.map((p) => p.score), [trendPoints]);
+
+  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
 
   /** 趋势折线的坐标与统计：点、面积、均值线、前后半段差值 */
   const trendChart = useMemo(() => {
@@ -160,8 +164,48 @@ export const GrowthAnalysisPage = () => {
             }
           >
             {trendChart ? (
-              <div>
+              <div className="relative">
+                {hoverIndex !== null && trendPoints[hoverIndex] ? (() => {
+                  const point = trendPoints[hoverIndex];
+                  const pct = (hoverIndex / Math.max(1, trendPoints.length - 1)) * 100;
+                  return (
+                    <div
+                      className="pointer-events-none absolute z-20 w-[188px] -translate-x-1/2 rounded-[10px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-content-surface)] p-2 shadow-[var(--sg-shadow-popover)]"
+                      style={{ left: `${Math.min(80, Math.max(20, pct))}%`, top: 16 }}
+                    >
+                      <div className="flex items-center gap-2">
+                        <ChampionAvatar
+                          champRef={point.match.championId}
+                          name={point.match.championName}
+                          size="sm"
+                          teamBorder={point.match.win ? "blue" : "red"}
+                        />
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--sg-ink-0)]">
+                            <span className="truncate">{point.match.championName}</span>
+                            <span className={point.match.win ? "text-[var(--sg-success)]" : "text-[var(--sg-danger)]"}>
+                              {point.match.win ? "胜" : "负"}
+                            </span>
+                          </div>
+                          <div className="mt-0.5 truncate text-[10px] tabular-nums text-[var(--sg-ink-2)]">
+                            {point.match.kills}/{point.match.deaths}/{point.match.assists} · {point.score.toFixed(1)} 分
+                          </div>
+                          <div className="truncate text-[10px] text-[var(--sg-ink-2)]">
+                            {formatPlayedAt(point.match.playedAt)} · {modeLabel(point.match.mode)}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })() : null}
                 <svg
+                  onMouseMove={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    const ratio = (e.clientX - rect.left) / Math.max(1, rect.width);
+                    const idx = Math.round(ratio * (trend.length - 1));
+                    setHoverIndex(Math.min(trend.length - 1, Math.max(0, idx)));
+                  }}
+                  onMouseLeave={() => setHoverIndex(null)}
                   viewBox={`0 0 ${trendChart.W} ${trendChart.H}`}
                   className="w-full"
                   role="img"
@@ -206,9 +250,7 @@ export const GrowthAnalysisPage = () => {
                   {trendChart.pts.map(([px, py], i) => (
                     <g key={i}>
                       <circle cx={px} cy={py} r={2.6} fill="var(--sg-blue)" />
-                      <circle cx={px} cy={py} r={7} fill="transparent">
-                        <title>{`第 ${i + 1} 场：${trend[i].toFixed(1)} 分`}</title>
-                      </circle>
+                      <circle cx={px} cy={py} r={7} fill="transparent" />
                     </g>
                   ))}
                 </svg>

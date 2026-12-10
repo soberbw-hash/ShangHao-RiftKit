@@ -97,7 +97,8 @@ export const InfoHint = ({ text, label = "详细说明" }: { text: string; label
           role="tooltip"
           className={cn(
             "sg-glass-panel-strong pointer-events-none absolute z-50 w-[280px] max-w-[calc(100vw-32px)] rounded-[12px] px-3 py-2 text-[12px] font-normal leading-relaxed text-[var(--sg-ink-1)]",
-            alignRight ? "right-0" : "left-0",
+            // 往右让开一个图标宽度，避免鼠标压在气泡首字上
+            alignRight ? "right-[26px]" : "left-[26px]",
             placeAbove ? "bottom-[calc(100%+6px)]" : "top-[calc(100%+6px)]",
           )}
         >
