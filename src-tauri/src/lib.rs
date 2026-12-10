@@ -594,6 +594,33 @@ fn restore_config_backup(
 }
 
 /// 返回当前真正在运行的可执行文件路径与文件时间，用于确认「我打开的是不是最新构建」
+/// 记录同队遇到的玩家（仅公开昵称与英雄，用于本机开黑档案）
+#[tauri::command]
+fn record_teammates(
+    state: State<AppRuntime>,
+    entries: Vec<serde_json::Value>,
+) -> Result<usize, String> {
+    let mut rows: Vec<(String, String, i64)> = Vec::new();
+    for entry in entries {
+        let puuid = entry.get("puuid").and_then(|v| v.as_str()).unwrap_or("");
+        let name = entry
+            .get("displayName")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        let champ = entry
+            .get("championId")
+            .and_then(|v| v.as_i64())
+            .unwrap_or(0);
+        rows.push((puuid.to_string(), name.to_string(), champ));
+    }
+    state.db.record_teammates(&rows)
+}
+
+#[tauri::command]
+fn list_teammates(state: State<AppRuntime>) -> Result<Vec<Value>, String> {
+    state.db.list_teammates(50)
+}
+
 /// 读取外部游戏数据包（无包时返回 null，前端继续用内置数据）
 #[tauri::command]
 fn load_game_data_package() -> Result<Option<Value>, String> {
@@ -1046,6 +1073,8 @@ pub fn run() {
             create_config_backup,
             restore_config_backup,
             runtime_info,
+            record_teammates,
+            list_teammates,
             load_game_data_package,
             game_data_dir,
             update_status,

@@ -1,5 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { applyThemeToDocument } from "@/design-system/tokens";
+import { GlobalSearch } from "@/components/GlobalSearch";
 import { AppShell } from "@/layouts/AppShell";
 import { AutomationConfigPage } from "@/pages/AutomationConfigPage";
 import { ProphetPage } from "@/pages/ProphetPage";
@@ -17,6 +18,8 @@ export const App = () => {
   const glassOpacity = useAppStore((s) => s.glassOpacity);
   const closeBehavior = useAppStore((s) => s.closeBehavior);
   const clientPhase = useAppStore((s) => s.clientStatus.phase);
+  const sessionId = useAppStore((s) => s.sessionId);
+  const liveLobbySlots = useAppStore((s) => s.liveLobbySlots);
   const customClientPath = useAppStore((s) => s.customClientPath);
   const activeAccount = useAppStore(getActiveAccount);
   const prophetConfig = activeAccount.prophetConfig;
@@ -167,6 +170,23 @@ export const App = () => {
     };
   }, []);
 
+  // 进入选人后记录一次同队玩家（本机存档，供「开黑档案」使用；不发网络）
+  const recordedSessionRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (!isTauriRuntime()) return;
+    if (clientPhase !== "champ-select" || liveLobbySlots.length === 0) return;
+    if (recordedSessionRef.current === sessionId) return;
+    recordedSessionRef.current = sessionId;
+    const mates = liveLobbySlots
+      .filter((slot) => !slot.isSelf && (slot.puuid ?? "") !== "")
+      .map((slot) => ({
+        puuid: slot.puuid as string,
+        displayName: slot.displayName,
+        championId: slot.championId,
+      }));
+    void desktopBridge.recordTeammates(mates);
+  }, [clientPhase, liveLobbySlots, sessionId]);
+
   const renderPage = () => {
     switch (activePrimaryNav) {
       case "prophet":
@@ -182,5 +202,10 @@ export const App = () => {
     }
   };
 
-  return <AppShell>{renderPage()}</AppShell>;
+  return (
+    <AppShell>
+      <GlobalSearch />
+      {renderPage()}
+    </AppShell>
+  );
 };

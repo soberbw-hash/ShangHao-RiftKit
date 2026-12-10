@@ -86,6 +86,21 @@ function enrichSlot(s: LobbySlotAnalysis): LobbySlotAnalysis {
 }
 
 export const desktopBridge = {
+  /** 记录一次同队遇到的玩家（只写本机，不发网络） */
+  async recordTeammates(
+    entries: Array<{ puuid: string; displayName: string; championId: number }>,
+  ): Promise<number> {
+    if (!isTauriRuntime() || entries.length === 0) return 0;
+    return tauriInvoke<number>("record_teammates", { entries });
+  },
+
+  async listTeammates(): Promise<
+    Array<{ displayName: string; encounters: number; lastSeen: string; championId: number | null }>
+  > {
+    if (!isTauriRuntime()) return [];
+    return tauriInvoke("list_teammates");
+  },
+
   /** 读取外部游戏数据包；无包或校验失败时返回 null（继续用内置数据） */
   async loadGameDataPackage(): Promise<{
     manifest: Record<string, unknown>;

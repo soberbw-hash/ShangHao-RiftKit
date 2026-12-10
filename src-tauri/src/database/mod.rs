@@ -158,6 +158,30 @@ impl AppDatabase {
             tx.commit().map_err(|e| e.to_string())?;
         }
 
+        if applied_version < 4 {
+            let tx = conn.transaction().map_err(|e| e.to_string())?;
+            tx.execute_batch(
+                "
+                CREATE TABLE IF NOT EXISTS teammate_encounters (
+                    puuid TEXT NOT NULL,
+                    display_name TEXT NOT NULL,
+                    champion_id INTEGER,
+                    seen_at TEXT NOT NULL,
+                    PRIMARY KEY (puuid, seen_at)
+                );
+                CREATE INDEX IF NOT EXISTS idx_teammate_seen ON teammate_encounters (seen_at DESC);
+                ",
+            )
+            .map_err(|e| format!("执行 v4 迁移失败: {e}"))?;
+
+            tx.execute(
+                "INSERT INTO schema_migrations (version, applied_at) VALUES (?1, ?2)",
+                params![4i64, Utc::now().to_rfc3339()],
+            )
+            .map_err(|e| e.to_string())?;
+            tx.commit().map_err(|e| e.to_string())?;
+        }
+
         if applied_version < 3 {
             let tx = conn.transaction().map_err(|e| e.to_string())?;
             tx.execute_batch(
@@ -437,6 +461,63 @@ impl AppDatabase {
         )
         .map_err(|e| e.to_string())?;
         Ok(())
+    }
+
+    /// 记录一次「同队遇到」：只保存公开的昵称与英雄，用于本机开黑档案。
+    pub fn record_teammates(&self, entries: &[(String, String, i64)]) -> Result<usize, String> {
+        if entries.is_empty() {
+            return Ok(0);
+        }
+        let conn = self.conn.lock().map_err(|_| "数据库锁异常".to_string())?;
+        let seen_at = Utc::now().to_rfc3339();
+        let mut written = 0usize;
+        for (puuid, display_name, champion_id) in entries {
+            if puuid.trim().is_empty() {
+                continue;
+            }
+            if conn
+                .execute(
+                    "INSERT OR REPLACE INTO teammate_encounters (puuid, display_name, champion_id, seen_at)
+                     VALUES (?1, ?2, ?3, ?4)",
+                    params![puuid, display_name, champion_id, seen_at],
+                )
+                .is_ok()
+            {
+                written += 1;
+            }
+        }
+        Ok(written)
+    }
+
+    /// 同队记录汇总：按玩家聚合次数与最近时间
+    pub fn list_teammates(&self, limit: usize) -> Result<Vec<Value>, String> {
+        let conn = self.conn.lock().map_err(|_| "数据库锁异常".to_string())?;
+        let mut stmt = conn
+            .prepare(
+                "SELECT display_name, COUNT(*) AS encounters, MAX(seen_at) AS last_seen, MAX(champion_id)
+                 FROM teammate_encounters
+                 GROUP BY puuid
+                 ORDER BY last_seen DESC
+                 LIMIT ?1",
+            )
+            .map_err(|e| e.to_string())?;
+        let rows = stmt
+            .query_map(params![limit as i64], |r| {
+                Ok(serde_json::json!({
+                    "displayName": r.get::<_, String>(0)?,
+                    "encounters": r.get::<_, i64>(1)?,
+                    "lastSeen": r.get::<_, String>(2)?,
+                    "championId": r.get::<_, Option<i64>>(3)?,
+                }))
+            })
+            .map_err(|e| e.to_string())?;
+        let mut out = Vec::new();
+        for row in rows {
+            if let Ok(v) = row {
+                out.push(v);
+            }
+        }
+        Ok(out)
     }
 
     /// 一致性备份。

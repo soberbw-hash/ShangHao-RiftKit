@@ -25,6 +25,7 @@ import {
   STATIC_KNOWLEDGE_META,
   type ItemTier,
 } from "@/data/knowledgeBase";
+import { CHAMPION_SKINS } from "@/data/skinsDb";
 import { matchChampionSearch } from "@/data/lolAssets";
 import { buildLocalChampionStats, hasEnoughSamples, sortChampions } from "@/features/tiering/localTiering";
 import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
@@ -53,10 +54,20 @@ export const GuidesPage = ({
   const [tierSource, setTierSource] = useState<"local" | "reference">("local");
   const [search, setSearch] = useState("");
   const [selectedChampId, setSelectedChampId] = useState(103);
+  const focusChampionId = useAppStore((s) => s.focusChampionId);
+  const setFocusChampionId = useAppStore((s) => s.setFocusChampionId);
+  const skinBundle = CHAMPION_SKINS[selectedChampId];
 
   useEffect(() => {
     setTab(section);
   }, [section]);
+
+  // 全局搜索跳转过来时，直接定位到该英雄
+  useEffect(() => {
+    if (focusChampionId == null) return;
+    setSelectedChampId(focusChampionId);
+    setFocusChampionId(null);
+  }, [focusChampionId, setFocusChampionId]);
 
   const account = useAppStore(getActiveAccount);
   const cachedMatches = useAppStore((s) => s.cachedMatches);
@@ -395,6 +406,27 @@ export const GuidesPage = ({
                   </div>
                 ))}
               </div>
+            </SectionCard>
+
+            <SectionCard
+              title={`皮肤 · ${skinBundle?.skins.length ?? 0} 款`}
+              description="仅作资料浏览；原画来自官方 CDN，可在此查看当前英雄的全部皮肤名称。"
+            >
+              {skinBundle && skinBundle.skins.length > 0 ? (
+                <div className="sg-scroll grid max-h-[220px] gap-1.5 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
+                  {skinBundle.skins.map((skin) => (
+                    <div
+                      key={skin.id}
+                      className="flex items-center justify-between gap-2 rounded-[6px] bg-[var(--sg-fill-1)] px-2.5 py-1.5 text-[12px]"
+                    >
+                      <span className="truncate text-[var(--sg-ink-1)]">{skin.name}</span>
+                      <span className="shrink-0 tabular-nums text-[var(--sg-ink-2)]">#{skin.num}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-[12px] text-[var(--sg-ink-2)]">该英雄暂无皮肤资料。</p>
+              )}
             </SectionCard>
 
           </div>

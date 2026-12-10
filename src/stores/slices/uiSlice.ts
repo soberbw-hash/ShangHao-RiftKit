@@ -23,6 +23,9 @@ export interface UiSlice {
   };
   sidebarCollapsed: boolean;
   globalSearch: string;
+  /** 全局搜索选中的英雄：攻略页据此切换选中项 */
+  focusChampionId: number | null;
+  setFocusChampionId: (id: number | null) => void;
   themeMode: ThemeMode;
   accentHex: string;
   glassOpacity: number;
@@ -83,6 +86,7 @@ export const createUiSlice = (
   },
   sidebarCollapsed: false,
   globalSearch: "",
+  focusChampionId: null,
   ...initial,
   toasts: [],
 
@@ -179,6 +183,7 @@ export const createUiSlice = (
 
   setSidebarCollapsed: (sidebarCollapsed) => set({ sidebarCollapsed }),
   setGlobalSearch: (globalSearch) => set({ globalSearch }),
+  setFocusChampionId: (focusChampionId) => set({ focusChampionId }),
 
   setThemeConfig: (patch) =>
     set((s) => {

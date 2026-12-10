@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { EmptyState, SectionCard } from "@/design-system/components";
 import { GrowthRadarCard } from "@/components/GrowthRadarCard";
-import { aggregatePlayerScore } from "@/features/scoring/engine";
+import { aggregatePlayerScore, scoreSingleMatch } from "@/features/scoring/engine";
 import { buildGrowthProfile, listPlayedChampions } from "@/features/growth/profile";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 
@@ -20,6 +20,14 @@ export const GrowthAnalysisPage = () => {
   );
   const profile = useMemo(() => buildGrowthProfile(cachedMatches), [cachedMatches]);
   const champions = useMemo(() => listPlayedChampions(cachedMatches, 6), [cachedMatches]);
+
+  /** 最近 20 场单局评分，用于趋势折线（按时间正序） */
+  const trend = useMemo(() => {
+    const ordered = [...cachedMatches]
+      .sort((a, b) => (a.playedAt ?? "").localeCompare(b.playedAt ?? ""))
+      .slice(-20);
+    return ordered.map((m) => scoreSingleMatch(m, account.horseTiers).score);
+  }, [cachedMatches, account.horseTiers]);
 
   const modeSplit = useMemo(() => {
     const map = new Map<string, { games: number; wins: number }>();
@@ -73,6 +81,28 @@ export const GrowthAnalysisPage = () => {
         {profile ? <GrowthRadarCard profile={profile} className="min-h-0" /> : <div />}
 
         <div className="flex min-h-0 flex-col gap-3">
+          <SectionCard title="近期评分趋势" description={trend.length > 1 ? `最近 ${trend.length} 场` : "样本不足"}>
+            {trend.length > 1 ? (
+              <svg viewBox="0 0 240 48" className="h-[52px] w-full" role="img" aria-label="近期单局评分趋势">
+                <polyline
+                  fill="none"
+                  stroke="var(--sg-blue)"
+                  strokeWidth={1.6}
+                  strokeLinejoin="round"
+                  points={trend
+                    .map((v, i) => {
+                      const x = (i / (trend.length - 1)) * 236 + 2;
+                      const y = 44 - ((Math.max(0, Math.min(100, v)) / 100) * 40 + 2);
+                      return `${x.toFixed(1)},${y.toFixed(1)}`;
+                    })
+                    .join(" ")}
+                />
+              </svg>
+            ) : (
+              <p className="text-[12px] text-[var(--sg-ink-2)]">数据积累中：至少 2 场才能画趋势。</p>
+            )}
+          </SectionCard>
+
           <SectionCard title="常用英雄" className="min-h-0 flex-1">
             <div className="space-y-1">
               {champions.map((c) => (
