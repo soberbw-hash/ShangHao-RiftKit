@@ -402,6 +402,7 @@ export const GuidesPage = ({
 
       {tab === "items" ? (
         <SectionCard
+          className="flex min-h-0 flex-1 flex-col"
           title={`装备百科 · ${ITEMS_DB.length} 件`}
           description="覆盖召唤师峡谷商店在售全部装备，属性、售价与合成路径均取自 Data Dragon 16.23.1 官方元数据。"
           headerAction={
@@ -422,67 +423,49 @@ export const GuidesPage = ({
           {filteredItems.length === 0 ? (
             <EmptyState title="没有匹配的装备" description="换个关键词，或切换上方的装备分类。" />
           ) : (
-            <div className="sg-scroll grid max-h-[560px] gap-2.5 overflow-y-auto pr-1 md:grid-cols-2">
+            <div className="sg-scroll min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1">
               {filteredItems.map((item) => (
                 <div
                   key={item.id}
-                  className="rounded-[14px] bg-[var(--sg-fill-1)] p-3"
+                  className="flex items-center gap-3 rounded-[12px] bg-[var(--sg-fill-1)] px-3 py-2"
                 >
-                  <div className="flex items-start gap-3">
-                    <ItemIcon itemRef={item.id} size="lg" />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="truncate text-[14px] font-semibold text-[var(--sg-ink-0)]">
-                          {item.name}
-                        </span>
-                        <span className="shrink-0 tabular-nums text-[12px] font-semibold text-[var(--sg-warning)]">
-                          {item.gold} 金
-                        </span>
-                      </div>
-
-                      <div className="mt-1 flex flex-wrap items-center gap-1">
-                        <StatusPill tone="blue">{item.tier}</StatusPill>
-                        {item.tags.slice(0, 4).map((tag) => (
-                          <span
-                            key={tag}
-                            className="rounded bg-[var(--sg-glass-bg-strong)] px-1.5 py-0.5 text-[11px] text-[var(--sg-ink-2)]"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-
-                      {item.stats ? (
-                        <div className="mt-1.5 text-[12px] leading-relaxed text-[var(--sg-blue-deep)]">
-                          {item.stats}
-                        </div>
-                      ) : null}
-
+                  <ItemIcon itemRef={item.id} size="md" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <span className="truncate text-[13px] font-semibold text-[var(--sg-ink-0)]">
+                        {item.name}
+                      </span>
+                      <StatusPill tone="blue">{item.tier}</StatusPill>
+                      <span className="truncate text-[11px] text-[var(--sg-ink-2)]">
+                        {item.tags.join(" · ")}
+                      </span>
+                    </div>
+                    {item.stats ? (
+                      <div className="mt-0.5 truncate text-[11px] text-[var(--sg-blue-deep)]">{item.stats}</div>
+                    ) : null}
+                    <div className="mt-0.5 flex items-center gap-2 truncate text-[11px] text-[var(--sg-ink-2)]">
                       {item.buildsFrom.length > 0 ? (
-                        <div className="mt-1.5 flex flex-wrap items-center gap-1 text-[11px] text-[var(--sg-ink-2)]">
-                          <span>合成：</span>
-                          {groupItemIds(item.buildsFrom).map(({ id: partId, count }) => (
-                            <span
-                              key={partId}
-                              className="inline-flex items-center gap-1 rounded bg-[var(--sg-glass-bg-strong)] px-1 py-0.5"
-                            >
-                              <ItemIcon itemRef={partId} size="xs" />
-                              {getItemMeta(partId)?.name ?? `#${partId}`}
-                              {count > 1 ? ` ×${count}` : ""}
-                            </span>
-                          ))}
-                        </div>
-                      ) : null}
-
-                      {item.description ? (
-                        <p className="mt-1.5 whitespace-pre-line text-[12px] leading-relaxed text-[var(--sg-ink-1)]">
-                          {item.description}
-                        </p>
-                      ) : null}
-
-                      {item.note ? (
-                        <p className="mt-1 text-[12px] text-[var(--sg-blue-deep)]">实战：{item.note}</p>
-                      ) : null}
+                        <span className="truncate">
+                          合成：
+                          {groupItemIds(item.buildsFrom)
+                            .map(({ id: partId, count }) => `${getItemMeta(partId)?.name ?? `#${partId}`}${count > 1 ? `×${count}` : ""}`)
+                            .join(" + ")}
+                        </span>
+                      ) : (
+                        <span className="truncate">{item.description?.split("\n")[0] ?? ""}</span>
+                      )}
+                    </div>
+                    {item.note ? (
+                      <div className="mt-0.5 truncate text-[11px] text-[var(--sg-blue-deep)]">实战：{item.note}</div>
+                    ) : item.description ? (
+                      <div className="mt-0.5 truncate text-[11px] text-[var(--sg-ink-2)]">
+                        {item.description.split("\n")[0]}
+                      </div>
+                    ) : null}
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <div className="tabular-nums text-[12px] font-semibold text-[var(--sg-warning)]">
+                      {item.gold} 金
                     </div>
                   </div>
                 </div>
@@ -494,6 +477,7 @@ export const GuidesPage = ({
 
       {tab === "runes" ? (
         <SectionCard
+          className="flex min-h-0 flex-1 flex-col"
           title={`全系符文百科 (${RUNES_DB.length})`}
           description="收录官方全部 5 大符文系共 62 枚基石与常规小符文（含精密 / 主宰 / 巫术 / 坚决 / 启迪）"
           headerAction={
@@ -511,7 +495,7 @@ export const GuidesPage = ({
             />
           }
         >
-          <div className="sg-scroll grid max-h-[540px] gap-3 overflow-y-auto pr-1 md:grid-cols-3">
+          <div className="sg-scroll grid min-h-0 flex-1 gap-2.5 overflow-y-auto pr-1 md:grid-cols-3">
             {RUNES_DB.filter((r) => {
               if (runeTreeFilter !== "全部" && r.tree !== runeTreeFilter) return false;
               const q = search.trim().toLowerCase();
