@@ -47,6 +47,9 @@ $tag = "v$Version"
 $releaseDir = Join-Path $root "artifacts\release"
 $portableDir = Join-Path $root "release\ShangHao-RiftKit-便携版"
 $portableZip = Join-Path $root "release\ShangHao-RiftKit-便携版.zip"
+# GitHub 附件名必须 ASCII：中文名会被 gh 截断成 "ShangHao-RiftKit-.zip"
+$portableAsset = "ShangHao-RiftKit-$Version-portable.zip"
+$portableUpload = Join-Path $releaseDir $portableAsset
 $mainExe = Join-Path $root "src-tauri\target\release\shanghao-lol.exe"
 $helperExe = Join-Path $root "src-tauri\target\release\riftkit-updater.exe"
 $updateAsset = "ShangHao-RiftKit-$Version-win64.exe"
@@ -85,6 +88,7 @@ Copy-Item $helperExe (Join-Path $portableDir "riftkit-updater.exe") -Force
 Copy-Item $mainExe (Join-Path $portableDir "上号-峡谷工具箱.exe") -Force
 if (Test-Path $portableZip) { Remove-Item $portableZip -Force }
 Compress-Archive -Path (Join-Path $portableDir "*") -DestinationPath $portableZip -CompressionLevel Optimal
+Copy-Item $portableZip $portableUpload -Force
 
 Step "打包安装程序"
 & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "build-installer.ps1") -Version $Version -OutFile (Join-Path $releaseDir $installerAsset)
@@ -120,7 +124,7 @@ $lines = @()
 $checksumTargets = @(
     $installerPath,
     $updatePath,
-    $portableZip,
+    $portableUpload,
     (Join-Path $releaseDir "latest.json"),
     (Join-Path $releaseDir "latest-v1.json"),
     (Join-Path $releaseDir "first-install.json"),
@@ -183,7 +187,7 @@ try {
     $upload = @(
         $installerPath,
         $updatePath,
-        $portableZip,
+        $portableUpload,
         (Join-Path $releaseDir "latest.json"),
         (Join-Path $releaseDir "latest-v1.json"),
         (Join-Path $releaseDir "first-install.json"),
@@ -198,7 +202,7 @@ try {
     if (Test-Path $verifyDir) { Remove-Item $verifyDir -Recurse -Force }
     New-Item -ItemType Directory -Force -Path $verifyDir | Out-Null
     $ok = $true
-    foreach ($asset in @($installerAsset, $updateAsset, (Split-Path $portableZip -Leaf), "latest.json")) {
+    foreach ($asset in @($installerAsset, $updateAsset, $portableAsset, "latest.json")) {
         & $gh release download $tag --pattern $asset --dir $verifyDir --clobber
         if ($LASTEXITCODE -ne 0) { Write-Host "    [失败] 无法下载 $asset" -ForegroundColor Red; $ok = $false; continue }
         $localHash = (Get-FileHash (Join-Path $releaseDir $asset) -Algorithm SHA256 -ErrorAction SilentlyContinue).Hash
