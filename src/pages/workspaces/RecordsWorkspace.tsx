@@ -18,8 +18,8 @@ export const RecordsWorkspace = () => {
           onChange={(tab) => setPrimaryAndTab("records", tab)}
           options={[
             { value: "matches", label: "我的战绩" },
-            { value: "players", label: "玩家查询" },
             { value: "analysis", label: "个人分析" },
+            { value: "players", label: "玩家查询" },
             { value: "squad", label: "开黑档案" },
           ]}
         />
