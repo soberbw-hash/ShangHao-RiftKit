@@ -65,8 +65,10 @@ try {
 
     # ---------- 4. 打标签（已存在则移动，标签只用于发布，不承载历史） ----------
     Step "标记 $tag"
-    & $git tag -d $tag 2>$null | Out-Null
+    $existingTag = & $git tag -l $tag
+    if ($existingTag) { & $git tag -d $tag | Out-Null }
     & $git tag -a $tag -m "ShangHao RiftKit $tag"
+    if ($LASTEXITCODE -ne 0) { throw "打标签失败" }
 
     # ---------- 5. 推送 ----------
     Step "推送到 GitHub"
