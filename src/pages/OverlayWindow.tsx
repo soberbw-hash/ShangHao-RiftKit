@@ -180,6 +180,9 @@ export const OverlayWindow = () => {
     const onVisibility = () => {
       if (document.hidden) return;
       setCollapsed(false);
+      // 呼出时补一次数据，避免长时间隐藏后显示旧内容
+      void useAppStore.getState().refreshClientStatus();
+      void useAppStore.getState().refreshLiveLobbyScout();
       void (async () => {
         const { getCurrentWindow, LogicalSize } = await import("@tauri-apps/api/window");
         const win = getCurrentWindow();

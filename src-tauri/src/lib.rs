@@ -755,6 +755,40 @@ fn set_close_behavior(state: State<AppRuntime>, behavior: String) -> Result<(), 
     )
 }
 
+/// 悬浮窗统一创建入口：不透明窗口 + 启动时预创建，
+/// 避免运行时临时创建 WebView2 阻塞主线程，也避免透明合成导致的白屏。
+fn ensure_overlay_window(
+    app: &tauri::AppHandle,
+    visible: bool,
+) -> Result<tauri::WebviewWindow, String> {
+    if let Some(win) = app.get_webview_window("overlay") {
+        if visible {
+            let _ = win.show();
+            let _ = win.set_always_on_top(true);
+        }
+        return Ok(win);
+    }
+    let builder = tauri::WebviewWindowBuilder::new(
+        app,
+        "overlay",
+        tauri::WebviewUrl::App("index.html?mode=overlay".into()),
+    )
+    .title("上号 · 对局悬浮窗")
+    .inner_size(370.0, 620.0)
+    .min_inner_size(280.0, 44.0)
+    .position(18.0, 110.0)
+    .transparent(false)
+    .shadow(true)
+    .decorations(false)
+    .always_on_top(true)
+    .resizable(true)
+    .visible(visible)
+    .skip_taskbar(true)
+    .focused(false);
+
+    builder.build().map_err(|e| format!("创建悬浮窗失败: {e}"))
+}
+
 #[tauri::command]
 fn toggle_overlay_window(
     app: tauri::AppHandle,
@@ -764,7 +798,6 @@ fn toggle_overlay_window(
         let currently_visible = win.is_visible().unwrap_or(false);
         let should_open = open.unwrap_or(!currently_visible);
         if should_open {
-            // 之前若被「收起成顶条」，这里把它还原成完整高度，避免只显示一条 44px 的窄条
             if let Ok(size) = win.inner_size() {
                 let scale = win.scale_factor().unwrap_or(1.0);
                 let logical_height = size.height as f64 / scale;
@@ -774,17 +807,17 @@ fn toggle_overlay_window(
             }
             let _ = win.show();
             let _ = win.set_always_on_top(true);
+            let _ = win.set_focus();
             return Ok(ActionResult {
                 ok: true,
                 message: "已显示游戏悬浮洞察窗".into(),
             });
-        } else {
-            let _ = win.hide();
-            return Ok(ActionResult {
-                ok: true,
-                message: "已隐藏游戏悬浮洞察窗".into(),
-            });
         }
+        let _ = win.hide();
+        return Ok(ActionResult {
+            ok: true,
+            message: "已隐藏游戏悬浮洞察窗".into(),
+        });
     }
     if open == Some(false) {
         return Ok(ActionResult {
@@ -792,26 +825,7 @@ fn toggle_overlay_window(
             message: "悬浮窗当前已隐藏".into(),
         });
     }
-    let builder = tauri::WebviewWindowBuilder::new(
-        &app,
-        "overlay",
-        tauri::WebviewUrl::App("index.html?mode=overlay".into()),
-    )
-    .title("上号 · 对局悬浮窗")
-    .inner_size(370.0, 620.0)
-    .min_inner_size(280.0, 44.0)
-    .position(18.0, 110.0)
-    // 透明窗口 + 无阴影，让前端 CSS 圆角真实生效（否则四角会露出方形底色）
-    .transparent(true)
-    .shadow(false)
-    .decorations(false)
-    .always_on_top(true)
-    .resizable(true)
-    .skip_taskbar(true);
-
-    builder
-        .build()
-        .map_err(|e| format!("创建悬浮窗失败: {e}"))?;
+    ensure_overlay_window(&app, true)?;
     Ok(ActionResult {
         ok: true,
         message: "已开启独立游戏悬浮洞察窗（可拖拽顶部或收起贴边）".into(),
@@ -1133,6 +1147,11 @@ pub fn run() {
         ])
         .setup(move |app| {
             host::spawn_named_pipe_server(app.handle().clone());
+            // 预创建悬浮窗（隐藏）：运行时创建 WebView2 会卡住主线程，改成启动时建好
+            if let Err(e) = ensure_overlay_window(app.handle(), false) {
+                eprintln!("[overlay] 预创建失败: {e}");
+            }
+
             // 唯一的客户端状态轮询与自动化调度入口
             state_bg
                 .clone()

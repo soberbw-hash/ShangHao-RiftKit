@@ -130,13 +130,13 @@ html[data-theme="dark"] body {
 }
 
 /*
- * 独立悬浮窗：窗口本身设为透明，让 CSS 圆角真实生效。
- * 否则不透明窗口会在圆角外露出方形底色，四个角出现黑块。
+ * 独立悬浮窗：窗口改为不透明（透明合成在部分显卡驱动上会白屏/卡死），
+ * 这里给根节点铺深色底，避免加载瞬间闪白。
  */
 html[data-shell="overlay"],
 html[data-shell="overlay"] body,
 html[data-shell="overlay"] #root {
-  background: transparent !important;
+  background: #0f1115 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
