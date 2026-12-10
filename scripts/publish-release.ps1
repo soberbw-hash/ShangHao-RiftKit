@@ -6,6 +6,11 @@
 
 # 一条命令完成：重建 exe -> 重打便携包 -> 提交 -> 打标签 -> 推送 -> 建 GitHub Release 并上传附件
 $ErrorActionPreference = "Stop"
+# 5.1 给原生程序传中文参数时需要 UTF-8 控制台，否则 gh 收到的标题/路径会变乱码
+try {
+    [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
+    $OutputEncoding = [Console]::OutputEncoding
+} catch {}
 $root = Split-Path -Parent $PSScriptRoot
 $gh = "C:\Program Files\GitHub CLI\gh.exe"
 # PowerShell 会话里 git 常常不在 PATH（只有 Git Bash 有），自己解析一次
@@ -91,20 +96,35 @@ Push-Location $root
 try {
     # gh 在「不存在」时会往 stderr 写，Stop 策略会把它当异常；这段一律按退出码判断
     $ErrorActionPreference = "Continue"
+
+    # GitHub 的 release 附件名会剥掉所有非 ASCII 字符（中文会被直接删掉），
+    # 所以上传时用一份英文名的副本，本地压缩包保持中文名。
+    $assetName = "ShangHao-RiftKit-$tag-portable.zip"
+    $assetPath = Join-Path $root "release\$assetName"
+    Copy-Item $zip $assetPath -Force
+
     $exists = & $gh release view $tag 2>$null
     if ($LASTEXITCODE -eq 0) {
-        Write-Host "    Release 已存在，改为覆盖附件"
-        & $gh release upload $tag $zip --clobber
+        Write-Host "    Release 已存在，改用覆盖附件"
+        & $gh release upload $tag $assetPath --clobber 2>$null | Out-Null
+        & $gh release edit $tag --title "上号 · 峡谷工具箱 $tag" --notes-file $notes 2>$null | Out-Null
     } else {
-        & $gh release create $tag $zip `
+        & $gh release create $tag $assetPath `
             --title "上号 · 峡谷工具箱 $tag" `
             --notes-file $notes `
             --target main
     }
     if ($LASTEXITCODE -ne 0) { throw "创建 Release 失败" }
+    Remove-Item $assetPath -Force -ErrorAction SilentlyContinue
 
     Step "完成"
-    & $gh release view $tag --json url,tagName,assets --jq '"    ${{.tagName}}  ${{.url}}\n" + (.assets[] | "    附件: \(.name)  \(.size/1048576*10|floor/10) MB")'
+    # 用 ConvertFrom-Json 而不是 --jq：5.1 会把含引号的参数拆成多个，gh 直接报错
+    $json = & $gh release view $tag --json tagName,url,assets | Out-String
+    $rel = $json | ConvertFrom-Json
+    Write-Host "    $($rel.tagName)  $($rel.url)"
+    foreach ($a in $rel.assets) {
+        Write-Host ("    附件: {0}  {1} MB  {2}" -f $a.name, [math]::Round($a.size / 1MB, 1), $a.state)
+    }
 } finally {
     Pop-Location
 }
