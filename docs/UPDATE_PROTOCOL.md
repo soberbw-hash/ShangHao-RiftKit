@@ -65,7 +65,27 @@ Windows 不能覆盖正在运行的 exe，所以：
 | `checkUpdate` | 启动后台检查，本次返回 `{started:true, status}` |
 | `requestUpdate` | 仅当状态为 `staged` 时返回 `restartRequired:true`；否则 `UPDATE_NOT_STAGED` + 原因 |
 
-## 7. 未实现
+## 7. 自己发布一次更新（可运行步骤）
+
+```powershell
+# 1. 构建并打包（生成 exe 与便携 zip）
+pnpm run rebuild
+
+# 2. 生成签名清单（首次会在 .keys/update-signing-key.pem 生成私钥，务必自行备份）
+node scripts/sign-update.mjs --exe "release/ShangHao-RiftKit-便携版/上号-峡谷工具箱.exe" `
+     --version 0.4.1 --url https://你的域名/ShangHao-RiftKit-0.4.1.exe --out release
+
+# 3. 把 release/latest.json 与 release/ShangHao-RiftKit-0.4.1.exe 上传到该 HTTPS 目录
+
+# 4. 应用内「设置 → 关于」展开「更新源配置」，
+#    填清单地址与终端打印的 publicKeyHex，保存后再点「检查更新」
+```
+
+清单地址必须指向 `latest.json`；安装包地址必须与清单里的 `downloadUrl` 一致，否则下载会 404。
+
+私钥文件已被 `.gitignore` 的 `*.pem` 规则排除，不要提交，也不要跨机器混用。
+
+## 8. 未实现
 
 - 增量更新（当前是整包替换）
 - 安装版（NSIS）的静默升级：便携版替换逻辑不适用于已安装程序的卸载项

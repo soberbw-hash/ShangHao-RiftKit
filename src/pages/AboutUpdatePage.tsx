@@ -31,6 +31,24 @@ export const AboutUpdatePage = () => {
     "本地独立构建，未接入自动更新。",
   );
   const [assetCheckResult, setAssetCheckResult] = useState<string>("尚未检查本地图标资源。");
+  const [feedUrlDraft, setFeedUrlDraft] = useState("");
+  const [publicKeyDraft, setPublicKeyDraft] = useState("");
+  const [savingUpdateConfig, setSavingUpdateConfig] = useState(false);
+
+  /** 保存更新源与公钥；两者齐全才启用自动更新 */
+  const saveUpdateConfig = async () => {
+    setSavingUpdateConfig(true);
+    try {
+      const res = await desktopBridge.updateConfigure(
+        feedUrlDraft.trim() || null,
+        publicKeyDraft.trim() || null,
+      );
+      setUpdateCheckResult(res.message);
+      pushToast({ tone: res.ok ? "success" : "warning", title: res.message });
+    } finally {
+      setSavingUpdateConfig(false);
+    }
+  };
 
   /** 逐个探测本地静态图片是否真的能加载，用于排查「图标全是方块」这类问题 */
   const runAssetCheck = async () => {
@@ -227,6 +245,34 @@ export const AboutUpdatePage = () => {
             </ul>
           </div>
         </div>
+
+        <details className="mt-2 rounded-[14px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-3 py-2">
+          <summary className="cursor-pointer text-[12px] text-[var(--sg-ink-1)]">
+            更新源配置（填完才能自动更新）
+          </summary>
+          <div className="mt-2 space-y-2">
+            <input
+              value={feedUrlDraft}
+              onChange={(e) => setFeedUrlDraft(e.target.value)}
+              placeholder="清单地址，例如 https://example.com/latest.json"
+              className="h-8 w-full rounded-[8px] border border-[var(--sg-glass-stroke)] bg-transparent px-2 text-[12px] text-[var(--sg-ink-0)] outline-none"
+            />
+            <input
+              value={publicKeyDraft}
+              onChange={(e) => setPublicKeyDraft(e.target.value)}
+              placeholder="发布公钥（32 字节 hex，由 sign-update.mjs 打印）"
+              className="h-8 w-full rounded-[8px] border border-[var(--sg-glass-stroke)] bg-transparent px-2 text-[12px] tabular-nums text-[var(--sg-ink-0)] outline-none"
+            />
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] text-[var(--sg-ink-2)]">
+                只接受 HTTPS 清单；未配置公钥时不会执行自动更新。
+              </span>
+              <Button size="sm" variant="secondary" disabled={savingUpdateConfig} onClick={() => void saveUpdateConfig()}>
+                保存
+              </Button>
+            </div>
+          </div>
+        </details>
 
         <div className="mt-2 flex items-center gap-2 rounded-[14px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-3 py-2.5 text-[12px]">
           <ImageIcon className="h-4 w-4 shrink-0 text-[var(--sg-blue)]" />

@@ -18,7 +18,9 @@
     "build:exe": "cargo build --release --features custom-protocol --manifest-path src-tauri/Cargo.toml",
     "rebuild": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/rebuild-release.ps1",
     "version:check": "node scripts/version.mjs check",
-    "version:sync": "node scripts/version.mjs sync"
+    "version:sync": "node scripts/version.mjs sync",
+    "release:sign": "node scripts/sign-update.mjs",
+    "data:export": "node scripts/export-game-data.mjs"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-sc": "^5.2.5",
