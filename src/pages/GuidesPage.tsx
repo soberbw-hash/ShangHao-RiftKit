@@ -53,7 +53,15 @@ export const GuidesPage = ({
 } = {}) => {
   const [tab, setTab] = useState<GuidesSection>(section);
   const [roleFilter, setRoleFilter] = useState<"ALL" | "TOP" | "JUNGLE" | "MID" | "ADC" | "SUPPORT">("ALL");
-  const [runeTreeFilter, setRuneTreeFilter] = useState<string>("全部");
+  const [runeTree, setRuneTree] = useState<string>("精密");
+  const [runeHover, setRuneHover] = useState<{
+    x: number;
+    y: number;
+    name: string;
+    tree: string;
+    summary: string;
+    isKeystone: boolean;
+  } | null>(null);
   const [itemTierFilter, setItemTierFilter] = useState<"全部" | ItemTier>("全部");
   /** 档位来源：默认用本机真实统计，无样本的英雄自动回退到内置参考档位 */
   const [search, setSearch] = useState("");
@@ -475,53 +483,145 @@ export const GuidesPage = ({
         </SectionCard>
       ) : null}
 
-      {tab === "runes" ? (
-        <SectionCard
-          className="flex min-h-0 flex-1 flex-col"
-          title={`全系符文百科 (${RUNES_DB.length})`}
-          description="收录官方全部 5 大符文系共 62 枚基石与常规小符文（含精密 / 主宰 / 巫术 / 坚决 / 启迪）"
-          headerAction={
-            <SegmentedControl
-              value={runeTreeFilter}
-              onChange={setRuneTreeFilter}
-              options={[
-                { value: "全部", label: "全部" },
-                { value: "精密", label: "精密" },
-                { value: "主宰", label: "主宰" },
-                { value: "巫术", label: "巫术" },
-                { value: "坚决", label: "坚决" },
-                { value: "启迪", label: "启迪" },
-              ]}
-            />
-          }
-        >
-          <div className="sg-scroll grid min-h-0 flex-1 gap-2.5 overflow-y-auto pr-1 md:grid-cols-3">
-            {RUNES_DB.filter((r) => {
-              if (runeTreeFilter !== "全部" && r.tree !== runeTreeFilter) return false;
-              const q = search.trim().toLowerCase();
-              if (!q) return true;
-              return (
-                r.name.toLowerCase().includes(q) ||
-                r.summary.toLowerCase().includes(q) ||
-                r.tree.toLowerCase().includes(q)
-              );
-            }).map((r) => (
-              <div key={r.id} className="rounded-[14px] bg-[var(--sg-fill-1)] p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <RuneBadge runeRef={r.id} size="md" />
-                    <span className="truncate text-[14px] font-semibold">{r.name}</span>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-1">
-                    {r.isKeystone ? <StatusPill tone="warning">基石</StatusPill> : null}
-                    <StatusPill tone="blue">{r.tree}</StatusPill>
-                  </div>
-                </div>
-                <p className="mt-2 text-[12px] leading-relaxed text-[var(--sg-ink-1)]">{r.summary}</p>
+      {tab === "runes" ? (() => {
+        const q = search.trim().toLowerCase();
+        const matches = (r: (typeof RUNES_DB)[number]) =>
+          !q || r.name.toLowerCase().includes(q) || r.summary.toLowerCase().includes(q) || r.tree.toLowerCase().includes(q);
+        const trees = ["精密", "主宰", "巫术", "坚决", "启迪"].filter((t) =>
+          RUNES_DB.some((r) => r.tree === t),
+        );
+        const treeRunes = RUNES_DB.filter((r) => r.tree === runeTree && matches(r));
+        const keystones = treeRunes.filter((r) => r.isKeystone);
+        const rows = [1, 2, 3].map((slot) => treeRunes.filter((r) => r.slotIndex === slot));
+
+        const hoverProps = (r: (typeof RUNES_DB)[number]) => ({
+          onMouseEnter: (e: React.MouseEvent) =>
+            setRuneHover({
+              x: e.clientX,
+              y: e.clientY,
+              name: r.name,
+              tree: r.tree,
+              summary: r.summary,
+              isKeystone: r.isKeystone,
+            }),
+          onMouseMove: (e: React.MouseEvent) =>
+            setRuneHover((prev) => (prev ? { ...prev, x: e.clientX, y: e.clientY } : prev)),
+          onMouseLeave: () => setRuneHover(null),
+        });
+
+        return (
+          <SectionCard
+            className="flex min-h-0 flex-1 flex-col"
+            title={`符文 · ${RUNES_DB.length} 枚`}
+            description="按符文系查看：基石在上，常规符文按行排列；鼠标悬停看具体效果"
+          >
+            <div className="flex min-h-0 flex-1 gap-3">
+              {/* 左侧符文系 */}
+              <div className="flex w-[124px] shrink-0 flex-col gap-1">
+                {trees.map((tree) => {
+                  const count = RUNES_DB.filter((r) => r.tree === tree).length;
+                  const active = tree === runeTree;
+                  return (
+                    <button
+                      key={tree}
+                      type="button"
+                      onClick={() => {
+                        setRuneTree(tree);
+                        setRuneHover(null);
+                      }}
+                      className={`flex items-center justify-between rounded-[10px] border px-2.5 py-2 text-left text-[12px] transition ${
+                        active
+                          ? "border-[var(--sg-blue)] bg-[var(--sg-blue-soft)] font-semibold text-[var(--sg-blue-deep)]"
+                          : "border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] text-[var(--sg-ink-1)] hover:bg-[var(--sg-row-hover)]"
+                      }`}
+                    >
+                      <span>{tree}</span>
+                      <span className="text-[10px] tabular-nums text-[var(--sg-ink-2)]">{count}</span>
+                    </button>
+                  );
+                })}
               </div>
-            ))}
+
+              {/* 右侧符文树 */}
+              <div className="sg-scroll flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1">
+                {keystones.length === 0 && rows.every((r) => r.length === 0) ? (
+                  <div className="flex h-full items-center justify-center text-[12px] text-[var(--sg-ink-2)]">
+                    该符文系没有匹配的符文
+                  </div>
+                ) : (
+                  <>
+                    <div
+                      className="grid flex-[1.15] gap-2"
+                      style={{ gridTemplateColumns: `repeat(${Math.max(1, keystones.length)}, minmax(0, 1fr))` }}
+                    >
+                      {keystones.map((r) => (
+                        <button
+                          key={r.id}
+                          type="button"
+                          {...hoverProps(r)}
+                          className="flex h-full flex-col items-center justify-center gap-1 rounded-[12px] border border-[#e0b861]/35 bg-[var(--sg-fill-1)] px-2 py-2.5 transition hover:border-[#e0b861]/70"
+                        >
+                          <RuneBadge runeRef={r.id} size="lg" />
+                          <span className="w-full truncate text-center text-[11px] font-semibold text-[var(--sg-ink-0)]">
+                            {r.name}
+                          </span>
+                          <span className="text-[9px] text-[var(--sg-warning)]">基石</span>
+                          <p className="line-clamp-2 px-1 text-center text-[10px] leading-[14px] text-[var(--sg-ink-2)]">
+                            {r.summary}
+                          </p>
+                        </button>
+                      ))}
+                    </div>
+
+                    {rows.map((row, idx) => (
+                      <div key={idx} className="flex flex-1">
+                        <div
+                          className="grid w-full gap-2"
+                          style={{ gridTemplateColumns: `repeat(${Math.max(1, row.length)}, minmax(0, 1fr))` }}
+                        >
+                          {row.map((r) => (
+                            <button
+                              key={r.id}
+                              type="button"
+                              {...hoverProps(r)}
+                              className="flex h-full flex-col items-center justify-center gap-1 rounded-[10px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-soft)] px-2 py-2 text-center transition hover:border-[var(--sg-blue)]/40 hover:bg-[var(--sg-row-hover)]"
+                            >
+                              <div className="flex items-center gap-1.5">
+                                <RuneBadge runeRef={r.id} size="md" />
+                                <span className="min-w-0 truncate text-[11px] font-medium text-[var(--sg-ink-0)]">{r.name}</span>
+                              </div>
+                              <p className="line-clamp-2 w-full text-[10px] leading-[14px] text-[var(--sg-ink-2)]">
+                                {r.summary}
+                              </p>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </>
+                )}
+              </div>
+            </div>
+          </SectionCard>
+        );
+      })() : null}
+      {runeHover ? (
+        <div
+          className="pointer-events-none fixed z-[70] w-[264px] rounded-[10px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-content-surface)] p-2.5 shadow-[var(--sg-shadow-popover)]"
+          style={{
+            left: Math.min(runeHover.x + 14, window.innerWidth - 280),
+            top: runeHover.y + 14,
+          }}
+        >
+          <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--sg-ink-0)]">
+            <span>{runeHover.name}</span>
+            <span className="text-[10px] font-normal text-[var(--sg-ink-2)]">
+              {runeHover.tree}
+              {runeHover.isKeystone ? " · 基石" : ""}
+            </span>
           </div>
-        </SectionCard>
+          <p className="mt-1 text-[11px] leading-relaxed text-[var(--sg-ink-1)]">{runeHover.summary}</p>
+        </div>
       ) : null}
     </div>
   );
