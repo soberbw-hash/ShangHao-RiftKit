@@ -89,6 +89,8 @@ if (-not (Test-Path $gh)) { throw "找不到 gh.exe: $gh" }
 # gh 依赖当前目录识别仓库，必须切到仓库根
 Push-Location $root
 try {
+    # gh 在「不存在」时会往 stderr 写，Stop 策略会把它当异常；这段一律按退出码判断
+    $ErrorActionPreference = "Continue"
     $exists = & $gh release view $tag 2>$null
     if ($LASTEXITCODE -eq 0) {
         Write-Host "    Release 已存在，改为覆盖附件"
