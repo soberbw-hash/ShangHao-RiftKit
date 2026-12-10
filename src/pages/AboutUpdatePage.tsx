@@ -1,14 +1,6 @@
 import { useEffect, useState } from "react";
-import { CheckCircle2, FileCheck2, Image as ImageIcon, RefreshCw, ShieldAlert } from "lucide-react";
-import {
-  ALLOWED_PAGE_IDS,
-  DEFAULT_PIPE_NAME,
-  TOOLBOX_PROTOCOL_VERSION,
-  validateIncomingRequest,
-  validateOpenPagePayload,
-} from "@shanghao-lol/host-sdk";
+import { CheckCircle2, FileCheck2, Image as ImageIcon, KeyRound, Monitor, RefreshCw, ShieldAlert, ShieldCheck } from "lucide-react";
 import { BrandMark, Button, SectionCard, StatusPill } from "@/design-system/components";
-import { getChampionIconUrl, getItemIconUrl } from "@/data/lolAssets";
 import { gameDataStatus } from "@/data/gameDataPackage";
 import { formatPlayedAt } from "@/lib/format";
 import { desktopBridge, isTauriRuntime, type UpdateStatus } from "@/services/bridge";
@@ -16,7 +8,6 @@ import { useAppStore } from "@/stores/appStore";
 
 export const AboutUpdatePage = () => {
   const pushToast = useAppStore((s) => s.pushToast);
-  const cachedMatches = useAppStore((s) => s.cachedMatches);
   const [runtime, setRuntime] = useState<{
     exePath: string;
     exeModifiedMs: number;
@@ -32,75 +23,7 @@ export const AboutUpdatePage = () => {
   );
   const [updateStatus, setUpdateStatus] = useState<UpdateStatus | null>(null);
   const [restarting, setRestarting] = useState(false);
-  const [assetCheckResult, setAssetCheckResult] = useState<string>("尚未检查本地图标资源。");
 
-  /** 逐个探测本地静态图片是否真的能加载，用于排查「图标全是方块」这类问题 */
-  const runAssetCheck = async () => {
-    const fixed = [
-      "/lol-assets/champions/Sett.png",
-      "/lol-assets/champions/Ahri.png",
-      "/lol-assets/items/3078.png",
-      "/lol-assets/items/6655.png",
-      "/lol-assets/runes/8112.png",
-      "/lol-assets/spells/4.png",
-    ];
-
-    // 把「最近对局里真实出现的装备/英雄」也拿来做探针，直接定位是哪些 id 加载不出来
-    const itemIds = Array.from(
-      new Set(cachedMatches.flatMap((m) => m.items ?? []).filter((id) => id > 0)),
-    ).slice(0, 12);
-    const champIds = Array.from(
-      new Set(cachedMatches.map((m) => m.championId).filter((id) => id > 0)),
-    ).slice(0, 6);
-
-    const probes = Array.from(
-      new Set(
-        [
-          ...fixed,
-          ...itemIds.map((id) => getItemIconUrl(id)),
-          ...champIds.map((id) => getChampionIconUrl(id)),
-        ].filter((url): url is string => Boolean(url)),
-      ),
-    );
-
-    const results = await Promise.all(
-      probes.map(
-        (url) =>
-          new Promise<{ url: string; ok: boolean }>((resolve) => {
-            const img = new Image();
-            const timer = window.setTimeout(() => resolve({ url, ok: false }), 4000);
-            img.onload = () => {
-              window.clearTimeout(timer);
-              resolve({ url, ok: img.naturalWidth > 0 });
-            };
-            img.onerror = () => {
-              window.clearTimeout(timer);
-              resolve({ url, ok: false });
-            };
-            img.src = url;
-          }),
-      ),
-    );
-
-    const failed = results.filter((r) => !r.ok).map((r) => r.url);
-    const scope =
-      itemIds.length + champIds.length > 0
-        ? `（含最近 ${itemIds.length} 个装备、${champIds.length} 个英雄的真实图标）`
-        : "";
-    if (failed.length === 0) {
-      setAssetCheckResult(`本地图标资源自检通过：${results.length}/${results.length} 可加载${scope}。`);
-    } else {
-      setAssetCheckResult(
-        `本地图标 ${results.length - failed.length}/${results.length} 可加载${scope}。失败：${failed.slice(0, 6).join("、")}${failed.length > 6 ? ` 等 ${failed.length} 个` : ""}`,
-      );
-    }
-    pushToast({
-      tone: failed.length === 0 ? "success" : "warning",
-      title: failed.length === 0 ? "图标资源自检通过" : `有 ${failed.length} 个图标加载失败`,
-    });
-  };
-
-  /** 真实更新链路：检查 → （有新版则）下载校验 → 暂存，重启生效 */
   const runUpdateCheck = async () => {
     if (!isTauriRuntime()) {
       setUpdateCheckResult("浏览器预览模式无法检查更新，请在桌面客户端中使用。");
@@ -137,37 +60,7 @@ export const AboutUpdatePage = () => {
     if (!res.ok) setRestarting(false);
   };
 
-  const runLocalContractProbe = () => {
-    const hello = validateIncomingRequest(
-      JSON.stringify({
-        protocolVersion: TOOLBOX_PROTOCOL_VERSION,
-        requestId: "ui-1",
-        type: "request",
-        method: "hello",
-      }),
-    );
-    const badPage = validateOpenPagePayload({ pageId: "../evil" });
-    const badVersion = validateIncomingRequest(
-      JSON.stringify({ protocolVersion: "0.9", requestId: "ui-3", type: "request", method: "hello" }),
-    );
 
-    const passed =
-      hello.ok &&
-      !badPage.ok &&
-      !badVersion.ok &&
-      ALLOWED_PAGE_IDS.has("prophet") &&
-      DEFAULT_PIPE_NAME.endsWith("ShangHao.Toolbox.LoL.v1");
-
-    if (passed) {
-      setUpdateCheckResult(
-        `协议自检通过：v${TOOLBOX_PROTOCOL_VERSION} 信封校验、页面白名单与管道名均符合预期。`,
-      );
-      pushToast({ tone: "success", title: "协议自检通过" });
-    } else {
-      setUpdateCheckResult("协议自检未通过：宿主通信契约与预期不一致，请检查 host-sdk 版本。");
-      pushToast({ tone: "warning", title: "协议自检未通过" });
-    }
-  };
 
   return (
     <div className="space-y-3">
@@ -176,14 +69,8 @@ export const AboutUpdatePage = () => {
         description="ShangHao RiftKit · 你的英雄联盟国服对局工具箱"
         headerAction={
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="secondary" size="sm" onClick={() => void runAssetCheck()}>
-              <ImageIcon className="h-3.5 w-3.5" /> 图标资源自检
-            </Button>
             <Button variant="primary" size="sm" onClick={() => void runUpdateCheck()}>
               <RefreshCw className="h-3.5 w-3.5" /> 检查更新
-            </Button>
-            <Button variant="secondary" size="sm" onClick={runLocalContractProbe}>
-              协议自检
             </Button>
           </div>
         }
@@ -204,9 +91,6 @@ export const AboutUpdatePage = () => {
               <div className="mt-0.5 text-[12px] font-medium text-[var(--sg-ink-1)]">
                 你的英雄联盟国服对局工具箱
               </div>
-              <div className="mt-1 text-[12px] text-[var(--sg-ink-2)]">
-                品牌定位：一款独立、模块化、可持续迭代的英雄联盟国服桌面工具。
-              </div>
             </div>
           </div>
 
@@ -219,26 +103,8 @@ export const AboutUpdatePage = () => {
           </div>
         </div>
 
-        <div className="grid gap-3 md:grid-cols-2 text-[12px]">
-          <div className="rounded-[14px] bg-[var(--sg-fill-1)] p-3.5">
-            <div className="font-semibold">架构与存储</div>
-            <ul className="mt-1.5 space-y-1 text-[12px] text-[var(--sg-ink-1)]">
-              <li>桌面内核：Tauri 2 (WebView2) + Rust 原生后端</li>
-              <li>前端框架：React 19 + TypeScript + Tailwind CSS</li>
-              <li>本地持久化：SQLite WAL + Windows DPAPI 凭据加密</li>
-              <li>宿主通信：Named Pipe `\\.\pipe\ShangHao.Toolbox.LoL.v1`</li>
-            </ul>
-          </div>
-
-          <div className="rounded-[14px] bg-[var(--sg-fill-1)] p-3.5">
-            <div className="font-semibold">独立更新机制</div>
-            <ul className="mt-1.5 space-y-1 text-[12px] text-[var(--sg-ink-1)]">
-              <li>签名校验：Ed25519 发布签名 + SHA-256 校验与防降级</li>
-              <li>路径安全：拦截非 HTTPS 来源与目录穿越路径</li>
-              <li>升级保护：更新前自动回滚电源设置并备份 SQLite</li>
-              <li>独立重启：仅更新与重启工具箱自身，不干扰上号主程序</li>
-            </ul>
-          </div>
+        <div className="rounded-[12px] bg-[var(--sg-fill-1)] px-3 py-2 text-[12px] text-[var(--sg-ink-1)]">
+          Tauri 2 + React 19 · 本地 SQLite（WAL）· 独立更新（Ed25519 签名 + SHA-256 校验）
         </div>
 
         <div className="mt-2 rounded-[14px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-3 py-2.5 text-[12px]">
@@ -249,11 +115,7 @@ export const AboutUpdatePage = () => {
             </span>
           </div>
           <div className="mt-1 text-[var(--sg-ink-1)]">
-            清单与安装包只从固定 HTTPS 地址获取，并用内置的发布者公钥验证 Ed25519 签名；
-            任何签名、产品标识、架构或摘要不符的包都不会落盘。
-          </div>
-          <div className="mt-1 font-mono text-[11px] text-[var(--sg-ink-2)]">
-            公钥指纹 a7f8fb0b…ec8b · 协议 1.0
+            只从固定 HTTPS 地址获取，内置公钥校验 Ed25519 签名；签名或摘要不符的包不会落盘。
           </div>
         </div>
 
@@ -282,9 +144,19 @@ export const AboutUpdatePage = () => {
           <ShieldAlert className="hidden" />
         </div>
 
-        <div className="mt-2 flex items-center gap-2 rounded-[14px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-3 py-2.5 text-[12px]">
-          <ImageIcon className="h-4 w-4 shrink-0 text-[var(--sg-blue)]" />
-          <div className="flex-1 text-[var(--sg-ink-1)]">{assetCheckResult}</div>
+        <div className="mt-2 rounded-[14px] bg-[var(--sg-fill-1)] p-3 text-[12px]">
+          <div className="mb-1.5 font-semibold text-[var(--sg-ink-0)]">安全与隐私</div>
+          <div className="space-y-1 text-[var(--sg-ink-1)]">
+            <div className="flex items-center gap-1.5">
+              <ShieldCheck className="h-3.5 w-3.5 text-[var(--sg-success)]" /> 只读写自己的数据目录，不碰原上号的文件与音频
+            </div>
+            <div className="flex items-center gap-1.5">
+              <KeyRound className="h-3.5 w-3.5 text-[var(--sg-blue)]" /> AI 密钥 DPAPI 加密，LCU 凭据只驻留内存
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Monitor className="h-3.5 w-3.5 text-[var(--sg-ink-2)]" /> 默认不传遥测，未经授权不上传战绩与语音
+            </div>
+          </div>
         </div>
 
         {/* 构建信息：用于确认当前打开的到底是不是最新版本 */}
@@ -327,9 +199,6 @@ export const AboutUpdatePage = () => {
                 {runtime ? formatPlayedAt(new Date(runtime.exeModifiedMs).toISOString()) : "-"}
               </span>
             </div>
-          </div>
-          <div className="mt-1.5 text-[11px] text-[var(--sg-ink-2)]">
-            如果前端构建时间早于你最后一次改动，说明打开的仍是旧构建；重新编译并彻底退出后再次打开即可。
           </div>
         </div>
       </SectionCard>
