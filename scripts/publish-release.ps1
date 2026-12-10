@@ -1,0 +1,82 @@
+﻿param(
+    [string]$Version = "0.3.0"
+)
+
+# 一条命令完成：重建 exe -> 重打便携包 -> 提交 -> 打标签 -> 推送 -> 建 GitHub Release 并上传附件
+$ErrorActionPreference = "Stop"
+$root = Split-Path -Parent $PSScriptRoot
+$gh = "C:\Program Files\GitHub CLI\gh.exe"
+$tag = "v$Version"
+$pkgDir = Join-Path $root "release\ShangHao-RiftKit-便携版"
+$zip = Join-Path $root "release\ShangHao-RiftKit-便携版.zip"
+$exe = Join-Path $root "src-tauri\target\release\shanghao-lol.exe"
+$notes = Join-Path $root "docs\RELEASE_NOTES.md"
+
+function Step($text) {
+    Write-Host ""
+    Write-Host "==> $text" -ForegroundColor Cyan
+}
+
+# ---------- 1. 重建 ----------
+Step "重建 release 可执行文件"
+& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "rebuild-release.ps1")
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "[中止] 重建失败，未发布任何内容" -ForegroundColor Red
+    exit 1
+}
+
+# ---------- 2. 重打便携包 ----------
+Step "更新便携版目录与压缩包"
+New-Item -ItemType Directory -Force -Path $pkgDir | Out-Null
+Copy-Item $exe (Join-Path $pkgDir "上号-峡谷工具箱.exe") -Force
+if (Test-Path $zip) { Remove-Item $zip -Force }
+Compress-Archive -Path $pkgDir -DestinationPath $zip -CompressionLevel Optimal
+$zipMB = [math]::Round((Get-Item $zip).Length / 1MB, 1)
+Write-Host "    压缩包 $zipMB MB"
+
+# ---------- 3. 提交 ----------
+Step "提交代码与安装包"
+Push-Location $root
+try {
+    git add -A
+    $pending = git status --porcelain
+    if ($pending) {
+        git -c user.name="sober" -c user.email="sober@local" commit -q -m "release: $tag"
+        Write-Host "    已提交"
+    } else {
+        Write-Host "    无待提交改动"
+    }
+
+    # ---------- 4. 打标签（已存在则移动，标签只用于发布，不承载历史） ----------
+    Step "标记 $tag"
+    git tag -d $tag 2>$null | Out-Null
+    git tag -a $tag -m "ShangHao RiftKit $tag"
+
+    # ---------- 5. 推送 ----------
+    Step "推送到 GitHub"
+    git push origin main
+    if ($LASTEXITCODE -ne 0) { throw "推送 main 失败" }
+    git push origin $tag --force
+    if ($LASTEXITCODE -ne 0) { throw "推送标签失败" }
+} finally {
+    Pop-Location
+}
+
+# ---------- 6. 建 Release ----------
+Step "创建 GitHub Release 并上传安装包"
+if (-not (Test-Path $gh)) { throw "找不到 gh.exe: $gh" }
+
+$exists = & $gh release view $tag 2>$null
+if ($LASTEXITCODE -eq 0) {
+    Write-Host "    Release 已存在，改为覆盖附件"
+    & $gh release upload $tag $zip --clobber
+} else {
+    & $gh release create $tag $zip `
+        --title "上号 · 峡谷工具箱 $tag" `
+        --notes-file $notes `
+        --target main
+}
+if ($LASTEXITCODE -ne 0) { throw "创建 Release 失败" }
+
+Step "完成"
+& $gh release view $tag --json url,tagName,assets --jq '"    ${{.tagName}}  ${{.url}}\n" + (.assets[] | "    附件: \(.name)  \(.size/1048576*10|floor/10) MB")'

@@ -25,8 +25,9 @@ export const AboutUpdatePage = () => {
   useEffect(() => {
     void desktopBridge.getRuntimeInfo().then(setRuntime);
   }, []);
+  // 版本号不写死：从运行时的 appVersion 取，避免每次发版要改两处
   const [updateCheckResult, setUpdateCheckResult] = useState<string>(
-    "当前版本 v0.2.0（本地独立构建）。",
+    "本地独立构建，未接入自动更新。",
   );
   const [assetCheckResult, setAssetCheckResult] = useState<string>("尚未检查本地图标资源。");
 
@@ -156,7 +157,7 @@ export const AboutUpdatePage = () => {
                 <span className="font-mono text-[12px] font-semibold text-[var(--sg-blue-deep)]">
                   ShangHao RiftKit
                 </span>
-                <StatusPill tone="blue">v0.2.0</StatusPill>
+                <StatusPill tone="blue">v{runtime?.appVersion ?? "—"}</StatusPill>
               </div>
               <div className="mt-0.5 text-[12px] font-medium text-[var(--sg-ink-1)]">
                 你的英雄联盟国服对局工具箱
