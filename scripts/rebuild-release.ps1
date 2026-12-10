@@ -2,6 +2,8 @@
 # 桌面快捷方式指向 src-tauri\target\release\shanghao-lol.exe，所以只要这一步成功，
 # 双击快捷方式拿到的就一定是当前源码对应的版本。
 
+param([switch]$AllowRunning)
+
 $ErrorActionPreference = "Stop"
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
 $root = Split-Path -Parent $PSScriptRoot
@@ -31,20 +33,41 @@ if ($running) {
         try {
             $left | Stop-Process -Force -ErrorAction Stop
         } catch {
-            # 应用内嵌 requireAdministrator 清单，普通权限无法结束它
-            Write-Host ""
-            Write-Host "[失败] 程序以管理员权限运行，当前权限无法结束。" -ForegroundColor Red
-            Write-Host "       请从托盘图标右键「彻底退出」后重新运行本脚本；" -ForegroundColor Red
-            Write-Host "       或者右键本脚本「以管理员身份运行」。" -ForegroundColor Red
-            exit 2
+            if ($AllowRunning) {
+                # Windows 允许重命名正在运行的 exe（不允许覆盖）。把它挪开，
+                # cargo 就能在原路径重新链接出一个新文件，无需用户先退出。
+                $bak = "$exePath.running-$(Get-Date -Format HHmmss).bak"
+                try {
+                    Move-Item -LiteralPath $exePath -Destination $bak -Force -ErrorAction Stop
+                    Write-Host "    程序以管理员权限运行，无法结束；已把旧 exe 挪到：" -ForegroundColor Yellow
+                    Write-Host "    $bak" -ForegroundColor DarkGray
+                } catch {
+                    Write-Host ""
+                    Write-Host "[失败] 旧 exe 既无法结束也无法改名：$($_.Exception.Message)" -ForegroundColor Red
+                    Write-Host "       请从托盘图标右键「彻底退出」后重试。" -ForegroundColor Red
+                    exit 2
+                }
+            } else {
+                # 应用内嵌 requireAdministrator 清单，普通权限无法结束它
+                Write-Host ""
+                Write-Host "[失败] 程序以管理员权限运行，当前权限无法结束。" -ForegroundColor Red
+                Write-Host "       请从托盘图标右键「彻底退出」后重新运行本脚本；" -ForegroundColor Red
+                Write-Host "       或用 -AllowRunning 参数在程序运行中构建。" -ForegroundColor Red
+                exit 2
+            }
         }
         Start-Sleep -Milliseconds 800
     }
     if (Get-Process -Name "shanghao-lol" -ErrorAction SilentlyContinue) {
-        Write-Host "    [失败] 无法关闭正在运行的实例，请手动从托盘彻底退出后重试" -ForegroundColor Red
-        exit 1
+        if ($AllowRunning -and -not (Test-Path $exePath)) {
+            Write-Host "    进程仍在运行，但旧 exe 已让路，继续构建" -ForegroundColor Yellow
+        } else {
+            Write-Host "    [失败] 无法关闭正在运行的实例，请手动从托盘彻底退出后重试" -ForegroundColor Red
+            exit 1
+        }
+    } else {
+        Write-Host "    已关闭" -ForegroundColor Green
     }
-    Write-Host "    已关闭" -ForegroundColor Green
 } else {
     Write-Host "    没有运行中的实例" -ForegroundColor Green
 }

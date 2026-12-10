@@ -1,11 +1,21 @@
 ﻿param(
-    [string]$Version = "0.3.0"
+    [string]$Version = "0.3.0",
+    [switch]$SkipBuild,
+    [switch]$AllowRunning
 )
 
 # 一条命令完成：重建 exe -> 重打便携包 -> 提交 -> 打标签 -> 推送 -> 建 GitHub Release 并上传附件
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $gh = "C:\Program Files\GitHub CLI\gh.exe"
+# PowerShell 会话里 git 常常不在 PATH（只有 Git Bash 有），自己解析一次
+$git = (Get-Command git -ErrorAction SilentlyContinue).Source
+if (-not $git) {
+    foreach ($cand in @("C:\Program Files\Git\cmd\git.exe", "C:\Program Files (x86)\Git\cmd\git.exe")) {
+        if (Test-Path $cand) { $git = $cand; break }
+    }
+}
+if (-not $git) { Write-Host "[中止] 找不到 git.exe" -ForegroundColor Red; exit 1 }
 $tag = "v$Version"
 $pkgDir = Join-Path $root "release\ShangHao-RiftKit-便携版"
 $zip = Join-Path $root "release\ShangHao-RiftKit-便携版.zip"
@@ -18,11 +28,17 @@ function Step($text) {
 }
 
 # ---------- 1. 重建 ----------
-Step "重建 release 可执行文件"
-& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "rebuild-release.ps1")
-if ($LASTEXITCODE -ne 0) {
-    Write-Host "[中止] 重建失败，未发布任何内容" -ForegroundColor Red
-    exit 1
+if ($SkipBuild) {
+    Write-Host "    已跳过（复用现有 exe）"
+} else {
+    Step "重建 release 可执行文件"
+    $rebuildArgs = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", (Join-Path $PSScriptRoot "rebuild-release.ps1"))
+    if ($AllowRunning) { $rebuildArgs += "-AllowRunning" }
+    & powershell @rebuildArgs
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "[中止] 重建失败，未发布任何内容" -ForegroundColor Red
+        exit 1
+    }
 }
 
 # ---------- 2. 重打便携包 ----------
@@ -38,10 +54,10 @@ Write-Host "    压缩包 $zipMB MB"
 Step "提交代码与安装包"
 Push-Location $root
 try {
-    git add -A
-    $pending = git status --porcelain
+    & $git add -A
+    $pending = & $git status --porcelain
     if ($pending) {
-        git -c user.name="sober" -c user.email="sober@local" commit -q -m "release: $tag"
+        & $git -c user.name="sober" -c user.email="sober@local" commit -q -m "release: $tag"
         Write-Host "    已提交"
     } else {
         Write-Host "    无待提交改动"
@@ -49,14 +65,14 @@ try {
 
     # ---------- 4. 打标签（已存在则移动，标签只用于发布，不承载历史） ----------
     Step "标记 $tag"
-    git tag -d $tag 2>$null | Out-Null
-    git tag -a $tag -m "ShangHao RiftKit $tag"
+    & $git tag -d $tag 2>$null | Out-Null
+    & $git tag -a $tag -m "ShangHao RiftKit $tag"
 
     # ---------- 5. 推送 ----------
     Step "推送到 GitHub"
-    git push origin main
+    & $git push origin main
     if ($LASTEXITCODE -ne 0) { throw "推送 main 失败" }
-    git push origin $tag --force
+    & $git push origin $tag --force
     if ($LASTEXITCODE -ne 0) { throw "推送标签失败" }
 } finally {
     Pop-Location
