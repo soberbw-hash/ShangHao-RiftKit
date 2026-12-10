@@ -1,6 +1,6 @@
 [package]
 name = "shanghao-lol"
-version = "0.5.0"
+version = "0.6.0"
 description = "上号 · 峡谷工具箱 (ShangHao RiftKit)"
 authors = ["ShangHao Team"]
 edition = "2021"
@@ -32,7 +32,15 @@ hex = "0.4"
 ed25519-dalek = { version = "2", features = ["rand_core"] }
 rand = "0.8"
 chrono = { version = "0.4", features = ["serde"] }
-windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Security_Cryptography", "Win32_System_Memory"] }
+windows-sys = { version = "0.59", features = [
+  "Win32_Foundation",
+  "Win32_Security",
+  "Win32_Security_Authorization",
+  "Win32_Security_Cryptography",
+  "Win32_System_Memory",
+  "Win32_System_Registry",
+  "Win32_System_Threading",
+] }
 
 [profile.release]
 lto = true

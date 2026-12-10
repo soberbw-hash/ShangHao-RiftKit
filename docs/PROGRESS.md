@@ -1,5 +1,26 @@
 # PROGRESS.md — 开发进度与恢复检查点
 
+## 2026-12-10 · v0.6.0 检查点（宿主接入 / 独立更新 / 安装发布）
+
+已完成：
+
+- 安装形态：每用户 NSIS（`%LOCALAPPDATA%\Programs\ShangHao-RiftKit`，入口 `ShangHao-RiftKit.exe`），
+  注册表 `InstallDir` 与卸载项 `DisplayVersion`，开始菜单/桌面快捷方式，与便携版共用 `%LOCALAPPDATA%\ShangHao-LoL`
+- 宿主协议：令牌启动即写（48 hex、原子写、ACL 仅当前用户）、页面白名单与能力列表对齐、
+  `hello` 回传身份/协议范围/能力、`getUpdateStatus` / `checkUpdate` / `requestUpdate` 真实行为
+- 独立更新：内置 HTTPS 清单 + 固定 Ed25519 公钥、清单 v2（产品绑定/来源白名单/最低兼容/摘要）、
+  后台检查与退避、`riftkit-updater.exe` 在旧进程退出后替换并回滚、自更新后同步卸载项版本
+- 修复：`CURRENT_SCHEMA_VERSION` 落后于迁移（v4）导致二次启动拒绝打开数据库
+- 自动化：选人/禁用加去重与悬停确认、执行结果可诊断；新增选人期自动播报
+- 发布链路：`publish-release.ps1` 产出首装包/更新包/三份签名清单/摘要；`verify-release.mjs` 独立验签；
+  GitHub Actions 走「草稿 → 上传 → 回读校验 → 发布」
+
+已在本机验证：静默安装与注册表、单实例聚焦、管道握手/主题/页面跳转、
+令牌 48 位与 ACL、旧 0.5.0 → 0.6.0 辅助进程替换与损坏回滚、发布清单签名。
+
+尚需实机：真实国服客户端下的选人/禁用命中与自动播报（需要一局完整流程）。
+
+
 > 最后更新：2026-12-07 21:45 (UTC+8)
 
 ## 当前阶段

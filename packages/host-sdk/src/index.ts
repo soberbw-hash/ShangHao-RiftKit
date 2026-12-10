@@ -40,14 +40,16 @@ export type AssistantToHostMethod =
   | "publishGameSessionSummary";
 
 export type AllowedPageId =
-  | "overview"
   | "prophet"
+  | "autoRules"
   | "matches"
+  | "players"
+  | "analysis"
+  | "squad"
   | "automation"
   | "guides"
   | "specialModes"
   | "tools"
-  | "performance"
   | "personalization"
   | "collection"
   | "aiCoach"
@@ -58,15 +60,21 @@ export type AllowedPageId =
   | "settings"
   | "about";
 
+/**
+ * 与 src/features/registry/featureRegistry.ts 的 NavPageId 保持一致。
+ * 宿主只能跳到这份白名单内的页面，Rust 侧还有一份同样的白名单做二次校验。
+ */
 export const ALLOWED_PAGE_IDS: ReadonlySet<string> = new Set<AllowedPageId>([
-  "overview",
   "prophet",
+  "autoRules",
   "matches",
+  "players",
+  "analysis",
+  "squad",
   "automation",
   "guides",
   "specialModes",
   "tools",
-  "performance",
   "personalization",
   "collection",
   "aiCoach",
@@ -77,6 +85,35 @@ export const ALLOWED_PAGE_IDS: ReadonlySet<string> = new Set<AllowedPageId>([
   "settings",
   "about",
 ]);
+
+/** 已实现并可被宿主调用的能力（与 Rust `capabilities_list` 对齐） */
+export const IMPLEMENTED_CAPABILITIES: ReadonlySet<string> = new Set([
+  "hello",
+  "showWindow",
+  "hideWindow",
+  "focusWindow",
+  "openPage",
+  "setTheme",
+  "getStatus",
+  "getVersion",
+  "getCapabilities",
+  "getUpdateStatus",
+  "checkUpdate",
+  "requestUpdate",
+  "subscribeEvents",
+  "unsubscribeEvents",
+  "requestShutdown",
+]);
+
+export interface HelloResult {
+  productId: string;
+  appVersion: string;
+  protocolVersion: typeof TOOLBOX_PROTOCOL_VERSION;
+  protocolRange: { min: string; max: string };
+  hostId: string;
+  standalone: boolean;
+  capabilities: string[];
+}
 
 export interface ProtocolRequest<T = Record<string, unknown>> {
   protocolVersion: typeof TOOLBOX_PROTOCOL_VERSION;

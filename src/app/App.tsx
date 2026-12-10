@@ -46,6 +46,8 @@ export const App = () => {
     if (!isTauriRuntime()) return;
     void desktopBridge.syncAutomationRules({
       autoAccept: prophetConfig.autoAccept,
+      autoChatEnabled: prophetConfig.autoSendLobbyMsg,
+      autoChatMessage: prophetConfig.autoChatMessage,
       autoPick: prophetConfig.autoPick,
       autoBan: prophetConfig.autoBan,
       pickCandidates: prophetConfig.autoPickPriorityIds,

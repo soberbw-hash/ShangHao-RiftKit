@@ -137,6 +137,14 @@ export const desktopBridge = {
     return tauriInvoke<UpdateStatus>("update_download");
   },
 
+  /** 应用已暂存的更新：辅助进程替换后重启，只有工具箱自己退出 */
+  async updateRestart(): Promise<{ ok: boolean; message: string }> {
+    if (!isTauriRuntime()) {
+      return { ok: false, message: "仅桌面客户端可应用更新" };
+    }
+    return tauriInvoke<{ ok: boolean; message: string }>("update_restart");
+  },
+
   async updateConfigure(
     feedUrl: string | null,
     publicKeyHex: string | null,
@@ -453,6 +461,32 @@ export const desktopBridge = {
     }
     return { ok: false, message: "需要桌面客户端连接游戏后才能查询战绩" };
   },
+  /** 自动化最近一次真实执行结果（用于解释为什么没有动作） */
+  async automationDiagnostics(): Promise<{
+    report: {
+      at: string | null;
+      phase: string;
+      rulesActive: boolean;
+      action: string | null;
+      reason: string;
+    };
+    rules: {
+      autoAccept: boolean;
+      autoPick: boolean;
+      autoBan: boolean;
+      pickCandidates: number[];
+      banCandidates: number[];
+      autoChatEnabled: boolean;
+      autoChatMessage: string;
+    };
+    phase: string;
+    needAdmin: boolean;
+    summonerName: string | null;
+  } | null> {
+    if (!isTauriRuntime()) return null;
+    return tauriInvoke("automation_diagnostics");
+  },
+
   async sendLcuLobbyChat(lines: string[]): Promise<{ ok: boolean; message: string }> {
     if (isTauriRuntime()) {
       return tauriInvoke<{ ok: boolean; message: string }>("send_lcu_lobby_chat", { lines });
@@ -490,6 +524,8 @@ export const desktopBridge = {
 
   async syncAutomationRules(config: {
     autoAccept: boolean;
+    autoChatEnabled: boolean;
+    autoChatMessage: string;
     autoPick: boolean;
     autoBan: boolean;
     pickCandidates: number[];

@@ -1,5 +1,27 @@
 # CHANGELOG.md
 
+## [0.6.0] - 2026-12-10
+
+作为上号工具箱生态里的独立工具，正式接通「可安装、可被发现、可独立更新」的完整链路。
+
+### Added
+- 每用户 NSIS 安装包：`%LOCALAPPDATA%\Programs\ShangHao-RiftKit`，入口 `ShangHao-RiftKit.exe`，写入 `HKCU\Software\ShangHao-RiftKit\InstallDir` 与卸载项 `DisplayVersion`，保留开始菜单、桌面快捷方式与便携版。
+- 独立更新辅助进程 `riftkit-updater.exe`：等主进程退出后替换 exe，替换前后校验 SHA-256，失败自动回滚，按需重启；主程序不再尝试覆盖自身。
+- 正式版内置 HTTPS 更新清单地址与固定 Ed25519 公钥；启动后后台检查，失败指数退避，签名有效即自动下载暂存。
+- 更新清单 v2：签名原文加入 `productId`，校验产品身份、架构、最低兼容版本、下载来源主机与包摘要；保留 v1 校验路径兼容旧清单。
+- 「关于」页可直接「重启峡谷工具箱」完成更新，并展示更新来源与公钥指纹。
+
+### Changed
+- 配对令牌改为进程启动最早期创建：原子写入、固定 48 位十六进制、ACL 仅当前用户；已存在且合法的令牌不再轮换。
+- 宿主协议页面白名单、能力列表与 `docs/HOST_PROTOCOL.md`、`packages/host-sdk` 对齐到当前导航；`hello` 回传 `productId`、`protocolRange` 与真实能力。
+- 管道 `checkUpdate` 与后台定时器共用同一套「检查 → 下载暂存」流程；`requestUpdate` 在已暂存时真正启动替换并退出。
+- 发布脚本同时产出：便携包、安装版首装包、更新包、签名清单（`latest.json` / `latest-v1.json` / `first-install.json`）、`SHA256SUMS.txt`。
+
+### Fixed
+- 程序改为普通权限启动（`asInvoker`）：管理员权限会让普通权限的上号无法连接同名管道，需要提权时走显式「以管理员身份重启」。
+- 新安装首次联动时宿主读不到配对令牌，只能重启再试。
+- 自更新后「添加或删除程序」里的版本号停留在旧值。
+
 ## [0.5.0] - 2026-12-10
 
 产品与信息架构重整：一级导航收敛为 对局 / 战绩 / 攻略 / 自动化 + 设置。

@@ -11,7 +11,7 @@ import { BrandMark, Button, SectionCard, StatusPill } from "@/design-system/comp
 import { getChampionIconUrl, getItemIconUrl } from "@/data/lolAssets";
 import { gameDataStatus } from "@/data/gameDataPackage";
 import { formatPlayedAt } from "@/lib/format";
-import { desktopBridge, isTauriRuntime } from "@/services/bridge";
+import { desktopBridge, isTauriRuntime, type UpdateStatus } from "@/services/bridge";
 import { useAppStore } from "@/stores/appStore";
 
 export const AboutUpdatePage = () => {
@@ -28,27 +28,11 @@ export const AboutUpdatePage = () => {
   }, []);
   // 版本号不写死：从运行时的 appVersion 取，避免每次发版要改两处
   const [updateCheckResult, setUpdateCheckResult] = useState<string>(
-    "本地独立构建，未接入自动更新。",
+    "启动后会自动检查更新：签名有效的新版本会静默下载，退出或重启后生效。",
   );
+  const [updateStatus, setUpdateStatus] = useState<UpdateStatus | null>(null);
+  const [restarting, setRestarting] = useState(false);
   const [assetCheckResult, setAssetCheckResult] = useState<string>("尚未检查本地图标资源。");
-  const [feedUrlDraft, setFeedUrlDraft] = useState("");
-  const [publicKeyDraft, setPublicKeyDraft] = useState("");
-  const [savingUpdateConfig, setSavingUpdateConfig] = useState(false);
-
-  /** 保存更新源与公钥；两者齐全才启用自动更新 */
-  const saveUpdateConfig = async () => {
-    setSavingUpdateConfig(true);
-    try {
-      const res = await desktopBridge.updateConfigure(
-        feedUrlDraft.trim() || null,
-        publicKeyDraft.trim() || null,
-      );
-      setUpdateCheckResult(res.message);
-      pushToast({ tone: res.ok ? "success" : "warning", title: res.message });
-    } finally {
-      setSavingUpdateConfig(false);
-    }
-  };
 
   /** 逐个探测本地静态图片是否真的能加载，用于排查「图标全是方块」这类问题 */
   const runAssetCheck = async () => {
@@ -116,7 +100,6 @@ export const AboutUpdatePage = () => {
     });
   };
 
-  /** 直接用真实宿主协议常量做自检，不再依赖任何模拟宿主 */
   /** 真实更新链路：检查 → （有新版则）下载校验 → 暂存，重启生效 */
   const runUpdateCheck = async () => {
     if (!isTauriRuntime()) {
@@ -129,6 +112,7 @@ export const AboutUpdatePage = () => {
       setUpdateCheckResult("未取得更新状态。");
       return;
     }
+    setUpdateStatus(checked);
     if (checked.phase === "failed") {
       setUpdateCheckResult(checked.message ?? "检查更新失败");
       return;
@@ -137,9 +121,20 @@ export const AboutUpdatePage = () => {
       setUpdateCheckResult(checked.message ?? `已是最新版本（${checked.currentVersion}）`);
       return;
     }
-    setUpdateCheckResult(`发现 ${checked.latestVersion}，正在下载并校验签名…`);
+    setUpdateCheckResult(
+      `发现 ${checked.latestVersion}，正在下载并校验发布者签名…`,
+    );
     const staged = await desktopBridge.updateDownload();
+    if (staged) setUpdateStatus(staged);
     setUpdateCheckResult(staged?.message ?? "下载完成");
+  };
+
+  /** 应用已暂存的更新：只有工具箱自己退出并重启 */
+  const applyStagedUpdate = async () => {
+    setRestarting(true);
+    const res = await desktopBridge.updateRestart();
+    pushToast({ tone: res.ok ? "success" : "warning", title: res.message });
+    if (!res.ok) setRestarting(false);
   };
 
   const runLocalContractProbe = () => {
@@ -160,12 +155,12 @@ export const AboutUpdatePage = () => {
       hello.ok &&
       !badPage.ok &&
       !badVersion.ok &&
-      ALLOWED_PAGE_IDS.has("overview") &&
+      ALLOWED_PAGE_IDS.has("prophet") &&
       DEFAULT_PIPE_NAME.endsWith("ShangHao.Toolbox.LoL.v1");
 
     if (passed) {
       setUpdateCheckResult(
-        `协议自检通过：v${TOOLBOX_PROTOCOL_VERSION} 信封校验、页面白名单与管道名均符合预期。在线更新源尚未配置，当前为本地构建。`,
+        `协议自检通过：v${TOOLBOX_PROTOCOL_VERSION} 信封校验、页面白名单与管道名均符合预期。`,
       );
       pushToast({ tone: "success", title: "协议自检通过" });
     } else {
@@ -246,33 +241,21 @@ export const AboutUpdatePage = () => {
           </div>
         </div>
 
-        <details className="mt-2 rounded-[14px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-3 py-2">
-          <summary className="cursor-pointer text-[12px] text-[var(--sg-ink-1)]">
-            更新源配置（填完才能自动更新）
-          </summary>
-          <div className="mt-2 space-y-2">
-            <input
-              value={feedUrlDraft}
-              onChange={(e) => setFeedUrlDraft(e.target.value)}
-              placeholder="清单地址，例如 https://example.com/latest.json"
-              className="h-8 w-full rounded-[8px] border border-[var(--sg-glass-stroke)] bg-transparent px-2 text-[12px] text-[var(--sg-ink-0)] outline-none"
-            />
-            <input
-              value={publicKeyDraft}
-              onChange={(e) => setPublicKeyDraft(e.target.value)}
-              placeholder="发布公钥（32 字节 hex，由 sign-update.mjs 打印）"
-              className="h-8 w-full rounded-[8px] border border-[var(--sg-glass-stroke)] bg-transparent px-2 text-[12px] tabular-nums text-[var(--sg-ink-0)] outline-none"
-            />
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] text-[var(--sg-ink-2)]">
-                只接受 HTTPS 清单；未配置公钥时不会执行自动更新。
-              </span>
-              <Button size="sm" variant="secondary" disabled={savingUpdateConfig} onClick={() => void saveUpdateConfig()}>
-                保存
-              </Button>
-            </div>
+        <div className="mt-2 rounded-[14px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-3 py-2.5 text-[12px]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-semibold text-[var(--sg-ink-0)]">更新来源</span>
+            <span className="font-mono text-[11px] text-[var(--sg-ink-2)]">
+              github.com/soberbw-hash/ShangHao-RiftKit
+            </span>
           </div>
-        </details>
+          <div className="mt-1 text-[var(--sg-ink-1)]">
+            清单与安装包只从固定 HTTPS 地址获取，并用内置的发布者公钥验证 Ed25519 签名；
+            任何签名、产品标识、架构或摘要不符的包都不会落盘。
+          </div>
+          <div className="mt-1 font-mono text-[11px] text-[var(--sg-ink-2)]">
+            公钥指纹 a7f8fb0b…ec8b · 协议 1.0
+          </div>
+        </div>
 
         <div className="mt-2 flex items-center gap-2 rounded-[14px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-3 py-2.5 text-[12px]">
           <ImageIcon className="h-4 w-4 shrink-0 text-[var(--sg-blue)]" />
@@ -289,7 +272,13 @@ export const AboutUpdatePage = () => {
         <div className="mt-3 flex items-center gap-2 rounded-[14px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-3 py-2.5 text-[12px]">
           <FileCheck2 className="h-4 w-4 shrink-0 text-[var(--sg-blue)]" />
           <div className="flex-1 text-[var(--sg-ink-1)]">{updateCheckResult}</div>
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--sg-success)]" />
+          {updateStatus?.phase === "staged" ? (
+            <Button size="sm" variant="primary" disabled={restarting} onClick={() => void applyStagedUpdate()}>
+              <RefreshCw className="h-3.5 w-3.5" /> 重启峡谷工具箱
+            </Button>
+          ) : (
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--sg-success)]" />
+          )}
           <ShieldAlert className="hidden" />
         </div>
 

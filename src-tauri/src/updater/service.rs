@@ -1,19 +1,20 @@
-//! 独立更新服务：检查 → 下载 → 校验 → 暂存 → 下次启动应用。
+//! 独立更新服务：检查 → 下载 → 校验 → 暂存 → 由辅助进程在退出后替换。
 //!
 //! 设计约束（对应 docs/UPDATE_PROTOCOL.md）：
 //! - 只接受 HTTPS 更新源；清单体积与安装包体积都有硬上限
 //! - 任何阶段都必须先验签（Ed25519）+ 校验 SHA-256，再落盘
-//! - 没有配置公钥时**不做**自动更新，明确报 `SIGNING_NOT_CONFIGURED`
-//! - 暂存后用「重命名运行中的 exe + 复制新文件」完成替换，失败自动回滚
+//! - 正式版内置固定清单地址与发布者公钥；两者缺一都**不做**自动更新
+//! - 替换由独立辅助进程 `riftkit-updater.exe` 完成，主程序不覆盖自身
 //!
-//! 为什么不做「下载完立即重启」：Windows 无法覆盖正在运行的 exe。
-//! 这里采用的做法是：本次启动时把新文件放到磁盘上（旧文件改名留底），
-//! 用户重启后即生效；如果复制失败则把旧文件改名回来。
+//! 为什么不用「下载完立即重启」：Windows 无法覆盖正在运行的 exe。
+//! 主程序只负责把校验过的包放到磁盘，然后启动辅助进程；辅助进程等旧进程
+//! 退出后再换文件、再校验、必要时回滚，最后按需重启。
 
 use super::{verify_manifest_signature, verify_update_package, UpdateManifest};
 use crate::security::sha256_hex;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, RwLock};
 use std::time::Duration;
 
@@ -22,7 +23,16 @@ pub const MAX_MANIFEST_BYTES: usize = 256 * 1024;
 /// 安装包体积上限：256 MiB（当前 exe 约 24 MB）
 pub const MAX_PACKAGE_BYTES: u64 = 256 * 1024 * 1024;
 
+/// 正式版内置的更新清单地址（稳定入口，始终指向最新正式 Release）
+pub const DEFAULT_FEED_URL: &str =
+    "https://github.com/soberbw-hash/ShangHao-RiftKit/releases/latest/download/latest.json";
+
+/// 固定发布者公钥（Ed25519，32 字节 hex）。私钥只存在于发布环境 Secret 中。
+pub const DEFAULT_PUBLIC_KEY_HEX: &str =
+    "a7f8fb0bf4944bef92e869884d04f138aa6bb8297f9986eb8f7fd446cf1dec8b";
+
 const FEED_TIMEOUT_SECS: u64 = 20;
+const STAGED_UPDATE_FILE: &str = "pending-update.json";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -63,7 +73,7 @@ impl UpdateStatus {
     }
 }
 
-/// `pending-update.json`：暂存成功后写入，下次启动据此替换可执行文件
+/// `pending-update.json`：暂存成功后写入，辅助进程据此替换可执行文件
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PendingUpdate {
@@ -79,6 +89,8 @@ pub struct UpdateService {
     feed_url: RwLock<Option<String>>,
     public_key: RwLock<Option<[u8; 32]>>,
     client: reqwest::Client,
+    /// 检查 / 下载互斥：宿主、界面、后台定时器可能同时触发
+    cycle_lock: tokio::sync::Mutex<()>,
 }
 
 impl UpdateService {
@@ -91,8 +103,10 @@ impl UpdateService {
             public_key: RwLock::new(None),
             client: reqwest::Client::builder()
                 .timeout(Duration::from_secs(FEED_TIMEOUT_SECS))
+                .user_agent(concat!("ShangHao-RiftKit/", env!("CARGO_PKG_VERSION")))
                 .build()
                 .unwrap_or_default(),
+            cycle_lock: tokio::sync::Mutex::new(()),
         })
     }
 
@@ -108,10 +122,22 @@ impl UpdateService {
         }
     }
 
+    /// 使用内置的正式发行地址与公钥（发布版默认走这里）
+    pub fn configure_defaults(&self) {
+        self.configure(
+            Some(DEFAULT_FEED_URL.to_string()),
+            Some(DEFAULT_PUBLIC_KEY_HEX.to_string()),
+        );
+    }
+
     pub fn is_configured(&self) -> bool {
         let feed = self.feed_url.read().map(|g| g.is_some()).unwrap_or(false);
         let key = self.public_key.read().map(|g| g.is_some()).unwrap_or(false);
         feed && key
+    }
+
+    pub fn feed_url(&self) -> Option<String> {
+        self.feed_url.read().ok().and_then(|g| g.clone())
     }
 
     pub fn status(&self) -> UpdateStatus {
@@ -129,6 +155,14 @@ impl UpdateService {
 
     /// 检查更新：抓清单 → 验签 → 版本比较。
     pub async fn check(&self) -> UpdateStatus {
+        {
+            // 已就绪的更新不需要重复检查，避免覆盖暂存结果
+            let current = self.status();
+            if current.phase == UpdatePhase::Staged {
+                return current;
+            }
+        }
+
         self.set_status(|s| {
             s.phase = UpdatePhase::Checking;
             s.message = None;
@@ -149,16 +183,30 @@ impl UpdateService {
 
         match self.fetch_manifest(&feed, &key).await {
             Ok(manifest) => {
+                // 「已是最新」不是失败：保持 idle，避免被后台退避逻辑当成错误重试
+                let current = super::parse_semver_tuple(&self.current_version).unwrap_or((0, 0, 0));
+                let target = super::parse_semver_tuple(&manifest.version).unwrap_or((0, 0, 0));
+                let is_newer = target > current;
                 self.set_status(|s| {
-                    s.phase = UpdatePhase::Available;
+                    s.phase = if is_newer {
+                        UpdatePhase::Available
+                    } else {
+                        UpdatePhase::Idle
+                    };
                     s.latest_version = Some(manifest.version.clone());
                     s.changelog = Some(manifest.changelog.clone());
                     s.signature_verified = true;
                     s.checked_at = Some(chrono::Utc::now().to_rfc3339());
-                    s.message = None;
+                    s.message = Some(if is_newer {
+                        format!("发现新版本 {}", manifest.version)
+                    } else {
+                        format!("已是最新版本（{}）", self.current_version)
+                    });
                 });
-                if let Ok(mut guard) = self.manifest.write() {
-                    *guard = Some(manifest);
+                if is_newer {
+                    if let Ok(mut guard) = self.manifest.write() {
+                        *guard = Some(manifest);
+                    }
                 }
             }
             Err(message) => {
@@ -170,6 +218,20 @@ impl UpdateService {
             }
         }
         self.status()
+    }
+
+    /// 一次完整的「检查 → 有新版就下载暂存」，供后台定时器与宿主 `checkUpdate` 共用。
+    pub async fn run_cycle(&self, data_dir: &Path) -> UpdateStatus {
+        let _guard = self.cycle_lock.lock().await;
+        let status = self.check().await;
+        if status.phase == UpdatePhase::Available {
+            match self.download_and_stage_inner(data_dir).await {
+                Ok(staged) => staged,
+                Err(_) => self.status(),
+            }
+        } else {
+            status
+        }
     }
 
     async fn fetch_manifest(&self, feed: &str, key: &[u8; 32]) -> Result<UpdateManifest, String> {
@@ -202,21 +264,19 @@ impl UpdateService {
             serde_json::from_slice(&bytes).map_err(|e| format!("更新清单格式错误: {e}"))?;
 
         verify_manifest_signature(&manifest, key)?;
-
-        // 防降级：只有更高版本才算「有更新」
-        let current = super::parse_semver_tuple(&self.current_version)?;
-        let target = super::parse_semver_tuple(&manifest.version)?;
-        if target <= current {
-            return Err(format!(
-                "已是最新版本（当前 {}，清单 {}）",
-                self.current_version, manifest.version
-            ));
-        }
+        // 版本高低由调用方判断：同版本或更低版本是「已是最新」，不是校验失败
+        super::parse_semver_tuple(&manifest.version)?;
         Ok(manifest)
     }
 
-    /// 下载并校验安装包，成功后写入 pending 标记，等下次启动应用。
+    /// 下载并校验安装包，成功后写入 pending 标记，等辅助进程或下次启动应用。
     pub async fn download_and_stage(&self, data_dir: &Path) -> Result<UpdateStatus, String> {
+        let _guard = self.cycle_lock.lock().await;
+        self.download_and_stage_inner(data_dir).await
+    }
+
+    /// 已持有 `cycle_lock` 时使用的实现，避免同一把锁重入死锁。
+    async fn download_and_stage_inner(&self, data_dir: &Path) -> Result<UpdateStatus, String> {
         let manifest = self
             .manifest
             .read()
@@ -240,7 +300,14 @@ impl UpdateService {
             .get(&manifest.download_url)
             .send()
             .await
-            .map_err(|e| format!("下载失败: {e}"))?;
+            .map_err(|e| {
+                let message = format!("下载失败: {e}");
+                self.set_status(|s| {
+                    s.phase = UpdatePhase::Failed;
+                    s.message = Some(message.clone());
+                });
+                message
+            })?;
         if !response.status().is_success() {
             let message = format!("下载返回 HTTP {}", response.status());
             self.set_status(|s| {
@@ -280,22 +347,25 @@ impl UpdateService {
                 e
             })?;
 
+        // 先写 .part 再改名：中途失败不会留下一个看起来可用的半截 exe
         let staged = staging_dir.join(format!("staged-{}.exe", manifest.version));
-        std::fs::write(&staged, &bytes).map_err(|e| format!("写入暂存文件失败: {e}"))?;
+        let part = staged.with_extension("exe.part");
+        std::fs::write(&part, &bytes).map_err(|e| format!("写入暂存文件失败: {e}"))?;
 
         // 再读一次校验落盘结果，避免磁盘写坏
-        let written = std::fs::read(&staged).map_err(|e| format!("回读暂存文件失败: {e}"))?;
+        let written = std::fs::read(&part).map_err(|e| format!("回读暂存文件失败: {e}"))?;
         if sha256_hex(&written) != sha256_hex(&bytes) {
-            let _ = std::fs::remove_file(&staged);
+            let _ = std::fs::remove_file(&part);
             return Err("暂存文件校验失败，已删除".into());
         }
+        std::fs::rename(&part, &staged).map_err(|e| format!("提交暂存文件失败: {e}"))?;
 
         let pending = PendingUpdate {
             version: manifest.version.clone(),
             staged_path: staged.to_string_lossy().to_string(),
             sha256: manifest.sha256.clone(),
         };
-        let marker = data_dir.join("pending-update.json");
+        let marker = data_dir.join(STAGED_UPDATE_FILE);
         std::fs::write(
             &marker,
             serde_json::to_vec_pretty(&pending).map_err(|e| e.to_string())?,
@@ -305,23 +375,117 @@ impl UpdateService {
         self.set_status(|s| {
             s.phase = UpdatePhase::Staged;
             s.staged_path = Some(staged.to_string_lossy().to_string());
-            s.message = Some(format!("{} 已下载并校验，重启后生效", manifest.version));
+            s.latest_version = Some(manifest.version.clone());
+            s.message = Some(format!(
+                "{} 已下载并校验，重启峡谷工具箱后生效",
+                manifest.version
+            ));
         });
         Ok(self.status())
     }
 }
 
-/// 启动时应用暂存更新。
+fn pending_marker(data_dir: &Path) -> PathBuf {
+    data_dir.join(STAGED_UPDATE_FILE)
+}
+
+pub fn read_pending_update(data_dir: &Path) -> Option<PendingUpdate> {
+    let raw = std::fs::read(pending_marker(data_dir)).ok()?;
+    serde_json::from_slice::<PendingUpdate>(&raw).ok()
+}
+
+/// 辅助进程是否已经被拉起。退出事件与宿主 requestUpdate 可能同时触发，
+/// 这个标记保证一次更新只启动一个替换者。
+static HELPER_LAUNCHED: AtomicBool = AtomicBool::new(false);
+
+/// 辅助进程路径：与主程序同目录。
+pub fn helper_binary() -> Option<PathBuf> {
+    let exe = std::env::current_exe().ok()?;
+    let helper = exe.with_file_name("riftkit-updater.exe");
+    helper.exists().then_some(helper)
+}
+
+/// 启动辅助进程，让它在当前进程退出后替换 exe。
+///
+/// 主程序只做「校验暂存文件仍然存在」与「拉起子进程」，
+/// 真正的文件替换、失败回滚、重启都由辅助进程完成。
+pub fn spawn_update_helper(restart: bool) -> Result<(), String> {
+    if HELPER_LAUNCHED.swap(true, Ordering::SeqCst) {
+        // 已经有一个替换者了，重复调用视为成功（幂等）
+        return Ok(());
+    }
+    let data_dir = crate::core::resolve_app_paths().data_dir;
+    let pending = read_pending_update(&data_dir)
+        .ok_or_else(|| "没有待应用的更新，请先检查并下载".to_string())?;
+
+    let staged = PathBuf::from(&pending.staged_path);
+    if !staged.exists() {
+        return Err("暂存文件已丢失，请重新检查更新".into());
+    }
+    let helper = helper_binary().ok_or_else(|| {
+        "缺少更新辅助进程 riftkit-updater.exe，无法安全替换正在运行的程序".to_string()
+    })?;
+    let current = std::env::current_exe().map_err(|e| format!("读取当前程序路径失败: {e}"))?;
+
+    let log_dir = data_dir.join("updates");
+    let _ = std::fs::create_dir_all(&log_dir);
+
+    let mut command = std::process::Command::new(&helper);
+    command
+        .arg("--parent-pid")
+        .arg(std::process::id().to_string())
+        .arg("--source")
+        .arg(&staged)
+        .arg("--target")
+        .arg(&current)
+        .arg("--sha256")
+        .arg(&pending.sha256)
+        .arg("--version")
+        .arg(&pending.version)
+        .arg("--log")
+        .arg(log_dir.join("updater.log"));
+    if restart {
+        command.arg("--restart");
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
+    match command.spawn() {
+        Ok(_) => Ok(()),
+        Err(e) => {
+            // 拉起失败要允许退出流程再试一次
+            HELPER_LAUNCHED.store(false, Ordering::SeqCst);
+            Err(format!("启动更新辅助进程失败: {e}"))
+        }
+    }
+}
+
+/// 正常退出时调用：有暂存更新就交给辅助进程替换（不自动重启）。
+///
+/// 没有暂存文件时什么都不做，绝不因为更新逻辑拖慢正常退出。
+pub fn spawn_update_on_exit() {
+    let data_dir = crate::core::resolve_app_paths().data_dir;
+    if read_pending_update(&data_dir).is_none() {
+        return;
+    }
+    if let Err(e) = spawn_update_helper(false) {
+        eprintln!("[update] 退出时启动辅助进程失败: {e}");
+    }
+}
+
+/// 启动时的兜底应用：辅助进程缺失（例如被安全软件删除）时仍能完成更新。
 ///
 /// Windows 允许重命名正在运行的 exe，所以顺序是：
 /// 旧文件 → `.old`，复制新文件到原路径，失败则把 `.old` 改回来。
-/// 只有下一次启动才会真正运行新版本。
+/// 正常情况下这条路径不会被用到——它只在辅助进程不可用时兜底。
 pub fn apply_staged_update(data_dir: &Path, exe_path: &Path) -> Result<Option<String>, String> {
-    let marker = data_dir.join("pending-update.json");
+    let marker = pending_marker(data_dir);
     let backup = exe_path.with_extension("exe.old");
 
     if !marker.exists() {
-        // 上一次更新成功后遗留的备份，这里清理掉
         if backup.exists() {
             let _ = std::fs::remove_file(&backup);
         }
@@ -367,37 +531,43 @@ pub fn apply_staged_update(data_dir: &Path, exe_path: &Path) -> Result<Option<St
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::updater::PRODUCT_ID;
     use ed25519_dalek::{Signer, SigningKey};
 
-    fn sign(manifest: &mut UpdateManifest, key: &SigningKey) {
-        let msg = format!(
-            "{}|{}|{}|{}",
-            manifest.version, manifest.arch, manifest.artifact_name, manifest.sha256
-        );
-        manifest.signature_hex = hex::encode(key.sign(msg.as_bytes()).to_bytes());
-    }
-
-    fn manifest() -> UpdateManifest {
-        UpdateManifest {
-            version: "0.5.0".into(),
+    fn signed_manifest(version: &str, pkg: &[u8], key: &SigningKey) -> UpdateManifest {
+        let hash = sha256_hex(pkg);
+        let mut manifest = UpdateManifest {
+            schema_version: 2,
+            product_id: Some(PRODUCT_ID.into()),
+            version: version.into(),
             min_compatible_version: "0.4.0".into(),
             arch: "x86_64".into(),
-            artifact_name: "ShangHao-RiftKit-0.5.0.exe".into(),
-            download_url: "https://example.com/app.exe".into(),
-            sha256: sha256_hex(b"payload"),
+            artifact_name: format!("ShangHao-RiftKit-{version}-win64.exe"),
+            download_url: format!(
+                "https://github.com/soberbw-hash/ShangHao-RiftKit/releases/download/v{version}/app.exe"
+            ),
+            sha256: hash,
             signature_hex: String::new(),
             changelog: "test".into(),
-        }
+        };
+        let payload = format!(
+            "{}|{}|{}|{}|{}",
+            manifest.product_id.as_deref().unwrap(),
+            manifest.version,
+            manifest.arch,
+            manifest.artifact_name,
+            manifest.sha256
+        );
+        manifest.signature_hex = hex::encode(key.sign(payload.as_bytes()).to_bytes());
+        manifest
     }
 
     #[test]
     fn manifest_signature_roundtrip() {
         let key = SigningKey::from_bytes(&[9u8; 32]);
-        let mut m = manifest();
-        sign(&mut m, &key);
+        let m = signed_manifest("0.5.0", b"payload", &key);
         assert!(verify_manifest_signature(&m, &key.verifying_key().to_bytes()).is_ok());
 
-        // 改动任一签名覆盖字段都必须失败
         let mut tampered = m.clone();
         tampered.sha256 = sha256_hex(b"other");
         assert!(verify_manifest_signature(&tampered, &key.verifying_key().to_bytes()).is_err());
@@ -406,14 +576,12 @@ mod tests {
     #[test]
     fn rejects_plain_https_and_non_x64() {
         let key = SigningKey::from_bytes(&[9u8; 32]);
-        let mut m = manifest();
-        m.download_url = "http://example.com/app.exe".into();
-        sign(&mut m, &key);
+        let mut m = signed_manifest("0.5.0", b"payload", &key);
+        m.download_url = "http://github.com/app.exe".into();
         assert!(verify_manifest_signature(&m, &key.verifying_key().to_bytes()).is_err());
 
-        let mut m2 = manifest();
+        let mut m2 = signed_manifest("0.5.0", b"payload", &key);
         m2.arch = "arm64".into();
-        sign(&mut m2, &key);
         assert!(verify_manifest_signature(&m2, &key.verifying_key().to_bytes()).is_err());
     }
 
@@ -493,10 +661,27 @@ mod tests {
     }
 
     #[test]
-    fn configured_service_marks_signature_verification_requirement() {
+    fn builtin_defaults_are_https_and_have_valid_key() {
         let service = UpdateService::new("0.4.0");
-        let key = hex::encode([7u8; 32]);
-        service.configure(Some("https://example.com/latest.json".into()), Some(key));
+        service.configure_defaults();
         assert!(service.is_configured());
+        let feed = service.feed_url().unwrap();
+        assert!(feed.starts_with("https://"));
+        assert!(feed.ends_with("/latest.json"));
+        assert_eq!(DEFAULT_PUBLIC_KEY_HEX.len(), 64);
+        assert!(hex::decode(DEFAULT_PUBLIC_KEY_HEX).is_ok());
+    }
+
+    #[test]
+    fn offline_feed_reports_failure_without_touching_disk() {
+        let service = UpdateService::new("0.4.0");
+        service.configure(
+            Some("https://127.0.0.1:9/latest.json".into()),
+            Some(DEFAULT_PUBLIC_KEY_HEX.into()),
+        );
+        let runtime = tokio::runtime::Runtime::new().expect("runtime");
+        let status = runtime.block_on(service.run_cycle(&std::env::temp_dir()));
+        assert_eq!(status.phase, UpdatePhase::Failed);
+        assert!(status.message.is_some());
     }
 }

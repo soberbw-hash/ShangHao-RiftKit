@@ -7,9 +7,34 @@ use ed25519_dalek::{Signature, Verifier, VerifyingKey};
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 
+/// 产品身份：清单里必须声明同一个 ID，避免把别的工具的安装包装进来
+pub const PRODUCT_ID: &str = "com.shanghao.riftkit";
+
+/// 当前支持的清单格式。1 = 旧版四字段签名；2 = 增加 productId。
+pub const MANIFEST_SCHEMA_VERSION: u32 = 2;
+
+/// 允许的下载来源。GitHub Releases 会 302 到 `objects.githubusercontent.com`，
+/// 因此两个都必须在白名单里；自建分发域名预留 `releases.shanghao.com`。
+const ALLOWED_DOWNLOAD_HOSTS: &[&str] = &[
+    "github.com",
+    "objects.githubusercontent.com",
+    "release-assets.githubusercontent.com",
+    "releases.shanghao.com",
+];
+
+fn default_schema_version() -> u32 {
+    1
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct UpdateManifest {
+    /// 缺省按 v1 处理：旧清单没有这个字段，不能因此拒绝解析
+    #[serde(default = "default_schema_version")]
+    pub schema_version: u32,
+    /// v2 起必填；v1 清单没有该字段
+    #[serde(default)]
+    pub product_id: Option<String>,
     pub version: String,
     pub min_compatible_version: String,
     pub arch: String,
@@ -34,6 +59,64 @@ pub(crate) fn parse_semver_tuple(v: &str) -> Result<(u64, u64, u64), String> {
     ))
 }
 
+/// 签名原文。v1 与 v2 必须严格区分：
+/// - v1（旧客户端与旧清单）：`version|arch|artifactName|sha256`
+/// - v2（当前）：`productId|version|arch|artifactName|sha256`
+///
+/// 只升级“新清单用新格式”，旧清单仍按旧格式验签，
+/// 这样已经发布的 v1 清单不会因为客户端升级而突然失效。
+fn signed_payload(manifest: &UpdateManifest) -> Result<String, String> {
+    match manifest.schema_version {
+        0 | 1 => Ok(format!(
+            "{}|{}|{}|{}",
+            manifest.version, manifest.arch, manifest.artifact_name, manifest.sha256
+        )),
+        2 => {
+            let product_id = manifest
+                .product_id
+                .as_deref()
+                .ok_or_else(|| "清单格式 v2 缺少 productId".to_string())?;
+            if product_id != PRODUCT_ID {
+                return Err(format!(
+                    "清单属于其它产品（{product_id}），不是峡谷工具箱的更新包"
+                ));
+            }
+            Ok(format!(
+                "{}|{}|{}|{}|{}",
+                product_id,
+                manifest.version,
+                manifest.arch,
+                manifest.artifact_name,
+                manifest.sha256
+            ))
+        }
+        other => Err(format!("不支持的更新清单格式: {other}")),
+    }
+}
+
+/// 校验下载地址：HTTPS、无凭据、主机在白名单内。
+///
+/// 只校验协议不够：一个被篡改的清单可以把用户导向任意 HTTPS 站点。
+/// 发布者签名已经覆盖了 downloadUrl 之外的字段，这里再限制来源主机，
+/// 避免签名密钥之外的分发链条被替换。
+fn validate_download_url(raw: &str) -> Result<(), String> {
+    let url = reqwest::Url::parse(raw).map_err(|_| "下载地址不是合法 URL")?;
+    if url.scheme() != "https" {
+        return Err("下载地址必须使用 HTTPS".into());
+    }
+    if !url.username().is_empty() || url.password().is_some() {
+        return Err("下载地址不允许携带凭据".into());
+    }
+    let host = url.host_str().unwrap_or("").to_ascii_lowercase();
+    let allowed = ALLOWED_DOWNLOAD_HOSTS
+        .iter()
+        .any(|item| host == *item || host.ends_with(&format!(".{item}")));
+    if !allowed {
+        return Err(format!("下载来源不在允许列表内: {host}"));
+    }
+    Ok(())
+}
+
 /// 只校验清单签名与基础约束（不涉及安装包字节）。
 ///
 /// 拆分出来是为了在「检查更新」阶段就能判断发布者是否可信，
@@ -45,20 +128,16 @@ pub fn verify_manifest_signature(
     if manifest.arch != "x86_64" {
         return Err(format!("架构不兼容: {}", manifest.arch));
     }
-    if !manifest.download_url.starts_with("https://") {
-        return Err("更新源必须使用 HTTPS".into());
-    }
+    validate_download_url(&manifest.download_url)?;
+    let payload = signed_payload(manifest)?;
+
     let sig_raw = hex::decode(&manifest.signature_hex).map_err(|_| "签名 Hex 解码失败")?;
     let sig_arr: [u8; 64] = sig_raw
         .try_into()
         .map_err(|_| "Ed25519 签名长度必须为 64 字节")?;
     let signature = Signature::from_bytes(&sig_arr);
     let vk = VerifyingKey::from_bytes(verifying_key_bytes).map_err(|_| "内置公钥无效")?;
-    let signed_payload = format!(
-        "{}|{}|{}|{}",
-        manifest.version, manifest.arch, manifest.artifact_name, manifest.sha256
-    );
-    vk.verify(signed_payload.as_bytes(), &signature)
+    vk.verify(payload.as_bytes(), &signature)
         .map_err(|_| "Ed25519 发布者签名校验失败，拒绝安装不可信安装包".to_string())?;
     Ok(())
 }
@@ -81,6 +160,15 @@ pub fn verify_update_package(
         return Err(format!(
             "拒绝同版本或降级安装: {} <= {}",
             manifest.version, current_version
+        ));
+    }
+
+    // 跨大版本升级必须先确认客户端够新，否则可能出现「装完打不开」
+    let min = parse_semver_tuple(&manifest.min_compatible_version)?;
+    if cur < min {
+        return Err(format!(
+            "当前版本 {} 低于该更新要求的最低版本 {}，请先升级到中间版本",
+            current_version, manifest.min_compatible_version
         ));
     }
 
@@ -110,25 +198,38 @@ mod tests {
     use super::*;
     use ed25519_dalek::{Signer, SigningKey};
 
+    fn manifest() -> UpdateManifest {
+        UpdateManifest {
+            schema_version: 2,
+            product_id: Some(PRODUCT_ID.into()),
+            version: "0.2.0".into(),
+            min_compatible_version: "0.1.0".into(),
+            arch: "x86_64".into(),
+            artifact_name: "ShangHao-RiftKit-0.2.0-win64.exe".into(),
+            download_url:
+                "https://github.com/soberbw-hash/ShangHao-RiftKit/releases/download/v0.2.0/app.exe"
+                    .into(),
+            sha256: String::new(),
+            signature_hex: String::new(),
+            changelog: "test".into(),
+        }
+    }
+
+    fn sign(manifest: &mut UpdateManifest, key: &SigningKey) {
+        let payload = signed_payload(manifest).unwrap();
+        manifest.signature_hex = hex::encode(key.sign(payload.as_bytes()).to_bytes());
+    }
+
     #[test]
     fn verifies_valid_ed25519_and_blocks_tamper_and_downgrade() {
         let signing_key = SigningKey::from_bytes(&[7u8; 32]);
         let verifying_key = signing_key.verifying_key().to_bytes();
         let pkg = b"fake-nsis-installer-payload-bytes";
         let hash = sha256_hex(pkg);
-        let msg = format!("0.2.0|x86_64|ShangHao-LoL-0.2.0-setup.exe|{hash}");
-        let sig = signing_key.sign(msg.as_bytes());
 
-        let manifest = UpdateManifest {
-            version: "0.2.0".into(),
-            min_compatible_version: "0.1.0".into(),
-            arch: "x86_64".into(),
-            artifact_name: "ShangHao-LoL-0.2.0-setup.exe".into(),
-            download_url: "https://releases.example.com/setup.exe".into(),
-            sha256: hash,
-            signature_hex: hex::encode(sig.to_bytes()),
-            changelog: "test".into(),
-        };
+        let mut manifest = manifest();
+        manifest.sha256 = hash;
+        sign(&mut manifest, &signing_key);
 
         let staging = Path::new("C:\\Temp\\staging");
         assert!(verify_update_package(&manifest, "0.1.0", pkg, &verifying_key, staging).is_ok());
@@ -140,5 +241,99 @@ mod tests {
         );
         // 拒绝降级
         assert!(verify_update_package(&manifest, "0.3.0", pkg, &verifying_key, staging).is_err());
+        // 拒绝低于最低兼容版本
+        assert!(verify_update_package(&manifest, "0.0.9", pkg, &verifying_key, staging).is_err());
+    }
+
+    #[test]
+    fn rejects_wrong_product_and_foreign_download_host() {
+        let signing_key = SigningKey::from_bytes(&[7u8; 32]);
+        let verifying_key = signing_key.verifying_key().to_bytes();
+        let pkg = b"payload";
+        let hash = sha256_hex(pkg);
+
+        let mut wrong_product = manifest();
+        wrong_product.sha256 = hash.clone();
+        wrong_product.product_id = Some("com.shanghao.desktop".into());
+        // 发布者确实为「另一个产品」签名过，但本客户端必须拒绝
+        let foreign_payload = format!(
+            "com.shanghao.desktop|{}|{}|{}|{}",
+            wrong_product.version,
+            wrong_product.arch,
+            wrong_product.artifact_name,
+            wrong_product.sha256
+        );
+        wrong_product.signature_hex =
+            hex::encode(signing_key.sign(foreign_payload.as_bytes()).to_bytes());
+        assert!(verify_update_package(
+            &wrong_product,
+            "0.1.0",
+            pkg,
+            &verifying_key,
+            Path::new("C:\\Temp")
+        )
+        .is_err());
+
+        let mut foreign = manifest();
+        foreign.sha256 = hash;
+        foreign.download_url = "https://evil.example.com/app.exe".into();
+        sign(&mut foreign, &signing_key);
+        assert!(verify_update_package(
+            &foreign,
+            "0.1.0",
+            pkg,
+            &verifying_key,
+            Path::new("C:\\Temp")
+        )
+        .is_err());
+    }
+
+    #[test]
+    fn accepts_legacy_v1_manifest_signature() {
+        // 旧清单没有 productId/schemaVersion，仍按四字段验签
+        let signing_key = SigningKey::from_bytes(&[9u8; 32]);
+        let verifying_key = signing_key.verifying_key().to_bytes();
+        let pkg = b"legacy";
+        let hash = sha256_hex(pkg);
+        let mut manifest = manifest();
+        manifest.schema_version = 1;
+        manifest.product_id = None;
+        manifest.sha256 = hash;
+        manifest.download_url =
+            "https://github.com/soberbw-hash/ShangHao-RiftKit/releases/download/v0.2.0/app.exe"
+                .into();
+        let payload = format!(
+            "{}|{}|{}|{}",
+            manifest.version, manifest.arch, manifest.artifact_name, manifest.sha256
+        );
+        manifest.signature_hex = hex::encode(signing_key.sign(payload.as_bytes()).to_bytes());
+        assert!(verify_update_package(
+            &manifest,
+            "0.1.0",
+            pkg,
+            &verifying_key,
+            Path::new("C:\\Temp")
+        )
+        .is_ok());
+    }
+
+    #[test]
+    fn rejects_plain_http_and_userinfo() {
+        let signing_key = SigningKey::from_bytes(&[7u8; 32]);
+        let mut manifest = manifest();
+        manifest.sha256 = sha256_hex(b"x");
+        for url in [
+            "http://github.com/a.exe",
+            "https://user:pass@github.com/a.exe",
+            "https://github.com.evil.example/a.exe",
+        ] {
+            manifest.download_url = url.into();
+            sign(&mut manifest, &signing_key);
+            assert!(
+                verify_manifest_signature(&manifest, &signing_key.verifying_key().to_bytes())
+                    .is_err(),
+                "{url} 应被拒绝"
+            );
+        }
     }
 }

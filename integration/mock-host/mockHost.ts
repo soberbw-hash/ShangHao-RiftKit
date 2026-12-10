@@ -31,7 +31,7 @@ export class MockShangHaoHost {
       hostVersion: "3.4.25-mock",
       currentTheme: "light",
       currentAccent: "#4DA3FF",
-      currentPage: "overview",
+      currentPage: "prophet",
       windowVisible: true,
       supportedCapabilities: new Set([
         "roomContext",
@@ -58,11 +58,11 @@ export class MockShangHaoHost {
       case "hello":
         return buildSuccessResponse(requestId, {
           protocolVersion: TOOLBOX_PROTOCOL_VERSION,
-          assistantVersion: "0.1.0",
-          productId: "com.shanghao.lol-assistant",
+          assistantVersion: "0.6.0",
+          productId: "com.shanghao.riftkit",
         });
       case "getVersion":
-        return buildSuccessResponse(requestId, { version: "0.1.0", protocolVersion: TOOLBOX_PROTOCOL_VERSION });
+        return buildSuccessResponse(requestId, { version: "0.6.0", protocolVersion: TOOLBOX_PROTOCOL_VERSION });
       case "getCapabilities":
         return buildSuccessResponse(requestId, {
           capabilities: Array.from(this.state.supportedCapabilities),
@@ -102,7 +102,7 @@ export class MockShangHaoHost {
         return buildSuccessResponse(requestId, { windowVisible: false });
       case "getUpdateStatus":
       case "checkUpdate":
-        return buildSuccessResponse(requestId, { status: "up-to-date", version: "0.1.0" });
+        return buildSuccessResponse(requestId, { status: "up-to-date", version: "0.6.0" });
       case "requestShutdown":
         this.state.connected = false;
         return buildSuccessResponse(requestId, { shuttingDownAssistantOnly: true, hostUntouched: true });

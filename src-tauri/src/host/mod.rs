@@ -29,34 +29,168 @@ static ACTIVE_CONNECTIONS: AtomicUsize = AtomicUsize::new(0);
 static HOST_INFO: LazyLock<Mutex<HostSessionInfo>> =
     LazyLock::new(|| Mutex::new(HostSessionInfo::default()));
 
-/// 本机配对令牌：首次运行时随机生成并落盘，宿主必须带上它才能通过握手。
+/// 本机配对令牌：进程启动最早期就生成并落盘，宿主必须带上它才能通过握手。
+///
+/// 为什么不能懒加载：宿主在工具箱启动后立刻读取令牌文件并连接管道。
+/// 如果令牌等到第一次握手才创建，新装的工具箱第一次联动必然读不到文件，
+/// 表现为「宿主一直连不上，重启一次才好」。因此 `run()` 会在建管道之前调用
+/// [`prepare_pairing`]，把令牌与 ACL 先准备好。
 ///
 /// 信任边界说明：管道与令牌都属于「当前 Windows 用户」。这可以挡住其它用户、
 /// 以及误连到同名管道的普通程序；它不是对抗同用户恶意进程的强隔离。
 static PAIRING_TOKEN: LazyLock<String> = LazyLock::new(load_or_create_pairing_token);
 
+/// 令牌固定 48 个十六进制字符（24 字节随机数）
+const PAIRING_TOKEN_LEN: usize = 48;
+const PAIRING_TOKEN_FILE: &str = "host_pairing_token.txt";
+
 fn token_path() -> PathBuf {
     crate::core::resolve_app_paths()
         .data_dir
-        .join("host_pairing_token.txt")
+        .join(PAIRING_TOKEN_FILE)
 }
 
+fn is_valid_pairing_token(value: &str) -> bool {
+    value.len() == PAIRING_TOKEN_LEN && value.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+/// 启动最早期调用：确保令牌存在、写入过程原子、并且只有当前用户可读。
+///
+/// 已存在且合法的令牌一律保留——轮换令牌会让已经完成配对的宿主失联。
+pub fn prepare_pairing() -> Result<(), String> {
+    let path = token_path();
+    if let Ok(existing) = std::fs::read_to_string(&path) {
+        if is_valid_pairing_token(existing.trim()) {
+            // 旧版本写入的文件可能继承了父目录 ACL，这里收紧一次
+            let _ = restrict_token_acl(&path);
+            return Ok(());
+        }
+    }
+
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir).map_err(|e| format!("创建数据目录失败: {e}"))?;
+    }
+
+    let mut bytes = [0u8; 24];
+    rand::thread_rng().fill_bytes(&mut bytes);
+    let token = hex::encode(bytes);
+    debug_assert_eq!(token.len(), PAIRING_TOKEN_LEN);
+
+    // 先写临时文件、收紧 ACL，再原子改名：中途崩溃不会留下半截令牌
+    let tmp = path.with_file_name(format!("{PAIRING_TOKEN_FILE}.tmp-{}", std::process::id()));
+    std::fs::write(&tmp, token.as_bytes()).map_err(|e| format!("写入配对令牌失败: {e}"))?;
+    restrict_token_acl(&tmp)?;
+    std::fs::rename(&tmp, &path).map_err(|e| {
+        let _ = std::fs::remove_file(&tmp);
+        format!("替换配对令牌失败: {e}")
+    })?;
+    Ok(())
+}
+
+/// 只授予当前用户完全控制，并断开继承（去掉 Users / Everyone 等继承 ACE）。
+#[cfg(windows)]
+fn restrict_token_acl(path: &PathBuf) -> Result<(), String> {
+    use std::ptr;
+    use windows_sys::Win32::Foundation::{CloseHandle, LocalFree, ERROR_SUCCESS};
+    use windows_sys::Win32::Security::Authorization::{
+        SetEntriesInAclW, SetNamedSecurityInfoW, EXPLICIT_ACCESS_W, SET_ACCESS, SE_FILE_OBJECT,
+        TRUSTEE_IS_SID, TRUSTEE_IS_USER, TRUSTEE_W,
+    };
+    use windows_sys::Win32::Security::{
+        GetTokenInformation, TokenUser, DACL_SECURITY_INFORMATION,
+        PROTECTED_DACL_SECURITY_INFORMATION, TOKEN_QUERY, TOKEN_USER,
+    };
+    use windows_sys::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
+
+    let wide: Vec<u16> = {
+        use std::os::windows::ffi::OsStrExt;
+        path.as_os_str()
+            .encode_wide()
+            .chain(std::iter::once(0))
+            .collect()
+    };
+
+    unsafe {
+        let mut token: *mut std::ffi::c_void = ptr::null_mut();
+        if OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut token) == 0 || token.is_null() {
+            return Err("读取当前进程令牌失败".into());
+        }
+
+        let mut needed = 0u32;
+        GetTokenInformation(token, TokenUser, ptr::null_mut(), 0, &mut needed);
+        if needed == 0 {
+            CloseHandle(token);
+            return Err("查询令牌长度失败".into());
+        }
+        let mut buffer = vec![0u8; needed as usize];
+        if GetTokenInformation(
+            token,
+            TokenUser,
+            buffer.as_mut_ptr() as *mut _,
+            needed,
+            &mut needed,
+        ) == 0
+        {
+            CloseHandle(token);
+            return Err("读取当前用户 SID 失败".into());
+        }
+        let token_user = &*(buffer.as_ptr() as *const TOKEN_USER);
+        let sid = token_user.User.Sid;
+
+        let mut entry = EXPLICIT_ACCESS_W {
+            grfAccessPermissions: 0x10000000, // GENERIC_ALL
+            grfAccessMode: SET_ACCESS,
+            grfInheritance: 0, // NO_INHERITANCE
+            Trustee: TRUSTEE_W {
+                pMultipleTrustee: ptr::null_mut(),
+                MultipleTrusteeOperation: 0, // NO_MULTIPLE_TRUSTEE
+                TrusteeForm: TRUSTEE_IS_SID,
+                TrusteeType: TRUSTEE_IS_USER,
+                ptstrName: sid as *mut u16,
+            },
+        };
+        let mut acl: *mut windows_sys::Win32::Security::ACL = ptr::null_mut();
+        let rc = SetEntriesInAclW(1, &mut entry, ptr::null(), &mut acl);
+        if rc != ERROR_SUCCESS {
+            CloseHandle(token);
+            return Err(format!("构建文件 ACL 失败: {rc}"));
+        }
+        let rc = SetNamedSecurityInfoW(
+            wide.as_ptr(),
+            SE_FILE_OBJECT,
+            DACL_SECURITY_INFORMATION | PROTECTED_DACL_SECURITY_INFORMATION,
+            ptr::null_mut(),
+            ptr::null_mut(),
+            acl,
+            ptr::null_mut(),
+        );
+        LocalFree(acl as *mut _);
+        CloseHandle(token);
+        if rc != ERROR_SUCCESS {
+            return Err(format!("设置配对令牌权限失败: {rc}"));
+        }
+    }
+    Ok(())
+}
+
+#[cfg(not(windows))]
+fn restrict_token_acl(_path: &PathBuf) -> Result<(), String> {
+    Ok(())
+}
+
+/// 读取（必要时创建）配对令牌；`prepare_pairing` 已在启动时保证文件存在。
 fn load_or_create_pairing_token() -> String {
     let path = token_path();
     if let Ok(existing) = std::fs::read_to_string(&path) {
         let trimmed = existing.trim().to_string();
-        if trimmed.len() >= 32 {
+        if is_valid_pairing_token(&trimmed) {
             return trimmed;
         }
     }
-    let mut bytes = [0u8; 24];
-    rand::thread_rng().fill_bytes(&mut bytes);
-    let token = hex::encode(bytes);
-    if let Some(dir) = path.parent() {
-        let _ = std::fs::create_dir_all(dir);
-    }
-    let _ = std::fs::write(&path, &token);
-    token
+    let _ = prepare_pairing();
+    std::fs::read_to_string(&path)
+        .map(|v| v.trim().to_string())
+        .unwrap_or_default()
 }
 
 /// 供测试宿主 / 集成对接读取（同一用户下可读）
@@ -240,16 +374,21 @@ impl Default for HostRoomContext {
 
 const ALLOWED_PAGES: &[&str] = &[
     "prophet",
-    "automation",
+    "autoRules",
     "matches",
-    "aiCoach",
+    "players",
+    "analysis",
+    "squad",
+    "automation",
     "guides",
-    "collection",
-    "tools",
-    "hostLink",
     "specialModes",
-    "library",
-    "client",
+    "tools",
+    "personalization",
+    "collection",
+    "aiCoach",
+    "funTraining",
+    "squadArchive",
+    "hostLink",
     "featureManager",
     "settings",
     "about",
@@ -322,12 +461,17 @@ pub fn dispatch_with_app(raw: &str, app: Option<&tauri::AppHandle>) -> Value {
                 "配对令牌无效：请读取本机 host_pairing_token.txt 后重试",
             );
         }
+        // 回显 hostId 便于宿主确认自己连到了哪个产品；不把令牌或其它秘密写回
+        let host_id = payload.get("hostId").and_then(|v| v.as_str()).unwrap_or("");
         return ok_resp(
             request_id,
             json!({
                 "productId": "com.shanghao.riftkit",
                 "appVersion": env!("CARGO_PKG_VERSION"),
                 "protocolVersion": PROTOCOL_VERSION,
+                "protocolRange": { "min": "1.0", "max": "1.0" },
+                "hostId": host_id,
+                "standalone": !HOST_CONNECTED.load(Ordering::Relaxed),
                 "capabilities": capabilities_list()
             }),
         );
@@ -427,11 +571,12 @@ pub fn dispatch_with_app(raw: &str, app: Option<&tauri::AppHandle>) -> Value {
                 match app.try_state::<std::sync::Arc<crate::updater::service::UpdateService>>() {
                     None => err_resp(request_id, "UPDATE_NOT_CONFIGURED", "更新服务未初始化"),
                     Some(service) => {
-                        // 检查是网络请求，不能阻塞管道：启动后台任务，本次返回当前状态
+                        // 与后台定时器、界面共用同一套流程：检查 → 有新版就下载暂存
                         let service = service.inner().clone();
                         let background = std::sync::Arc::clone(&service);
+                        let data_dir = crate::core::resolve_app_paths().data_dir;
                         tauri::async_runtime::spawn(async move {
-                            let _ = background.check().await;
+                            let _ = background.run_cycle(&data_dir).await;
                         });
                         ok_resp(
                             request_id,
@@ -449,15 +594,22 @@ pub fn dispatch_with_app(raw: &str, app: Option<&tauri::AppHandle>) -> Value {
                     Some(service) => {
                         let status = service.status();
                         if status.phase == crate::updater::service::UpdatePhase::Staged {
-                            ok_resp(
-                                request_id,
-                                json!({
-                                    "staged": true,
-                                    "version": status.latest_version,
-                                    "restartRequired": true,
-                                    "message": "更新已就绪，重启应用后生效"
-                                }),
-                            )
+                            // 真正启动辅助进程并退出，由辅助进程在旧进程结束后替换并重启
+                            match crate::updater::service::spawn_update_helper(true) {
+                                Ok(()) => {
+                                    crate::request_shutdown(app);
+                                    ok_resp(
+                                        request_id,
+                                        json!({
+                                            "staged": true,
+                                            "version": status.latest_version,
+                                            "restartRequired": true,
+                                            "restarting": true
+                                        }),
+                                    )
+                                }
+                                Err(e) => err_resp(request_id, "UPDATE_APPLY_FAILED", &e),
+                            }
                         } else {
                             err_resp(
                                 request_id,
@@ -482,7 +634,9 @@ pub fn dispatch_with_app(raw: &str, app: Option<&tauri::AppHandle>) -> Value {
 }
 
 fn capabilities_list() -> Vec<&'static str> {
+    // 这里列出的必须是**真实可用**的方法；上号只按这份清单决定是否显示入口。
     vec![
+        "hello",
         "showWindow",
         "hideWindow",
         "focusWindow",
@@ -491,6 +645,11 @@ fn capabilities_list() -> Vec<&'static str> {
         "getStatus",
         "getVersion",
         "getCapabilities",
+        "getUpdateStatus",
+        "checkUpdate",
+        "requestUpdate",
+        "subscribeEvents",
+        "unsubscribeEvents",
         "requestShutdown",
     ]
 }
@@ -533,12 +692,28 @@ fn host_status(app: &tauri::AppHandle) -> Value {
 /// - 首个请求必须是携带本机配对令牌的 `hello`，否则立即断开且不计入「已连接」
 /// - 单条消息在读取过程中就受 1 MiB 限制，不会先无限读入再检查
 /// - 未认证 20 秒、已认证空闲 5 分钟自动断开
+/// 管道生命周期写文件，便于排查「宿主连不上」是没创建还是没被连。
+fn pipe_log(message: &str) {
+    use std::io::Write;
+    let dir = crate::core::resolve_app_paths().logs_dir;
+    let _ = std::fs::create_dir_all(&dir);
+    if let Ok(mut file) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(dir.join("host-pipe.log"))
+    {
+        let stamp = chrono::Utc::now().to_rfc3339();
+        let _ = writeln!(file, "[{stamp}] {message}");
+    }
+}
+
 pub fn spawn_named_pipe_server(app: tauri::AppHandle) {
     #[cfg(windows)]
     {
         tauri::async_runtime::spawn(async move {
             use tokio::net::windows::named_pipe::ServerOptions;
 
+            pipe_log("管道服务任务已启动");
             loop {
                 if ACTIVE_CONNECTIONS.load(Ordering::SeqCst) >= MAX_CONNECTIONS {
                     tokio::time::sleep(Duration::from_secs(1)).await;
@@ -549,8 +724,12 @@ pub fn spawn_named_pipe_server(app: tauri::AppHandle) {
                     .first_pipe_instance(false)
                     .create(PIPE_NAME)
                 {
-                    Ok(s) => s,
-                    Err(_) => {
+                    Ok(s) => {
+                        pipe_log("管道已创建，等待宿主连接");
+                        s
+                    }
+                    Err(e) => {
+                        pipe_log(&format!("创建管道失败: {e} (code={:?})", e.raw_os_error()));
                         tokio::time::sleep(Duration::from_secs(3)).await;
                         continue;
                     }
@@ -561,6 +740,7 @@ pub fn spawn_named_pipe_server(app: tauri::AppHandle) {
                     continue;
                 }
 
+                pipe_log("宿主已连接");
                 mark_connection_opened();
                 let conn_app = app.clone();
                 tokio::spawn(async move {

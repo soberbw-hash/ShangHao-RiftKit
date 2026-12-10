@@ -203,7 +203,12 @@ impl GameStateService {
                 ) && !snap.status.need_admin
                 {
                     let cfg = rules.read().await.clone();
-                    if cfg.auto_accept || cfg.auto_pick || cfg.auto_ban || cfg.aram_auto_grab {
+                    if cfg.auto_accept
+                        || cfg.auto_pick
+                        || cfg.auto_ban
+                        || cfg.aram_auto_grab
+                        || cfg.auto_chat_enabled
+                    {
                         let (cred_opt, _, _) = self.lcu.discover_credentials_with_diag(None).await;
                         if let Some((_dir, cred)) = cred_opt {
                             match phase {
@@ -220,6 +225,10 @@ impl GameStateService {
                             }
                         }
                     }
+                } else if snap.status.need_admin {
+                    features::record_external_note(
+                        "客户端已运行但暂时读不到凭证：可能还在登录界面，或客户端以管理员权限运行",
+                    );
                 }
 
                 tokio::time::sleep(poll_interval(&snap.status)).await;

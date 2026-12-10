@@ -187,6 +187,18 @@ if ($exe.LastWriteTime -lt $distTime.AddSeconds(-1)) {
     exit 1
 }
 
+# 更新辅助进程必须一起产出：没有它，程序无法在运行中安全替换自身
+$helperPath = Join-Path $root "src-tauri\target\release\riftkit-updater.exe"
+if (-not (Test-Path $helperPath)) {
+    Write-Host "[失败] 缺少更新辅助进程: $helperPath" -ForegroundColor Red
+    exit 1
+}
+$helper = Get-Item $helperPath
+if ($helper.LastWriteTime -lt $startedAt.AddSeconds(-2)) {
+    Write-Host ("[失败] 辅助进程时间 {0:yyyy-MM-dd HH:mm:ss} 早于本次构建，说明没有重编" -f $helper.LastWriteTime) -ForegroundColor Red
+    exit 1
+}
+
 # 时间戳只能证明「写了盘」，还要证明「写进去的是本轮前端」：
 # Tauri 会把 dist 的资源路径表以明文存进 exe（内容本身压缩），所以在 exe 里找本轮 JS 文件名即可。
 $jsAsset = Get-ChildItem (Join-Path $distDir "assets") -Filter "index-*.js" -ErrorAction SilentlyContinue |

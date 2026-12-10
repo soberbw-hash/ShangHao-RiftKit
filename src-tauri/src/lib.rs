@@ -6,6 +6,7 @@ pub mod features;
 pub mod game;
 pub mod game_data;
 pub mod host;
+pub mod install;
 pub mod performance;
 pub mod security;
 pub mod state;
@@ -655,6 +656,24 @@ async fn update_download(
     state.updater.download_and_stage(&data_dir).await
 }
 
+/// 应用已暂存的更新：启动辅助进程，退出当前实例，由辅助进程完成替换并重启。
+#[tauri::command]
+fn update_restart(app: tauri::AppHandle) -> ActionResult {
+    match crate::updater::service::spawn_update_helper(true) {
+        Ok(()) => {
+            request_shutdown(&app);
+            ActionResult {
+                ok: true,
+                message: "正在重启峡谷工具箱以完成更新".into(),
+            }
+        }
+        Err(e) => ActionResult {
+            ok: false,
+            message: e,
+        },
+    }
+}
+
 /// 配置更新源与公钥（公钥为 32 字节 Ed25519 的 hex）
 #[tauri::command]
 fn update_configure(
@@ -700,6 +719,29 @@ fn runtime_info() -> serde_json::Value {
         "exeModifiedMs": modified_ms,
         "appVersion": env!("CARGO_PKG_VERSION")
     })
+}
+
+/// 自动化执行诊断：界面用它解释「为什么没有动作」，而不是让开关变成一个黑盒。
+#[tauri::command]
+async fn automation_diagnostics(state: State<'_, AppRuntime>) -> Result<serde_json::Value, String> {
+    let rules = state.automation_rules.read().await.clone();
+    let report = crate::features::last_report();
+    let snapshot = state.state.snapshot();
+    Ok(serde_json::json!({
+        "report": report,
+        "rules": {
+            "autoAccept": rules.auto_accept,
+            "autoPick": rules.auto_pick,
+            "autoBan": rules.auto_ban,
+            "pickCandidates": rules.pick_candidates,
+            "banCandidates": rules.ban_candidates,
+            "autoChatEnabled": rules.auto_chat_enabled,
+            "autoChatMessage": rules.auto_chat_message,
+        },
+        "phase": snapshot.status.phase,
+        "needAdmin": snapshot.status.need_admin,
+        "summonerName": snapshot.status.summoner_name,
+    }))
 }
 
 #[tauri::command]
@@ -965,6 +1007,52 @@ fn focus_existing_window() {
     }
 }
 
+/// 后台自动更新：启动后稍等再检查，发现新版自动下载暂存。
+///
+/// - 失败按 5/10/20/40/80/160 分钟退避，避免断网时反复打更新源
+/// - 成功后每 6 小时复查一次
+/// - 一旦暂存完成就停下：等正常退出或用户点「重启峡谷工具箱」再应用
+fn spawn_auto_update(
+    updater: Arc<crate::updater::service::UpdateService>,
+    data_dir: std::path::PathBuf,
+) {
+    if !updater.is_configured() {
+        return;
+    }
+    tauri::async_runtime::spawn(async move {
+        // 让主界面先完成首屏，避免启动瞬间抢带宽
+        tokio::time::sleep(std::time::Duration::from_secs(20)).await;
+        let mut failures = 0u32;
+        loop {
+            let status = updater.run_cycle(&data_dir).await;
+            let delay = match status.phase {
+                crate::updater::service::UpdatePhase::Staged => {
+                    eprintln!(
+                        "[update] {} 已就绪，退出或重启后生效",
+                        status.latest_version.as_deref().unwrap_or("新版本")
+                    );
+                    return;
+                }
+                crate::updater::service::UpdatePhase::Failed => {
+                    failures = (failures + 1).min(6);
+                    let minutes = (5u64 << (failures - 1)).min(180);
+                    eprintln!(
+                        "[update] 检查失败，{} 分钟后重试：{}",
+                        minutes,
+                        status.message.as_deref().unwrap_or("未知原因")
+                    );
+                    std::time::Duration::from_secs(minutes * 60)
+                }
+                _ => {
+                    failures = 0;
+                    std::time::Duration::from_secs(6 * 3600)
+                }
+            };
+            tokio::time::sleep(delay).await;
+        }
+    });
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // 单实例必须在任何初始化之前判定：否则第二个实例会先打开数据库，
@@ -978,6 +1066,11 @@ pub fn run() {
     }
 
     let paths = resolve_app_paths();
+    // 配对令牌必须在管道开始监听之前就写好：宿主启动工具箱后会立刻读取它。
+    // 放到惰性初始化里会导致新安装的第一次联动读不到文件，只能重启再试。
+    if let Err(e) = host::prepare_pairing() {
+        eprintln!("[host] 准备配对令牌失败: {e}");
+    }
     let db = Arc::new(AppDatabase::open(paths.db_path.clone()).expect("初始化 SQLite 失败"));
 
     let _ = restore_all_pending_optimizations(&db);
@@ -993,25 +1086,32 @@ pub fn run() {
     let exit_on_close = Arc::new(AtomicBool::new(persisted_close != "minimize-to-tray"));
 
     let updater = crate::updater::service::UpdateService::new(env!("CARGO_PKG_VERSION"));
-    // 从设置里恢复更新源与公钥；两者缺一都不启用自动更新
-    updater.configure(
-        db.get_app_setting("update_feed_url")
-            .ok()
-            .flatten()
-            .filter(|v| !v.is_empty()),
-        db.get_app_setting("update_public_key")
-            .ok()
-            .flatten()
-            .filter(|v| !v.is_empty()),
-    );
+    // 正式版内置固定清单地址与发布者公钥；只有显式配置过才覆盖（便于本地联调）。
+    updater.configure_defaults();
+    let feed_override = db
+        .get_app_setting("update_feed_url")
+        .ok()
+        .flatten()
+        .filter(|v| !v.is_empty());
+    let key_override = db
+        .get_app_setting("update_public_key")
+        .ok()
+        .flatten()
+        .filter(|v| !v.is_empty());
+    if let (Some(feed), Some(key)) = (feed_override, key_override) {
+        updater.configure(Some(feed), Some(key));
+    }
 
-    // 上次下载的更新在此刻生效：旧文件改名留底，新文件写回原路径，失败自动回滚
+    // 上次下载的更新在此刻生效：旧文件改名留底，新文件写回原路径，失败自动回滚。
+    // 正常流程由 riftkit-updater.exe 在退出时完成，这里只处理辅助进程缺失的兜底。
     if let Ok(exe) = std::env::current_exe() {
         match crate::updater::service::apply_staged_update(&paths.data_dir, &exe) {
             Ok(Some(version)) => eprintln!("[update] 已应用暂存更新: {version}"),
             Ok(None) => {}
             Err(e) => eprintln!("[update] 应用暂存更新失败: {e}"),
         }
+        // 自更新绕过了安装器，这里把「添加或删除程序」里的版本号同步回来
+        install::sync_installed_version(&exe, env!("CARGO_PKG_VERSION"));
     }
 
     let state_service = GameStateService::new(Arc::clone(&lcu));
@@ -1036,9 +1136,13 @@ pub fn run() {
     let state_bg = Arc::clone(&state_service);
     let rules_bg = Arc::clone(&automation_rules);
     let exit_flag_on_close = Arc::clone(&exit_on_close);
+    let updater_bg = Arc::clone(&updater);
+    let data_dir_bg = paths.data_dir.clone();
 
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
         .manage(runtime)
+        // 宿主协议的 getUpdateStatus / checkUpdate 通过 try_state 取这个实例
+        .manage(Arc::clone(&updater))
         // 宿主协议等模块需要读取状态快照，单独注册一份
         .manage(Arc::clone(&state_service))
         .invoke_handler(tauri::generate_handler![
@@ -1080,8 +1184,10 @@ pub fn run() {
             update_status,
             update_check,
             update_download,
+            update_restart,
             update_configure,
             get_host_room_context,
+            automation_diagnostics,
             relaunch_as_admin,
             set_close_behavior,
             toggle_overlay_window,
@@ -1092,6 +1198,8 @@ pub fn run() {
             host::spawn_named_pipe_server(app.handle().clone());
             // 唯一的客户端状态轮询与自动化调度入口
             state_bg.clone().spawn_loop(app.handle().clone(), rules_bg);
+            // 正式版后台自动检查更新（签名有效才下载，失败退避）
+            spawn_auto_update(Arc::clone(&updater_bg), data_dir_bg.clone());
 
             let show_i = MenuItem::with_id(app, "show", "显示主窗口", true, None::<&str>)?;
             let overlay_i = MenuItem::with_id(
@@ -1156,10 +1264,12 @@ pub fn run() {
             }
         })
         .build(tauri::generate_context!())
-        .expect("构建 Tauri 应用失败")
-        .run(move |_app, event| {
-            if let tauri::RunEvent::Exit = event {
-                let _ = restore_all_pending_optimizations(&db_on_exit);
-            }
-        });
+        .expect("构建 Tauri 应用失败");
+    app.run(move |_app, event| {
+        if let tauri::RunEvent::Exit = event {
+            let _ = restore_all_pending_optimizations(&db_on_exit);
+            // 有已校验的暂存更新就交给辅助进程；没有则什么都不做
+            crate::updater::service::spawn_update_on_exit();
+        }
+    });
 }

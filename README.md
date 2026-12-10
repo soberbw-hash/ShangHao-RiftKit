@@ -12,16 +12,23 @@
 
 ## 下载
 
-最新便携版（免安装，解压即用）：
-
 **[⬇ 前往 Releases 下载](https://github.com/soberbw-hash/ShangHao-RiftKit/releases/latest)**
 
+两种形态，同一份用户数据（`%LOCALAPPDATA%\ShangHao-LoL`）：
+
+- **安装版**：`ShangHao-RiftKit-<版本>-x64-setup.exe`，每用户安装到
+  `%LOCALAPPDATA%\Programs\ShangHao-RiftKit`，不需要管理员权限，带开始菜单与桌面快捷方式
+- **便携版**：解压即用，适合放 U 盘或临时试用
+
+其他说明：
+
 - Windows 10 / 11 64 位，需要 WebView2 运行时（Win11 自带）
-- 需要管理员权限（读取游戏客户端公开接口）
-- 首次运行若提示「未知发布者」，点「更多信息 → 仍要运行」
+- 默认以普通权限启动；需要提权的操作会在界面里明确提示「以管理员身份重启」
+- 首次运行若提示「未知发布者」，点「更多信息 → 仍要运行」（当前没有 Authenticode 证书）
+- 正式版内置签名清单与公钥，启动后自动检查更新，退出或点「重启峡谷工具箱」时完成替换
 - 完整更新记录见 [Releases](https://github.com/soberbw-hash/ShangHao-RiftKit/releases)
 
-> 当前源码版本 v0.4.0。正式发布只由版本标签触发，已发布的版本不可变。
+> 当前源码版本 v0.6.0。正式发布只由版本标签触发，已发布的版本不可变。
 
 ---
 

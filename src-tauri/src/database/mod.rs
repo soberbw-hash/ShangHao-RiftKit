@@ -33,7 +33,7 @@ pub struct AppDatabase {
     conn: Mutex<Connection>,
 }
 
-const CURRENT_SCHEMA_VERSION: i64 = 3;
+const CURRENT_SCHEMA_VERSION: i64 = 4;
 
 impl AppDatabase {
     pub fn open(db_path: PathBuf) -> Result<Self, String> {
@@ -629,6 +629,22 @@ mod tests {
             .expect("empty identity")
             .is_empty());
 
+        // 关键回归：迁移完成后必须能再次打开，否则第二次启动会直接 panic
+        drop(db);
+        let reopened = AppDatabase::open(tmp.clone()).expect("reopen migrated db");
+        let applied: i64 = reopened
+            .conn
+            .lock()
+            .unwrap()
+            .query_row("SELECT MAX(version) FROM schema_migrations", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        assert!(
+            applied <= CURRENT_SCHEMA_VERSION,
+            "迁移版本 {applied} 超过常量 {CURRENT_SCHEMA_VERSION}"
+        );
+        drop(reopened);
         let _ = std::fs::remove_file(tmp);
     }
 

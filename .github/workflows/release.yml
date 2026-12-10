@@ -15,6 +15,9 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  RELEASE_ASSET_PREFIX: ShangHao-RiftKit
+
 jobs:
   verify:
     name: 类型检查 / 测试 / 构建
@@ -106,57 +109,96 @@ jobs:
       - name: 构建前端
         run: pnpm run build
 
-      - name: 构建 release 可执行文件
+      - name: 构建 release 可执行文件（含 riftkit-updater）
         run: cargo build --release --features custom-protocol --manifest-path src-tauri/Cargo.toml
 
-      - name: 打包便携版与安装包
+      - name: 安装 NSIS
         shell: pwsh
         run: |
-          $ver = (Get-Content package.json -Raw | ConvertFrom-Json).version
-          New-Item -ItemType Directory -Force -Path artifacts/release | Out-Null
-          $exeName = "ShangHao-RiftKit-$ver-win64.exe"
-          Copy-Item "src-tauri/target/release/shanghao-lol.exe" "artifacts/release/$exeName"
-          Compress-Archive -Path "artifacts/release/$exeName", "README.md" `
-            -DestinationPath "artifacts/release/ShangHao-RiftKit-$ver-portable.zip" -Force
+          choco install nsis -y --no-progress
+          "C:\Program Files (x86)\NSIS" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
-      - name: 打包安装程序（NSIS，可用则打包）
+      - name: 归集版本化产物
         shell: pwsh
         run: |
           $ver = (Get-Content package.json -Raw | ConvertFrom-Json).version
-          $makensis = (Get-Command makensis -ErrorAction SilentlyContinue).Source
-          if (-not $makensis -and (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) {
-            $makensis = "C:\Program Files (x86)\NSIS\makensis.exe"
-          }
-          if (-not $makensis) {
-            choco install nsis -y --no-progress
-            $makensis = "C:\Program Files (x86)\NSIS\makensis.exe"
-          }
-          if (Test-Path $makensis) {
-            & $makensis "/INPUTCHARSET" "UTF8" "/DAPP_VERSION=$ver" "scripts/build_installer.nsi"
-            $installer = Get-ChildItem -Recurse -Filter "*.exe" -Path . |
-              Where-Object { $_.Name -match "Setup|installer" } | Select-Object -First 1
-            if ($installer) { Copy-Item $installer.FullName "artifacts/release/" -Force }
-          } else {
-            Write-Warning "未找到 NSIS，本次只发布便携版"
-          }
+          $dir = "artifacts/release"
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          $update = "$dir/ShangHao-RiftKit-$ver-win64.exe"
+          Copy-Item "src-tauri/target/release/shanghao-lol.exe" $update -Force
+          New-Item -ItemType Directory -Force -Path "release/portable" | Out-Null
+          Copy-Item "src-tauri/target/release/shanghao-lol.exe" "release/portable/ShangHao-RiftKit.exe" -Force
+          Copy-Item "src-tauri/target/release/riftkit-updater.exe" "release/portable/riftkit-updater.exe" -Force
+          Copy-Item "README.md" "release/portable/README.md" -Force
+          Compress-Archive -Path "release/portable/*" -DestinationPath "$dir/ShangHao-RiftKit-$ver-portable.zip" -Force
+
+      - name: 构建安装程序
+        shell: pwsh
+        run: |
+          $ver = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          & makensis "/INPUTCHARSET" "UTF8" "/DAPP_VERSION=$ver" "/DOUT_FILE=$PWD/artifacts/release/ShangHao-RiftKit-$ver-x64-setup.exe" "scripts/build_installer.nsi"
+          if ($LASTEXITCODE -ne 0) { throw "NSIS 打包失败" }
+
+      - name: 生成签名清单
+        shell: pwsh
+        env:
+          RIFTKIT_SIGNING_KEY: ${{ secrets.RIFTKIT_SIGNING_KEY }}
+        run: |
+          $ver = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $base = "https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}"
+          $dir = "artifacts/release"
+          $update = "ShangHao-RiftKit-$ver-win64.exe"
+          $installer = "ShangHao-RiftKit-$ver-x64-setup.exe"
+          node scripts/sign-update.mjs --exe "$dir/$update" --version $ver --url "$base/$update" --out $dir --name $update --min 0.5.0
+          if ($LASTEXITCODE -ne 0) { throw "更新清单签名失败" }
+          node scripts/sign-update.mjs --exe "$dir/$installer" --version $ver --url "$base/$installer" --out $dir --name $installer --manifest-name first-install.json --min 0.5.0
+          if ($LASTEXITCODE -ne 0) { throw "首装清单签名失败" }
+
+      - name: 校验清单与文件摘要
+        run: node scripts/verify-release.mjs
 
       - name: 生成 SHA-256 清单
         shell: pwsh
         run: |
-          $lines = @()
-          Get-ChildItem artifacts/release -File | ForEach-Object {
-            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
-            $lines += "$hash  $($_.Name)"
-          }
-          $lines | Set-Content "artifacts/release/SHA256SUMS.txt" -Encoding utf8
-          Get-Content "artifacts/release/SHA256SUMS.txt"
+          $ver = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $dir = "artifacts/release"
+          $files = @(
+            "$dir/ShangHao-RiftKit-$ver-x64-setup.exe",
+            "$dir/ShangHao-RiftKit-$ver-win64.exe",
+            "$dir/ShangHao-RiftKit-$ver-portable.zip",
+            "$dir/latest.json",
+            "$dir/latest-v1.json",
+            "$dir/first-install.json",
+            "$dir/public-key.txt"
+          )
+          $files | ForEach-Object {
+            "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $(Split-Path $_ -Leaf)"
+          } | Set-Content "$dir/SHA256SUMS.txt" -Encoding utf8
+          Get-Content "$dir/SHA256SUMS.txt"
 
-      - name: 上传发布产物
-        uses: softprops/action-gh-release@v2
-        with:
-          fail_on_unmatched_files: true
-          generate_release_notes: true
-          files: |
-            artifacts/release/*.exe
-            artifacts/release/*.zip
-            artifacts/release/SHA256SUMS.txt
+      - name: 上传草稿并回读校验
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ver = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $tag = "${{ github.ref_name }}"
+          $dir = "artifacts/release"
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) { throw "Release $tag 已存在，正式版本不可变" }
+          gh release create $tag "$dir/ShangHao-RiftKit-$ver-x64-setup.exe" "$dir/ShangHao-RiftKit-$ver-win64.exe" "$dir/ShangHao-RiftKit-$ver-portable.zip" "$dir/latest.json" "$dir/latest-v1.json" "$dir/first-install.json" "$dir/public-key.txt" "$dir/SHA256SUMS.txt" --draft --title "上号 · 峡谷工具箱 $tag" --notes-file docs/RELEASE_NOTES.md --target main
+          if ($LASTEXITCODE -ne 0) { throw "创建 Release 失败" }
+
+          $verify = Join-Path $env:RUNNER_TEMP "verify"
+          New-Item -ItemType Directory -Force -Path $verify | Out-Null
+          foreach ($asset in @("ShangHao-RiftKit-$ver-x64-setup.exe", "ShangHao-RiftKit-$ver-win64.exe", "latest.json")) {
+            gh release download $tag --pattern $asset --dir $verify --clobber
+            if ($LASTEXITCODE -ne 0) { throw "无法回读 $asset" }
+            $local = (Get-FileHash "$dir/$asset" -Algorithm SHA256).Hash
+            $remote = (Get-FileHash "$verify/$asset" -Algorithm SHA256).Hash
+            if ($local -ne $remote) { throw "$asset 上传后字节不一致" }
+            Write-Host "回读校验通过：$asset"
+          }
+
+          gh release edit $tag --draft=false
+          if ($LASTEXITCODE -ne 0) { throw "发布 Release 失败" }

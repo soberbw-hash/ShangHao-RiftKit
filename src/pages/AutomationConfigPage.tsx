@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, InfoHint, Input, SectionCard, Select, Switch } from "@/design-system/components";
 import { ChampionPicker } from "@/components/ChampionPicker";
 import { PickBanQuickConfig } from "@/features/automation/PickBanQuickConfig";
 import { AutomationPage } from "@/pages/AutomationPage";
 import { DEFAULT_HORSE_TIERS } from "@/features/scoring/engine";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
+import { desktopBridge } from "@/services/bridge";
 
 /**
  * 选禁与自动化：从原「战局洞察」里的配置视图独立出来的主入口。
@@ -17,6 +18,23 @@ export const AutomationConfigPage = () => {
 
   const cfg = account.prophetConfig;
   const [tierDrafts, setTierDrafts] = useState(account.horseTiers);
+  const [diag, setDiag] = useState<Awaited<ReturnType<typeof desktopBridge.automationDiagnostics>>>(null);
+  const [sendingChat, setSendingChat] = useState(false);
+
+  // 每 2 秒读一次真实执行结果：开关打开但没动作时，这里会明确写出原因
+  useEffect(() => {
+    let disposed = false;
+    const tick = async () => {
+      const next = await desktopBridge.automationDiagnostics();
+      if (!disposed) setDiag(next);
+    };
+    void tick();
+    const timer = window.setInterval(tick, 2000);
+    return () => {
+      disposed = true;
+      window.clearInterval(timer);
+    };
+  }, []);
 
   const updateProphetCfg = (patch: Partial<typeof cfg>) => {
     updateActiveAccount((a) => ({
@@ -92,6 +110,83 @@ export const AutomationConfigPage = () => {
         title="选人与禁选预置"
       >
         <PickBanQuickConfig />
+      </SectionCard>
+
+      <SectionCard
+        title="执行状态"
+        description="这里显示的是真实执行结果；如果一直停在某一句，就是客户端没有推进或没有轮到你。"
+      >
+        <div className="grid gap-2 text-[12px] md:grid-cols-2">
+          <div className="rounded-[10px] bg-[var(--sg-glass-bg-soft)] p-3">
+            <div className="flex items-center justify-between">
+              <span className="font-semibold text-[var(--sg-ink-0)]">当前阶段</span>
+              <span className="font-mono text-[11px] text-[var(--sg-ink-1)]">
+                {diag?.phase ?? "未连接"}
+                {diag?.needAdmin ? " · 需要管理员权限" : ""}
+              </span>
+            </div>
+            <div className="mt-1 text-[var(--sg-ink-1)]">
+              {diag?.summonerName ? `账号：${diag.summonerName}` : "未登录或未读取到账号"}
+            </div>
+          </div>
+          <div className="rounded-[10px] bg-[var(--sg-glass-bg-soft)] p-3">
+            <div className="font-semibold text-[var(--sg-ink-0)]">最近一次动作</div>
+            <div className="mt-1 text-[var(--sg-ink-1)]">{diag?.report.action ?? "还没有执行过操作"}</div>
+            <div className="mt-0.5 text-[11px] text-[var(--sg-ink-2)]">
+              {diag?.report.reason ?? "尚未进入选人阶段"}
+            </div>
+          </div>
+        </div>
+      </SectionCard>
+
+      <SectionCard
+        title="选人期自动播报"
+        description="进入选人后向队伍聊天发送一句配置好的话术，走客户端官方聊天接口。"
+      >
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between gap-3">
+            <span className="inline-flex items-center gap-1 text-[13px]">
+              进入选人自动发送
+              <InfoHint text="每个对局只发一次，不会刷屏；只使用 LCU 聊天接口，不模拟键盘输入。" />
+            </span>
+            <Switch
+              checked={cfg.autoSendLobbyMsg}
+              onChange={(v) => updateProphetCfg({ autoSendLobbyMsg: v })}
+              ariaLabel="是否在进入选人时自动发送话术"
+            />
+          </div>
+          <Input
+            value={cfg.autoChatMessage ?? ""}
+            aria-label="选人自动播报内容"
+            placeholder="例如：上等马，这把稳了"
+            onChange={(e) => updateProphetCfg({ autoChatMessage: e.target.value })}
+          />
+          <div className="flex flex-wrap items-center gap-2">
+            {["上等马，这把稳了", "中等马，正常发挥", "不等马，先稳住"].map((preset) => (
+              <Button
+                key={preset}
+                size="sm"
+                variant="ghost"
+                onClick={() => updateProphetCfg({ autoChatMessage: preset })}
+              >
+                {preset}
+              </Button>
+            ))}
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={sendingChat || !(cfg.autoChatMessage ?? "").trim()}
+              onClick={async () => {
+                setSendingChat(true);
+                const res = await desktopBridge.sendLcuLobbyChat([(cfg.autoChatMessage ?? "").trim()]);
+                pushToast({ tone: res.ok ? "success" : "warning", title: res.message });
+                setSendingChat(false);
+              }}
+            >
+              立即发送到选人聊天室
+            </Button>
+          </div>
+        </div>
       </SectionCard>
 
       <SectionCard

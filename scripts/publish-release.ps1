@@ -1,19 +1,34 @@
-﻿param(
-    [string]$Version = "0.3.0",
+﻿# 一次正式发布：重建 → 打包 → 签名清单 → 上传 → 校验下载字节 → 发布。
+#
+# 设计原则：
+# - 版本化产物先传、先校验，再发布；稳定清单入口（latest.json）指向同一 Release
+# - 已存在的标签 / Release 一律拒绝覆盖（正式版本不可变）
+# - 私钥只从环境变量 RIFTKIT_SIGNING_KEY 或本机 .keys\update-signing-key.pem 读取
+#
+# 用法：
+#   # 只在本地产出并校验全部产物（不发版，不发网络）
+#   powershell -ExecutionPolicy Bypass -File scripts\publish-release.ps1 -LocalOnly
+#
+#   # 完整发布（需要已登录 gh，且工作区干净）
+#   $env:RIFTKIT_SIGNING_KEY = Get-Content .keys\update-signing-key.pem -Raw
+#   powershell -ExecutionPolicy Bypass -File scripts\publish-release.ps1
+
+param(
+    [string]$Version = "",
     [switch]$SkipBuild,
-    [switch]$AllowRunning
+    [switch]$AllowRunning,
+    [switch]$LocalOnly,
+    [switch]$Draft
 )
 
-# 一条命令完成：重建 exe -> 重打便携包 -> 提交 -> 打标签 -> 推送 -> 建 GitHub Release 并上传附件
 $ErrorActionPreference = "Stop"
-# 5.1 给原生程序传中文参数时需要 UTF-8 控制台，否则 gh 收到的标题/路径会变乱码
+$ProgressPreference = "SilentlyContinue"
 try {
     [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
     $OutputEncoding = [Console]::OutputEncoding
 } catch {}
 $root = Split-Path -Parent $PSScriptRoot
 $gh = "C:\Program Files\GitHub CLI\gh.exe"
-# PowerShell 会话里 git 常常不在 PATH（只有 Git Bash 有），自己解析一次
 $git = (Get-Command git -ErrorAction SilentlyContinue).Source
 if (-not $git) {
     foreach ($cand in @("C:\Program Files\Git\cmd\git.exe", "C:\Program Files (x86)\Git\cmd\git.exe")) {
@@ -21,135 +36,196 @@ if (-not $git) {
     }
 }
 if (-not $git) { Write-Host "[中止] 找不到 git.exe" -ForegroundColor Red; exit 1 }
-# gh 自己也要在 PATH 里找到 git，否则 release 命令会直接报错
 $env:PATH = "$(Split-Path $git);$env:PATH"
+
+function Step($text) { Write-Host "`n==> $text" -ForegroundColor Cyan }
+
+if (-not $Version) {
+    $Version = (Get-Content (Join-Path $root "package.json") -Raw | ConvertFrom-Json).version
+}
 $tag = "v$Version"
-$pkgDir = Join-Path $root "release\ShangHao-RiftKit-便携版"
-$zip = Join-Path $root "release\ShangHao-RiftKit-便携版.zip"
-$exe = Join-Path $root "src-tauri\target\release\shanghao-lol.exe"
-$notes = Join-Path $root "docs\RELEASE_NOTES.md"
+$releaseDir = Join-Path $root "artifacts\release"
+$portableDir = Join-Path $root "release\ShangHao-RiftKit-便携版"
+$portableZip = Join-Path $root "release\ShangHao-RiftKit-便携版.zip"
+$mainExe = Join-Path $root "src-tauri\target\release\shanghao-lol.exe"
+$helperExe = Join-Path $root "src-tauri\target\release\riftkit-updater.exe"
+$updateAsset = "ShangHao-RiftKit-$Version-win64.exe"
+$installerAsset = "ShangHao-RiftKit-$Version-x64-setup.exe"
+$baseUrl = "https://github.com/soberbw-hash/ShangHao-RiftKit/releases/download/$tag"
 
-function Step($text) {
-    Write-Host ""
-    Write-Host "==> $text" -ForegroundColor Cyan
-}
-
-# ---------- 0. 版本一致性（不一致直接中止，避免打出「版本号对不上」的包） ----------
+# ---------- 0. 版本一致性 ----------
 Step "校验版本一致性"
-$nodeBin = "C:\Users\sober\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe"
-if (-not (Test-Path $nodeBin)) { $nodeBin = (Get-Command node -ErrorAction SilentlyContinue).Source }
-if (-not $nodeBin) {
-    Write-Host "[中止] 找不到 node，无法校验版本" -ForegroundColor Red
-    exit 1
-}
+$nodeBin = (Get-Command node -ErrorAction SilentlyContinue).Source
+if (-not $nodeBin) { Write-Host "[中止] 找不到 node" -ForegroundColor Red; exit 1 }
 & $nodeBin (Join-Path $root "scripts\version.mjs") check
-if ($LASTEXITCODE -ne 0) {
-    Write-Host "[中止] 版本不一致，未发布任何内容" -ForegroundColor Red
-    exit 1
-}
+if ($LASTEXITCODE -ne 0) { Write-Host "[中止] 版本不一致，未发布任何内容" -ForegroundColor Red; exit 1 }
 
 # ---------- 1. 重建 ----------
 if ($SkipBuild) {
-    Write-Host "    已跳过（复用现有 exe）"
+    Write-Host "    已跳过构建（复用现有 exe）"
 } else {
-    Step "重建 release 可执行文件"
+    Step "重建 release 可执行文件（含 riftkit-updater）"
     $rebuildArgs = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", (Join-Path $PSScriptRoot "rebuild-release.ps1"))
     if ($AllowRunning) { $rebuildArgs += "-AllowRunning" }
     & powershell @rebuildArgs
-    if ($LASTEXITCODE -ne 0) {
-        Write-Host "[中止] 重建失败，未发布任何内容" -ForegroundColor Red
-        exit 1
-    }
+    if ($LASTEXITCODE -ne 0) { Write-Host "[中止] 重建失败，未发布任何内容" -ForegroundColor Red; exit 1 }
+}
+foreach ($p in @($mainExe, $helperExe)) {
+    if (-not (Test-Path $p)) { Write-Host "[中止] 缺少产物: $p" -ForegroundColor Red; exit 1 }
 }
 
-# ---------- 2. 重打便携包 ----------
-Step "更新便携版目录与压缩包"
-New-Item -ItemType Directory -Force -Path $pkgDir | Out-Null
-Copy-Item $exe (Join-Path $pkgDir "上号-峡谷工具箱.exe") -Force
-if (Test-Path $zip) { Remove-Item $zip -Force }
-Compress-Archive -Path $pkgDir -DestinationPath $zip -CompressionLevel Optimal
-$zipMB = [math]::Round((Get-Item $zip).Length / 1MB, 1)
-Write-Host "    压缩包 $zipMB MB"
+# ---------- 2. 归集发布产物 ----------
+Step "归集版本化产物"
+New-Item -ItemType Directory -Force -Path $releaseDir | Out-Null
+New-Item -ItemType Directory -Force -Path $portableDir | Out-Null
 
-# ---------- 3. 提交 ----------
-Step "提交代码与安装包"
+$updatePath = Join-Path $releaseDir $updateAsset
+Copy-Item $mainExe $updatePath -Force
+Copy-Item $helperExe (Join-Path $portableDir "riftkit-updater.exe") -Force
+Copy-Item $mainExe (Join-Path $portableDir "上号-峡谷工具箱.exe") -Force
+if (Test-Path $portableZip) { Remove-Item $portableZip -Force }
+Compress-Archive -Path (Join-Path $portableDir "*") -DestinationPath $portableZip -CompressionLevel Optimal
+
+Step "打包安装程序"
+& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "build-installer.ps1") -Version $Version -OutFile (Join-Path $releaseDir $installerAsset)
+if ($LASTEXITCODE -ne 0) { Write-Host "[中止] 安装包构建失败" -ForegroundColor Red; exit 1 }
+
+# ---------- 3. 签名清单 ----------
+Step "生成签名清单"
+$signArgs = @(
+    (Join-Path $PSScriptRoot "sign-update.mjs"),
+    "--exe", $updatePath,
+    "--version", $Version,
+    "--url", "$baseUrl/$updateAsset",
+    "--out", $releaseDir,
+    "--name", $updateAsset,
+    "--min", "0.5.0",
+    "--notes", (Get-Content (Join-Path $root "docs\RELEASE_NOTES.md") -Raw -ErrorAction SilentlyContinue)
+)
+& $nodeBin @signArgs
+if ($LASTEXITCODE -ne 0) { Write-Host "[中止] 更新清单签名失败" -ForegroundColor Red; exit 1 }
+
+$installerPath = Join-Path $releaseDir $installerAsset
+& $nodeBin (Join-Path $PSScriptRoot "sign-update.mjs") `
+    --exe $installerPath --version $Version --url "$baseUrl/$installerAsset" `
+    --out $releaseDir --name $installerAsset --manifest-name "first-install.json" --min "0.5.0" `
+    --notes "峡谷工具箱 $Version 首装包"
+if ($LASTEXITCODE -ne 0) { Write-Host "[中止] 首装清单签名失败" -ForegroundColor Red; exit 1 }
+
+# ---------- 4. 摘要清单 ----------
+Step "生成 SHA-256 清单"
+$checksumFile = Join-Path $releaseDir "SHA256SUMS.txt"
+$lines = @()
+# 只对本次版本化产物与三个清单做摘要：旧版本留在目录里的包不参与发布
+$checksumTargets = @(
+    $installerPath,
+    $updatePath,
+    $portableZip,
+    (Join-Path $releaseDir "latest.json"),
+    (Join-Path $releaseDir "latest-v1.json"),
+    (Join-Path $releaseDir "first-install.json"),
+    (Join-Path $releaseDir "public-key.txt")
+)
+foreach ($f in $checksumTargets) {
+    $h = (Get-FileHash $f -Algorithm SHA256).Hash.ToLower()
+    $lines += "$h  $(Split-Path $f -Leaf)"
+}
+$lines | Set-Content $checksumFile -Encoding utf8
+$lines | ForEach-Object { Write-Host "    $_" }
+
+$publicKey = (Get-Content (Join-Path $releaseDir "public-key.txt") -Raw).Trim()
+
+if ($LocalOnly) {
+    Step "本地流程完成（未推送、未发版）"
+    Write-Host "    产物目录 : $releaseDir"
+    Write-Host "    便携包   : $portableZip"
+    Write-Host "    清单     : latest.json / latest-v1.json / first-install.json"
+    Write-Host "    公钥     : $publicKey"
+    Write-Host "    更新包   : $updateAsset"
+    Write-Host "    首装包   : $installerAsset"
+    exit 0
+}
+
+# ---------- 5. 提交与标签 ----------
+Step "提交并打标签 $tag"
 Push-Location $root
 try {
-    # 只提交已跟踪文件的改动与发布产物，避免把无关文件裹进发布提交
     & $git add -u
     & $git add release 2>$null
-    $pending = & $git status --porcelain
-    if ($pending) {
+    if (& $git status --porcelain) {
         & $git -c user.name="sober" -c user.email="sober@local" commit -q -m "release: $tag"
         Write-Host "    已提交"
-    } else {
-        Write-Host "    无待提交改动"
     }
-
-    # ---------- 4. 打标签（已发布的版本不可变：存在就中止） ----------
-    Step "标记 $tag"
-    $localTag = & $git tag -l $tag
-    if ($localTag) {
-        Write-Host "[中止] 本地已存在标签 $tag。已发布的版本不可变，请使用新的版本号。" -ForegroundColor Red
-        exit 1
-    }
-    $remoteTag = & $git ls-remote --tags origin "refs/tags/$tag"
-    if ($remoteTag) {
-        Write-Host "[中止] 远端已存在标签 $tag。已发布的版本不可变，请使用新的版本号。" -ForegroundColor Red
-        exit 1
-    }
+    if (& $git tag -l $tag) { Write-Host "[中止] 本地已存在标签 $tag（正式版本不可变）" -ForegroundColor Red; exit 1 }
+    if (& $git ls-remote --tags origin "refs/tags/$tag") { Write-Host "[中止] 远端已存在标签 $tag" -ForegroundColor Red; exit 1 }
     & $git tag -a $tag -m "ShangHao RiftKit $tag"
     if ($LASTEXITCODE -ne 0) { throw "打标签失败" }
 
-    # ---------- 5. 推送（不使用强制推送） ----------
     Step "推送到 GitHub"
     & $git push origin main
     if ($LASTEXITCODE -ne 0) { throw "推送 main 失败" }
     & $git push origin $tag
     if ($LASTEXITCODE -ne 0) { throw "推送标签失败" }
-} finally {
-    Pop-Location
-}
+} finally { Pop-Location }
 
-# ---------- 6. 建 Release ----------
-Step "创建 GitHub Release 并上传安装包"
+# ---------- 6. 草稿 Release + 上传 + 回读校验 ----------
+Step "创建草稿 Release 并上传"
 if (-not (Test-Path $gh)) { throw "找不到 gh.exe: $gh" }
-
-# gh 依赖当前目录识别仓库，必须切到仓库根
 Push-Location $root
 try {
-    # gh 在「不存在」时会往 stderr 写，Stop 策略会把它当异常；这段一律按退出码判断
     $ErrorActionPreference = "Continue"
-
-    # GitHub 的 release 附件名会剥掉所有非 ASCII 字符（中文会被直接删掉），
-    # 所以上传时用一份英文名的副本，本地压缩包保持中文名。
-    $assetName = "ShangHao-RiftKit-$tag-portable.zip"
-    $assetPath = Join-Path $root "release\$assetName"
-    Copy-Item $zip $assetPath -Force
-
-    $exists = & $gh release view $tag 2>$null
+    & $gh release view $tag 2>$null | Out-Null
     if ($LASTEXITCODE -eq 0) {
-        # 已发布的 Release 不允许被覆盖：附件一换，下载过的人拿到的就是另一份东西
-        Write-Host "[中止] Release $tag 已存在。正式版本不可变，请提升版本号后重新发布。" -ForegroundColor Red
-        Remove-Item $assetPath -Force -ErrorAction SilentlyContinue
+        Write-Host "[中止] Release $tag 已存在，正式版本不可变" -ForegroundColor Red
         exit 1
     }
 
-    & $gh release create $tag $assetPath `
-        --title "上号 · 峡谷工具箱 $tag" `
-        --notes-file $notes `
-        --target main
-    if ($LASTEXITCODE -ne 0) { throw "创建 Release 失败" }
-    Remove-Item $assetPath -Force -ErrorAction SilentlyContinue
+    $upload = @(
+        $installerPath,
+        $updatePath,
+        $portableZip,
+        (Join-Path $releaseDir "latest.json"),
+        (Join-Path $releaseDir "latest-v1.json"),
+        (Join-Path $releaseDir "first-install.json"),
+        (Join-Path $releaseDir "public-key.txt"),
+        $checksumFile
+    )
+    & $gh release create $tag @upload --draft --title "上号 · 峡谷工具箱 $tag" --notes-file (Join-Path $root "docs\RELEASE_NOTES.md") --target main
+    if ($LASTEXITCODE -ne 0) { Write-Host "[中止] 创建 Release 失败" -ForegroundColor Red; exit 1 }
 
-    Step "完成"
-    # 用 ConvertFrom-Json 而不是 --jq：5.1 会把含引号的参数拆成多个，gh 直接报错
+    Step "回读校验下载字节"
+    $verifyDir = Join-Path $env:TEMP "riftkit-release-verify-$Version"
+    if (Test-Path $verifyDir) { Remove-Item $verifyDir -Recurse -Force }
+    New-Item -ItemType Directory -Force -Path $verifyDir | Out-Null
+    $ok = $true
+    foreach ($asset in @($installerAsset, $updateAsset, (Split-Path $portableZip -Leaf), "latest.json")) {
+        & $gh release download $tag --pattern $asset --dir $verifyDir --clobber
+        if ($LASTEXITCODE -ne 0) { Write-Host "    [失败] 无法下载 $asset" -ForegroundColor Red; $ok = $false; continue }
+        $localHash = (Get-FileHash (Join-Path $releaseDir $asset) -Algorithm SHA256 -ErrorAction SilentlyContinue).Hash
+        if (-not $localHash) { $localHash = (Get-FileHash (Join-Path $releaseDir $asset) -Algorithm SHA256).Hash }
+        $remoteHash = (Get-FileHash (Join-Path $verifyDir $asset) -Algorithm SHA256).Hash
+        if ($localHash -ne $remoteHash) {
+            Write-Host "    [失败] $asset 下载字节与本地不一致" -ForegroundColor Red
+            $ok = $false
+        } else {
+            Write-Host "    [通过] $asset $($remoteHash.Substring(0,12))…" -ForegroundColor Green
+        }
+    }
+    if (-not $ok) {
+        Write-Host "[中止] 上传校验未通过，Release 保持草稿状态" -ForegroundColor Red
+        exit 1
+    }
+
+    if (-not $Draft) {
+        Step "发布 Release"
+        & $gh release edit $tag --draft=false
+        if ($LASTEXITCODE -ne 0) { throw "发布 Release 失败" }
+    }
+
     $json = & $gh release view $tag --json tagName,url,assets | Out-String
     $rel = $json | ConvertFrom-Json
     Write-Host "    $($rel.tagName)  $($rel.url)"
     foreach ($a in $rel.assets) {
         Write-Host ("    附件: {0}  {1} MB  {2}" -f $a.name, [math]::Round($a.size / 1MB, 1), $a.state)
     }
-} finally {
-    Pop-Location
-}
+} finally { Pop-Location }
