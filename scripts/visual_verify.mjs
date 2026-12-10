@@ -144,9 +144,45 @@ try {
   await page.goto(`${url}?mode=overlay`, { waitUntil: "networkidle" });
   await page.waitForTimeout(240);
   await page.screenshot({ path: path.join(outDir, "v2-09-overlay-team.png") });
-  await page.getByRole("button", { name: "海克斯推荐" }).click();
+  await page.getByRole("button", { name: "海克斯", exact: true }).click();
   await page.waitForTimeout(240);
   await page.screenshot({ path: path.join(outDir, "v2-09b-overlay-augments.png") });
+
+  // 8. 宽屏适配：1440 / 1920 / 2560，逐页检查横向溢出
+  const wideShots = [
+    { w: 1440, h: 900 },
+    { w: 1920, h: 1080 },
+    { w: 2560, h: 1440 },
+  ];
+  const wideOverflow = [];
+  for (const vp of wideShots) {
+    await page.setViewportSize({ width: vp.w, height: vp.h });
+    await page.goto(url, { waitUntil: "networkidle" });
+    await page.waitForTimeout(320);
+    for (const label of ["对局", "战绩", "攻略", "自动化", "设置"]) {
+      await navClick(label);
+      await page.waitForTimeout(200);
+      const overflow = await page.evaluate(() => {
+        const main = document.querySelector("main");
+        return main ? main.scrollWidth - main.clientWidth : 0;
+      });
+      if (overflow > 1) wideOverflow.push(`${vp.w}px/${label} + ${overflow}px`);
+    }
+    await navClick("对局");
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: path.join(outDir, `v3-wide-${vp.w}.png`) });
+  }
+  if (wideOverflow.length > 0) {
+    throw new Error(`宽屏横向溢出: ${wideOverflow.join(", ")}`);
+  }
+
+  // 9. 高 DPI（200%）：980 逻辑像素 @ deviceScaleFactor=2
+  await page.setViewportSize({ width: 980, height: 680 });
+  await page.goto(url, { waitUntil: "networkidle" });
+  await page.waitForTimeout(260);
+  await page.screenshot({ path: path.join(outDir, "v3-hidpi-prophet.png") });
+
+
 
   // 检查页面中所有可见 <img> 是否加载成功 (complete && naturalWidth > 0)
   const brokenImages = await page.evaluate(() => {

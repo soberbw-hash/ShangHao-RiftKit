@@ -30,6 +30,18 @@ import { aggregatePlayerScore } from "@/features/scoring/engine";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 
+/** 折叠态高度：与顶栏一致，收起后只剩一条工具栏 */
+const COLLAPSED_HEIGHT = 44;
+/** 窗口几何记忆键：位置/尺寸都按逻辑像素存 */
+const GEOMETRY_KEY = "riftkit-overlay-geometry-v1";
+
+interface OverlayGeometry {
+  width: number;
+  height: number;
+  x: number;
+  y: number;
+}
+
 export const OverlayWindow = () => {
   const [tab, setTab] = useState<"team" | "augments" | "build">("team");
   const [augMode, setAugMode] = useState<"海克斯大乱斗" | "斗魂竞技场">("海克斯大乱斗");
@@ -53,6 +65,83 @@ export const OverlayWindow = () => {
 
   useEffect(() => {
     applyThemeToDocument("dark", "dark", "#4da3ff", 92);
+  }, []);
+
+  // 位置与尺寸记忆：多显示器/分辨率变化后不能把窗口丢到屏幕外
+  useEffect(() => {
+    if (!isTauriRuntime()) return;
+    let disposed = false;
+    let saveTimer: number | null = null;
+
+    void (async () => {
+      const { getCurrentWindow, LogicalSize, LogicalPosition, currentMonitor } = await import(
+        "@tauri-apps/api/window"
+      );
+      const win = getCurrentWindow();
+
+      const clampIntoMonitor = async (geo: OverlayGeometry): Promise<OverlayGeometry> => {
+        const monitor = await currentMonitor().catch(() => null);
+        if (!monitor) return geo;
+        const scale = monitor.scaleFactor || 1;
+        const mw = monitor.size.width / scale;
+        const mh = monitor.size.height / scale;
+        const width = Math.min(Math.max(320, geo.width), Math.max(320, mw - 24));
+        const height = Math.min(Math.max(COLLAPSED_HEIGHT, geo.height), Math.max(COLLAPSED_HEIGHT, mh - 48));
+        const x = Math.min(Math.max(0, geo.x), Math.max(0, mw - width - 8));
+        const y = Math.min(Math.max(0, geo.y), Math.max(0, mh - height - 48));
+        return { width, height, x, y };
+      };
+
+      let saved: OverlayGeometry | null = null;
+      try {
+        const raw = localStorage.getItem(GEOMETRY_KEY);
+        if (raw) saved = JSON.parse(raw) as OverlayGeometry;
+      } catch {
+        saved = null;
+      }
+
+      if (saved) {
+        const geo = await clampIntoMonitor(saved);
+        expandedSizeRef.current = { width: geo.width, height: geo.height };
+        await win.setSize(new LogicalSize(geo.width, geo.height)).catch(() => {});
+        await win.setPosition(new LogicalPosition(geo.x, geo.y)).catch(() => {});
+      }
+
+      const persist = () => {
+        if (saveTimer) window.clearTimeout(saveTimer);
+        saveTimer = window.setTimeout(() => {
+          void (async () => {
+            const size = await win.innerSize().catch(() => null);
+            const pos = await win.outerPosition().catch(() => null);
+            const scale = await win.scaleFactor().catch(() => 1);
+            if (!size || !pos) return;
+            const geo: OverlayGeometry = {
+              width: Math.round(size.width / scale),
+              height: Math.round(size.height / scale),
+              x: Math.round(pos.x / scale),
+              y: Math.round(pos.y / scale),
+            };
+            try {
+              localStorage.setItem(GEOMETRY_KEY, JSON.stringify(geo));
+            } catch {
+              // 存储不可用时忽略：下次仍用默认位置
+            }
+          })();
+        }, 400);
+      };
+
+      const unlistenSize = await win.onResized(() => persist());
+      const unlistenMove = await win.onMoved(() => persist());
+      if (disposed) {
+        unlistenSize();
+        unlistenMove();
+      }
+    })();
+
+    return () => {
+      disposed = true;
+      if (saveTimer) window.clearTimeout(saveTimer);
+    };
   }, []);
 
   // 订阅 Rust 状态中心：悬浮窗不再独立轮询 LCU
@@ -155,7 +244,7 @@ export const OverlayWindow = () => {
       const width = Math.max(280, Math.round(size.width / scale));
       const height = Math.round(size.height / scale);
       if (height > 100) expandedSizeRef.current = { width, height };
-      await win.setSize(new LogicalSize(expandedSizeRef.current.width, 44));
+      await win.setSize(new LogicalSize(expandedSizeRef.current.width, COLLAPSED_HEIGHT));
     } else {
       await win.setSize(
         new LogicalSize(expandedSizeRef.current.width, expandedSizeRef.current.height),
@@ -205,7 +294,7 @@ export const OverlayWindow = () => {
       {/* 顶栏（可拖动） */}
       <header
         data-tauri-drag-region
-        className="drag-region flex h-[42px] shrink-0 items-center justify-between gap-2 border-b border-[var(--sg-divider)] bg-[#15181f] px-3"
+        className="drag-region flex h-[44px] shrink-0 items-center justify-between gap-2 border-b border-[var(--sg-divider)] bg-[var(--sg-sidebar,#191a1e)] px-3"
       >
         <div data-tauri-drag-region className="flex min-w-0 items-center gap-2">
           <BrandMark size="sm" />
@@ -262,9 +351,9 @@ export const OverlayWindow = () => {
                 if (v !== "team") setInspectSlotId(null);
               }}
               options={[
-                { value: "team", label: "队友战绩" },
-                { value: "augments", label: "海克斯推荐" },
-                { value: "build", label: "出装符文" },
+                { value: "team", label: "队伍" },
+                { value: "augments", label: "海克斯" },
+                { value: "build", label: "攻略" },
               ]}
             />
           </div>
@@ -351,7 +440,7 @@ export const OverlayWindow = () => {
                 {computedSlots.length === 0 ? (
                   <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-[10px] bg-[#15181f] p-4 text-center">
                     <Users className="h-5 w-5 text-[#4da3ff]" />
-                    <div className="text-[12px] font-semibold">进入选人后自动展示队友战绩</div>
+                    <div className="text-[12px] font-semibold">进入选人后自动展示队伍战绩</div>
                     <div className="text-[11px] text-[var(--sg-ink-2)]">
                       点击任意队友卡片即可展开他的近 10 场战绩面板
                     </div>

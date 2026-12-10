@@ -41,6 +41,13 @@ async function bootstrap() {
     // 数据包读取失败不阻塞启动：内置数据永远可用
   }
 
+  // 设计系统检查页：仅开发环境 + ?ds=1，正式构建里这段不会命中
+  if (import.meta.env.DEV && new URLSearchParams(window.location.search).has("ds")) {
+    const { DesignSystemPage } = await import("@/pages/DesignSystemPage");
+    ReactDOM.createRoot(document.getElementById("root")!).render(<DesignSystemPage />);
+    return;
+  }
+
   const [{ App }, { OverlayWindow }] = await Promise.all([
     import("./App"),
     import("@/pages/OverlayWindow"),
