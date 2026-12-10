@@ -212,14 +212,23 @@ export const OverlayWindow = () => {
     () => (hostContext.connected ? hostContext.members.map((m) => m.nickname) : []),
     [hostContext.connected, hostContext.members],
   );
+  const selfTeam = rawSlots.find((s) => s.isSelf)?.team ?? "blue";
   const computedSlots = useMemo<ComputedScoutSlot[]>(() => {
     const annotated = applyPremadeAnnotations(rawSlots, hostMembers);
     return annotated
-      .filter((s) => s.team === "blue")
+      .filter((s) => s.team === selfTeam)
       .map((slot) => ({ slot, agg: aggregatePlayerScore(slot.matches, account.horseTiers) }));
-  }, [account.horseTiers, hostMembers, rawSlots]);
+  }, [account.horseTiers, hostMembers, rawSlots, selfTeam]);
 
-  const inspectedSlot = computedSlots.find((x) => x.slot.slotId === inspectSlotId) ?? null;
+  /** 敌方 5 人：同样算分，只是不做语音队友标注 */
+  const enemySlots = useMemo<ComputedScoutSlot[]>(() => {
+    return rawSlots
+      .filter((s) => s.team !== selfTeam)
+      .map((slot) => ({ slot, agg: aggregatePlayerScore(slot.matches, account.horseTiers) }));
+  }, [account.horseTiers, rawSlots, selfTeam]);
+
+  const inspectedSlot =
+    [...computedSlots, ...enemySlots].find((x) => x.slot.slotId === inspectSlotId) ?? null;
   const augRec = useMemo(
     () => recommendAugmentsForChampion(selectedChampId, augMode),
     [augMode, selectedChampId],
@@ -366,7 +375,7 @@ export const OverlayWindow = () => {
                     champRef={inspectedSlot.slot.championId}
                     name={inspectedSlot.slot.championName}
                     size="md"
-                    teamBorder="blue"
+                    teamBorder={inspectedSlot.slot.team === "red" ? "red" : "blue"}
                   />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-[14px] font-semibold">{inspectedSlot.slot.displayName}</div>
@@ -428,14 +437,15 @@ export const OverlayWindow = () => {
                 {computedSlots.length === 0 ? (
                   <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-[10px] bg-[#15181f] p-4 text-center">
                     <Users className="h-5 w-5 text-[#4da3ff]" />
-                    <div className="text-[12px] font-semibold">进入选人后自动展示队伍战绩</div>
+                    <div className="text-[12px] font-semibold">选人/对局中展示双方战力</div>
                     <div className="text-[11px] text-[var(--sg-ink-2)]">
-                      点击任意队友卡片即可展开他的近 10 场战绩面板
+                      点击任意玩家卡片即可展开他的近 10 场战绩面板
                     </div>
                   </div>
                 ) : (
                   <>
                     <div className="sg-scroll flex-1 space-y-1.5 overflow-y-auto pr-1">
+                      <div className="px-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--sg-ink-2)]">我方</div>
                       {computedSlots.map(({ slot, agg }) => (
                         <button
                           key={slot.slotId}
@@ -470,6 +480,46 @@ export const OverlayWindow = () => {
                           </StatusPill>
                         </button>
                       ))}
+
+                      {enemySlots.length > 0 ? (
+                        <>
+                          <div className="px-1 pt-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--sg-ink-2)]">敌方</div>
+                          {enemySlots.map(({ slot, agg }) => (
+                            <button
+                              key={slot.slotId}
+                              type="button"
+                              onClick={() => setInspectSlotId(slot.slotId)}
+                              className="flex w-full items-center gap-2.5 rounded-[10px] border border-[#ef4444]/25 bg-[#1a1416] px-2.5 py-2 text-left transition hover:border-[#ef4444]/50"
+                            >
+                              <ChampionAvatar champRef={slot.championId} name={slot.championName} size="md" teamBorder="red" />
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-[11px] tabular-nums text-[var(--sg-ink-2)]">
+                                    {slot.floorIndex}L
+                                  </span>
+                                  <span className="truncate text-[12px] font-semibold">{slot.displayName}</span>
+                                </div>
+                                <div className="mt-0.5 flex items-center gap-2 text-[11px] tabular-nums text-[var(--sg-ink-2)]">
+                                  <span>{slot.championName}</span>
+                                  <span>胜率 {agg.winRate}%</span>
+                                  <span>KDA {agg.avgKda}</span>
+                                </div>
+                              </div>
+                              <StatusPill
+                                tone={
+                                  agg.adjustedScore >= 75
+                                    ? "success"
+                                    : agg.adjustedScore >= 55
+                                      ? "blue"
+                                      : "warning"
+                                }
+                              >
+                                {agg.tier.label}
+                              </StatusPill>
+                            </button>
+                          ))}
+                        </>
+                      ) : null}
                     </div>
                     <div className="flex items-center gap-1.5 pt-1">
                       <Button size="sm" variant="primary" className="flex-1" onClick={() => void sendReport()}>

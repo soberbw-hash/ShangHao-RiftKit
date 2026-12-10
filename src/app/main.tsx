@@ -13,6 +13,12 @@ if (isOverlayMode) {
   document.documentElement.setAttribute("data-shell", "overlay");
 }
 
+// 仅开发环境：?demoLobby=1 注入一局假数据（主界面与悬浮窗共用）
+if (import.meta.env.DEV && new URLSearchParams(window.location.search).has("demoLobby")) {
+  const { seedDemoLobby } = await import("@/dev/demoLobby");
+  seedDemoLobby();
+}
+
 /**
  * 启动顺序很关键：
  * 1. 先读外部数据包并播种（没有包则为 null，使用内置数据）

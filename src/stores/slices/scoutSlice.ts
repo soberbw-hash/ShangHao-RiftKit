@@ -72,6 +72,12 @@ export const createScoutSlice = (): StateCreator<AppState, [], [], ScoutSlice> =
         acc?.prophetConfig.rankLookupEnabled || acc?.prophetConfig.autoSendLobbyMsg,
       );
       const slots = await desktopBridge.getLiveLobbyScout(rankLookup);
+      const phase = get().clientStatus.phase;
+      // 选人阶段的数据在加载/对局中要留着：LCU 此时已不返回 session，
+      // 但「双方战力」正好是进游戏后最需要看的
+      if (slots.length === 0 && (phase === "loading" || phase === "in-game")) {
+        return;
+      }
       set({ liveLobbySlots: slots });
     } finally {
       scoutInFlight = false;

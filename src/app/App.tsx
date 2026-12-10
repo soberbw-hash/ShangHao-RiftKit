@@ -38,13 +38,6 @@ export const App = () => {
   }, [accentHex, glassOpacity, themeMode]);
 
   useEffect(() => {
-    // 仅开发环境：?demoLobby=1 注入一局假数据，便于检查选人页布局
-    if (!import.meta.env.DEV) return;
-    if (!new URLSearchParams(window.location.search).has("demoLobby")) return;
-    void import("@/dev/demoLobby").then((m) => m.seedDemoLobby());
-  }, []);
-
-  useEffect(() => {
     // 启动时把前端的关闭行为同步给 Rust，避免「点 X」与「任务栏关闭窗口」两套逻辑不一致
     if (!isTauriRuntime()) return;
     void desktopBridge.setCloseBehavior(closeBehavior);
