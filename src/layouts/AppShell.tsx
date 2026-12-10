@@ -26,8 +26,8 @@ interface PrimaryNavItem {
 const PRIMARY_NAV_ITEMS: PrimaryNavItem[] = [
   { id: "prophet", label: "对局", icon: Crosshair },
   { id: "records", label: "战绩", icon: History },
-  { id: "library", label: "攻略", icon: BookOpen },
   { id: "autoRules", label: "自动化", icon: Zap },
+  { id: "library", label: "攻略", icon: BookOpen },
 ];
 
 const PHASE_COPY: Record<string, { label: string; dotClass: string }> = {
