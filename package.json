@@ -1,6 +1,6 @@
 {
   "name": "shanghao-riftkit",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -16,7 +16,9 @@
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
     "build:exe": "cargo build --release --features custom-protocol --manifest-path src-tauri/Cargo.toml",
-    "rebuild": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/rebuild-release.ps1"
+    "rebuild": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/rebuild-release.ps1",
+    "version:check": "node scripts/version.mjs check",
+    "version:sync": "node scripts/version.mjs sync"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-sc": "^5.2.5",

@@ -1,4 +1,7 @@
 import { useMemo, useState } from "react";
+import { GrowthRadarCard } from "@/components/GrowthRadarCard";
+import { buildGrowthProfile } from "@/features/growth/profile";
+import { isFeatureEnabled } from "@/features/registry/featureState";
 import { Bot, RefreshCw } from "lucide-react";
 import {
   Button,
@@ -42,7 +45,7 @@ export const MatchHistoryPage = () => {
   const [selectedMatchIdx, setSelectedMatchIdx] = useState<number>(0);
 
   const matchFeature = FEATURE_REGISTRY.find((f) => f.id === "matches.center")!;
-  const isEnabled = Boolean(account.featureToggles[matchFeature.id]);
+  const isEnabled = isFeatureEnabled(account, matchFeature.id);
 
   const baseMatches = cachedMatches;
   const filteredMatches = useMemo(() => {
@@ -55,6 +58,9 @@ export const MatchHistoryPage = () => {
   }, [baseMatches, modeFilter, winFilter]);
 
 ;
+
+  // 六维画像只依赖当前筛选后的本机对局，不引入任何演示数据
+  const growthProfile = useMemo(() => buildGrowthProfile(filteredMatches), [filteredMatches]);
 
   const agg = useMemo(
     () => aggregatePlayerScore(filteredMatches, account.horseTiers),
@@ -199,6 +205,9 @@ export const MatchHistoryPage = () => {
           </SectionCard>
 
           <div className="flex min-h-0 flex-col gap-3">
+            {growthProfile ? (
+              <GrowthRadarCard profile={growthProfile} className="shrink-0" />
+            ) : null}
             <SectionCard
               className="flex min-h-0 flex-1 flex-col"
               title="单局评分拆解与记分板"

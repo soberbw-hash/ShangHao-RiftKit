@@ -7,6 +7,7 @@ pub mod game;
 pub mod host;
 pub mod performance;
 pub mod security;
+pub mod state;
 pub mod updater;
 
 use crate::ai::validate_endpoint;
@@ -21,6 +22,7 @@ use crate::performance::{
     sample_system_performance, PerformanceSnapshot,
 };
 use crate::security::{load_dpapi_secret, save_dpapi_secret};
+use crate::state::{GameStateService, GameStateSnapshot};
 use serde::Serialize;
 use serde_json::Value;
 use std::process::Command;
@@ -74,14 +76,7 @@ pub fn decode_console_output(bytes: &[u8]) -> String {
             if needed > 0 {
                 let mut wide = vec![0u16; needed as usize];
                 let written = unsafe {
-                    MultiByteToWideChar(
-                        CP_OEMCP,
-                        0,
-                        bytes.as_ptr(),
-                        len,
-                        wide.as_mut_ptr(),
-                        needed,
-                    )
+                    MultiByteToWideChar(CP_OEMCP, 0, bytes.as_ptr(), len, wide.as_mut_ptr(), needed)
                 };
                 if written > 0 {
                     return String::from_utf16_lossy(&wide[..written as usize]);
@@ -94,6 +89,7 @@ pub fn decode_console_output(bytes: &[u8]) -> String {
 
 struct AppRuntime {
     db: Arc<AppDatabase>,
+    state: Arc<GameStateService>,
     vault_dir: std::path::PathBuf,
     backup_dir: std::path::PathBuf,
     lcu: Arc<LcuService>,
@@ -107,6 +103,11 @@ struct AppRuntime {
 /// `CloseRequested` 会调用 `api.prevent_close()`（为了「最小化到托盘」），
 /// 结果退出请求被拦下、进程继续留在后台——这就是「点退出退不掉」的原因。
 /// 因此这里先把关闭标志置为放行，回滚系统优化，再真正退出，并留一个兜底强杀。
+/// 供宿主协议等外部入口触发统一退出流程
+pub fn request_shutdown(app: &tauri::AppHandle) {
+    shutdown_app(app);
+}
+
 fn shutdown_app(app: &tauri::AppHandle) {
     if let Some(runtime) = app.try_state::<AppRuntime>() {
         runtime.exit_on_close.store(true, Ordering::Relaxed);
@@ -138,17 +139,83 @@ struct ActionResult {
     message: String,
 }
 
+/// 兼容旧调用：返回状态中心的最新快照（单飞探测，不再各窗口独立请求 LCU）
 #[tauri::command]
 async fn get_client_status(
+    app: tauri::AppHandle,
     state: State<'_, AppRuntime>,
     custom_path: Option<String>,
 ) -> Result<ClientStatusSnapshot, String> {
-    Ok(state.lcu.probe_live_status(custom_path.as_deref()).await)
+    state.state.set_custom_path(custom_path);
+    Ok(state.state.refresh_once(Some(&app)).await.status)
 }
 
+/// 快照读取：不触发任何 IO，前端首屏与事件恢复用
 #[tauri::command]
-fn get_cached_matches(state: State<AppRuntime>) -> Vec<Value> {
-    state.db.list_recent_matches(30).unwrap_or_default()
+fn get_game_state(state: State<AppRuntime>) -> GameStateSnapshot {
+    state.state.snapshot()
+}
+
+/// 按需刷新（用户点「重新探测」）
+#[tauri::command]
+async fn refresh_game_state(
+    app: tauri::AppHandle,
+    state: State<'_, AppRuntime>,
+) -> Result<GameStateSnapshot, String> {
+    Ok(state.state.refresh_once(Some(&app)).await)
+}
+
+/// 设置自定义客户端路径（状态中心据此探测）
+#[tauri::command]
+fn set_client_path(state: State<AppRuntime>, path: Option<String>) {
+    state.state.set_custom_path(path);
+}
+
+/// 读取当前账号的本地战绩。
+///
+/// 传了 puuid 就用它；没传（如未连接客户端）则回退到「上次使用的账号」，
+/// 绝不把所有账号的战绩混在一起返回。
+#[tauri::command]
+fn get_cached_matches(
+    state: State<AppRuntime>,
+    puuid: Option<String>,
+    region: Option<String>,
+) -> Vec<Value> {
+    let resolved = puuid.filter(|p| !p.trim().is_empty()).or_else(|| {
+        state
+            .db
+            .get_app_setting("last_identity_puuid")
+            .ok()
+            .flatten()
+    });
+    let Some(puuid) = resolved else {
+        return Vec::new();
+    };
+    let region = region.or_else(|| {
+        state
+            .db
+            .get_app_setting("last_identity_region")
+            .ok()
+            .flatten()
+    });
+    state
+        .db
+        .list_matches_for_identity(region.as_deref(), &puuid, 30)
+        .unwrap_or_default()
+}
+
+/// 本地已有战绩的账号列表（未连接客户端时供用户显式选择）
+#[tauri::command]
+fn list_local_identities(state: State<AppRuntime>) -> Vec<serde_json::Value> {
+    state
+        .db
+        .list_local_identities()
+        .unwrap_or_default()
+        .into_iter()
+        .map(|(puuid, region, last_played)| {
+            serde_json::json!({ "puuid": puuid, "region": region, "lastPlayed": last_played })
+        })
+        .collect()
 }
 
 #[tauri::command]
@@ -181,8 +248,13 @@ async fn lookup_summoner_matches(
 /// 实机拉取本人近期对局并写入本地 SQLite 缓存（此前 match_cache 没有任何写入路径）
 #[tauri::command]
 async fn sync_self_matches(state: State<'_, AppRuntime>) -> Result<usize, String> {
-    let records = state.lcu.fetch_self_matches_for_cache(None, 30).await;
+    let records = state
+        .lcu
+        .fetch_self_matches_for_cache(None, 30)
+        .await
+        .map_err(|e| format!("同步战绩失败：{e}"))?;
     let mut written = 0usize;
+    let mut last_puuid: Option<String> = None;
     for (match_id, queue_id, played_at, payload) in records {
         let Some(puuid) = payload.get("puuid").and_then(|v| v.as_str()) else {
             continue;
@@ -196,13 +268,21 @@ async fn sync_self_matches(state: State<'_, AppRuntime>) -> Result<usize, String
             .is_ok()
         {
             written += 1;
+            last_puuid = Some(puuid.to_string());
         }
+    }
+    // 记录「上次使用的账号」，离线时据此回放该账号的战绩而不是混在一起
+    if let Some(puuid) = last_puuid {
+        let _ = state.db.set_app_setting("last_identity_puuid", &puuid);
+        let _ = state.db.set_app_setting("last_identity_region", "CN");
     }
     Ok(written)
 }
 
 #[tauri::command]
-async fn get_lcu_friends_live(state: State<'_, AppRuntime>) -> Result<Vec<FriendLiveStatus>, String> {
+async fn get_lcu_friends_live(
+    state: State<'_, AppRuntime>,
+) -> Result<Vec<FriendLiveStatus>, String> {
     Ok(state.lcu.get_friends_live(None).await)
 }
 
@@ -212,8 +292,14 @@ async fn set_lcu_availability(
     availability: String,
 ) -> Result<ActionResult, String> {
     match state.lcu.set_availability(None, &availability).await {
-        Ok(msg) => Ok(ActionResult { ok: true, message: msg }),
-        Err(msg) => Ok(ActionResult { ok: false, message: msg }),
+        Ok(msg) => Ok(ActionResult {
+            ok: true,
+            message: msg,
+        }),
+        Err(msg) => Ok(ActionResult {
+            ok: false,
+            message: msg,
+        }),
     }
 }
 
@@ -223,8 +309,14 @@ async fn set_lcu_profile_background(
     skin_id: i64,
 ) -> Result<ActionResult, String> {
     match state.lcu.set_profile_background(None, skin_id).await {
-        Ok(msg) => Ok(ActionResult { ok: true, message: msg }),
-        Err(msg) => Ok(ActionResult { ok: false, message: msg }),
+        Ok(msg) => Ok(ActionResult {
+            ok: true,
+            message: msg,
+        }),
+        Err(msg) => Ok(ActionResult {
+            ok: false,
+            message: msg,
+        }),
     }
 }
 
@@ -234,8 +326,14 @@ async fn send_lcu_lobby_chat(
     lines: Vec<String>,
 ) -> Result<ActionResult, String> {
     match state.lcu.send_champ_select_chat(None, lines).await {
-        Ok(msg) => Ok(ActionResult { ok: true, message: msg }),
-        Err(msg) => Ok(ActionResult { ok: false, message: msg }),
+        Ok(msg) => Ok(ActionResult {
+            ok: true,
+            message: msg,
+        }),
+        Err(msg) => Ok(ActionResult {
+            ok: false,
+            message: msg,
+        }),
     }
 }
 
@@ -256,8 +354,14 @@ async fn apply_lcu_runes_and_spells(
         });
     };
     match crate::features::apply_lcu_runes_and_spells(&state.lcu, &cred, &payload).await {
-        Ok(msg) => Ok(ActionResult { ok: true, message: msg }),
-        Err(msg) => Ok(ActionResult { ok: false, message: msg }),
+        Ok(msg) => Ok(ActionResult {
+            ok: true,
+            message: msg,
+        }),
+        Err(msg) => Ok(ActionResult {
+            ok: false,
+            message: msg,
+        }),
     }
 }
 
@@ -278,9 +382,17 @@ async fn apply_lcu_spells_only(
             },
         });
     };
-    match crate::features::apply_lcu_spells_only(&state.lcu, &cred, &flash_key, secondary_spell_id).await {
-        Ok(msg) => Ok(ActionResult { ok: true, message: msg }),
-        Err(msg) => Ok(ActionResult { ok: false, message: msg }),
+    match crate::features::apply_lcu_spells_only(&state.lcu, &cred, &flash_key, secondary_spell_id)
+        .await
+    {
+        Ok(msg) => Ok(ActionResult {
+            ok: true,
+            message: msg,
+        }),
+        Err(msg) => Ok(ActionResult {
+            ok: false,
+            message: msg,
+        }),
     }
 }
 
@@ -301,8 +413,14 @@ async fn grab_aram_bench_champion(
         });
     };
     match crate::features::grab_aram_bench_champion(&state.lcu, &cred, champion_id).await {
-        Ok(msg) => Ok(ActionResult { ok: true, message: msg }),
-        Err(msg) => Ok(ActionResult { ok: false, message: msg }),
+        Ok(msg) => Ok(ActionResult {
+            ok: true,
+            message: msg,
+        }),
+        Err(msg) => Ok(ActionResult {
+            ok: false,
+            message: msg,
+        }),
     }
 }
 
@@ -329,7 +447,9 @@ fn upsert_player_note(
     tags: Vec<String>,
     pinned: bool,
 ) -> Result<(), String> {
-    state.db.upsert_player_note(&player_key, &alias, &tags, pinned)
+    state
+        .db
+        .upsert_player_note(&player_key, &alias, &tags, pinned)
 }
 
 #[tauri::command]
@@ -342,7 +462,8 @@ fn publish_host_game_status(_summary: Value) -> ActionResult {
     // 助手 → 宿主方向的 publishGameStatus 尚未实现，如实返回未生效而不是伪装成功
     ActionResult {
         ok: false,
-        message: "对局状态上报通道尚未接通（助手→宿主 publishGameStatus 未实现），本次未同步".into(),
+        message: "对局状态上报通道尚未接通（助手→宿主 publishGameStatus 未实现），本次未同步"
+            .into(),
     }
 }
 
@@ -384,8 +505,16 @@ fn save_ai_key_secure(
     state: State<AppRuntime>,
     provider: String,
     api_key: String,
+    endpoint: Option<String>,
 ) -> Result<SaveKeyResult, String> {
     let masked = save_dpapi_secret(&state.vault_dir, &provider, &api_key)?;
+    // 把密钥与「它属于哪个服务地址」绑定，避免更换地址后旧密钥被静默发到新主机
+    if let Some(endpoint) = endpoint.filter(|e| !e.trim().is_empty()) {
+        let normalized = validate_endpoint(&endpoint)?;
+        if let Some(origin) = crate::ai::endpoint_origin(&normalized) {
+            let _ = state.db.set_app_setting("ai_endpoint_origin", &origin);
+        }
+    }
     Ok(SaveKeyResult { ok: true, masked })
 }
 
@@ -410,9 +539,27 @@ async fn analyze_match_with_ai(
     model: String,
     facts: String,
 ) -> Result<String, String> {
-    validate_endpoint(&endpoint)?;
+    let normalized = validate_endpoint(&endpoint)?;
     let api_key = load_dpapi_secret(&state.vault_dir, "user_ai_provider")?;
-    crate::ai::analyze(&endpoint, &model, api_key.as_deref(), &facts).await
+
+    // 地址变了就不再携带旧密钥：否则一次误填、或恶意替换地址，都会把 Key 发给新主机
+    if api_key.is_some() {
+        let saved_origin = state
+            .db
+            .get_app_setting("ai_endpoint_origin")
+            .ok()
+            .flatten();
+        let current_origin = crate::ai::endpoint_origin(&normalized);
+        if let (Some(saved), Some(current)) = (saved_origin, current_origin) {
+            if saved != current {
+                return Err(
+                    "模型服务地址已更换。为避免把原有密钥发送到新地址，请重新保存一次密钥。".into(),
+                );
+            }
+        }
+    }
+
+    crate::ai::analyze(&normalized, &model, api_key.as_deref(), &facts).await
 }
 
 #[tauri::command]
@@ -428,12 +575,7 @@ fn create_config_backup(
 ) -> Result<ConfigBackupEntry, String> {
     let install_dir = game::detect_lol_install_dir(custom_path.as_deref());
     let patch = "国服客户端设置";
-    backup::create_backup(
-        &state.backup_dir,
-        install_dir.as_deref(),
-        &label,
-        patch,
-    )
+    backup::create_backup(&state.backup_dir, install_dir.as_deref(), &label, patch)
 }
 
 #[tauri::command]
@@ -504,7 +646,14 @@ fn relaunch_as_admin(app: tauri::AppHandle) -> ActionResult {
         let op = to_wide(std::ffi::OsStr::new("runas"));
         let file = to_wide(exe.as_os_str());
         let rc = unsafe {
-            ShellExecuteW(0, op.as_ptr(), file.as_ptr(), std::ptr::null(), std::ptr::null(), 1)
+            ShellExecuteW(
+                0,
+                op.as_ptr(),
+                file.as_ptr(),
+                std::ptr::null(),
+                std::ptr::null(),
+                1,
+            )
         };
         if rc > 32 {
             app.exit(0);
@@ -533,13 +682,17 @@ fn set_close_behavior(state: State<AppRuntime>, behavior: String) -> Result<(), 
     let is_exit = behavior == "exit";
     state.exit_on_close.store(is_exit, Ordering::Relaxed);
     // 持久化到 SQLite，避免重启后与前端 localStorage 状态不一致
-    state
-        .db
-        .set_app_setting("close_behavior", if is_exit { "exit" } else { "minimize-to-tray" })
+    state.db.set_app_setting(
+        "close_behavior",
+        if is_exit { "exit" } else { "minimize-to-tray" },
+    )
 }
 
 #[tauri::command]
-fn toggle_overlay_window(app: tauri::AppHandle, open: Option<bool>) -> Result<ActionResult, String> {
+fn toggle_overlay_window(
+    app: tauri::AppHandle,
+    open: Option<bool>,
+) -> Result<ActionResult, String> {
     if let Some(win) = app.get_webview_window("overlay") {
         let currently_visible = win.is_visible().unwrap_or(false);
         let should_open = open.unwrap_or(!currently_visible);
@@ -589,7 +742,9 @@ fn toggle_overlay_window(app: tauri::AppHandle, open: Option<bool>) -> Result<Ac
     .resizable(true)
     .skip_taskbar(true);
 
-    builder.build().map_err(|e| format!("创建悬浮窗失败: {e}"))?;
+    builder
+        .build()
+        .map_err(|e| format!("创建悬浮窗失败: {e}"))?;
     Ok(ActionResult {
         ok: true,
         message: "已开启独立游戏悬浮洞察窗（可拖拽顶部或收起贴边）".into(),
@@ -608,7 +763,11 @@ fn focus_main_window(app: tauri::AppHandle) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn window_control(app: tauri::AppHandle, action: String, value: Option<bool>) -> Result<(), String> {
+fn window_control(
+    app: tauri::AppHandle,
+    action: String,
+    value: Option<bool>,
+) -> Result<(), String> {
     let window = app
         .get_webview_window("main")
         .ok_or_else(|| "主窗口不可用".to_string())?;
@@ -650,8 +809,11 @@ pub fn run() {
         .unwrap_or_else(|| "exit".to_string());
     let exit_on_close = Arc::new(AtomicBool::new(persisted_close != "minimize-to-tray"));
 
+    let state_service = GameStateService::new(Arc::clone(&lcu));
+
     let runtime = AppRuntime {
         db: Arc::clone(&db),
+        state: Arc::clone(&state_service),
         vault_dir: paths.vault_dir.clone(),
         backup_dir: paths.backup_dir.clone(),
         lcu: Arc::clone(&lcu),
@@ -660,15 +822,21 @@ pub fn run() {
     };
 
     let db_on_exit = Arc::clone(&db);
-    let lcu_bg = Arc::clone(&lcu);
+    let state_bg = Arc::clone(&state_service);
     let rules_bg = Arc::clone(&automation_rules);
     let exit_flag_on_close = Arc::clone(&exit_on_close);
 
     tauri::Builder::default()
         .manage(runtime)
+        // 宿主协议等模块需要读取状态快照，单独注册一份
+        .manage(Arc::clone(&state_service))
         .invoke_handler(tauri::generate_handler![
             get_client_status,
+            get_game_state,
+            refresh_game_state,
+            set_client_path,
             get_cached_matches,
+            list_local_identities,
             get_live_lobby_scout,
             lookup_summoner_matches,
             sync_self_matches,
@@ -702,12 +870,20 @@ pub fn run() {
             window_control
         ])
         .setup(move |app| {
-            host::spawn_named_pipe_server();
-            game::spawn_lcu_event_monitor(lcu_bg, rules_bg);
+            host::spawn_named_pipe_server(app.handle().clone());
+            // 唯一的客户端状态轮询与自动化调度入口
+            state_bg.clone().spawn_loop(app.handle().clone(), rules_bg);
 
             let show_i = MenuItem::with_id(app, "show", "显示主窗口", true, None::<&str>)?;
-            let overlay_i = MenuItem::with_id(app, "overlay", "显示/隐藏 游戏悬浮洞察窗", true, None::<&str>)?;
-            let quit_i = MenuItem::with_id(app, "quit", "彻底退出并恢复系统设置", true, None::<&str>)?;
+            let overlay_i = MenuItem::with_id(
+                app,
+                "overlay",
+                "显示/隐藏 游戏悬浮洞察窗",
+                true,
+                None::<&str>,
+            )?;
+            let quit_i =
+                MenuItem::with_id(app, "quit", "彻底退出并恢复系统设置", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&show_i, &overlay_i, &quit_i])?;
 
             let mut tray_builder = TrayIconBuilder::new()

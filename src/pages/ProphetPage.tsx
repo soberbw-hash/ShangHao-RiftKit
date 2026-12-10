@@ -1,4 +1,5 @@
 import { useMemo, useState, type ClipboardEvent } from "react";
+import { isFeatureEnabled } from "@/features/registry/featureState";
 import { FolderSearch, PanelLeft, PowerOff, RefreshCw, Search, ShieldAlert, ShieldCheck, Sparkles, Users } from "lucide-react";
 import {
   Button,
@@ -49,7 +50,7 @@ export const ProphetPage = () => {
   const updateActiveAccount = useAppStore((s) => s.updateActiveAccount);
   const pushToast = useAppStore((s) => s.pushToast);
 
-  const isProphetEnabled = Boolean(account.featureToggles["prophet.panel"]);
+  const isProphetEnabled = isFeatureEnabled(account, "prophet.panel");
   const isRealLobbyActive = ACTIVE_LOBBY_PHASES.has(clientStatus.phase);
 
   const rawSlots: LobbySlotAnalysis[] = isRealLobbyActive

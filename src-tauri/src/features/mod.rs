@@ -63,7 +63,9 @@ pub fn evaluate_safe_pick_target(pick_candidates: &[i64], unavailable: &[i64]) -
 /// D/F 闪现自适应：返回 (spell1_id, spell2_id)
 pub fn resolve_adaptive_spell_ids(flash_key: &str, secondary_spell: Option<i64>) -> (i64, i64) {
     const FLASH: i64 = 4;
-    let sec = secondary_spell.filter(|&id| id > 0 && id != FLASH).unwrap_or(14);
+    let sec = secondary_spell
+        .filter(|&id| id > 0 && id != FLASH)
+        .unwrap_or(14);
     if flash_key.eq_ignore_ascii_case("D") {
         (FLASH, sec)
     } else {
@@ -73,10 +75,18 @@ pub fn resolve_adaptive_spell_ids(flash_key: &str, secondary_spell: Option<i64>)
 
 pub async fn accept_ready_check(lcu: &LcuService, cred: &LcuLockfile) -> Result<(), String> {
     if let Ok(state) = lcu
-        .lcu_request(cred, reqwest::Method::GET, "/lol-matchmaking/v1/ready-check", None)
+        .lcu_request(
+            cred,
+            reqwest::Method::GET,
+            "/lol-matchmaking/v1/ready-check",
+            None,
+        )
         .await
     {
-        let resp = state.get("playerResponse").and_then(|v| v.as_str()).unwrap_or("");
+        let resp = state
+            .get("playerResponse")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
         if resp == "Accepted" {
             return Ok(());
         }
@@ -97,7 +107,8 @@ pub async fn grab_aram_bench_champion(
     champion_id: i64,
 ) -> Result<String, String> {
     let path = format!("/lol-champ-select/v1/session/bench/swap/{champion_id}");
-    lcu.lcu_request(cred, reqwest::Method::POST, &path, None).await?;
+    lcu.lcu_request(cred, reqwest::Method::POST, &path, None)
+        .await?;
     Ok(format!("已尝试从替补席换入英雄 #{champion_id}"))
 }
 
@@ -151,11 +162,19 @@ pub async fn apply_lcu_runes_and_spells(
     {
         for p in pages {
             let name = p.get("name").and_then(|v| v.as_str()).unwrap_or("");
-            let is_deletable = p.get("isDeletable").and_then(|v| v.as_bool()).unwrap_or(false);
+            let is_deletable = p
+                .get("isDeletable")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false);
             if is_deletable && name.starts_with("RiftKit") {
                 if let Some(id) = p.get("id").and_then(|v| v.as_i64()) {
                     let _ = lcu
-                        .lcu_request(cred, reqwest::Method::DELETE, &format!("/lol-perks/v1/pages/{id}"), None)
+                        .lcu_request(
+                            cred,
+                            reqwest::Method::DELETE,
+                            &format!("/lol-perks/v1/pages/{id}"),
+                            None,
+                        )
                         .await;
                 }
             }
@@ -169,10 +188,16 @@ pub async fn apply_lcu_runes_and_spells(
         "selectedPerkIds": payload.selected_perk_ids,
         "current": true
     });
-    lcu.lcu_request(cred, reqwest::Method::POST, "/lol-perks/v1/pages", Some(body))
-        .await?;
+    lcu.lcu_request(
+        cred,
+        reqwest::Method::POST,
+        "/lol-perks/v1/pages",
+        Some(body),
+    )
+    .await?;
 
-    let (spell1, spell2) = resolve_adaptive_spell_ids(&payload.flash_key, payload.secondary_spell_id);
+    let (spell1, spell2) =
+        resolve_adaptive_spell_ids(&payload.flash_key, payload.secondary_spell_id);
     let _ = lcu
         .lcu_request(
             cred,
@@ -216,10 +241,18 @@ pub async fn tick_champ_select_automation(
     cfg: &AutomationRulesConfig,
 ) -> Result<(), String> {
     let session = lcu
-        .lcu_request(cred, reqwest::Method::GET, "/lol-champ-select/v1/session", None)
+        .lcu_request(
+            cred,
+            reqwest::Method::GET,
+            "/lol-champ-select/v1/session",
+            None,
+        )
         .await?;
 
-    let self_cell = session.get("localPlayerCellId").and_then(|v| v.as_i64()).unwrap_or(-1);
+    let self_cell = session
+        .get("localPlayerCellId")
+        .and_then(|v| v.as_i64())
+        .unwrap_or(-1);
 
     // 大乱斗替补席自动换人（必须显式开启总开关，wishlist 非空本身不构成授权）
     if cfg.aram_auto_grab && !cfg.aram_wishlist.is_empty() {
@@ -231,7 +264,10 @@ pub async fn tick_champ_select_automation(
             for &wanted in &cfg.aram_wishlist {
                 if bench_ids.contains(&wanted) {
                     if cfg.aram_swap_delay_ms > 0 {
-                        tokio::time::sleep(std::time::Duration::from_millis(cfg.aram_swap_delay_ms.min(1500))).await;
+                        tokio::time::sleep(std::time::Duration::from_millis(
+                            cfg.aram_swap_delay_ms.min(1500),
+                        ))
+                        .await;
                     }
                     let _ = grab_aram_bench_champion(lcu, cred, wanted).await;
                     break;
@@ -260,7 +296,10 @@ pub async fn tick_champ_select_automation(
         for group in actions_groups {
             if let Some(actions) = group.as_array() {
                 for act in actions {
-                    let completed = act.get("completed").and_then(|v| v.as_bool()).unwrap_or(false);
+                    let completed = act
+                        .get("completed")
+                        .and_then(|v| v.as_bool())
+                        .unwrap_or(false);
                     if completed {
                         if let Some(cid) = act.get("championId").and_then(|v| v.as_i64()) {
                             if cid > 0 {
@@ -274,16 +313,29 @@ pub async fn tick_champ_select_automation(
         for group in actions_groups {
             if let Some(actions) = group.as_array() {
                 for act in actions {
-                    let actor = act.get("actorCellId").and_then(|v| v.as_i64()).unwrap_or(-1);
-                    let in_progress = act.get("isInProgress").and_then(|v| v.as_bool()).unwrap_or(false);
-                    let completed = act.get("completed").and_then(|v| v.as_bool()).unwrap_or(false);
+                    let actor = act
+                        .get("actorCellId")
+                        .and_then(|v| v.as_i64())
+                        .unwrap_or(-1);
+                    let in_progress = act
+                        .get("isInProgress")
+                        .and_then(|v| v.as_bool())
+                        .unwrap_or(false);
+                    let completed = act
+                        .get("completed")
+                        .and_then(|v| v.as_bool())
+                        .unwrap_or(false);
                     if actor != self_cell || !in_progress || completed {
                         continue;
                     }
                     let action_id = act.get("id").and_then(|v| v.as_i64()).unwrap_or(0);
                     let act_type = act.get("type").and_then(|v| v.as_str()).unwrap_or("");
                     if act_type == "ban" && cfg.auto_ban {
-                        if let Some(target) = evaluate_safe_ban_target(&cfg.ban_candidates, &ally_hovers, &unavailable) {
+                        if let Some(target) = evaluate_safe_ban_target(
+                            &cfg.ban_candidates,
+                            &ally_hovers,
+                            &unavailable,
+                        ) {
                             let _ = lcu
                                 .lcu_request(
                                     cred,
@@ -294,7 +346,9 @@ pub async fn tick_champ_select_automation(
                                 .await;
                         }
                     } else if act_type == "pick" && cfg.auto_pick {
-                        if let Some(target) = evaluate_safe_pick_target(&cfg.pick_candidates, &unavailable) {
+                        if let Some(target) =
+                            evaluate_safe_pick_target(&cfg.pick_candidates, &unavailable)
+                        {
                             let _ = lcu
                                 .lcu_request(
                                     cred,
@@ -319,13 +373,19 @@ mod tests {
 
     #[test]
     fn skips_ally_hovered_champions_on_ban() {
-        assert_eq!(evaluate_safe_ban_target(&[777, 157, 238], &[777], &[157]), Some(238));
+        assert_eq!(
+            evaluate_safe_ban_target(&[777, 157, 238], &[777], &[157]),
+            Some(238)
+        );
         assert_eq!(evaluate_safe_ban_target(&[777], &[777], &[]), None);
     }
 
     #[test]
     fn picks_priority_candidate_avoiding_taken() {
-        assert_eq!(evaluate_safe_pick_target(&[103, 777, 145], &[103]), Some(777));
+        assert_eq!(
+            evaluate_safe_pick_target(&[103, 777, 145], &[103]),
+            Some(777)
+        );
     }
 
     #[test]

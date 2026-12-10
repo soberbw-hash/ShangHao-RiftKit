@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 use sysinfo::System;
 use tokio::sync::{Mutex, Semaphore};
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "kebab-case")]
 pub enum ClientPhase {
     NotInstalled,
@@ -35,6 +35,8 @@ pub struct ClientStatusSnapshot {
     pub wegame_detected: bool,
     pub summoner_name: Option<String>,
     pub summoner_tag: Option<String>,
+    /// 真实账号标识：本地战绩/缓存一律按它隔离，昵称不作为主键
+    pub puuid: Option<String>,
     pub region: String,
     pub patch: String,
     pub ranked_tier: Option<String>,
@@ -115,7 +117,11 @@ pub fn parse_ux_cmdline_credentials(cmdline: &str) -> Option<LcuLockfile> {
 
 /// 严格校验 LCU 请求目标仅限本机回环 127.0.0.1（严禁向任意外部域名开放无证书校验客户端）
 pub fn build_lcu_loopback_url(port: u16, path: &str) -> Result<String, String> {
-    if !path.starts_with('/') || path.starts_with("//") || path.contains("://") || path.contains('@') {
+    if !path.starts_with('/')
+        || path.starts_with("//")
+        || path.contains("://")
+        || path.contains('@')
+    {
         return Err("非法 LCU 端点路径，仅允许本地相对路径".into());
     }
     Ok(format!("https://127.0.0.1:{port}{path}"))
@@ -334,7 +340,10 @@ impl LcuService {
         )
     }
 
-    pub fn discover_credentials(&self, custom_path: Option<&str>) -> Option<(PathBuf, LcuLockfile)> {
+    pub fn discover_credentials(
+        &self,
+        custom_path: Option<&str>,
+    ) -> Option<(PathBuf, LcuLockfile)> {
         let (install_dir_opt, ux_running) = self.scan_running_client(custom_path);
         let install_dir = install_dir_opt?;
         if let Some(parsed) = read_valid_lockfile(&install_dir) {
@@ -438,7 +447,8 @@ impl LcuService {
 
     pub async fn probe_live_status(&self, custom_path: Option<&str>) -> ClientStatusSnapshot {
         let basic = probe_client_status(custom_path, 1);
-        let (cred_opt, ux_running, need_admin) = self.discover_credentials_with_diag(custom_path).await;
+        let (cred_opt, ux_running, need_admin) =
+            self.discover_credentials_with_diag(custom_path).await;
         let Some((_dir, cred)) = cred_opt else {
             let mut guard = self.generation_guard.lock().await;
             let gen = guard.sync_port(None);
@@ -465,7 +475,12 @@ impl LcuService {
         };
 
         let summoner_res = self
-            .lcu_request(&cred, reqwest::Method::GET, "/lol-summoner/v1/current-summoner", None)
+            .lcu_request(
+                &cred,
+                reqwest::Method::GET,
+                "/lol-summoner/v1/current-summoner",
+                None,
+            )
             .await;
         if summoner_res.is_err() {
             // 失效缓存，避免端口重启后一直卡住
@@ -473,15 +488,30 @@ impl LcuService {
         }
         let summoner = summoner_res.ok();
         let gameflow = self
-            .lcu_request(&cred, reqwest::Method::GET, "/lol-gameflow/v1/gameflow-phase", None)
+            .lcu_request(
+                &cred,
+                reqwest::Method::GET,
+                "/lol-gameflow/v1/gameflow-phase",
+                None,
+            )
             .await
             .ok();
         let ranked = self
-            .lcu_request(&cred, reqwest::Method::GET, "/lol-ranked/v1/current-ranked-stats", None)
+            .lcu_request(
+                &cred,
+                reqwest::Method::GET,
+                "/lol-ranked/v1/current-ranked-stats",
+                None,
+            )
             .await
             .ok();
         let patch_val = self
-            .lcu_request(&cred, reqwest::Method::GET, "/lol-patch/v1/game-version", None)
+            .lcu_request(
+                &cred,
+                reqwest::Method::GET,
+                "/lol-patch/v1/game-version",
+                None,
+            )
             .await
             .ok();
         let chat_me = self
@@ -498,7 +528,13 @@ impl LcuService {
             Some("InProgress") => ClientPhase::InGame,
             Some("PreEndOfGame") | Some("EndOfGame") => ClientPhase::PostGame,
             Some("Reconnect") => ClientPhase::Reconnecting,
-            _ => if summoner.is_some() { ClientPhase::Lobby } else { ClientPhase::Login },
+            _ => {
+                if summoner.is_some() {
+                    ClientPhase::Lobby
+                } else {
+                    ClientPhase::Login
+                }
+            }
         };
 
         let summoner_name = summoner.as_ref().and_then(|s| {
@@ -511,6 +547,11 @@ impl LcuService {
         let summoner_tag = summoner
             .as_ref()
             .and_then(|s| s.get("tagLine").and_then(|v| v.as_str()))
+            .filter(|x| !x.is_empty())
+            .map(|x| x.to_string());
+        let puuid = summoner
+            .as_ref()
+            .and_then(|s| s.get("puuid").and_then(|v| v.as_str()))
             .filter(|x| !x.is_empty())
             .map(|x| x.to_string());
 
@@ -544,18 +585,34 @@ impl LcuService {
         let mut current_queue_id: Option<i64> = None;
         if matches!(
             phase,
-            ClientPhase::ChampSelect | ClientPhase::Loading | ClientPhase::InGame | ClientPhase::ReadyCheck | ClientPhase::Matchmaking
+            ClientPhase::ChampSelect
+                | ClientPhase::Loading
+                | ClientPhase::InGame
+                | ClientPhase::ReadyCheck
+                | ClientPhase::Matchmaking
         ) {
             if let Ok(gf_session) = self
-                .lcu_request(&cred, reqwest::Method::GET, "/lol-gameflow/v1/session", None)
+                .lcu_request(
+                    &cred,
+                    reqwest::Method::GET,
+                    "/lol-gameflow/v1/session",
+                    None,
+                )
                 .await
             {
-                current_queue_id = gf_session.pointer("/gameData/queue/id").and_then(|v| v.as_i64());
+                current_queue_id = gf_session
+                    .pointer("/gameData/queue/id")
+                    .and_then(|v| v.as_i64());
             }
         }
         if matches!(phase, ClientPhase::ChampSelect) {
             if let Ok(cs_session) = self
-                .lcu_request(&cred, reqwest::Method::GET, "/lol-champ-select/v1/session", None)
+                .lcu_request(
+                    &cred,
+                    reqwest::Method::GET,
+                    "/lol-champ-select/v1/session",
+                    None,
+                )
                 .await
             {
                 let self_cell = cs_session
@@ -588,6 +645,7 @@ impl LcuService {
             wegame_detected: basic.wegame_detected,
             summoner_name,
             summoner_tag,
+            puuid,
             region: basic.region,
             patch,
             ranked_tier,
@@ -602,33 +660,39 @@ impl LcuService {
         }
     }
 
+    /// 拉取某个账号的近期对局。
+    ///
+    /// 缓存键必须带查询范围：只按 puuid 做键会让「最近 10 场」的结果被当成
+    /// 「最近 30 场」的完整答案返回。失败时返回 Err，便于上层区分「真的没有对局」
+    /// 与「网络/权限失败」。
     pub async fn fetch_recent_matches_by_puuid(
         &self,
         cred: &LcuLockfile,
         puuid: &str,
         limit: usize,
-    ) -> Vec<Value> {
+    ) -> Result<Vec<Value>, String> {
+        let cache_key = format!("{puuid}#{limit}");
         {
             let cache = self.match_ttl_cache.lock().await;
-            if let Some((cached_at, items)) = cache.get(puuid) {
+            if let Some((cached_at, items)) = cache.get(&cache_key) {
                 if cached_at.elapsed() < Duration::from_secs(120) {
-                    return items.clone();
+                    return Ok(items.clone());
                 }
             }
         }
 
         let _permit = match self.scout_semaphore.acquire().await {
             Ok(p) => p,
-            Err(_) => return Vec::new(),
+            Err(_) => return Err("并发请求过多，稍后重试".into()),
         };
 
-        let path = format!("/lol-match-history/v1/products/lol/{puuid}/matches?begIndex=0&endIndex={limit}");
-        let Ok(data) = self
+        let path = format!(
+            "/lol-match-history/v1/products/lol/{puuid}/matches?begIndex=0&endIndex={limit}"
+        );
+        let data = self
             .lcu_request(cred, reqwest::Method::GET, &path, None)
             .await
-        else {
-            return Vec::new();
-        };
+            .map_err(|e| format!("拉取战绩失败: {e}"))?;
 
         let games = data
             .pointer("/games/games")
@@ -637,8 +701,8 @@ impl LcuService {
             .unwrap_or_default();
 
         let mut cache = self.match_ttl_cache.lock().await;
-        cache.insert(puuid.to_string(), (Instant::now(), games.clone()));
-        games
+        cache.insert(cache_key, (Instant::now(), games.clone()));
+        Ok(games)
     }
 
     fn map_game_to_mode(g: &Value) -> &'static str {
@@ -802,7 +866,10 @@ impl LcuService {
     ) -> String {
         if !puuid.is_empty() {
             let path = format!("/lol-summoner/v2/summoners/puuid/{puuid}");
-            if let Ok(s) = self.lcu_request(cred, reqwest::Method::GET, &path, None).await {
+            if let Ok(s) = self
+                .lcu_request(cred, reqwest::Method::GET, &path, None)
+                .await
+            {
                 let gname = s
                     .get("gameName")
                     .or_else(|| s.get("displayName"))
@@ -821,7 +888,10 @@ impl LcuService {
         if let Some(sid) = summoner_id {
             if sid > 0 {
                 let path = format!("/lol-summoner/v1/summoners/{sid}");
-                if let Ok(s) = self.lcu_request(cred, reqwest::Method::GET, &path, None).await {
+                if let Ok(s) = self
+                    .lcu_request(cred, reqwest::Method::GET, &path, None)
+                    .await
+                {
                     let gname = s
                         .get("gameName")
                         .or_else(|| s.get("displayName"))
@@ -846,7 +916,10 @@ impl LcuService {
             return "未定级".into();
         }
         let path = format!("/lol-ranked/v1/ranked-stats/{puuid}");
-        let Ok(ranked) = self.lcu_request(cred, reqwest::Method::GET, &path, None).await else {
+        let Ok(ranked) = self
+            .lcu_request(cred, reqwest::Method::GET, &path, None)
+            .await
+        else {
             return "排位活跃".into();
         };
         if let Some(q) = ranked.pointer("/queueMap/RANKED_SOLO_5x5") {
@@ -888,7 +961,10 @@ impl LcuService {
             .map(|s| s == "HIDDEN")
             .unwrap_or(false)
             || puuid.is_empty();
-        let picked_id = member.get("championId").and_then(|v| v.as_i64()).unwrap_or(0);
+        let picked_id = member
+            .get("championId")
+            .and_then(|v| v.as_i64())
+            .unwrap_or(0);
         let intent_id = member
             .get("championPickIntent")
             .and_then(|v| v.as_i64())
@@ -902,7 +978,10 @@ impl LcuService {
                 .unwrap_or("FLEX"),
         );
         let spell1 = member.get("spell1Id").and_then(|v| v.as_u64()).unwrap_or(4);
-        let spell2 = member.get("spell2Id").and_then(|v| v.as_u64()).unwrap_or(14);
+        let spell2 = member
+            .get("spell2Id")
+            .and_then(|v| v.as_u64())
+            .unwrap_or(14);
         let raw_name = member
             .get("summonerName")
             .and_then(|v| v.as_str())
@@ -949,7 +1028,12 @@ impl LcuService {
         let raw_games = if hidden || puuid.is_empty() {
             Vec::new()
         } else {
-            self.fetch_recent_matches_by_puuid(cred, &puuid, 10).await
+            self.fetch_recent_matches_by_puuid(cred, &puuid, 10)
+                .await
+                .unwrap_or_else(|e| {
+                    eprintln!("[scout] 拉取战绩失败 puuid={puuid}: {e}");
+                    Vec::new()
+                })
         };
         let parsed_matches =
             Self::parse_lcu_match_list(&raw_games, &puuid, &display_name, role, team_id, 10);
@@ -991,7 +1075,12 @@ impl LcuService {
             return Vec::new();
         };
         if let Ok(session) = self
-            .lcu_request(&cred, reqwest::Method::GET, "/lol-champ-select/v1/session", None)
+            .lcu_request(
+                &cred,
+                reqwest::Method::GET,
+                "/lol-champ-select/v1/session",
+                None,
+            )
             .await
         {
             let self_cell = session
@@ -1093,11 +1182,17 @@ impl LcuService {
             }
             out.sort_by(|a, b| {
                 let ka = (
-                    a.get("team").and_then(|v| v.as_str()).unwrap_or("").to_string(),
+                    a.get("team")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("")
+                        .to_string(),
                     a.get("floorIndex").and_then(|v| v.as_i64()).unwrap_or(0),
                 );
                 let kb = (
-                    b.get("team").and_then(|v| v.as_str()).unwrap_or("").to_string(),
+                    b.get("team")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("")
+                        .to_string(),
                     b.get("floorIndex").and_then(|v| v.as_i64()).unwrap_or(0),
                 );
                 ka.cmp(&kb)
@@ -1107,13 +1202,23 @@ impl LcuService {
 
         // 加载/游戏进行中：尝试从 gameflow/v1/session 读取红蓝双方 10 人公开对局队列
         let Ok(gf) = self
-            .lcu_request(&cred, reqwest::Method::GET, "/lol-gameflow/v1/session", None)
+            .lcu_request(
+                &cred,
+                reqwest::Method::GET,
+                "/lol-gameflow/v1/session",
+                None,
+            )
             .await
         else {
             return Vec::new();
         };
         let self_summ = self
-            .lcu_request(&cred, reqwest::Method::GET, "/lol-summoner/v1/current-summoner", None)
+            .lcu_request(
+                &cred,
+                reqwest::Method::GET,
+                "/lol-summoner/v1/current-summoner",
+                None,
+            )
             .await
             .ok();
         let self_puuid = self_summ
@@ -1182,11 +1287,17 @@ impl LcuService {
         }
         out.sort_by(|a, b| {
             let ka = (
-                a.get("team").and_then(|v| v.as_str()).unwrap_or("").to_string(),
+                a.get("team")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string(),
                 a.get("floorIndex").and_then(|v| v.as_i64()).unwrap_or(0),
             );
             let kb = (
-                b.get("team").and_then(|v| v.as_str()).unwrap_or("").to_string(),
+                b.get("team")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string(),
                 b.get("floorIndex").and_then(|v| v.as_i64()).unwrap_or(0),
             );
             ka.cmp(&kb)
@@ -1201,7 +1312,8 @@ impl LcuService {
         query: &str,
         rank_lookup: bool,
     ) -> Result<Value, String> {
-        let (cred_opt, ux_running, need_admin) = self.discover_credentials_with_diag(custom_path).await;
+        let (cred_opt, ux_running, need_admin) =
+            self.discover_credentials_with_diag(custom_path).await;
         let Some((_dir, cred)) = cred_opt else {
             if ux_running && need_admin {
                 return Err("国服客户端以管理员权限运行，请点击「管理员重启连接」后查询".into());
@@ -1210,8 +1322,13 @@ impl LcuService {
         };
         let trimmed = query.trim();
         let summoner = if trimmed.is_empty() {
-            self.lcu_request(&cred, reqwest::Method::GET, "/lol-summoner/v1/current-summoner", None)
-                .await?
+            self.lcu_request(
+                &cred,
+                reqwest::Method::GET,
+                "/lol-summoner/v1/current-summoner",
+                None,
+            )
+            .await?
         } else {
             let encoded: String = trimmed
                 .bytes()
@@ -1223,7 +1340,8 @@ impl LcuService {
                 })
                 .collect();
             let path = format!("/lol-summoner/v1/summoners?name={encoded}");
-            self.lcu_request(&cred, reqwest::Method::GET, &path, None).await?
+            self.lcu_request(&cred, reqwest::Method::GET, &path, None)
+                .await?
         };
 
         let puuid = summoner
@@ -1236,7 +1354,10 @@ impl LcuService {
             .or_else(|| summoner.get("displayName"))
             .and_then(|v| v.as_str())
             .unwrap_or(trimmed);
-        let tag = summoner.get("tagLine").and_then(|v| v.as_str()).unwrap_or("CN");
+        let tag = summoner
+            .get("tagLine")
+            .and_then(|v| v.as_str())
+            .unwrap_or("CN");
         let display_name = if tag.is_empty() {
             gname.to_string()
         } else {
@@ -1247,8 +1368,12 @@ impl LcuService {
         } else {
             "未查询".to_string()
         };
-        let raw_games = self.fetch_recent_matches_by_puuid(&cred, &puuid, 15).await;
-        let parsed_matches = Self::parse_lcu_match_list(&raw_games, &puuid, &display_name, "FLEX", 100, 15);
+        let raw_games = self
+            .fetch_recent_matches_by_puuid(&cred, &puuid, 15)
+            .await
+            .map_err(|e| format!("查询失败：{e}"))?;
+        let parsed_matches =
+            Self::parse_lcu_match_list(&raw_games, &puuid, &display_name, "FLEX", 100, 15);
         let first_champ = parsed_matches
             .first()
             .and_then(|m| m.get("championId").and_then(|v| v.as_i64()))
@@ -1288,7 +1413,10 @@ impl LcuService {
         };
         arr.into_iter()
             .filter_map(|f| {
-                let avail = f.get("availability").and_then(|v| v.as_str()).unwrap_or("offline");
+                let avail = f
+                    .get("availability")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("offline");
                 let status = f
                     .pointer("/lol/gameStatus")
                     .and_then(|v| v.as_str())
@@ -1306,7 +1434,11 @@ impl LcuService {
                     .and_then(|v| v.as_str())
                     .unwrap_or("好友")
                     .to_string();
-                let puuid = f.get("puuid").and_then(|v| v.as_str()).unwrap_or("").to_string();
+                let puuid = f
+                    .get("puuid")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string();
                 Some(FriendLiveStatus {
                     puuid,
                     name,
@@ -1323,14 +1455,21 @@ impl LcuService {
             .collect()
     }
 
-    pub async fn set_availability(&self, custom_path: Option<&str>, availability: &str) -> Result<String, String> {
+    pub async fn set_availability(
+        &self,
+        custom_path: Option<&str>,
+        availability: &str,
+    ) -> Result<String, String> {
         if !matches!(availability, "chat" | "away" | "offline") {
             return Err("不支持的在线状态".into());
         }
-        let (cred_opt, ux_running, need_admin) = self.discover_credentials_with_diag(custom_path).await;
+        let (cred_opt, ux_running, need_admin) =
+            self.discover_credentials_with_diag(custom_path).await;
         let Some((_dir, cred)) = cred_opt else {
             if ux_running && need_admin {
-                return Err("国服客户端正以管理员权限运行，请点击「以管理员身份重启」后再切换状态".into());
+                return Err(
+                    "国服客户端正以管理员权限运行，请点击「以管理员身份重启」后再切换状态".into(),
+                );
             }
             return Err("未检测到运行中的国服客户端".into());
         };
@@ -1360,7 +1499,12 @@ impl LcuService {
                     .ok_or_else(|| "客户端返回的账号信息格式异常".to_string())?;
                 body.insert("availability".to_string(), json!(availability));
                 match self
-                    .lcu_request(&cred, reqwest::Method::PUT, ME_PATH, Some(Value::Object(body)))
+                    .lcu_request(
+                        &cred,
+                        reqwest::Method::PUT,
+                        ME_PATH,
+                        Some(Value::Object(body)),
+                    )
                     .await
                 {
                     Ok(_) => attempts.push("PUT 已受理".to_string()),
@@ -1376,8 +1520,13 @@ impl LcuService {
         }
 
         // 回读确认：只有客户端真的报出目标状态才算成功
-        let me = self.lcu_request(&cred, reqwest::Method::GET, ME_PATH, None).await?;
-        let actual = me.get("availability").and_then(|v| v.as_str()).unwrap_or("");
+        let me = self
+            .lcu_request(&cred, reqwest::Method::GET, ME_PATH, None)
+            .await?;
+        let actual = me
+            .get("availability")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
         let label = match availability {
             "chat" => "在线",
             "away" => "离开",
@@ -1397,10 +1546,13 @@ impl LcuService {
         custom_path: Option<&str>,
         skin_id: i64,
     ) -> Result<String, String> {
-        let (cred_opt, ux_running, need_admin) = self.discover_credentials_with_diag(custom_path).await;
+        let (cred_opt, ux_running, need_admin) =
+            self.discover_credentials_with_diag(custom_path).await;
         let Some((_dir, cred)) = cred_opt else {
             if ux_running && need_admin {
-                return Err("国服客户端正以管理员权限运行，请点击「管理员重启连接」后再更换生涯背景".into());
+                return Err(
+                    "国服客户端正以管理员权限运行，请点击「管理员重启连接」后再更换生涯背景".into(),
+                );
             }
             return Err("未检测到运行中的国服客户端，无法设置生涯背景".into());
         };
@@ -1426,7 +1578,10 @@ impl LcuService {
             }
         }
         if !accepted {
-            return Err(format!("客户端拒绝了生涯背景修改（{}）", attempts.join("；")));
+            return Err(format!(
+                "客户端拒绝了生涯背景修改（{}）",
+                attempts.join("；")
+            ));
         }
 
         // 关键：回读确认是否真的生效，绝不把「请求被受理」当成「已经改好」
@@ -1448,16 +1603,27 @@ impl LcuService {
         }
     }
 
-    pub async fn send_champ_select_chat(&self, custom_path: Option<&str>, lines: Vec<String>) -> Result<String, String> {
+    pub async fn send_champ_select_chat(
+        &self,
+        custom_path: Option<&str>,
+        lines: Vec<String>,
+    ) -> Result<String, String> {
         let (cred_opt, _, need_admin) = self.discover_credentials_with_diag(custom_path).await;
         let Some((_dir, cred)) = cred_opt else {
             if need_admin {
-                return Err("国服客户端正以管理员权限运行，请点击「以管理员身份重启」后使用".into());
+                return Err(
+                    "国服客户端正以管理员权限运行，请点击「以管理员身份重启」后使用".into(),
+                );
             }
             return Err("未检测到运行中的国服客户端".into());
         };
         let convs = self
-            .lcu_request(&cred, reqwest::Method::GET, "/lol-chat/v1/conversations", None)
+            .lcu_request(
+                &cred,
+                reqwest::Method::GET,
+                "/lol-chat/v1/conversations",
+                None,
+            )
             .await?;
         let Some(conv_id) = convs.as_array().and_then(|arr| {
             arr.iter()
@@ -1475,11 +1641,19 @@ impl LcuService {
                 continue;
             }
             let _ = self
-                .lcu_request(&cred, reqwest::Method::POST, &path, Some(json!({ "body": trimmed })))
+                .lcu_request(
+                    &cred,
+                    reqwest::Method::POST,
+                    &path,
+                    Some(json!({ "body": trimmed })),
+                )
                 .await;
             tokio::time::sleep(Duration::from_millis(80)).await;
         }
-        Ok(format!("已发送 {} 行战力简报到选人聊天室", lines.len().min(6)))
+        Ok(format!(
+            "已发送 {} 行战力简报到选人聊天室",
+            lines.len().min(6)
+        ))
     }
 
     /// 拉取本人近期对局并返回可直接落库的记录（matchId / queueId / playedAt / 解析后的统计）
@@ -1487,33 +1661,44 @@ impl LcuService {
         &self,
         custom_path: Option<&str>,
         limit: usize,
-    ) -> Vec<(String, i64, String, Value)> {
+    ) -> Result<Vec<(String, i64, String, Value)>, String> {
         let (cred_opt, _, _) = self.discover_credentials_with_diag(custom_path).await;
         let Some((_dir, cred)) = cred_opt else {
-            return Vec::new();
+            return Err("未检测到运行中的客户端".into());
         };
         let Ok(summoner) = self
-            .lcu_request(&cred, reqwest::Method::GET, "/lol-summoner/v1/current-summoner", None)
+            .lcu_request(
+                &cred,
+                reqwest::Method::GET,
+                "/lol-summoner/v1/current-summoner",
+                None,
+            )
             .await
         else {
-            return Vec::new();
+            return Err("读取当前召唤师失败，客户端可能尚未登录".into());
         };
         let Some(puuid) = summoner.get("puuid").and_then(|v| v.as_str()) else {
-            return Vec::new();
+            return Err("当前账号缺少 puuid，无法定位战绩".into());
         };
         let gname = summoner
             .get("gameName")
             .or_else(|| summoner.get("displayName"))
             .and_then(|v| v.as_str())
             .unwrap_or("");
-        let tag = summoner.get("tagLine").and_then(|v| v.as_str()).unwrap_or("CN");
+        let tag = summoner
+            .get("tagLine")
+            .and_then(|v| v.as_str())
+            .unwrap_or("CN");
         let display_name = if tag.is_empty() {
             gname.to_string()
         } else {
             format!("{gname}#{tag}")
         };
 
-        let raw_games = self.fetch_recent_matches_by_puuid(&cred, puuid, limit).await;
+        let raw_games = self
+            .fetch_recent_matches_by_puuid(&cred, puuid, limit)
+            .await
+            .map_err(|e| format!("同步战绩失败：{e}"))?;
         let mut out = Vec::new();
         for g in raw_games.iter().take(limit) {
             let match_id = g
@@ -1542,13 +1727,19 @@ impl LcuService {
             if played_at.is_empty() {
                 continue;
             }
-            let parsed =
-                Self::parse_lcu_match_list(std::slice::from_ref(g), puuid, &display_name, "FLEX", 100, 1);
+            let parsed = Self::parse_lcu_match_list(
+                std::slice::from_ref(g),
+                puuid,
+                &display_name,
+                "FLEX",
+                100,
+                1,
+            );
             if let Some(first) = parsed.into_iter().next() {
                 out.push((match_id, queue_id, played_at, first));
             }
         }
-        out
+        Ok(out)
     }
 }
 
@@ -1594,7 +1785,13 @@ fn perform_process_scan() -> ProcessScan {
             if let Some(exe) = proc_info.exe() {
                 scan.process_install_dir = exe
                     .parent()
-                    .and_then(|p| if p.ends_with("LeagueClient") { p.parent() } else { Some(p) })
+                    .and_then(|p| {
+                        if p.ends_with("LeagueClient") {
+                            p.parent()
+                        } else {
+                            Some(p)
+                        }
+                    })
                     .map(Path::to_path_buf);
             }
         } else if name == "league of legends.exe" {
@@ -1639,6 +1836,7 @@ pub fn probe_client_status(custom_path: Option<&str>, generation: u64) -> Client
         wegame_detected,
         summoner_name: None,
         summoner_tag: None,
+        puuid: None,
         region: "CN · 国服自动识别".into(),
         patch: "16.23".into(),
         ranked_tier: None,
@@ -1653,57 +1851,14 @@ pub fn probe_client_status(custom_path: Option<&str>, generation: u64) -> Client
     }
 }
 
-/// 后台 LCU 事件监听与自动阶段触发器（指数退避重连 + 缓存凭证 + 高频就绪检测）
-pub fn spawn_lcu_event_monitor(
-    lcu: Arc<LcuService>,
-    rules: Arc<tokio::sync::RwLock<crate::features::AutomationRulesConfig>>,
-) {
-    tauri::async_runtime::spawn(async move {
-        let mut backoff_ms = 800u64;
-
-        loop {
-            let snap = lcu.probe_live_status(None).await;
-            if snap.need_admin
-                || matches!(
-                    snap.phase,
-                    ClientPhase::NotInstalled | ClientPhase::Stopped | ClientPhase::Login
-                )
-            {
-                tokio::time::sleep(Duration::from_millis(backoff_ms.min(4000))).await;
-                backoff_ms = (backoff_ms * 2).min(4000);
-                continue;
-            }
-
-            backoff_ms = 700;
-            let cfg = rules.read().await.clone();
-            let (cred_opt, _, _) = lcu.discover_credentials_with_diag(None).await;
-            if let Some((_dir, cred)) = cred_opt {
-                match snap.phase {
-                    ClientPhase::ReadyCheck if cfg.auto_accept => {
-                        let _ = crate::features::accept_ready_check(&lcu, &cred).await;
-                    }
-                    ClientPhase::ChampSelect => {
-                        let _ = crate::features::tick_champ_select_automation(&lcu, &cred, &cfg).await;
-                    }
-                    _ => {}
-                }
-            }
-            let sleep_ms = match snap.phase {
-                ClientPhase::Matchmaking | ClientPhase::ReadyCheck | ClientPhase::ChampSelect => 650,
-                _ => 2200,
-            };
-            tokio::time::sleep(Duration::from_millis(sleep_ms)).await;
-        }
-    });
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn parses_valid_lockfile() {
-        let parsed = parse_lockfile("LeagueClient:12440:54321:temp_secret_xyz:https").expect("valid");
+        let parsed =
+            parse_lockfile("LeagueClient:12440:54321:temp_secret_xyz:https").expect("valid");
         assert_eq!(parsed.pid, 12440);
         assert_eq!(parsed.port, 54321);
         assert_eq!(parsed.protocol, "https");
@@ -1719,9 +1874,11 @@ mod tests {
 
     #[test]
     fn restricts_lcu_client_strictly_to_loopback() {
-        assert!(build_lcu_loopback_url(54321, "/lol-summoner/v1/current-summoner")
-            .unwrap()
-            .starts_with("https://127.0.0.1:54321/"));
+        assert!(
+            build_lcu_loopback_url(54321, "/lol-summoner/v1/current-summoner")
+                .unwrap()
+                .starts_with("https://127.0.0.1:54321/")
+        );
         assert!(build_lcu_loopback_url(54321, "https://evil.example.com").is_err());
         assert!(build_lcu_loopback_url(54321, "//evil.com").is_err());
     }

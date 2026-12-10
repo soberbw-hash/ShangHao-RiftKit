@@ -55,6 +55,8 @@ export interface ClientStatusSnapshot {
   wegameDetected: boolean;
   summonerName: string | null;
   summonerTag: string | null;
+  /** 真实账号标识：本地战绩按它隔离 */
+  puuid: string | null;
   region: string;
   patch: string;
   rankedTier: string | null;

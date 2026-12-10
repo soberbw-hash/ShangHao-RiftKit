@@ -236,23 +236,85 @@ impl AppDatabase {
         Ok(())
     }
 
-    pub fn list_recent_matches(&self, limit: usize) -> Result<Vec<Value>, String> {
+    /// 读取指定账号的战绩。
+    ///
+    /// 必须带 puuid：此前无过滤的 `ORDER BY played_at` 会把多个账号的战绩混在一起，
+    /// 换号后统计直接串味。`region` 仅用于同 puuid 跨区数据的兜底过滤。
+    pub fn list_matches_for_identity(
+        &self,
+        region: Option<&str>,
+        puuid: &str,
+        limit: usize,
+    ) -> Result<Vec<Value>, String> {
+        if puuid.trim().is_empty() {
+            return Ok(Vec::new());
+        }
         let conn = self.conn.lock().map_err(|_| "数据库锁异常".to_string())?;
-        let mut stmt = conn
-            .prepare("SELECT payload_json FROM match_cache ORDER BY played_at DESC LIMIT ?1")
-            .map_err(|e| e.to_string())?;
-        let rows = stmt
-            .query_map(params![limit as i64], |r| r.get::<_, String>(0))
-            .map_err(|e| e.to_string())?;
         let mut out = Vec::new();
-        for item in rows {
-            if let Ok(json_str) = item {
-                if let Ok(val) = serde_json::from_str::<Value>(&json_str) {
-                    out.push(val);
+        match region.filter(|r| !r.trim().is_empty()) {
+            Some(region) => {
+                let mut stmt = conn
+                    .prepare(
+                        "SELECT payload_json FROM match_cache
+                         WHERE puuid = ?1 AND region = ?2
+                         ORDER BY played_at DESC LIMIT ?3",
+                    )
+                    .map_err(|e| e.to_string())?;
+                let rows = stmt
+                    .query_map(params![puuid, region, limit as i64], |r| {
+                        r.get::<_, String>(0)
+                    })
+                    .map_err(|e| e.to_string())?;
+                for item in rows {
+                    if let Ok(json_str) = item {
+                        if let Ok(val) = serde_json::from_str::<Value>(&json_str) {
+                            out.push(val);
+                        }
+                    }
+                }
+            }
+            None => {
+                let mut stmt = conn
+                    .prepare(
+                        "SELECT payload_json FROM match_cache
+                         WHERE puuid = ?1 ORDER BY played_at DESC LIMIT ?2",
+                    )
+                    .map_err(|e| e.to_string())?;
+                let rows = stmt
+                    .query_map(params![puuid, limit as i64], |r| r.get::<_, String>(0))
+                    .map_err(|e| e.to_string())?;
+                for item in rows {
+                    if let Ok(json_str) = item {
+                        if let Ok(val) = serde_json::from_str::<Value>(&json_str) {
+                            out.push(val);
+                        }
+                    }
                 }
             }
         }
         Ok(out)
+    }
+
+    /// 该账号在本地是否已有记录（用于「本地历史账号」列表）
+    pub fn list_local_identities(&self) -> Result<Vec<(String, String, String)>, String> {
+        let conn = self.conn.lock().map_err(|_| "数据库锁异常".to_string())?;
+        let mut stmt = conn
+            .prepare(
+                "SELECT puuid, region, MAX(played_at) AS last_played
+                 FROM match_cache GROUP BY puuid, region
+                 ORDER BY last_played DESC LIMIT 20",
+            )
+            .map_err(|e| e.to_string())?;
+        let rows = stmt
+            .query_map([], |r| {
+                Ok((
+                    r.get::<_, String>(0)?,
+                    r.get::<_, String>(1)?,
+                    r.get::<_, String>(2)?,
+                ))
+            })
+            .map_err(|e| e.to_string())?;
+        Ok(rows.filter_map(|r| r.ok()).collect())
     }
 
     pub fn upsert_player_note(
@@ -432,9 +494,23 @@ mod tests {
             "2026-12-08T10:00:00Z",
         )
         .expect("cache match");
-        let cached = db.list_recent_matches(10).expect("list matches");
+        // 只返回该账号的记录
+        let cached = db
+            .list_matches_for_identity(Some("HN1"), "puuid-self", 10)
+            .expect("list matches");
         assert_eq!(cached.len(), 1);
         assert_eq!(cached[0]["championId"], 103);
+
+        // 另一个账号看不到这条记录（v0.3.0 的查询没有 puuid 过滤，会串号）
+        let other = db
+            .list_matches_for_identity(Some("HN1"), "puuid-other", 10)
+            .expect("list other");
+        assert!(other.is_empty());
+        // 空 puuid 不允许返回全表
+        assert!(db
+            .list_matches_for_identity(None, "  ", 10)
+            .expect("empty identity")
+            .is_empty());
 
         let _ = std::fs::remove_file(tmp);
     }

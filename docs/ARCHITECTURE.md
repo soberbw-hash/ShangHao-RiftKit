@@ -1,28 +1,91 @@
-# ARCHITECTURE.md — 系统架构说明
+# ARCHITECTURE.md — 系统架构（v0.4.0）
 
-## 1. 进程与运行拓扑
-`ShangHao-LoL` 为单可执行桌面程序（Windows x64，Tauri 2 + WebView2 + Rust 后端），支持两种启动入口并共享同一二进制、同一单实例锁与同一本地数据目录（`%LOCALAPPDATA%\ShangHao-LoL\`）：
-1. **独立模式（Standalone）**：用户直接运行 `ShangHao-LoL.exe`。无需上号账号，完整运行战绩、攻略、评分、性能、训练、个性化、AI 教练与个人开黑档案。
-2. **宿主托管模式（Host-Managed）**：上号主程序通过工具箱入口启动或唤醒 `ShangHao-LoL.exe --host-pipe=\\.\pipe\ShangHao.Toolbox.LoL.v1`（或连接助手常驻监听管道）。宿主断开/退出时仅将宿主联动能力置为 `disconnected`，助手自身不退出、不崩溃；助手更新或重启时只退出助手进程，绝不重启或触碰上号主程序。
+> 本文件描述**当前源码的真实结构**。尚未实现的能力会明确标注，不做「已预留」式描述。
 
-## 2. 模块分层
-- **UI & 业务层（`src/`）**：
-  - `src/design-system/`：完全对齐上号 `3.4.25` 的 Token、主题、动效曲线与公共基础组件。
-  - `src/features/registry/`：唯一真源 `FeatureRegistry`，统一定义功能元数据、依赖、权限、默认状态、生命周期及结构化悬停说明。
-  - `src/features/scoring/`：纯函数确定性评分引擎，前后端规则版本一致。
-  - `src/stores/`：Zustand 状态树，订阅精准切片，严禁在渲染层维护重复开关真值。
-  - `src/services/bridge.ts`：统一 IPC 网关（Tauri `invoke`/事件订阅，浏览器开发预览时自动降级到带显著 `[预览沙盒]` 标识的受控适配器）。
-- **Rust 原生后端（`src-tauri/src/`）**：
-  - `core/`：单实例协调、应用生命周期、优雅停机清理队列、诊断导出。
-  - `database/`：SQLite（`rusqlite` bundled + WAL 模式）、版本化迁移、事务与备份恢复。
-  - `security/`：Windows DPAPI 凭据加密、日志脱敏、路径边界校验、Ed25519 签名验证。
-  - `game/`：国服安装探测、客户端进程监测、受控 LCU 只读适配器、事件总线与会话代次隔离。
-  - `performance/`：Windows API 系统/进程/内存/网络采集、可逆优化事务引擎（应用前落盘日志，退出/关闭自动回滚）。
-  - `host/`：`ShangHao Toolbox Protocol v1` Named Pipe 服务端/客户端、能力白名单拦截、局域网只读视图服务（默认关闭）。
-  - `updater/`：独立清单获取、Ed25519 + SHA-256 双校验、并发锁、数据库升级前自动快照备份。
-- **宿主集成包（`packages/host-sdk/`, `integration/`）**：
-  - 独立 TypeScript SDK、Manifest 规范、Mock Host 联调器、上号主程序工具箱最小接入文档。
+## 1. 运行拓扑
 
-## 3. 生命周期与资源保护
-- 页面隐藏/窗口最小化/检测到正在进行对局时：暂停非必要背景动画与高频图表重绘，延后外部 AI 推理与大批量战绩拉取，确保游戏与上号实时语音零抢占。
-- 模块关闭即释放对应后台任务与定时器；共享客户端轮询按引用计数管理。
+单个 Windows x64 可执行程序（Tauri 2 + WebView2 + Rust），三类进程内角色：
+
+1. **主窗口**（`main`）：完整工作区界面。
+2. **悬浮窗**（`overlay`）：独立 WebView，展示当前对局信息，不拥有管理权限。
+3. **后台服务**：与主进程同生命周期，负责游戏状态、自动化、宿主协议、数据库。
+
+数据目录：`%LOCALAPPDATA%\ShangHao-LoL\`
+
+- `data/shanghao_lol.db` — SQLite（WAL）
+- `vault/` — DPAPI 加密的凭据
+- `backups/` — 客户端配置快照
+- `host_pairing_token.txt` — 宿主配对令牌（当前 Windows 用户可读）
+
+## 2. Rust 模块职责
+
+| 模块 | 职责 | 备注 |
+|---|---|---|
+| `state/` | **单一游戏状态真源**：自适应轮询、会话代次、版本号、事件广播（`riftkit://game-state`） | v0.4.0 新增 |
+| `game/` | 安装路径发现、进程检测、锁文件解析、LCU 受控 HTTP、阶段映射、战绩解析 | 已移除内部轮询 |
+| `features/` | 自动化规则、准备确认、选人 tick、符文/召唤师技能写入 | 由 `state` 循环驱动 |
+| `database/` | SQLite 连接、迁移、战绩缓存（按 puuid 隔离）、设置、笔记 | |
+| `host/` | Named Pipe 服务端：配对令牌握手、长度限制、超时、真实命令执行 | v0.4.0 重写 |
+| `ai/` | Endpoint 校验（URL 解析）、OpenAI 兼容调用 | |
+| `security/` | DPAPI 加解密、脱敏、路径边界校验 | |
+| `backup/` | 客户端配置文件备份与恢复 | |
+| `updater/` | 清单签名校验、更新前快照 | **未接入可信更新源** |
+| `performance/` | 历史遗留采样与可逆优化事务 | 仅保留旧版本数据回滚 |
+| `core/` | 应用路径解析 | |
+
+**命令层（`lib.rs`）只做**：接收参数 → 调用服务 → 返回结构。业务逻辑不下沉到命令里。
+
+## 3. 游戏状态数据流
+
+```
+LCU (127.0.0.1)
+   ↑ 单次探测（单飞）
+GameStateService ── snapshot(version, sessionId) ── event: riftkit://game-state
+   │                                                     │
+   ├─ 主窗口：订阅事件 + 首屏读快照                        ├─ 悬浮窗：订阅同一事件
+   └─ 自动化调度（ready-check / champ-select）             └─ 宿主 getStatus
+```
+
+约束（v0.4.0 起）：
+
+- 前端**不再**用 `setInterval` 轮询 LCU；窗口隐藏时不发起请求。
+- 快照带单调递增 `version`，前端丢弃乱序到达的旧事件。
+- 轮询间隔集中在 `state::poll_interval`，按阶段自适应（选人 700ms / 局内 5s / 未启动 3s）。
+- `sessionId` 变化即代表客户端重启或换号，旧异步结果一律丢弃。
+
+## 4. 配置与功能开关
+
+- **`prophetConfig`** 是自动化配置的唯一真源（自动接受 / 选人 / 禁用 / 大乱斗 / 战报）。
+- **`featureState.ts`** 是开关的唯一读写入口：`auto.*` 读写 `prophetConfig`，其余读写 `featureToggles`。
+- 「全部关闭」「套用预设」「恢复默认」「导入配置」都走同一入口，并立即把结果推给 Rust（`syncAutomationRules`）。
+- 导入配置会强制把 `requiresConfirmationToEnable` 的功能压回关闭，包括 `prophetConfig` 中的自动化字段。
+
+## 5. 数据隔离
+
+- 战绩表 `match_cache` 以 `puuid` 为隔离键，可选 `(region, puuid)`。
+- 查询空身份时返回空集，**不会**退化成「全部账号」。
+- 战绩 TTL 缓存 Key = `puuid#limit`，避免小范围结果被当作完整结果。
+- 未连接客户端时回退到「上次使用的账号」（`app_settings.last_identity_puuid`）。
+
+## 6. 宿主协议（ShangHao Toolbox Protocol v1）
+
+- 传输：Windows Named Pipe `\\.\pipe\ShangHao.Toolbox.LoL.v1`
+- 首个请求必须是 `hello` 且携带 `pairingToken`；否则返回 `UNAUTHORIZED` 并断开，且不计入「已连接」。
+- 单条消息在读取过程中即受限（1 MiB），超限直接断开，不会先读满内存。
+- 未认证 20s、已认证空闲 300s 自动断开；同时最多 4 个连接。
+- 已实现真实执行：`showWindow` / `hideWindow` / `focusWindow` / `openPage` / `setTheme` / `getStatus` / `requestShutdown`。
+- 未实现并如实报错：`checkUpdate` / `getUpdateStatus` / `requestUpdate`（`UPDATE_NOT_CONFIGURED`）、`subscribeEvents`（`UNSUPPORTED`）。
+
+## 7. 前端结构
+
+- `src/app/App.tsx`：初始化订阅 → 拉快照 → 阶段切换按需拉取。
+- `src/stores/slices/`：`ui`（导航/主题）、`lcu`（状态快照）、`automation`（配置与开关）、`scout`（战绩/战局）、`squad`（宿主）。
+- `src/features/growth/profile.ts`：六维成长画像的纯函数实现，全部由本地对局计算。
+- `src/design-system/`：Token、组件、材质规则（玻璃只用于窗口边缘）。
+
+## 8. 已知结构性欠账
+
+- `game/mod.rs` 仍有约 1700 行，混合探测、HTTP、解析、缓存；下一步应按「安装发现 / 进程检测 / 会话 / 传输 / 解析」拆包。
+- `AppRuntime` 是单一聚合状态，尚未拆成独立服务注册表。
+- 单实例机制未实现（Windows 用户级互斥量未接入）。
+- 更新器只有校验与准备函数，没有下载与替换闭环。

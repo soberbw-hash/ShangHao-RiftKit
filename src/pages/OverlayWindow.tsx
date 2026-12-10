@@ -55,22 +55,37 @@ export const OverlayWindow = () => {
     applyThemeToDocument("dark", "dark", "#4da3ff", 92);
   }, []);
 
+  // 订阅 Rust 状态中心：悬浮窗不再独立轮询 LCU
   useEffect(() => {
-    void refreshClientStatus();
-    if (!isTauriRuntime()) return;
-    // 按客户端阶段调整轮询：选人高频、局内低频，避免对局中持续抢 CPU
-    const intervalMs =
-      clientStatus.phase === "champ-select" || clientStatus.phase === "ready-check"
-        ? 1000
-        : clientStatus.phase === "loading" || clientStatus.phase === "in-game"
-          ? 6000
-          : 2500;
-    const timer = window.setInterval(() => {
+    if (!isTauriRuntime()) {
       void refreshClientStatus();
+      return;
+    }
+    let disposed = false;
+    let unlisten: (() => void) | null = null;
+    void (async () => {
+      unlisten = await desktopBridge.onGameState((snapshot) => {
+        useAppStore.getState().applyGameState(snapshot);
+      });
+      if (disposed) {
+        unlisten?.();
+        return;
+      }
+      await useAppStore.getState().refreshClientStatus();
+    })();
+    return () => {
+      disposed = true;
+      unlisten?.();
+    };
+  }, [refreshClientStatus]);
+
+  // 阶段切换时按需拉一次队伍快照；窗口隐藏时不请求
+  useEffect(() => {
+    if (!isTauriRuntime() || document.hidden) return;
+    if (["champ-select", "loading", "in-game", "post-game"].includes(clientStatus.phase)) {
       void refreshLiveLobbyScout();
-    }, intervalMs);
-    return () => window.clearInterval(timer);
-  }, [clientStatus.phase, refreshClientStatus, refreshLiveLobbyScout]);
+    }
+  }, [clientStatus.phase, refreshLiveLobbyScout]);
 
   // 悬浮窗被重新呼出时，若还停在收起状态就自动展开，避免只看到一条窄条
   useEffect(() => {
