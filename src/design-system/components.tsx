@@ -343,13 +343,16 @@ export const IconButton = ({
   children,
   type = "button",
   ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement> & { size?: "xs" | "sm" | "md" }) => {
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & { size?: "xs" | "sm" | "md" | "title" }) => {
   const sizeClass =
     size === "xs"
       ? "h-6 w-6 rounded-[8px]"
       : size === "sm"
         ? "h-7 w-7 rounded-[9px]"
-        : "h-8 w-8 rounded-[10px]";
+        : size === "title"
+          // 标题栏按钮用 px 而不是 rem：根字号是 13px，rem 尺寸会比预期小一圈
+          ? "h-[30px] w-[30px] rounded-[9px]"
+          : "h-8 w-8 rounded-[10px]";
   return (
     <button
       type={type}

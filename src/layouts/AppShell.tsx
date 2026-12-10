@@ -69,13 +69,13 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
       {/* 顶部标题栏：42px 高度，严格拖拽属性与极简状态点 */}
       <header
         data-tauri-drag-region
-        className="drag-region relative z-10 flex h-[42px] min-h-[42px] max-h-[42px] shrink-0 items-center justify-between gap-3 border-b border-[var(--sg-divider)] bg-[var(--sg-glass-bg)] px-4 backdrop-blur-md"
+        className="drag-region relative z-10 flex h-[46px] min-h-[46px] max-h-[46px] shrink-0 items-center justify-between gap-3 border-b border-[var(--sg-divider)] bg-[var(--sg-glass-bg)] px-4 backdrop-blur-md"
       >
         <div data-tauri-drag-region className="flex min-w-0 items-center gap-2.5">
           <BrandMark size="sm" />
           <span
             data-tauri-drag-region
-            className="truncate text-[14px] font-semibold tracking-[-0.01em] text-[var(--sg-ink-0)]"
+            className="truncate text-[15px] font-semibold tracking-[-0.01em] text-[var(--sg-ink-0)]"
             title="ShangHao RiftKit · 你的英雄联盟国服对局工具箱"
           >
             上号 · 峡谷工具箱
@@ -97,7 +97,7 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
             data-tauri-drag-region="false"
             onClick={() => setPrimaryAndTab("prophet")}
             title={`LCU 状态：${phaseMeta.label}`}
-            className="inline-flex h-6 items-center gap-1.5 rounded-full border border-[var(--sg-divider)] bg-[var(--sg-glass-bg-soft)] px-2.5 text-[11px] font-medium text-[var(--sg-ink-1)] transition-colors hover:text-[var(--sg-ink-0)]"
+            className="inline-flex h-[26px] items-center gap-1.5 rounded-full border border-[var(--sg-divider)] bg-[var(--sg-glass-bg-soft)] px-2.5 text-[11px] font-medium text-[var(--sg-ink-1)] transition-colors hover:text-[var(--sg-ink-0)]"
           >
             <span className={cn("h-1.5 w-1.5 rounded-full", phaseMeta.dotClass)} />
             <span>{phaseMeta.label}</span>
@@ -109,7 +109,7 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
             onClick={() => navigate("hostLink")}
             title={hostContext.connected ? `已联接上号：${hostContext.roomName}` : "点击查看或连接上号车队"}
             className={cn(
-              "inline-flex h-6 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium transition-colors",
+              "inline-flex h-[26px] items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium transition-colors",
               hostContext.connected
                 ? "border-[var(--sg-success)]/35 bg-[var(--sg-success-soft)] text-[var(--sg-success)]"
                 : "border-[var(--sg-divider)] bg-[var(--sg-glass-bg-soft)] text-[var(--sg-ink-2)] hover:text-[var(--sg-ink-0)]",
@@ -129,16 +129,16 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
             className="ml-1 flex items-center gap-0.5 border-l border-[var(--sg-divider)] pl-1.5"
           >
             <IconButton
-              size="sm"
+              size="title"
               data-tauri-drag-region="false"
               title="功能总览：全部功能、开关状态与上手指引"
               aria-label="功能总览"
               onClick={() => setPrimaryAndTab("settings", "featureManager")}
             >
-              <HelpCircle className="h-3.5 w-3.5" />
+              <HelpCircle size={16} />
             </IconButton>
             <IconButton
-              size="sm"
+              size="title"
               data-tauri-drag-region="false"
               title="开启/隐藏 游戏悬浮洞察窗（队友战绩 / 海克斯推荐）"
               aria-label="切换游戏悬浮窗"
@@ -149,36 +149,36 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
                 })();
               }}
             >
-              <PanelLeft className="h-3.5 w-3.5 text-[var(--sg-blue)]" />
+              <PanelLeft size={16} className="text-[var(--sg-blue)]" />
             </IconButton>
             <IconButton
-              size="sm"
+              size="title"
               data-tauri-drag-region="false"
               title={alwaysOnTop ? "取消窗口置顶" : "窗口置顶"}
               aria-label="窗口置顶"
               onClick={() => setAlwaysOnTop(!alwaysOnTop)}
               className={alwaysOnTop ? "bg-[var(--sg-blue-soft)] text-[var(--sg-blue-deep)]" : undefined}
             >
-              <Pin className="h-3.5 w-3.5" />
+              <Pin size={16} />
             </IconButton>
             <IconButton
-              size="sm"
+              size="title"
               data-tauri-drag-region="false"
               aria-label="最小化窗口"
               onClick={() => void desktopBridge.windowControl("minimize")}
             >
-              <Minus className="h-3.5 w-3.5" />
+              <Minus size={16} />
             </IconButton>
             <IconButton
-              size="sm"
+              size="title"
               data-tauri-drag-region="false"
               aria-label="最大化或还原窗口"
               onClick={() => void desktopBridge.windowControl("toggleMaximize")}
             >
-              <Square className="h-3 w-3" />
+              <Square size={14} />
             </IconButton>
             <IconButton
-              size="sm"
+              size="title"
               data-tauri-drag-region="false"
               aria-label="关闭窗口"
               className="hover:bg-[#ef4444]/15 hover:text-[#ef4444]"
@@ -195,7 +195,7 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
                 });
               }}
             >
-              <X className="h-3.5 w-3.5" />
+              <X size={16} />
             </IconButton>
           </div>
         </div>

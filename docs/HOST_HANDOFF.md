@@ -19,7 +19,7 @@
 | 项 | 值 |
 |---|---|
 | 安装包资产名 | `ShangHao-RiftKit-0.6.0-x64-setup.exe` |
-| 安装包摘要 | `c846e00578614f754db55e3c5ee6650e53f7d3bb806a6b95b82bd418b5b90645` |
+| 安装包摘要（当前构建） | `3a3146ce16cfd8942e351f33480fa687153024bb890327489de3de86fc661033` |
 | 首装清单 | `https://github.com/soberbw-hash/ShangHao-RiftKit/releases/download/v0.6.0/first-install.json` |
 | 安装位置 | `%LOCALAPPDATA%\Programs\ShangHao-RiftKit` |
 | 入口 | `%LOCALAPPDATA%\Programs\ShangHao-RiftKit\ShangHao-RiftKit.exe` |
@@ -51,7 +51,7 @@ Ed25519，32 字节 hex。私钥只在发布环境 Secret（`RIFTKIT_SIGNING_KEY
 |---|---|
 | 稳定清单 | `https://github.com/soberbw-hash/ShangHao-RiftKit/releases/latest/download/latest.json` |
 | 更新包资产名 | `ShangHao-RiftKit-<ver>-win64.exe`（原始 exe，不是安装器） |
-| 更新包摘要（0.6.0） | `f812a7ec6469226c79d858c343dad5b75b24e3525a9bb5b4440c3b256d9a75f7` |
+| 更新包摘要（0.6.0） | `d134bfeb68cfb049adf8ba02c70ea523de71420576831e87488df9b19dabaca2` |
 | 更新方式 | 工具内自动检查、下载、暂存；退出或用户点「重启峡谷工具箱」后由 `riftkit-updater.exe` 替换 |
 | 上号需要做的 | 只调用 `getUpdateStatus` / `checkUpdate`，**不需要**按工具版本重发 |
 
