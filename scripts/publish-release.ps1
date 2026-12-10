@@ -16,6 +16,8 @@ if (-not $git) {
     }
 }
 if (-not $git) { Write-Host "[中止] 找不到 git.exe" -ForegroundColor Red; exit 1 }
+# gh 自己也要在 PATH 里找到 git，否则 release 命令会直接报错
+$env:PATH = "$(Split-Path $git);$env:PATH"
 $tag = "v$Version"
 $pkgDir = Join-Path $root "release\ShangHao-RiftKit-便携版"
 $zip = Join-Path $root "release\ShangHao-RiftKit-便携版.zip"
