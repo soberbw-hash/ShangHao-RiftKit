@@ -12,6 +12,18 @@ import type {
 } from "@/types/domain";
 
 /** Rust 状态中心推送的完整快照：version 用于解决初始化期间的竞争 */
+/** 与 Rust updater::service::UpdateStatus 对应 */
+export interface UpdateStatus {
+  phase: "idle" | "checking" | "available" | "downloading" | "staged" | "failed";
+  currentVersion: string;
+  latestVersion: string | null;
+  changelog: string | null;
+  signatureVerified: boolean;
+  stagedPath: string | null;
+  message: string | null;
+  checkedAt: string | null;
+}
+
 export interface GameStateSnapshot {
   sessionId: number;
   version: number;
@@ -74,6 +86,34 @@ function enrichSlot(s: LobbySlotAnalysis): LobbySlotAnalysis {
 }
 
 export const desktopBridge = {
+  async updateStatus(): Promise<UpdateStatus | null> {
+    if (!isTauriRuntime()) return null;
+    return tauriInvoke<UpdateStatus>("update_status");
+  },
+
+  async updateCheck(): Promise<UpdateStatus | null> {
+    if (!isTauriRuntime()) return null;
+    return tauriInvoke<UpdateStatus>("update_check");
+  },
+
+  async updateDownload(): Promise<UpdateStatus | null> {
+    if (!isTauriRuntime()) return null;
+    return tauriInvoke<UpdateStatus>("update_download");
+  },
+
+  async updateConfigure(
+    feedUrl: string | null,
+    publicKeyHex: string | null,
+  ): Promise<{ ok: boolean; message: string }> {
+    if (!isTauriRuntime()) {
+      return { ok: false, message: "仅桌面客户端可配置更新源" };
+    }
+    return tauriInvoke<{ ok: boolean; message: string }>("update_configure", {
+      feedUrl,
+      publicKeyHex,
+    });
+  },
+
   /** 读取状态中心的内存快照，不触发 IO */
   async getGameState(): Promise<GameStateSnapshot | null> {
     if (!isTauriRuntime()) return null;

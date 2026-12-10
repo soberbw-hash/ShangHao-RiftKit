@@ -10,7 +10,7 @@ import {
 import { BrandMark, Button, SectionCard, StatusPill } from "@/design-system/components";
 import { getChampionIconUrl, getItemIconUrl } from "@/data/lolAssets";
 import { formatPlayedAt } from "@/lib/format";
-import { desktopBridge } from "@/services/bridge";
+import { desktopBridge, isTauriRuntime } from "@/services/bridge";
 import { useAppStore } from "@/stores/appStore";
 
 export const AboutUpdatePage = () => {
@@ -98,6 +98,31 @@ export const AboutUpdatePage = () => {
   };
 
   /** 直接用真实宿主协议常量做自检，不再依赖任何模拟宿主 */
+  /** 真实更新链路：检查 → （有新版则）下载校验 → 暂存，重启生效 */
+  const runUpdateCheck = async () => {
+    if (!isTauriRuntime()) {
+      setUpdateCheckResult("浏览器预览模式无法检查更新，请在桌面客户端中使用。");
+      return;
+    }
+    setUpdateCheckResult("正在检查更新…");
+    const checked = await desktopBridge.updateCheck();
+    if (!checked) {
+      setUpdateCheckResult("未取得更新状态。");
+      return;
+    }
+    if (checked.phase === "failed") {
+      setUpdateCheckResult(checked.message ?? "检查更新失败");
+      return;
+    }
+    if (checked.phase !== "available") {
+      setUpdateCheckResult(checked.message ?? `已是最新版本（${checked.currentVersion}）`);
+      return;
+    }
+    setUpdateCheckResult(`发现 ${checked.latestVersion}，正在下载并校验签名…`);
+    const staged = await desktopBridge.updateDownload();
+    setUpdateCheckResult(staged?.message ?? "下载完成");
+  };
+
   const runLocalContractProbe = () => {
     const hello = validateIncomingRequest(
       JSON.stringify({
@@ -140,8 +165,11 @@ export const AboutUpdatePage = () => {
             <Button variant="secondary" size="sm" onClick={() => void runAssetCheck()}>
               <ImageIcon className="h-3.5 w-3.5" /> 图标资源自检
             </Button>
-            <Button variant="primary" size="sm" onClick={runLocalContractProbe}>
-              <RefreshCw className="h-3.5 w-3.5" /> 检查更新与协议自检
+            <Button variant="primary" size="sm" onClick={() => void runUpdateCheck()}>
+              <RefreshCw className="h-3.5 w-3.5" /> 检查更新
+            </Button>
+            <Button variant="secondary" size="sm" onClick={runLocalContractProbe}>
+              协议自检
             </Button>
           </div>
         }

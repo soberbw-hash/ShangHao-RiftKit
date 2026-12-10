@@ -90,6 +90,7 @@ pub fn decode_console_output(bytes: &[u8]) -> String {
 struct AppRuntime {
     db: Arc<AppDatabase>,
     state: Arc<GameStateService>,
+    updater: Arc<crate::updater::service::UpdateService>,
     vault_dir: std::path::PathBuf,
     backup_dir: std::path::PathBuf,
     lcu: Arc<LcuService>,
@@ -593,6 +594,52 @@ fn restore_config_backup(
 
 /// 返回当前真正在运行的可执行文件路径与文件时间，用于确认「我打开的是不是最新构建」
 #[tauri::command]
+fn update_status(state: State<AppRuntime>) -> crate::updater::service::UpdateStatus {
+    state.updater.status()
+}
+
+#[tauri::command]
+async fn update_check(
+    state: State<'_, AppRuntime>,
+) -> Result<crate::updater::service::UpdateStatus, String> {
+    Ok(state.updater.check().await)
+}
+
+#[tauri::command]
+async fn update_download(
+    state: State<'_, AppRuntime>,
+) -> Result<crate::updater::service::UpdateStatus, String> {
+    let data_dir = crate::core::resolve_app_paths().data_dir;
+    state.updater.download_and_stage(&data_dir).await
+}
+
+/// 配置更新源与公钥（公钥为 32 字节 Ed25519 的 hex）
+#[tauri::command]
+fn update_configure(
+    state: State<'_, AppRuntime>,
+    feed_url: Option<String>,
+    public_key_hex: Option<String>,
+) -> ActionResult {
+    state
+        .updater
+        .configure(feed_url.clone(), public_key_hex.clone());
+    let _ = state
+        .db
+        .set_app_setting("update_feed_url", feed_url.as_deref().unwrap_or(""));
+    let _ = state
+        .db
+        .set_app_setting("update_public_key", public_key_hex.as_deref().unwrap_or(""));
+    ActionResult {
+        ok: state.updater.is_configured(),
+        message: if state.updater.is_configured() {
+            "更新源已配置".into()
+        } else {
+            "缺少更新源或公钥：自动更新保持关闭".into()
+        },
+    }
+}
+
+#[tauri::command]
 fn runtime_info() -> serde_json::Value {
     let exe = std::env::current_exe().ok();
     let exe_path = exe
@@ -903,6 +950,28 @@ pub fn run() {
         .unwrap_or_else(|| "exit".to_string());
     let exit_on_close = Arc::new(AtomicBool::new(persisted_close != "minimize-to-tray"));
 
+    let updater = crate::updater::service::UpdateService::new(env!("CARGO_PKG_VERSION"));
+    // 从设置里恢复更新源与公钥；两者缺一都不启用自动更新
+    updater.configure(
+        db.get_app_setting("update_feed_url")
+            .ok()
+            .flatten()
+            .filter(|v| !v.is_empty()),
+        db.get_app_setting("update_public_key")
+            .ok()
+            .flatten()
+            .filter(|v| !v.is_empty()),
+    );
+
+    // 上次下载的更新在此刻生效：旧文件改名留底，新文件写回原路径，失败自动回滚
+    if let Ok(exe) = std::env::current_exe() {
+        match crate::updater::service::apply_staged_update(&paths.data_dir, &exe) {
+            Ok(Some(version)) => eprintln!("[update] 已应用暂存更新: {version}"),
+            Ok(None) => {}
+            Err(e) => eprintln!("[update] 应用暂存更新失败: {e}"),
+        }
+    }
+
     let state_service = GameStateService::new(Arc::clone(&lcu));
     // 状态变化既推 WebView，也推给订阅了事件的宿主连接
     let (state_events_tx, state_events_rx) =
@@ -913,6 +982,7 @@ pub fn run() {
     let runtime = AppRuntime {
         db: Arc::clone(&db),
         state: Arc::clone(&state_service),
+        updater: Arc::clone(&updater),
         vault_dir: paths.vault_dir.clone(),
         backup_dir: paths.backup_dir.clone(),
         lcu: Arc::clone(&lcu),
@@ -961,6 +1031,10 @@ pub fn run() {
             create_config_backup,
             restore_config_backup,
             runtime_info,
+            update_status,
+            update_check,
+            update_download,
+            update_configure,
             get_host_room_context,
             relaunch_as_admin,
             set_close_behavior,

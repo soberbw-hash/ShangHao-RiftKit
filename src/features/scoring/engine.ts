@@ -322,6 +322,8 @@ export function aggregatePlayerScore(
   sampleCount: number;
   validCount: number;
   confidence: number;
+  /** 生成这些分数所用的规则版本：跨版本分数不可直接比较 */
+  ruleVersion: string;
   tier: HorseTierRule;
   streak: { type: "win" | "loss" | "none"; count: number };
 } {
@@ -334,6 +336,7 @@ export function aggregatePlayerScore(
       sampleCount: 0,
       validCount: 0,
       confidence: 0,
+      ruleVersion: SCORING_RULE_VERSION,
       tier: { id: "nodata", label: "暂无数据", minScore: 0, color: "#78879a", description: "受隐私保护或暂无有效场次" },
       streak: { type: "none", count: 0 },
     };
@@ -374,6 +377,7 @@ export function aggregatePlayerScore(
     sampleCount: matches.length,
     validCount: valid.length,
     confidence,
+    ruleVersion: SCORING_RULE_VERSION,
     tier: resolveHorseTier(adjusted, tierRules),
     streak: { type: firstWin ? "win" : "loss", count: streakCount },
   };

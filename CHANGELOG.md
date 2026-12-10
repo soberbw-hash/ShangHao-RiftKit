@@ -32,6 +32,10 @@
 - 宿主事件订阅：`subscribeEvents` / `unsubscribeEvents`，状态变化以 `game-state` 事件推送。
 - 评分引擎按模式重排权重（大乱斗 / 斗技场不计视野与经济），规则版本 `sh-lol-score-v1.3.0`。
 
+### Added (0.4.0 更新闭环)
+- `updater::service`：检查（先验签）→ 下载（256 MiB 上限、流式）→ SHA-256 + Ed25519 校验 → 暂存 → 下次启动替换，失败自动回滚。
+- 关于页「检查更新」接到真实链路；宿主 `getUpdateStatus` / `checkUpdate` / `requestUpdate` 返回真实状态。
+
 ### Changed (0.4.0 收尾)
 - SQLite 备份改用官方 Online Backup API，备份后实际打开做 `integrity_check`。
 - `game` 模块拆出 `discovery.rs`（安装发现 / 凭证）与 `process.rs`（进程扫描 / 探测）。

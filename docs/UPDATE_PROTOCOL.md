@@ -1,15 +1,72 @@
-# UPDATE_PROTOCOL.md — 独立安装与安全更新规范
+# UPDATE_PROTOCOL.md — 更新协议（v0.4.0 实现）
 
-1. **安装边界**：唯一产品 ID `com.shanghao.lol-assistant`，Windows x64 NSIS 安装包（当前用户目录 `%LOCALAPPDATA%\Programs\ShangHao-LoL` 优先，无需常驻管理员权限），数据目录分离于 `%LOCALAPPDATA%\ShangHao-LoL\data`。
-2. **双层校验**：
-   - 更新清单（`manifest.json`）必须携带发布版本号（SemVer）、最低兼容客户端/数据库版本、`arch: "x86_64"`、安装包 URL（HTTPS）、`sha256` 摘要及 **Ed25519 签名**。
-   - **HTTPS 不替代签名；SHA-256 不替代发布者签名**。客户端内置可信公钥（测试公钥与生产公钥严格分离，禁止将测试密钥带入正式 Release）。
-3. **防攻击保护**：
-   - 拒绝版本号回退（防无授权降级）。
-   - 安装包文件名与解压路径严格校验，拒绝 `..` 路径穿越与非法绝对路径。
-   - 下载限额与互斥锁（`update.lock`），支持随时取消、断点或重试。
-4. **更新前安全停机**：
-   - 自动停止性能采集任务、释放 LCU 连接与 Named Pipe。
-   - **执行可逆优化事务自动回滚**，恢复游戏前临时更改的 Windows 设置。
-   - 备份当前 SQLite 数据库至 `backups/pre-update-<version>.db`。
-   - 仅关闭助手自身进程，绝不重启或干扰上号宿主。
+> 本文描述**当前源码已实现**的更新链路。未实现的环节会明确注明，不用「已预留」掩盖。
+
+## 1. 产品与分发身份
+
+- 产品 ID：`com.shanghao.riftkit`（历史 ID `com.shanghao.lol-assistant` 记录在宿主清单 `legacyProductIds`）
+- 平台：Windows x64
+- 分发形式：便携版（解压即用）+ 可选 NSIS 安装包
+
+## 2. 清单格式
+
+JSON，直接放在更新源 URL 上（强制 HTTPS）：
+
+```json
+{
+  "version": "0.5.0",
+  "minCompatibleVersion": "0.4.0",
+  "arch": "x86_64",
+  "artifactName": "ShangHao-RiftKit-0.5.0-win64.exe",
+  "downloadUrl": "https://example.com/ShangHao-RiftKit-0.5.0-win64.exe",
+  "sha256": "<安装包摘要>",
+  "signatureHex": "<Ed25519 签名>",
+  "changelog": "本次更新说明"
+}
+```
+
+签名原文：`"{version}|{arch}|{artifactName}|{sha256}"`，Ed25519，公钥为 32 字节 hex。
+
+## 3. 客户端流程
+
+| 阶段 | 行为 | 失败处理 |
+|---|---|---|
+| 检查 | GET 清单（20s 超时，≤256 KiB），**先验签**再比较版本 | 记录 `failed` 与原因，不写入任何文件 |
+| 可用 | 版本必须大于当前版本（防降级） | 同版本 / 更低版本视为「已是最新」 |
+| 下载 | 流式读入，累计超过 256 MiB 立即中止 | 中止并保留原程序 |
+| 校验 | SHA-256 + 验签 + 架构 + 路径安全 | 任何一个不过都不落盘 |
+| 暂存 | 写 `updates/staged-<ver>.exe`，回读再校验一次 | 回读不一致直接删除 |
+| 标记 | 写 `pending-update.json`（版本 / 路径 / 摘要） | 写失败则清理暂存文件 |
+| 应用 | **下次启动**时执行替换 | 见下 |
+
+## 4. 替换与回滚
+
+Windows 不能覆盖正在运行的 exe，所以：
+
+1. 启动时（拿到单实例锁之后、初始化数据库之前）读 `pending-update.json`
+2. 重新校验暂存文件摘要
+3. 当前 exe → 重命名为 `shanghao-lol.exe.old`
+4. 复制暂存文件到原路径，校验体积一致
+5. 成功：删暂存与标记，`.old` 保留一个周期；失败：把 `.old` 改名回来
+
+最坏情况是「本次仍运行旧版本」，不会出现「程序消失」。下次启动若无标记，顺带清理 `.old`。
+
+## 5. 密钥与配置
+
+- 更新源 URL 与公钥由 `update_configure` 写入 `app_settings`（`update_feed_url` / `update_public_key`）
+- **两者缺一，更新服务直接拒绝工作**并给出原因：不在没有发布者签名的前提下做自动更新
+- 生产公钥尚未配置，因此默认状态是「自动更新不可用」，而不是「假装已更新」
+
+## 6. 与宿主协议对接
+
+| 方法 | 行为 |
+|---|---|
+| `getUpdateStatus` | 返回真实状态（phase / 版本 / 签名是否已验证 / 消息） |
+| `checkUpdate` | 启动后台检查，本次返回 `{started:true, status}` |
+| `requestUpdate` | 仅当状态为 `staged` 时返回 `restartRequired:true`；否则 `UPDATE_NOT_STAGED` + 原因 |
+
+## 7. 未实现
+
+- 增量更新（当前是整包替换）
+- 安装版（NSIS）的静默升级：便携版替换逻辑不适用于已安装程序的卸载项
+- 生产签名材料的私钥分发流程

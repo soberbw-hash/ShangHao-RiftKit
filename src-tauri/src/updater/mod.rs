@@ -1,3 +1,5 @@
+pub mod service;
+
 use crate::database::AppDatabase;
 use crate::performance::restore_all_pending_optimizations;
 use crate::security::{sha256_hex, validate_safe_relative_path};
@@ -18,7 +20,7 @@ pub struct UpdateManifest {
     pub changelog: String,
 }
 
-fn parse_semver_tuple(v: &str) -> Result<(u64, u64, u64), String> {
+pub(crate) fn parse_semver_tuple(v: &str) -> Result<(u64, u64, u64), String> {
     let clean = v.trim().trim_start_matches('v');
     let main_part = clean.split('-').next().unwrap_or(clean);
     let parts: Vec<&str> = main_part.split('.').collect();
@@ -32,6 +34,35 @@ fn parse_semver_tuple(v: &str) -> Result<(u64, u64, u64), String> {
     ))
 }
 
+/// 只校验清单签名与基础约束（不涉及安装包字节）。
+///
+/// 拆分出来是为了在「检查更新」阶段就能判断发布者是否可信，
+/// 不必先把几十 MB 的包下完再告诉用户签名不对。
+pub fn verify_manifest_signature(
+    manifest: &UpdateManifest,
+    verifying_key_bytes: &[u8; 32],
+) -> Result<(), String> {
+    if manifest.arch != "x86_64" {
+        return Err(format!("架构不兼容: {}", manifest.arch));
+    }
+    if !manifest.download_url.starts_with("https://") {
+        return Err("更新源必须使用 HTTPS".into());
+    }
+    let sig_raw = hex::decode(&manifest.signature_hex).map_err(|_| "签名 Hex 解码失败")?;
+    let sig_arr: [u8; 64] = sig_raw
+        .try_into()
+        .map_err(|_| "Ed25519 签名长度必须为 64 字节")?;
+    let signature = Signature::from_bytes(&sig_arr);
+    let vk = VerifyingKey::from_bytes(verifying_key_bytes).map_err(|_| "内置公钥无效")?;
+    let signed_payload = format!(
+        "{}|{}|{}|{}",
+        manifest.version, manifest.arch, manifest.artifact_name, manifest.sha256
+    );
+    vk.verify(signed_payload.as_bytes(), &signature)
+        .map_err(|_| "Ed25519 发布者签名校验失败，拒绝安装不可信安装包".to_string())?;
+    Ok(())
+}
+
 /// 校验更新清单与安装包字节流（Ed25519 发布者签名 + SHA-256 + 防降级 + 架构 + 路径安全）
 pub fn verify_update_package(
     manifest: &UpdateManifest,
@@ -40,12 +71,7 @@ pub fn verify_update_package(
     verifying_key_bytes: &[u8; 32],
     staging_dir: &Path,
 ) -> Result<(), String> {
-    if manifest.arch != "x86_64" {
-        return Err(format!("架构不兼容: {}", manifest.arch));
-    }
-    if !manifest.download_url.starts_with("https://") {
-        return Err("更新源必须使用 HTTPS".into());
-    }
+    verify_manifest_signature(manifest, verifying_key_bytes)?;
 
     let _ = validate_safe_relative_path(staging_dir, &manifest.artifact_name)?;
 
@@ -62,21 +88,6 @@ pub fn verify_update_package(
     if !actual_hash.eq_ignore_ascii_case(&manifest.sha256) {
         return Err("安装包 SHA-256 摘要校验失败".into());
     }
-
-    let sig_raw = hex::decode(&manifest.signature_hex).map_err(|_| "签名 Hex 解码失败")?;
-    let sig_arr: [u8; 64] = sig_raw
-        .try_into()
-        .map_err(|_| "Ed25519 签名长度必须为 64 字节")?;
-    let signature = Signature::from_bytes(&sig_arr);
-    let vk = VerifyingKey::from_bytes(verifying_key_bytes).map_err(|_| "内置公钥无效")?;
-
-    let signed_payload = format!(
-        "{}|{}|{}|{}",
-        manifest.version, manifest.arch, manifest.artifact_name, manifest.sha256
-    );
-    vk.verify(signed_payload.as_bytes(), &signature)
-        .map_err(|_| "Ed25519 发布者签名校验失败，拒绝安装不可信安装包".to_string())?;
-
     Ok(())
 }
 

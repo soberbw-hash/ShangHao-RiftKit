@@ -1,5 +1,7 @@
 mod discovery;
+mod matches;
 mod process;
+mod transport;
 
 pub use discovery::{
     build_lcu_loopback_url, detect_lol_install_dir, parse_lockfile, parse_ux_cmdline_credentials,
@@ -228,39 +230,6 @@ impl LcuService {
         format!("Basic {token}")
     }
 
-    pub async fn lcu_request(
-        &self,
-        cred: &LcuLockfile,
-        method: reqwest::Method,
-        path: &str,
-        body: Option<Value>,
-    ) -> Result<Value, String> {
-        let url = build_lcu_loopback_url(cred.port, path)?;
-        let mut req = self
-            .http_local
-            .request(method, &url)
-            .header("Authorization", Self::auth_header(cred));
-        if let Some(json_body) = body {
-            req = req.json(&json_body);
-        }
-        let resp = req.send().await.map_err(|e| format!("LCU 请求失败: {e}"))?;
-        if !resp.status().is_success() {
-            // 带上响应体片段，便于判断是权限、参数还是阶段限制导致的失败
-            let status = resp.status().as_u16();
-            let body = resp.text().await.unwrap_or_default();
-            let snippet: String = body.chars().take(200).collect();
-            return Err(if snippet.trim().is_empty() {
-                format!("LCU HTTP {status}")
-            } else {
-                format!("LCU HTTP {status}: {snippet}")
-            });
-        }
-        let text = resp.text().await.unwrap_or_default();
-        if text.trim().is_empty() {
-            return Ok(json!({ "ok": true }));
-        }
-        serde_json::from_str::<Value>(&text).or_else(|_| Ok(Value::String(text)))
-    }
 
     pub async fn probe_live_status(&self, custom_path: Option<&str>) -> ClientStatusSnapshot {
         let basic = probe_client_status(custom_path, 1);
@@ -556,123 +525,6 @@ impl LcuService {
         }
     }
 
-    fn parse_lcu_match_list(
-        raw_games: &[Value],
-        puuid: &str,
-        display_name: &str,
-        fallback_role: &str,
-        team_id: i64,
-        limit: usize,
-    ) -> Vec<Value> {
-        raw_games
-            .iter()
-            .take(limit)
-            .filter_map(|g| {
-                let participants = g.get("participants")?.as_array()?;
-
-                // 关键：必须按 participantIdentities 里的 puuid 定位目标玩家。
-                // participants 是整局 10 人的数组，用 .first() 拿到的是别人。
-                let target_pid = g
-                    .get("participantIdentities")
-                    .and_then(|v| v.as_array())
-                    .and_then(|ids| {
-                        ids.iter()
-                            .find(|ident| {
-                                ident
-                                    .pointer("/player/puuid")
-                                    .and_then(|v| v.as_str())
-                                    .map(|p| p == puuid)
-                                    .unwrap_or(false)
-                            })
-                            .and_then(|ident| ident.get("participantId").and_then(|v| v.as_i64()))
-                    });
-
-                let p = match target_pid {
-                    Some(pid) => participants
-                        .iter()
-                        .find(|x| x.get("participantId").and_then(|v| v.as_i64()) == Some(pid))?,
-                    // 只有单人参战数组才是无歧义的；其余情况宁可不展示，也不拿别人的数据顶替
-                    None if participants.len() == 1 => &participants[0],
-                    None => return None,
-                };
-                let st = p.get("stats")?;
-
-                // 真实队内统计：按同一胜负分组聚合，只有 5v5 形态才采信，
-                // 否则返回 0 让评分引擎走「缺字段降权」而不是吃假常数
-                let target_win = st.get("win").and_then(|v| v.as_bool());
-                let (team_kills, team_damage) = match target_win {
-                    Some(w) => {
-                        let mut kills = 0u64;
-                        let mut dmg = 0u64;
-                        let mut mates = 0usize;
-                        for other in participants {
-                            let Some(ost) = other.get("stats") else { continue };
-                            if ost.get("win").and_then(|v| v.as_bool()) != Some(w) {
-                                continue;
-                            }
-                            mates += 1;
-                            kills += ost.get("kills").and_then(|v| v.as_u64()).unwrap_or(0);
-                            dmg += ost
-                                .get("totalDamageDealtToChampions")
-                                .and_then(|v| v.as_u64())
-                                .unwrap_or(0);
-                        }
-                        if mates == 5 {
-                            (kills, dmg)
-                        } else {
-                            (0, 0)
-                        }
-                    }
-                    None => (0, 0),
-                };
-
-                let items: Vec<i64> = ["item0", "item1", "item2", "item3", "item4", "item5"]
-                    .iter()
-                    .filter_map(|k| st.get(*k).and_then(|v| v.as_i64()))
-                    .filter(|&id| id > 0)
-                    .collect();
-                let sp1 = p.get("spell1Id").and_then(|v| v.as_u64()).unwrap_or(4);
-                let sp2 = p.get("spell2Id").and_then(|v| v.as_u64()).unwrap_or(14);
-                let keystone = st.get("perk0").and_then(|v| v.as_u64()).unwrap_or(8112);
-                let champ_id = p.get("championId").and_then(|v| v.as_i64()).unwrap_or(0);
-                let role = if fallback_role.is_empty() { "FLEX" } else { fallback_role };
-                Some(json!({
-                    "puuid": puuid,
-                    "summonerName": display_name,
-                    "tag": "CN",
-                    "teamId": team_id,
-                    "championId": champ_id,
-                    "championName": format!("英雄#{champ_id}"),
-                    "role": role,
-                    "archetype": "fighter",
-                    "mode": Self::map_game_to_mode(g),
-                    "win": st.get("win").and_then(|v| v.as_bool()).unwrap_or(false),
-                    "durationSec": g.get("gameDuration").and_then(|v| v.as_u64()).unwrap_or(1800),
-                    "kills": st.get("kills").and_then(|v| v.as_u64()).unwrap_or(0),
-                    "deaths": st.get("deaths").and_then(|v| v.as_u64()).unwrap_or(0),
-                    "assists": st.get("assists").and_then(|v| v.as_u64()).unwrap_or(0),
-                    "cs": st.get("totalMinionsKilled").and_then(|v| v.as_u64()).unwrap_or(0),
-                    "gold": st.get("goldEarned").and_then(|v| v.as_u64()).unwrap_or(0),
-                    "damageDealt": st.get("totalDamageDealtToChampions").and_then(|v| v.as_u64()).unwrap_or(0),
-                    "damageTaken": st.get("totalDamageTaken").and_then(|v| v.as_u64()).unwrap_or(0),
-                    // 功能类字段用 Option 输出：字段缺失时为 null，让评分引擎走降权，
-                    // 而不是把「取不到」当成「真的是 0」把辅助/坦克判成零贡献。
-                    "healingDone": st.get("totalHeal").and_then(|v| v.as_u64()),
-                    "shieldDone": st.get("totalDamageShieldedOnTeammates").and_then(|v| v.as_u64()),
-                    "ccScore": st.get("timeCCingOthers").and_then(|v| v.as_u64()),
-                    "visionScore": st.get("visionScore").and_then(|v| v.as_u64()).unwrap_or(0),
-                    "teamKills": team_kills,
-                    "teamDamage": team_damage,
-                    "firstBlood": st.get("firstBloodKill").and_then(|v| v.as_bool()).unwrap_or(false),
-                    "multiKillMax": st.get("largestMultiKill").and_then(|v| v.as_u64()).unwrap_or(0),
-                    "items": items,
-                    "summonerSpells": [sp1, sp2],
-                    "keystoneRune": keystone,
-                    "playedAt": g.get("gameCreationDate").and_then(|v| v.as_str()).unwrap_or("")
-                }))
-            })
-            .collect()
-    }
 
     async fn resolve_summoner_label(
         &self,

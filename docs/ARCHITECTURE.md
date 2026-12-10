@@ -22,14 +22,14 @@
 | 模块 | 职责 | 备注 |
 |---|---|---|
 | `state/` | **单一游戏状态真源**：自适应轮询、会话代次、版本号、事件广播（`riftkit://game-state`） | v0.4.0 新增 |
-| `game/` | LCU 会话与受控 HTTP、阶段映射、战绩解析 | `discovery.rs` 负责安装发现与凭证，`process.rs` 负责进程扫描与轻量探测 |
+| `game/` | LCU 会话编排与阶段映射 | 已按职责拆为 `discovery.rs`（安装发现/凭证）、`process.rs`（进程扫描/探测）、`transport.rs`（回环请求）、`matches.rs`（战绩解析） |
 | `features/` | 自动化规则、准备确认、选人 tick、符文/召唤师技能写入 | 由 `state` 循环驱动 |
 | `database/` | SQLite 连接、迁移、战绩缓存（按 puuid 隔离）、设置、笔记 | |
 | `host/` | Named Pipe 服务端：配对令牌握手、长度限制、超时、真实命令执行 | v0.4.0 重写 |
 | `ai/` | Endpoint 校验（URL 解析）、OpenAI 兼容调用 | |
 | `security/` | DPAPI 加解密、脱敏、路径边界校验 | |
 | `backup/` | 客户端配置文件备份与恢复 | |
-| `updater/` | 清单签名校验、更新前快照 | **未接入可信更新源** |
+| `updater/` | 检查 / 下载 / 验签 / 暂存 / 下次启动替换与回滚；更新前快照 | 未配置生产公钥，默认关闭 |
 | `performance/` | 历史遗留采样与可逆优化事务 | 仅保留旧版本数据回滚 |
 | `core/` | 应用路径解析 | |
 
@@ -90,4 +90,4 @@ GameStateService ── snapshot(version, sessionId) ── event: riftkit://gam
 - `game/mod.rs` 仍有约 1700 行，混合探测、HTTP、解析、缓存；下一步应按「安装发现 / 进程检测 / 会话 / 传输 / 解析」拆包。
 - `AppRuntime` 是单一聚合状态，尚未拆成独立服务注册表。
 - 单实例机制未实现（Windows 用户级互斥量未接入）。
-- 更新器只有校验与准备函数，没有下载与替换闭环。
+- 数据包仍是编译期内置，未做运行时热更新（见 KNOWN_LIMITATIONS）。

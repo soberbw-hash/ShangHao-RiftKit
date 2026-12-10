@@ -87,7 +87,7 @@ export const MatchHistoryPage = () => {
           <SectionCard
             className="flex min-h-0 flex-col overflow-hidden"
             title={`对局流水 (${filteredMatches.length} 场)`}
-            description={`综合均分 ${agg.adjustedScore} · 胜率 ${agg.winRate}% · 平均 KDA ${agg.avgKda}`}
+            description={`综合均分 ${agg.adjustedScore} · 胜率 ${agg.winRate}% · 平均 KDA ${agg.avgKda} · 规则 ${agg.ruleVersion.replace("sh-lol-score-", "")}`}
             headerAction={
               <div className="flex flex-wrap items-center gap-2">
                 <Select value={modeFilter} onChange={(e) => setModeFilter(e.target.value)} className="h-7 text-[12px]">

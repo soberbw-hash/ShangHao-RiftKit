@@ -409,11 +409,69 @@ pub fn dispatch_with_app(raw: &str, app: Option<&tauri::AppHandle>) -> Value {
             }
         },
         // 更新通道尚未接入可信更新源：如实返回未配置，不用 accepted 伪装成功
-        "checkUpdate" | "getUpdateStatus" | "requestUpdate" => err_resp(
-            request_id,
-            "UPDATE_NOT_CONFIGURED",
-            "自动更新源与生产签名尚未配置，当前只能手动替换安装包",
-        ),
+        "getUpdateStatus" => match app {
+            None => err_resp(request_id, "NO_RUNTIME", "需要在运行中的应用内调用"),
+            Some(app) => {
+                match app.try_state::<std::sync::Arc<crate::updater::service::UpdateService>>() {
+                    None => err_resp(request_id, "UPDATE_NOT_CONFIGURED", "更新服务未初始化"),
+                    Some(service) => ok_resp(
+                        request_id,
+                        serde_json::to_value(service.status()).unwrap_or_else(|_| json!({})),
+                    ),
+                }
+            }
+        },
+        "checkUpdate" => match app {
+            None => err_resp(request_id, "NO_RUNTIME", "需要在运行中的应用内调用"),
+            Some(app) => {
+                match app.try_state::<std::sync::Arc<crate::updater::service::UpdateService>>() {
+                    None => err_resp(request_id, "UPDATE_NOT_CONFIGURED", "更新服务未初始化"),
+                    Some(service) => {
+                        // 检查是网络请求，不能阻塞管道：启动后台任务，本次返回当前状态
+                        let service = service.inner().clone();
+                        let background = std::sync::Arc::clone(&service);
+                        tauri::async_runtime::spawn(async move {
+                            let _ = background.check().await;
+                        });
+                        ok_resp(
+                            request_id,
+                            json!({ "started": true, "status": serde_json::to_value(service.status()).unwrap_or_else(|_| json!({})) }),
+                        )
+                    }
+                }
+            }
+        },
+        "requestUpdate" => match app {
+            None => err_resp(request_id, "NO_RUNTIME", "需要在运行中的应用内调用"),
+            Some(app) => {
+                match app.try_state::<std::sync::Arc<crate::updater::service::UpdateService>>() {
+                    None => err_resp(request_id, "UPDATE_NOT_CONFIGURED", "更新服务未初始化"),
+                    Some(service) => {
+                        let status = service.status();
+                        if status.phase == crate::updater::service::UpdatePhase::Staged {
+                            ok_resp(
+                                request_id,
+                                json!({
+                                    "staged": true,
+                                    "version": status.latest_version,
+                                    "restartRequired": true,
+                                    "message": "更新已就绪，重启应用后生效"
+                                }),
+                            )
+                        } else {
+                            err_resp(
+                                request_id,
+                                "UPDATE_NOT_STAGED",
+                                status
+                                    .message
+                                    .as_deref()
+                                    .unwrap_or("没有已校验的更新包，请先检查并下载"),
+                            )
+                        }
+                    }
+                }
+            }
+        },
         "subscribeEvents" | "unsubscribeEvents" => err_resp(
             request_id,
             "NO_SUBSCRIPTION_CONTEXT",
@@ -693,11 +751,17 @@ mod tests {
     }
 
     #[test]
-    fn update_channel_reports_not_configured() {
+    fn update_commands_require_runtime() {
+        // 没有 AppHandle 时不能伪造成「未配置」，要如实说明缺少运行环境
         let r = dispatch_protocol_message(
             r#"{"protocolVersion":"1.0","requestId":"1","type":"request","method":"checkUpdate","payload":{}}"#,
         );
-        assert_eq!(r["error"]["code"], "UPDATE_NOT_CONFIGURED");
+        assert_eq!(r["error"]["code"], "NO_RUNTIME");
+
+        let r2 = dispatch_protocol_message(
+            r#"{"protocolVersion":"1.0","requestId":"2","type":"request","method":"getUpdateStatus","payload":{}}"#,
+        );
+        assert_eq!(r2["error"]["code"], "NO_RUNTIME");
     }
 
     #[test]
