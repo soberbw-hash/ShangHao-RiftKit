@@ -9,6 +9,7 @@ import {
 } from "@shanghao-lol/host-sdk";
 import { BrandMark, Button, SectionCard, StatusPill } from "@/design-system/components";
 import { getChampionIconUrl, getItemIconUrl } from "@/data/lolAssets";
+import { gameDataStatus } from "@/data/gameDataPackage";
 import { formatPlayedAt } from "@/lib/format";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
 import { useAppStore } from "@/stores/appStore";
@@ -224,6 +225,18 @@ export const AboutUpdatePage = () => {
               <li>升级保护：更新前自动回滚电源设置并备份 SQLite</li>
               <li>独立重启：仅更新与重启工具箱自身，不干扰上号主程序</li>
             </ul>
+          </div>
+        </div>
+
+        <div className="mt-2 flex items-center gap-2 rounded-[14px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-3 py-2.5 text-[12px]">
+          <ImageIcon className="h-4 w-4 shrink-0 text-[var(--sg-blue)]" />
+          <div className="flex-1 text-[var(--sg-ink-1)]">
+            {(() => {
+              const data = gameDataStatus();
+              return data.source === "package"
+                ? `游戏数据：外部数据包 v${data.version ?? "?"}（Patch ${data.patch ?? "未知"}）· 英雄 ${data.counts.champions ?? 0} / 装备 ${data.counts.items ?? 0}`
+                : "游戏数据：内置数据（未检测到外部数据包）";
+            })()}
           </div>
         </div>
 

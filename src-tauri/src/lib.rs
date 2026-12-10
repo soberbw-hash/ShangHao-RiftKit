@@ -4,6 +4,7 @@ pub mod core;
 pub mod database;
 pub mod features;
 pub mod game;
+pub mod game_data;
 pub mod host;
 pub mod performance;
 pub mod security;
@@ -593,6 +594,20 @@ fn restore_config_backup(
 }
 
 /// 返回当前真正在运行的可执行文件路径与文件时间，用于确认「我打开的是不是最新构建」
+/// 读取外部游戏数据包（无包时返回 null，前端继续用内置数据）
+#[tauri::command]
+fn load_game_data_package() -> Result<Option<Value>, String> {
+    crate::game_data::load_package(&crate::core::resolve_app_paths().data_dir)
+}
+
+/// 数据包应该放在哪里（供界面显示与「打开目录」）
+#[tauri::command]
+fn game_data_dir() -> String {
+    crate::game_data::package_dir(&crate::core::resolve_app_paths().data_dir)
+        .to_string_lossy()
+        .to_string()
+}
+
 #[tauri::command]
 fn update_status(state: State<AppRuntime>) -> crate::updater::service::UpdateStatus {
     state.updater.status()
@@ -1031,6 +1046,8 @@ pub fn run() {
             create_config_backup,
             restore_config_backup,
             runtime_info,
+            load_game_data_package,
+            game_data_dir,
             update_status,
             update_check,
             update_download,

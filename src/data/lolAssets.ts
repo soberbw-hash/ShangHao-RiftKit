@@ -2,8 +2,8 @@ import {
   ALL_SELECTABLE_CHAMPIONS,
   GENERATED_CHAMPION_ALIASES,
 } from "@/data/generatedChampions";
-import { GENERATED_ITEMS_DB } from "@/data/generatedItems";
-import { GENERATED_RUNES_DB } from "@/data/generatedRunes";
+import { ITEM_DISPLAY_OVERRIDES } from "@/data/itemOverrides";
+import { ITEMS_DB, RUNES_DB } from "@/data/knowledgeBase";
 
 const DDRAGON_VER = "16.23.1";
 
@@ -180,7 +180,7 @@ const ITEM_ALIASES: Record<string, number> = {
 };
 
 const ITEM_NAME_TO_ID: Record<string, number> = {
-  ...Object.fromEntries(GENERATED_ITEMS_DB.map((item) => [item.name, item.id])),
+  ...Object.fromEntries(ITEMS_DB.map((item) => [item.name, item.id])),
   ...ITEM_ALIASES,
 };
 
@@ -188,9 +188,6 @@ const ITEM_NAME_TO_ID: Record<string, number> = {
  * 国服客户端叫法与 Data Dragon 的差异，展示时统一采用客户端叫法。
  * 只放确实存在译名分歧的装备，不做批量改写。
  */
-export const ITEM_DISPLAY_OVERRIDES: Record<number, string> = {
-  6655: "卢登的伙伴",
-};
 
 const ITEM_ID_TO_NAME: Record<number, string> = Object.entries(ITEM_NAME_TO_ID).reduce<Record<number, string>>(
   (acc, [name, id]) => {
@@ -231,7 +228,7 @@ const SPELL_NAMES: Record<number, string> = {
 };
 
 const RUNE_ALIASES: Record<string, number> = {
-  ...Object.fromEntries(GENERATED_RUNES_DB.map((r) => [r.name, r.id])),
+  ...Object.fromEntries(RUNES_DB.map((r) => [r.name, r.id])),
   精密: 8000,
   主宰: 8100,
   巫术: 8200,
@@ -256,7 +253,7 @@ const RUNE_ALIASES: Record<string, number> = {
 };
 
 const RUNE_ICON_PATH_BY_ID: Record<number, string> = Object.fromEntries(
-  GENERATED_RUNES_DB.map((r) => [r.id, r.iconPath]),
+  RUNES_DB.map((r) => [r.id, r.iconPath]),
 );
 
 const RUNE_ID_TO_NAME: Record<number, string> = Object.entries(RUNE_ALIASES).reduce<Record<number, string>>(

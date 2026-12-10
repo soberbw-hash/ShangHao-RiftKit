@@ -1,8 +1,8 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import "@/design-system/tokens.css";
-import { App } from "./App";
-import { OverlayWindow } from "@/pages/OverlayWindow";
+import { setGameDataSeed } from "@/data/gameDataPackage";
+import { desktopBridge } from "@/services/bridge";
 
 const isOverlayMode =
   typeof window !== "undefined" &&
@@ -13,8 +13,44 @@ if (isOverlayMode) {
   document.documentElement.setAttribute("data-shell", "overlay");
 }
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    {isOverlayMode ? <OverlayWindow /> : <App />}
-  </React.StrictMode>,
-);
+/**
+ * 启动顺序很关键：
+ * 1. 先读外部数据包并播种（没有包则为 null，使用内置数据）
+ * 2. 再**动态** import 页面模块 —— 这样 knowledgeBase 等模块求值时数据已生效，
+ *    模块级派生索引（id→meta、名称→id）天然正确，运行时不需要重建任何缓存。
+ */
+async function bootstrap() {
+  try {
+    const pkg = await desktopBridge.loadGameDataPackage();
+    if (pkg) {
+      const manifest = pkg.manifest as Record<string, unknown>;
+      setGameDataSeed({
+        version: typeof manifest.version === "string" ? manifest.version : undefined,
+        patch: typeof manifest.patch === "string" ? manifest.patch : undefined,
+        source: typeof manifest.source === "string" ? manifest.source : undefined,
+        generatedAt:
+          typeof manifest.generatedAt === "string" ? manifest.generatedAt : undefined,
+        champions: pkg.datasets.champions as unknown[] | undefined,
+        items: pkg.datasets.items as unknown[] | undefined,
+        runes: pkg.datasets.runes as unknown[] | undefined,
+        augments: pkg.datasets.augments as unknown[] | undefined,
+        skins: pkg.datasets.skins,
+      });
+    }
+  } catch {
+    // 数据包读取失败不阻塞启动：内置数据永远可用
+  }
+
+  const [{ App }, { OverlayWindow }] = await Promise.all([
+    import("./App"),
+    import("@/pages/OverlayWindow"),
+  ]);
+
+  ReactDOM.createRoot(document.getElementById("root")!).render(
+    <React.StrictMode>
+      {isOverlayMode ? <OverlayWindow /> : <App />}
+    </React.StrictMode>,
+  );
+}
+
+void bootstrap();

@@ -230,7 +230,6 @@ impl LcuService {
         format!("Basic {token}")
     }
 
-
     pub async fn probe_live_status(&self, custom_path: Option<&str>) -> ClientStatusSnapshot {
         let basic = probe_client_status(custom_path, 1);
         let (cred_opt, ux_running, need_admin) =
@@ -524,7 +523,6 @@ impl LcuService {
             _ => "FLEX",
         }
     }
-
 
     async fn resolve_summoner_label(
         &self,

@@ -3,7 +3,7 @@ import { GENERATED_AUGMENTS_DB } from "@/data/generatedAugments";
 import { GENERATED_CHAMPIONS_META } from "@/data/generatedChampions";
 import { GENERATED_ITEMS_DB } from "@/data/generatedItems";
 import { GENERATED_RUNES_DB } from "@/data/generatedRunes";
-import { ITEM_DISPLAY_OVERRIDES } from "@/data/lolAssets";
+import { ITEM_DISPLAY_OVERRIDES } from "@/data/itemOverrides";
 
 export const STATIC_KNOWLEDGE_META = {
   patch: "16.23 (静态离线快照)",
@@ -348,10 +348,16 @@ export const CURATED_CHAMPIONS_DB: ChampionMeta[] = [
   },
 ];
 
-export const CHAMPIONS_DB: ChampionMeta[] = [
+import { gameDataSeed } from "./gameDataPackage";
+
+const BUNDLED_CHAMPIONS: ChampionMeta[] = [
   ...CURATED_CHAMPIONS_DB,
   ...GENERATED_CHAMPIONS_META,
 ];
+
+/** 优先使用外部数据包（已在入口校验过摘要与条目数），否则用内置数据 */
+export const CHAMPIONS_DB: ChampionMeta[] =
+  (gameDataSeed()?.champions as ChampionMeta[] | undefined) ?? BUNDLED_CHAMPIONS;
 
 export type ItemTier = "基础" | "进阶" | "传说" | "鞋类" | "消耗品" | "打野" | "对线";
 
@@ -383,7 +389,7 @@ const CURATED_ITEM_NOTES: Record<number, string> = {
   6692: "两击触发百分比伤害与护盾，短 CD 换血强势。",
 };
 
-export const ITEMS_DB: ItemMeta[] = GENERATED_ITEMS_DB.map((item) => ({
+const BUNDLED_ITEMS: ItemMeta[] = GENERATED_ITEMS_DB.map((item) => ({
   id: item.id,
   name: ITEM_DISPLAY_OVERRIDES[item.id] ?? item.name,
   tier: item.tier,
@@ -397,6 +403,9 @@ export const ITEMS_DB: ItemMeta[] = GENERATED_ITEMS_DB.map((item) => ({
   description: item.description,
   note: CURATED_ITEM_NOTES[item.id] ?? "",
 }));
+
+export const ITEMS_DB: ItemMeta[] =
+  (gameDataSeed()?.items as ItemMeta[] | undefined) ?? BUNDLED_ITEMS;
 
 const ITEM_BY_ID = new Map<number, ItemMeta>(ITEMS_DB.map((item) => [item.id, item]));
 
@@ -416,6 +425,8 @@ export function groupItemIds(itemIds: number[]): Array<{ id: number; count: numb
   return Array.from(counter, ([id, count]) => ({ id, count }));
 }
 
-export const RUNES_DB = GENERATED_RUNES_DB;
+export const RUNES_DB =
+  (gameDataSeed()?.runes as typeof GENERATED_RUNES_DB | undefined) ?? GENERATED_RUNES_DB;
 
-export const AUGMENTS_DB: AugmentMeta[] = GENERATED_AUGMENTS_DB;
+export const AUGMENTS_DB: AugmentMeta[] =
+  (gameDataSeed()?.augments as AugmentMeta[] | undefined) ?? GENERATED_AUGMENTS_DB;

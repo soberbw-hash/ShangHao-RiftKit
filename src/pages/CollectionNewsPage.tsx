@@ -4,7 +4,7 @@ import { Button, Input, SectionCard, StatusPill } from "@/design-system/componen
 import { ChampionPicker } from "@/components/ChampionPicker";
 import { CompactFeatureControl } from "@/components/FeatureToggleRow";
 import { ChampionAvatar } from "@/components/LoLAssets";
-import { GENERATED_CHAMPION_SKINS } from "@/data/generatedSkins";
+import { CHAMPION_SKINS } from "@/data/skinsDb";
 import { getSkinSplashUrl, getSkinTileUrl } from "@/data/lolAssets";
 import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
 import { desktopBridge } from "@/services/bridge";
@@ -25,7 +25,7 @@ export const CollectionNewsPage = () => {
 
   const totalSkinCount = useMemo(
     () =>
-      Object.values(GENERATED_CHAMPION_SKINS).reduce(
+      Object.values(CHAMPION_SKINS).reduce(
         (acc, bundle) => acc + bundle.skins.length,
         0,
       ),
@@ -44,7 +44,7 @@ export const CollectionNewsPage = () => {
     }> = [];
 
     if (q || showWishlistOnly) {
-      for (const [cidStr, bundle] of Object.entries(GENERATED_CHAMPION_SKINS)) {
+      for (const [cidStr, bundle] of Object.entries(CHAMPION_SKINS)) {
         const cid = Number(cidStr);
         for (const sk of bundle.skins) {
           const skIdStr = String(sk.id);
@@ -69,7 +69,7 @@ export const CollectionNewsPage = () => {
       return list;
     }
 
-    const bundle = GENERATED_CHAMPION_SKINS[selectedChampId] ?? Object.values(GENERATED_CHAMPION_SKINS)[0];
+    const bundle = CHAMPION_SKINS[selectedChampId] ?? Object.values(CHAMPION_SKINS)[0];
     if (!bundle) return [];
     return bundle.skins.map((sk) => ({
       ...sk,
@@ -152,7 +152,7 @@ export const CollectionNewsPage = () => {
               ? `全局搜索结果（展示前 ${displayedSkins.length} 款）`
               : showWishlistOnly
                 ? `我的皮肤心愿单 (${displayedSkins.length})`
-                : `${GENERATED_CHAMPION_SKINS[selectedChampId]?.name ?? "英雄"} · 全部皮肤原画 (${displayedSkins.length})`
+                : `${CHAMPION_SKINS[selectedChampId]?.name ?? "英雄"} · 全部皮肤原画 (${displayedSkins.length})`
           }
           description="点击「设为客户端生涯背景」可直接调用官方 LCU 接口修改游戏个人主页背景；局内模型仅遵守游戏合规不作非法注入篡改。"
         >

@@ -86,6 +86,27 @@ function enrichSlot(s: LobbySlotAnalysis): LobbySlotAnalysis {
 }
 
 export const desktopBridge = {
+  /** 读取外部游戏数据包；无包或校验失败时返回 null（继续用内置数据） */
+  async loadGameDataPackage(): Promise<{
+    manifest: Record<string, unknown>;
+    datasets: Record<string, unknown>;
+  } | null> {
+    if (!isTauriRuntime()) return null;
+    try {
+      return await tauriInvoke<{
+        manifest: Record<string, unknown>;
+        datasets: Record<string, unknown>;
+      } | null>("load_game_data_package");
+    } catch {
+      return null;
+    }
+  },
+
+  async gameDataDir(): Promise<string | null> {
+    if (!isTauriRuntime()) return null;
+    return tauriInvoke<string>("game_data_dir");
+  },
+
   async updateStatus(): Promise<UpdateStatus | null> {
     if (!isTauriRuntime()) return null;
     return tauriInvoke<UpdateStatus>("update_status");
