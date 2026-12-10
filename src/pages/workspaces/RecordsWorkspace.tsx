@@ -1,8 +1,11 @@
 import { SegmentedControl } from "@/design-system/components";
-import { AiCoachPage } from "@/pages/AiCoachPage";
+import { GrowthAnalysisPage } from "@/pages/GrowthAnalysisPage";
 import { MatchHistoryPage } from "@/pages/MatchHistoryPage";
+import { PlayerLookupPage } from "@/pages/PlayerLookupPage";
+import { SquadArchivePage } from "@/pages/SquadArchivePage";
 import { useAppStore } from "@/stores/appStore";
 
+/** 战绩：我的战绩 / 玩家查询 / 个人分析 / 开黑档案 */
 export const RecordsWorkspace = () => {
   const activeTab = useAppStore((s) => s.subTabs.records);
   const setPrimaryAndTab = useAppStore((s) => s.setPrimaryAndTab);
@@ -14,12 +17,22 @@ export const RecordsWorkspace = () => {
           value={activeTab}
           onChange={(tab) => setPrimaryAndTab("records", tab)}
           options={[
-            { value: "matches", label: "个人战绩" },
-            { value: "aiCoach", label: "单局复盘" },
+            { value: "matches", label: "我的战绩" },
+            { value: "players", label: "玩家查询" },
+            { value: "analysis", label: "个人分析" },
+            { value: "squad", label: "开黑档案" },
           ]}
         />
       </div>
-      {activeTab === "aiCoach" ? <AiCoachPage /> : <MatchHistoryPage />}
+      {activeTab === "players" ? (
+        <PlayerLookupPage />
+      ) : activeTab === "analysis" ? (
+        <GrowthAnalysisPage />
+      ) : activeTab === "squad" ? (
+        <SquadArchivePage />
+      ) : (
+        <MatchHistoryPage />
+      )}
     </div>
   );
 };

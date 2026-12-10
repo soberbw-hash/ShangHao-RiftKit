@@ -6,6 +6,9 @@ export type NavPageId =
   | "prophet"
   | "autoRules"
   | "matches"
+  | "players"
+  | "analysis"
+  | "squad"
   | "automation"
   | "guides"
   | "specialModes"
@@ -217,31 +220,6 @@ export const FEATURE_REGISTRY: readonly FeatureDefinition[] = [
     applicablePhases: ["champ-select"],
     verification: "implemented-unverified",
     complianceNote: "仅在大乱斗/斗魂等允许换人的模式生效。",
-  },
-  {
-    id: "auto.sendReport",
-    pageId: "automation",
-    category: "assistant",
-    name: "自动发送战力战报",
-    aliases: ["战报", "队内消息", "整齐战报"],
-    shortDescription: "进入选人且队友数据到齐后，向队内发送一次战力摘要",
-    whatItDoes: "按勾选的战力档位拼装 1~5 楼摘要，通过选人聊天通道发送一次。",
-    purpose: "队内沟通省事，不必手动复制粘贴。",
-    triggerTiming: "进入选人且双方数据到齐时，本局只发一次。",
-    applicableConditions: "客户端在选人阶段；可只发指定档位。",
-    requiresNetwork: false,
-    requiresGameClient: true,
-    requiresHost: false,
-    permissionScope: "选人聊天通道",
-    resourceCost: "低",
-    modifiesGameOrSystem: "发送一条聊天消息",
-    disableRecovery: "关闭后不再自动发送，手动发送仍可用。",
-    defaultEnabled: false,
-    requiresConfirmationToEnable: true,
-    sharedDependencies: ["client-bus", "scoring-engine"],
-    applicablePhases: ["champ-select"],
-    verification: "implemented-unverified",
-    complianceNote: "内容为本地计算的战力摘要，不含隐私数据。",
   },
   {
     id: "guides.encyclopedia",

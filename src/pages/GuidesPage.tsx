@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search, Star, Wand2 } from "lucide-react";
 import {
   Button,
@@ -31,8 +31,21 @@ import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
 import { desktopBridge } from "@/services/bridge";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 
-export const GuidesPage = () => {
-  const [tab, setTab] = useState<"champions" | "items" | "runes">("champions");
+export type GuidesSection = "champions" | "items" | "runes";
+
+/**
+ * 攻略模块。
+ * 二级导航由外部（攻略工作区）提供，这里只负责当前分区的渲染，
+ * 避免页面里出现两套同义切换器。
+ */
+export const GuidesPage = ({
+  section = "champions",
+  hideSectionSwitch = false,
+}: {
+  section?: GuidesSection;
+  hideSectionSwitch?: boolean;
+} = {}) => {
+  const [tab, setTab] = useState<GuidesSection>(section);
   const [roleFilter, setRoleFilter] = useState<"ALL" | "TOP" | "JUNGLE" | "MID" | "ADC" | "SUPPORT">("ALL");
   const [runeTreeFilter, setRuneTreeFilter] = useState<string>("全部");
   const [itemTierFilter, setItemTierFilter] = useState<"全部" | ItemTier>("全部");
@@ -40,6 +53,10 @@ export const GuidesPage = () => {
   const [tierSource, setTierSource] = useState<"local" | "reference">("local");
   const [search, setSearch] = useState("");
   const [selectedChampId, setSelectedChampId] = useState(103);
+
+  useEffect(() => {
+    setTab(section);
+  }, [section]);
 
   const account = useAppStore(getActiveAccount);
   const cachedMatches = useAppStore((s) => s.cachedMatches);
@@ -94,15 +111,17 @@ export const GuidesPage = () => {
         description={`${STATIC_KNOWLEDGE_META.source} · 版本 ${STATIC_KNOWLEDGE_META.patch}`}
         headerAction={
           <div className="flex flex-wrap items-center gap-2">
-            <SegmentedControl
-              value={tab}
-              onChange={setTab}
-              options={[
-                { value: "champions", label: "英雄攻略", badge: CHAMPIONS_DB.length },
-                { value: "items", label: "装备百科", badge: ITEMS_DB.length },
-                { value: "runes", label: "符文库", badge: RUNES_DB.length },
-              ]}
-            />
+            {hideSectionSwitch ? null : (
+              <SegmentedControl
+                value={tab}
+                onChange={setTab}
+                options={[
+                  { value: "champions", label: "英雄", badge: CHAMPIONS_DB.length },
+                  { value: "items", label: "装备", badge: ITEMS_DB.length },
+                  { value: "runes", label: "符文", badge: RUNES_DB.length },
+                ]}
+              />
+            )}
             <CompactFeatureControl feature={guideFeature} />
           </div>
         }

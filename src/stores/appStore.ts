@@ -16,19 +16,13 @@ import { createUiSlice, type CloseBehavior, type UiSlice } from "@/stores/slices
 
 export type { CloseBehavior, ProfilePresetId, AccountProfileConfig, ProphetOptionsConfig, ClientAvailability };
 
-export type PrimaryNavId =
-  | "prophet"
-  | "autoRules"
-  | "records"
-  | "library"
-  | "client"
-  | "settings";
+/** 一级导航：对局 / 战绩 / 攻略 / 自动化 + 设置（设置固定在底部） */
+export type PrimaryNavId = "prophet" | "records" | "library" | "autoRules" | "settings";
 
-export type RecordsTabId = "matches" | "aiCoach";
-export type GuidesModeTabId = "rift" | "aram" | "arena";
-/** 客户端工作区的子标签 */
-export type ClientTabId = "hostLink" | "collection" | "tools";
-export type SettingsTabId = "general" | "personalization" | "featureManager" | "about";
+export type RecordsTabId = "matches" | "players" | "analysis" | "squad";
+/** 攻略：英雄 / 装备 / 符文 / 海克斯 */
+export type GuidesTabId = "heroes" | "items" | "runes" | "augments";
+export type SettingsTabId = "general" | "connection" | "appearance" | "host" | "data" | "about";
 
 export type AppState = UiSlice & LcuSlice & AutomationSlice & ScoutSlice & SquadSlice;
 
@@ -125,14 +119,16 @@ function loadInitialPersisted(): {
         }
         return {
           themeMode: parsed.themeMode ?? "dark",
-          accentHex: parsed.accentHex ?? "#4da3ff",
-          glassOpacity: parsed.glassOpacity ?? 90,
+          // 自定义强调色 / 玻璃透明度 / 壁纸 / 粒子 / 流光已移除：
+          // 旧配置一律不再生效，统一回落到设计 Token 的中性默认值
+          accentHex: "#3b7be0",
+          glassOpacity: 90,
           minimalMode: true,
           wallpaperUrl: "",
           wallpaperKind: "none",
-          particlesEnabled: Boolean(parsed.particlesEnabled),
+          particlesEnabled: false,
           entertainmentRank: parsed.entertainmentRank ?? "冰蓝领航员",
-          nicknameGlow: true,
+          nicknameGlow: false,
           closeBehavior: readCloseBehavior(parsed),
           alwaysOnTop: Boolean(parsed.alwaysOnTop),
           customClientPath: parsed.customClientPath ?? "",

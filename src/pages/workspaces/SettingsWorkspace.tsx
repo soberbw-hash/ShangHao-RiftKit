@@ -1,37 +1,46 @@
 import { SegmentedControl } from "@/design-system/components";
 import { AboutUpdatePage } from "@/pages/AboutUpdatePage";
-import { FeatureManagerPage } from "@/pages/FeatureManagerPage";
+import { ConnectionSettingsPage } from "@/pages/ConnectionSettingsPage";
+import { DataSettingsPage } from "@/pages/DataSettingsPage";
+import { HostLinkPage } from "@/pages/HostLinkPage";
 import { PersonalizationPage } from "@/pages/PersonalizationPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { useAppStore } from "@/stores/appStore";
 
+/** 设置：通用 / 连接 / 外观 / 上号联动 / 数据 / 关于 */
 export const SettingsWorkspace = () => {
-  const activeSection = useAppStore((s) => s.subTabs.settings);
+  const section = useAppStore((s) => s.subTabs.settings);
   const setPrimaryAndTab = useAppStore((s) => s.setPrimaryAndTab);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex items-center justify-between">
         <SegmentedControl
-          value={activeSection}
-          onChange={(sec) => setPrimaryAndTab("settings", sec)}
+          value={section}
+          onChange={(next) => setPrimaryAndTab("settings", next)}
           options={[
-            { value: "general", label: "通用与账号" },
-            { value: "personalization", label: "外观个性化" },
-            { value: "featureManager", label: "功能总览" },
-            { value: "about", label: "关于与更新" },
+            { value: "general", label: "通用" },
+            { value: "connection", label: "连接" },
+            { value: "appearance", label: "外观" },
+            { value: "host", label: "上号联动" },
+            { value: "data", label: "数据" },
+            { value: "about", label: "关于" },
           ]}
         />
       </div>
 
-      {activeSection === "general" ? (
-        <SettingsPage />
-      ) : activeSection === "personalization" ? (
+      {section === "connection" ? (
+        <ConnectionSettingsPage />
+      ) : section === "appearance" ? (
         <PersonalizationPage />
-      ) : activeSection === "featureManager" ? (
-        <FeatureManagerPage />
-      ) : (
+      ) : section === "host" ? (
+        <HostLinkPage />
+      ) : section === "data" ? (
+        <DataSettingsPage />
+      ) : section === "about" ? (
         <AboutUpdatePage />
+      ) : (
+        <SettingsPage />
       )}
     </div>
   );

@@ -26,7 +26,7 @@ export const AutomationConfigPage = () => {
   };
 
   const handleToggle = (
-    key: "autoAccept" | "autoSendLobbyMsg" | "includeSelfHorse" | "rankLookupEnabled" | "autoOpenOverview" | "aramAutoGrab",
+    key: "autoAccept" | "includeSelfHorse" | "rankLookupEnabled" | "autoOpenOverview" | "aramAutoGrab",
     next: boolean,
     label: string,
   ) => {
@@ -74,18 +74,6 @@ export const AutomationConfigPage = () => {
               checked={cfg.rankLookupEnabled}
               onChange={(v) => handleToggle("rankLookupEnabled", v, "队友段位查询")}
               ariaLabel="是否查询队友段位"
-            />
-          </div>
-
-          <div className="flex items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-1">
-              发送整齐战报到选人界面
-              <InfoHint text="按 1楼~5楼 整齐格式输出勾选档位中性摘要，不含攻击性文案。" />
-            </span>
-            <Switch
-              checked={cfg.autoSendLobbyMsg}
-              onChange={(v) => handleToggle("autoSendLobbyMsg", v, "选人界面消息")}
-              ariaLabel="是否发送消息到选人界面"
             />
           </div>
 

@@ -10,15 +10,15 @@
 
 :root {
   /* ShangHao RiftKit 浅色纸感中性灰体系 */
-  --sg-bg-0: #f1f3f7;
-  --sg-bg-1: #eef1f5;
+  --sg-bg-0: #f5f6f8;
+  --sg-bg-1: #eff0f3;
   --sg-surface-panel: #ffffff;
   --sg-surface-elevated: #ffffff;
-  --sg-surface-subtle: #f8fafc;
+  --sg-surface-subtle: #f7f8fa;
 
-  --sg-blue: #4da3ff;
-  --sg-blue-deep: #2563eb;
-  --sg-blue-soft: rgba(77, 163, 255, 0.12);
+  --sg-blue: #3b7be0;
+  --sg-blue-deep: #2a5fc0;
+  --sg-blue-soft: rgba(59, 123, 224, 0.1);
 
   /* 克制低饱和语义色：翠绿 / 琥珀 / 珊瑚红 */
   --sg-success: #16a36a;
@@ -28,9 +28,9 @@
   --sg-danger: #d94c5a;
   --sg-danger-soft: rgba(217, 76, 90, 0.12);
 
-  --sg-ink-0: #111827;
-  --sg-ink-1: #4b5563;
-  --sg-ink-2: #6b7280;
+  --sg-ink-0: #20232b;
+  --sg-ink-1: #606672;
+  --sg-ink-2: #8a909b;
 
   --sg-glass-bg: rgba(255, 255, 255, 0.92);
   --sg-glass-bg-strong: rgba(255, 255, 255, 0.98);
@@ -42,9 +42,9 @@
   /* 内容面：实心、不参与模糊；层级靠留白与字号，不靠描边堆叠 */
   --sg-content-surface: #ffffff;
   --sg-content-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 18px rgba(15, 23, 42, 0.05);
-  --sg-hairline: rgba(15, 23, 42, 0.07);
-  --sg-fill-1: rgba(15, 23, 42, 0.045);
-  --sg-fill-2: rgba(15, 23, 42, 0.08);
+  --sg-hairline: #e3e6eb;
+  --sg-fill-1: rgba(32, 35, 43, 0.04);
+  --sg-fill-2: rgba(32, 35, 43, 0.07);
 
   --sg-shadow-glass: 0 2px 10px rgba(15, 23, 42, 0.04);
   --sg-shadow-control: 0 1px 2px rgba(15, 23, 42, 0.05);
@@ -65,15 +65,15 @@
 
 html[data-theme="dark"] {
   /* 深色优先中性炭黑分层：主画布 #0F1115 -> 侧栏/容器 #15181F -> 浮层 #1B1F28 */
-  --sg-bg-0: #0f1115;
-  --sg-bg-1: #12151b;
-  --sg-surface-panel: #15181f;
-  --sg-surface-elevated: #1b1f28;
-  --sg-surface-subtle: #181c24;
+  --sg-bg-0: #141518;
+  --sg-bg-1: #191a1e;
+  --sg-surface-panel: #1e2025;
+  --sg-surface-elevated: #272930;
+  --sg-surface-subtle: #1a1c21;
 
-  --sg-blue: #4da3ff;
-  --sg-blue-deep: #6cb4ff;
-  --sg-blue-soft: rgba(77, 163, 255, 0.14);
+  --sg-blue: #76acff;
+  --sg-blue-deep: #9cc6ff;
+  --sg-blue-soft: rgba(118, 172, 255, 0.14);
 
   --sg-success: #22c58b;
   --sg-success-soft: rgba(34, 197, 139, 0.13);
@@ -82,9 +82,9 @@ html[data-theme="dark"] {
   --sg-danger: #e25c69;
   --sg-danger-soft: rgba(226, 92, 105, 0.14);
 
-  --sg-ink-0: #eef2f6;
-  --sg-ink-1: #a4b0c0;
-  --sg-ink-2: #727f92;
+  --sg-ink-0: #e8e9ed;
+  --sg-ink-1: #a0a3ad;
+  --sg-ink-2: #7d8189;
 
   --sg-glass-bg: rgba(21, 24, 31, 0.92);
   --sg-glass-bg-strong: rgba(27, 31, 40, 0.98);
@@ -93,11 +93,13 @@ html[data-theme="dark"] {
   --sg-divider: rgba(255, 255, 255, 0.06);
   --sg-row-hover: rgba(255, 255, 255, 0.04);
 
-  --sg-content-surface: #15181f;
+  --sg-content-surface: #1e2025;
   --sg-content-shadow: none;
-  --sg-hairline: rgba(255, 255, 255, 0.06);
+  --sg-hairline: #303239;
+  --sg-divider: #2a2c33;
+  --sg-row-hover: #292c33;
   --sg-fill-1: rgba(255, 255, 255, 0.04);
-  --sg-fill-2: rgba(255, 255, 255, 0.08);
+  --sg-fill-2: rgba(255, 255, 255, 0.07);
 
   --sg-shadow-glass: 0 4px 16px rgba(0, 0, 0, 0.32);
   --sg-shadow-control: 0 1px 2px rgba(0, 0, 0, 0.35);

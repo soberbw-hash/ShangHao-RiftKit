@@ -9,7 +9,6 @@ import {
   Pin,
   Settings,
   Square,
-  Wrench,
   X,
   Zap,
 } from "lucide-react";
@@ -25,11 +24,10 @@ interface PrimaryNavItem {
 }
 
 const PRIMARY_NAV_ITEMS: PrimaryNavItem[] = [
-  { id: "prophet", label: "战局洞察", icon: Crosshair },
-  { id: "autoRules", label: "选禁自动化", icon: Zap },
+  { id: "prophet", label: "对局", icon: Crosshair },
   { id: "records", label: "战绩", icon: History },
-  { id: "library", label: "资料", icon: BookOpen },
-  { id: "client", label: "客户端", icon: Wrench },
+  { id: "library", label: "攻略", icon: BookOpen },
+  { id: "autoRules", label: "自动化", icon: Zap },
 ];
 
 const PHASE_COPY: Record<string, { label: string; dotClass: string }> = {
@@ -53,8 +51,6 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
   const hostContext = useAppStore((s) => s.hostContext);
   const alwaysOnTop = useAppStore((s) => s.alwaysOnTop);
   const closeBehavior = useAppStore((s) => s.closeBehavior);
-  const wallpaperUrl = useAppStore((s) => s.wallpaperUrl);
-  const wallpaperKind = useAppStore((s) => s.wallpaperKind);
   const toasts = useAppStore((s) => s.toasts);
 
   const navigate = useAppStore((s) => s.navigate);
@@ -67,23 +63,8 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <div className="relative flex h-screen w-screen flex-col overflow-hidden bg-[var(--sg-bg-0)] text-[var(--sg-ink-0)]">
-      {wallpaperKind === "image" && wallpaperUrl ? (
-        <img
-          src={wallpaperUrl}
-          alt=""
-          className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover opacity-28"
-        />
-      ) : null}
-      {wallpaperKind === "video" && wallpaperUrl && clientStatus.phase !== "in-game" ? (
-        <video
-          src={wallpaperUrl}
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover opacity-22"
-        />
-      ) : null}
+
+
 
       {/* 顶部标题栏：42px 高度，严格拖拽属性与极简状态点 */}
       <header

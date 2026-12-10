@@ -3,27 +3,31 @@ import { GuidesPage } from "@/pages/GuidesPage";
 import { SpecialModesPage } from "@/pages/SpecialModesPage";
 import { useAppStore } from "@/stores/appStore";
 
+/** 攻略：英雄 / 装备 / 符文 / 海克斯（模式作为页内筛选，不再作为一级分类） */
 export const EncyclopediaWorkspace = () => {
-  const mode = useAppStore((s) => s.subTabs.guides);
+  const tab = useAppStore((s) => s.subTabs.guides);
   const setPrimaryAndTab = useAppStore((s) => s.setPrimaryAndTab);
+
+  const section = tab === "items" ? "items" : tab === "runes" ? "runes" : "champions";
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex items-center justify-between">
         <SegmentedControl
-          value={mode}
-          onChange={(tab) => setPrimaryAndTab("library", tab)}
+          value={tab}
+          onChange={(next) => setPrimaryAndTab("library", next)}
           options={[
-            { value: "rift", label: "召唤师峡谷" },
-            { value: "aram", label: "海克斯大乱斗" },
-            { value: "arena", label: "斗魂竞技场" },
+            { value: "heroes", label: "英雄" },
+            { value: "items", label: "装备" },
+            { value: "runes", label: "符文" },
+            { value: "augments", label: "海克斯" },
           ]}
         />
       </div>
-      {mode === "rift" ? (
-        <GuidesPage />
+      {tab === "augments" ? (
+        <SpecialModesPage />
       ) : (
-        <SpecialModesPage initialMode={mode === "arena" ? "斗魂竞技场" : "海克斯大乱斗"} />
+        <GuidesPage section={section} hideSectionSwitch />
       )}
     </div>
   );

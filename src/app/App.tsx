@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { applyThemeToDocument } from "@/design-system/tokens";
 import { AppShell } from "@/layouts/AppShell";
 import { AutomationConfigPage } from "@/pages/AutomationConfigPage";
@@ -6,10 +6,7 @@ import { ProphetPage } from "@/pages/ProphetPage";
 import { EncyclopediaWorkspace } from "@/pages/workspaces/EncyclopediaWorkspace";
 import { RecordsWorkspace } from "@/pages/workspaces/RecordsWorkspace";
 import { SettingsWorkspace } from "@/pages/workspaces/SettingsWorkspace";
-import { ClientWorkspace } from "@/pages/workspaces/ClientWorkspace";
 import type { NavPageId } from "@/features/registry/featureRegistry";
-import { buildTidyLobbyReport } from "@/features/prophet/chatReportFormatter";
-import { aggregatePlayerScore } from "@/features/scoring/engine";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 
@@ -23,7 +20,6 @@ export const App = () => {
   const customClientPath = useAppStore((s) => s.customClientPath);
   const activeAccount = useAppStore(getActiveAccount);
   const prophetConfig = activeAccount.prophetConfig;
-  const liveLobbySlots = useAppStore((s) => s.liveLobbySlots);
   const autoOpenOverview = prophetConfig.autoOpenOverview;
   const refreshClientStatus = useAppStore((s) => s.refreshClientStatus);
   const refreshMatches = useAppStore((s) => s.refreshMatches);
@@ -129,57 +125,6 @@ export const App = () => {
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, [clientPhase]);
 
-  const autoSentKeyRef = useRef<string | null>(null);
-
-  // 自动发战报：进入选人且队员数据到齐后发一次（同一批阵容不重复发）
-  useEffect(() => {
-    if (!isTauriRuntime() || !prophetConfig.autoSendLobbyMsg) return;
-    if (clientPhase !== "champ-select" || liveLobbySlots.length === 0) return;
-
-    const key = liveLobbySlots
-      .map((slot) => slot.displayName ?? slot.slotId ?? "")
-      .join("|");
-    if (!key || autoSentKeyRef.current === key) return;
-
-    const slots = liveLobbySlots.map((slot) => ({
-      slot,
-      agg: aggregatePlayerScore(slot.matches, activeAccount.horseTiers),
-    }));
-
-    // 没勾选任何档位时，默认按全部档位发送（此前空集合会把所有人过滤掉，导致一条都发不出去）
-    const allowedTierIds =
-      prophetConfig.sendTierIds.length > 0
-        ? new Set(prophetConfig.sendTierIds)
-        : new Set(activeAccount.horseTiers.map((tier) => tier.id));
-
-    const lines = buildTidyLobbyReport(slots, {
-      allowedTierIds,
-      includeSelf: prophetConfig.includeSelfHorse,
-      teamScope: "blue",
-    });
-
-    if (lines.length <= 1) {
-      // 只解析出表头说明没有可发送的玩家：提示一次，不反复刷
-      autoSentKeyRef.current = key;
-      useAppStore.getState().pushToast({
-        tone: "warning",
-        title: "战报内容为空，未发送",
-        detail: "当前没有可统计的己方队员（或所有档位被过滤），请检查网络与队友数据。",
-      });
-      return;
-    }
-
-    // 只有真正发出去才记为"本局已发"，失败时下次刷新还能重试
-    autoSentKeyRef.current = key;
-    void desktopBridge.sendLcuLobbyChat(lines).then((res) => {
-      if (!res.ok) autoSentKeyRef.current = null;
-      useAppStore.getState().pushToast({
-        tone: res.ok ? "success" : "warning",
-        title: res.ok ? "已自动发送战力战报到选人界面" : "自动发战报未成功",
-        detail: res.ok ? undefined : res.message,
-      });
-    });
-  }, [activeAccount.horseTiers, clientPhase, liveLobbySlots, prophetConfig]);
 
   // 宿主协议的真实落到界面：openPage / setTheme 会推这两个事件，
   // 没有监听时宿主那边「成功」了却什么都不会发生——那等于假成功。
@@ -232,8 +177,6 @@ export const App = () => {
         return <RecordsWorkspace />;
       case "library":
         return <EncyclopediaWorkspace />;
-      case "client":
-        return <ClientWorkspace />;
       case "settings":
         return <SettingsWorkspace />;
     }

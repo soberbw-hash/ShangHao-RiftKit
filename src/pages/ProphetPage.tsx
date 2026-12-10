@@ -1,6 +1,6 @@
-import { useMemo, useState, type ClipboardEvent } from "react";
+import { useMemo, useState } from "react";
 import { isFeatureEnabled } from "@/features/registry/featureState";
-import { FolderSearch, PanelLeft, PowerOff, RefreshCw, Search, ShieldAlert, ShieldCheck, Sparkles, Users } from "lucide-react";
+import { FolderSearch, PanelLeft, PowerOff, RefreshCw, ShieldAlert, ShieldCheck, Sparkles, Users } from "lucide-react";
 import {
   Button,
   EmptyState,
@@ -31,21 +31,18 @@ export const ProphetPage = () => {
   const [teamTab, setTeamTab] = useState<"all" | "blue" | "red">("all");
   const [sortByScore, setSortByScore] = useState(true);
   const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
-  const [lookupInput, setLookupInput] = useState("");
-  const [lookupResult, setLookupResult] = useState<string>("");
-  const [lookedUpSlot, setLookedUpSlot] = useState<LobbySlotAnalysis | null>(null);
   const [pathDraft, setPathDraft] = useState("");
 
   const account = useAppStore(getActiveAccount);
   const clientStatus = useAppStore((s) => s.clientStatus);
   const friendsLive = useAppStore((s) => s.friendsLive);
   const hostContext = useAppStore((s) => s.hostContext);
-  const cachedMatches = useAppStore((s) => s.cachedMatches);
   const customClientPath = useAppStore((s) => s.customClientPath);
   const liveLobbySlots = useAppStore((s) => s.liveLobbySlots);
   const refreshClientStatus = useAppStore((s) => s.refreshClientStatus);
   const refreshLiveLobbyScout = useAppStore((s) => s.refreshLiveLobbyScout);
   const setCustomClientPath = useAppStore((s) => s.setCustomClientPath);
+  const navigate = useAppStore((s) => s.navigate);
   const upsertPlayerNote = useAppStore((s) => s.upsertPlayerNote);
   const updateActiveAccount = useAppStore((s) => s.updateActiveAccount);
   const pushToast = useAppStore((s) => s.pushToast);
@@ -53,11 +50,8 @@ export const ProphetPage = () => {
   const isProphetEnabled = isFeatureEnabled(account, "prophet.panel");
   const isRealLobbyActive = ACTIVE_LOBBY_PHASES.has(clientStatus.phase);
 
-  const rawSlots: LobbySlotAnalysis[] = isRealLobbyActive
-    ? liveLobbySlots
-    : lookedUpSlot
-      ? [lookedUpSlot]
-      : [];
+  // 查询结果已移到「战绩 → 玩家查询」，对局页只展示当前真实对局
+  const rawSlots: LobbySlotAnalysis[] = isRealLobbyActive ? liveLobbySlots : [];
 
   const activeChampId =
     clientStatus.currentChampionId && clientStatus.currentChampionId > 0
@@ -143,49 +137,6 @@ export const ProphetPage = () => {
     });
   };
 
-  const handleQuerySelf = async () => {
-    if (clientStatus.runtimeSource === "tauri-live") {
-      const res = await desktopBridge.lookupSummonerMatches("", account.prophetConfig.rankLookupEnabled);
-      if (res.ok && res.slot) {
-        setLookedUpSlot(res.slot);
-        setSelectedSlotId(res.slot.slotId);
-        const agg = aggregatePlayerScore(res.slot.matches, account.horseTiers);
-        setLookupResult(
-          `已查询本机：${res.slot.displayName}（${res.slot.rankTier}）· 均分 ${agg.adjustedScore}（${agg.tier.label}）· 胜率 ${agg.winRate}% · 均 KDA ${agg.avgKda}（${res.slot.matches.length} 场）`,
-        );
-        return;
-      }
-    }
-    if (!clientStatus.summonerName && cachedMatches.length === 0) {
-      setLookupResult("未连接客户端且暂无本地历史对局记录；请启动游戏登录后查询。");
-      return;
-    }
-    const agg = aggregatePlayerScore(cachedMatches, account.horseTiers);
-    setLookupResult(
-      `本机查询结果：${clientStatus.summonerName ?? "本机缓存账号"} · 均分 ${agg.adjustedScore}（${agg.tier.label}）· 胜率 ${agg.winRate}% · 均 KDA ${agg.avgKda}（样本 ${agg.validCount} 场）`,
-    );
-  };
-
-  const handleQueryUser = async () => {
-    const q = lookupInput.trim();
-    if (!q) {
-      pushToast({ tone: "warning", title: "请输入 用户名#数字" });
-      return;
-    }
-    const res = await desktopBridge.lookupSummonerMatches(q, account.prophetConfig.rankLookupEnabled);
-    if (res.ok && res.slot) {
-      setLookedUpSlot(res.slot);
-      setSelectedSlotId(res.slot.slotId);
-      const agg = aggregatePlayerScore(res.slot.matches, account.horseTiers);
-      setLookupResult(
-        `查询成功「${res.slot.displayName}」· ${res.slot.rankTier} · ${agg.tier.label} · 近 ${res.slot.matches.length} 场胜率 ${agg.winRate}% / 均KDA ${agg.avgKda}`,
-      );
-      pushToast({ tone: "success", title: `已加载 ${res.slot.displayName} 最近战绩面板` });
-    } else {
-      setLookupResult(res.message ?? `未找到玩家「${q}」，请确认游戏已启动且昵称#编号正确。`);
-    }
-  };
-
   const clientLabel = clientStatus.summonerName
     ? `${clientStatus.summonerName}${clientStatus.summonerTag ? ` #${clientStatus.summonerTag}` : ""}`
     : clientStatus.needAdmin
@@ -193,20 +144,6 @@ export const ProphetPage = () => {
       : clientStatus.installPath
         ? "客户端待机（未登录或未启动游戏）"
         : "未识别游戏安装目录";
-
-  // 名称与编号分开输入，中间的「#」由界面提供，用户不用打
-  const hashIndex = lookupInput.indexOf("#");
-  const namePart = hashIndex === -1 ? lookupInput : lookupInput.slice(0, hashIndex);
-  const tagPart = hashIndex === -1 ? "" : lookupInput.slice(hashIndex + 1);
-
-  /** 粘贴「名字#1234」整串时自动拆开：粘到哪个框都能识别 */
-  const handleNamePaste = (e: ClipboardEvent<HTMLInputElement>) => {
-    const text = e.clipboardData.getData("text").trim();
-    if (!text.includes("#")) return;
-    e.preventDefault();
-    const i = text.indexOf("#");
-    setLookupInput(`${text.slice(0, i).trim()}#${text.slice(i + 1).trim()}`);
-  };
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
@@ -307,12 +244,23 @@ export const ProphetPage = () => {
             />
           </div>
         ) : sourceSlots.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-1.5 py-8 text-center">
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 py-10 text-center">
             <ShieldCheck className="h-4 w-4 text-[var(--sg-ink-2)]" />
-            <div className="text-[12.5px] font-medium text-[var(--sg-ink-1)]">
-              {isRealLobbyActive ? "正在读取队伍数据" : "进入选人后自动显示双方阵容"}
+            <div>
+              <div className="text-[13px] font-medium text-[var(--sg-ink-1)]">
+                {isRealLobbyActive ? "正在读取队伍数据" : "进入选人后自动显示双方阵容"}
+              </div>
+              <p className="mt-1 text-[11px] text-[var(--sg-ink-2)]">没有数据时保持空白，不显示任何示例对局。</p>
             </div>
-            <p className="text-[11px] text-[var(--sg-ink-2)]">没有数据时保持空白，不显示示例。</p>
+            {/* 未连接时给两条真实可用的出口，而不是留一大片空白 */}
+            <div className="flex items-center gap-2">
+              <Button size="sm" variant="secondary" onClick={() => navigate("matches")}>
+                查看我的战绩
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => navigate("guides")}>
+                去攻略看看
+              </Button>
+            </div>
           </div>
         ) : (
           <div className="mt-3 space-y-3">
@@ -406,40 +354,7 @@ export const ProphetPage = () => {
         )}
       </SectionCard>
 
-      <SectionCard title="查人">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex h-9 min-w-[240px] flex-1 items-center rounded-[12px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-3 transition focus-within:border-[var(--sg-blue)]">
-            <input
-              aria-label="召唤师名称"
-              value={namePart}
-              onChange={(e) => setLookupInput(`${e.target.value}#${tagPart}`)}
-              onPaste={handleNamePaste}
-              placeholder="召唤师名称"
-              className="h-8 min-w-0 flex-1 bg-transparent text-[13px] text-[var(--sg-ink-0)] outline-none placeholder:text-[var(--sg-ink-2)]"
-            />
-            <span className="px-1.5 text-[13px] text-[var(--sg-ink-2)]">#</span>
-            <input
-              aria-label="编号"
-              value={tagPart}
-              onChange={(e) => setLookupInput(`${namePart}#${e.target.value.replace(/#/g, "")}`)}
-              onPaste={handleNamePaste}
-              placeholder="编号"
-              className="h-8 w-[80px] shrink-0 bg-transparent text-[13px] tabular-nums text-[var(--sg-ink-0)] outline-none placeholder:text-[var(--sg-ink-2)]"
-            />
-          </div>
-          <Button size="sm" variant="primary" onClick={handleQueryUser}>
-            <Search className="h-3.5 w-3.5" /> 查询玩家
-          </Button>
-          <Button size="sm" variant="secondary" onClick={handleQuerySelf}>
-            查我自己
-          </Button>
-        </div>
-        {lookupResult ? (
-          <div className="mt-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] px-3 py-2 text-[12px] leading-relaxed text-[var(--sg-ink-1)]">
-            {lookupResult}
-          </div>
-        ) : null}
-      </SectionCard>
+
 
       {friendsLive.length > 0 ? (
         <SectionCard title={`好友在打（${friendsLive.length} 人）`} description="来自客户端的实时对局状态。">

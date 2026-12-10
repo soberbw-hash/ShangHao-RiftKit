@@ -5,11 +5,10 @@ import type { NavPageId } from "@/features/registry/featureRegistry";
 import { desktopBridge } from "@/services/bridge";
 import type {
   AppState,
-  GuidesModeTabId,
+  GuidesTabId,
   PrimaryNavId,
   RecordsTabId,
   SettingsTabId,
-  ClientTabId,
 } from "@/stores/appStore";
 
 export type CloseBehavior = "minimize-to-tray" | "exit";
@@ -19,8 +18,7 @@ export interface UiSlice {
   activePrimaryNav: PrimaryNavId;
   subTabs: {
     records: RecordsTabId;
-    guides: GuidesModeTabId;
-    client: ClientTabId;
+    guides: GuidesTabId;
     settings: SettingsTabId;
   };
   sidebarCollapsed: boolean;
@@ -80,8 +78,7 @@ export const createUiSlice = (
   activePrimaryNav: "prophet",
   subTabs: {
     records: "matches",
-    guides: "rift",
-    client: "hostLink",
+    guides: "heroes",
     settings: "general",
   },
   sidebarCollapsed: false,
@@ -89,6 +86,7 @@ export const createUiSlice = (
   ...initial,
   toasts: [],
 
+  // 页面 id 沿用内部命名，这里统一映射成「一级 + 二级」
   navigate: (activePage) =>
     set((s) => {
       const nextTabs = { ...s.subTabs };
@@ -99,32 +97,43 @@ export const createUiSlice = (
         primary = "autoRules";
       } else if (activePage === "matches") {
         primary = "records";
-        nextTabs.records = activePage;
-      } else if (activePage === "guides") {
-        primary = "library";
-        nextTabs.guides = "rift";
-      } else if (activePage === "specialModes") {
-        primary = "library";
-        nextTabs.guides = "aram";
+        nextTabs.records = "matches";
+      } else if (activePage === "players") {
+        primary = "records";
+        nextTabs.records = "players";
+      } else if (activePage === "analysis") {
+        primary = "records";
+        nextTabs.records = "analysis";
+      } else if (activePage === "squad") {
+        primary = "records";
+        nextTabs.records = "squad";
       } else if (activePage === "aiCoach") {
         primary = "records";
-        nextTabs.records = "aiCoach";
-      } else if (
-        activePage === "automation" ||
-        activePage === "tools" ||
-        activePage === "hostLink" ||
-        activePage === "collection"
-      ) {
-        primary = "client";
-        nextTabs.client = activePage === "automation" ? "hostLink" : activePage;
-      } else if (
-        activePage === "settings" ||
-        activePage === "personalization" ||
-        activePage === "featureManager" ||
-        activePage === "about"
-      ) {
+        nextTabs.records = "matches";
+      } else if (activePage === "guides") {
+        primary = "library";
+        nextTabs.guides = "heroes";
+      } else if (activePage === "specialModes") {
+        primary = "library";
+        nextTabs.guides = "augments";
+      } else if (activePage === "collection") {
+        primary = "library";
+        nextTabs.guides = "heroes";
+      } else if (activePage === "hostLink") {
         primary = "settings";
-        nextTabs.settings = activePage === "settings" ? "general" : activePage;
+        nextTabs.settings = "host";
+      } else if (activePage === "tools") {
+        primary = "settings";
+        nextTabs.settings = "data";
+      } else if (activePage === "personalization") {
+        primary = "settings";
+        nextTabs.settings = "appearance";
+      } else if (activePage === "featureManager" || activePage === "settings") {
+        primary = "settings";
+        nextTabs.settings = "general";
+      } else if (activePage === "about") {
+        primary = "settings";
+        nextTabs.settings = "about";
       }
       return { activePage, activePrimaryNav: primary, subTabs: nextTabs };
     }),
@@ -134,23 +143,38 @@ export const createUiSlice = (
       const nextTabs = { ...s.subTabs };
       if (
         primary === "records" &&
-        (tab === "matches" || tab === "aiCoach")
+        (tab === "matches" || tab === "players" || tab === "analysis" || tab === "squad")
       ) {
         nextTabs.records = tab;
       }
-      if (primary === "library" && (tab === "rift" || tab === "aram" || tab === "arena")) {
+      if (
+        primary === "library" &&
+        (tab === "heroes" || tab === "items" || tab === "runes" || tab === "augments")
+      ) {
         nextTabs.guides = tab;
-      }
-      if (primary === "client" && (tab === "hostLink" || tab === "collection" || tab === "tools")) {
-        nextTabs.client = tab;
       }
       if (
         primary === "settings" &&
-        (tab === "general" || tab === "personalization" || tab === "featureManager" || tab === "about")
+        (tab === "general" ||
+          tab === "connection" ||
+          tab === "appearance" ||
+          tab === "host" ||
+          tab === "data" ||
+          tab === "about")
       ) {
         nextTabs.settings = tab;
       }
-      return { activePrimaryNav: primary, subTabs: nextTabs };
+      return {
+        activePrimaryNav: primary,
+        subTabs: nextTabs,
+        activePage: (primary === "records"
+          ? nextTabs.records
+          : primary === "library"
+            ? "guides"
+            : primary === "settings"
+              ? "settings"
+              : "prophet") as never,
+      };
     }),
 
   setSidebarCollapsed: (sidebarCollapsed) => set({ sidebarCollapsed }),

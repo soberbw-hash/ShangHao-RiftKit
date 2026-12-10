@@ -13,7 +13,7 @@ describe("Feature Registry 状态机与配置导入导出", () => {
     expect(new Set(ids).size).toBe(ids.length);
 
     // 会替用户操作客户端的功能一律默认关闭
-    for (const id of ["auto.accept", "auto.pickBan", "auto.aramGrab", "auto.sendReport"]) {
+    for (const id of ["auto.accept", "auto.pickBan", "auto.aramGrab"]) {
       const feature = FEATURE_REGISTRY.find((f) => f.id === id)!;
       expect(feature.defaultEnabled, id).toBe(false);
       expect(feature.requiresConfirmationToEnable, id).toBe(true);
