@@ -1,6 +1,8 @@
 import { useMemo } from "react";
 import { EmptyState, SectionCard } from "@/design-system/components";
 import { GrowthRadarCard } from "@/components/GrowthRadarCard";
+import { ChampionAvatar } from "@/components/LoLAssets";
+import { modeLabel } from "@/data/modeLabels";
 import { aggregatePlayerScore, scoreSingleMatch } from "@/features/scoring/engine";
 import { buildAccountGrowthProfile, listPlayedChampions } from "@/features/growth/profile";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
@@ -19,7 +21,20 @@ export const GrowthAnalysisPage = () => {
     [cachedMatches, account.horseTiers],
   );
   const profile = useMemo(() => buildAccountGrowthProfile(cachedMatches), [cachedMatches]);
-  const champions = useMemo(() => listPlayedChampions(cachedMatches, 6), [cachedMatches]);
+  const championStats = useMemo(() => {
+    const self = cachedMatches.filter((m) => m.isSelf !== false);
+    const map = new Map<number, { games: number; wins: number }>();
+    for (const m of self) {
+      const entry = map.get(m.championId) ?? { games: 0, wins: 0 };
+      entry.games += 1;
+      if (m.win) entry.wins += 1;
+      map.set(m.championId, entry);
+    }
+    return listPlayedChampions(self, 6).map((c) => {
+      const stat = map.get(c.championId);
+      return { ...c, winRate: stat ? Math.round((stat.wins / stat.games) * 100) : 0 };
+    });
+  }, [cachedMatches]);
 
   /** 最近 20 场单局评分，用于趋势折线（按时间正序） */
   const trend = useMemo(() => {
@@ -28,6 +43,48 @@ export const GrowthAnalysisPage = () => {
       .slice(-20);
     return ordered.map((m) => scoreSingleMatch(m, account.horseTiers).score);
   }, [cachedMatches, account.horseTiers]);
+
+  /** 趋势折线的坐标与统计：点、面积、均值线、前后半段差值 */
+  const trendChart = useMemo(() => {
+    if (trend.length < 2) return null;
+    const W = 520;
+    const H = 132;
+    const padX = 12;
+    const padTop = 18;
+    const padBottom = 10;
+    const min = Math.min(...trend);
+    const max = Math.max(...trend);
+    const lo = Math.max(0, Math.floor((min - 4) / 10) * 10);
+    const hi = Math.min(100, Math.ceil((max + 4) / 10) * 10);
+    const span = Math.max(1, hi - lo);
+    const x = (i: number) => padX + (i * (W - padX * 2)) / (trend.length - 1);
+    const y = (v: number) => padTop + (1 - (v - lo) / span) * (H - padTop - padBottom);
+    const pts = trend.map((v, i) => [x(i), y(v)] as const);
+    const line = pts.map(([px, py]) => `${px.toFixed(1)},${py.toFixed(1)}`).join(" ");
+    const area = `M ${x(0).toFixed(1)},${H - padBottom} L ${pts
+      .map(([px, py]) => `${px.toFixed(1)},${py.toFixed(1)}`)
+      .join(" L ")} L ${x(trend.length - 1).toFixed(1)},${H - padBottom} Z`;
+    const avg = trend.reduce((a, b) => a + b, 0) / trend.length;
+    const half = Math.floor(trend.length / 2);
+    const avgOf = (arr: number[]) => arr.reduce((a, b) => a + b, 0) / Math.max(1, arr.length);
+    const delta = avgOf(trend.slice(half)) - avgOf(trend.slice(0, half));
+    return {
+      W,
+      H,
+      lo,
+      hi,
+      grid: [hi, (hi + lo) / 2, lo].map((v) => y(v)),
+      pts,
+      line,
+      area,
+      avgY: y(avg),
+      avg,
+      delta,
+      last: trend[trend.length - 1],
+      bottom: H - padBottom,
+      padX,
+    };
+  }, [trend]);
 
   const modeSplit = useMemo(() => {
     const map = new Map<string, { games: number; wins: number }>();
@@ -81,55 +138,150 @@ export const GrowthAnalysisPage = () => {
         {profile ? <GrowthRadarCard profile={profile} className="min-h-0" /> : <div />}
 
         <div className="flex min-h-0 flex-col gap-3">
-          <SectionCard title="近期评分趋势" description={trend.length > 1 ? `最近 ${trend.length} 场` : "样本不足"}>
-            {trend.length > 1 ? (
-              <svg viewBox="0 0 240 48" className="h-[52px] w-full" role="img" aria-label="近期单局评分趋势">
-                <polyline
-                  fill="none"
-                  stroke="var(--sg-blue)"
-                  strokeWidth={1.6}
-                  strokeLinejoin="round"
-                  points={trend
-                    .map((v, i) => {
-                      const x = (i / (trend.length - 1)) * 236 + 2;
-                      const y = 44 - ((Math.max(0, Math.min(100, v)) / 100) * 40 + 2);
-                      return `${x.toFixed(1)},${y.toFixed(1)}`;
-                    })
-                    .join(" ")}
-                />
-              </svg>
+          <SectionCard
+            title="近期评分趋势"
+            description={trend.length > 1 ? `最近 ${trend.length} 场单局评分` : "样本不足"}
+            headerAction={
+              trendChart ? (
+                <div className="text-right">
+                  <span className="text-[18px] font-semibold leading-none tabular-nums text-[var(--sg-ink-0)]">
+                    {trendChart.last.toFixed(1)}
+                  </span>
+                  <span
+                    className={`ml-2 text-[11px] font-medium tabular-nums ${
+                      trendChart.delta >= 0 ? "text-[var(--sg-success)]" : "text-[var(--sg-danger)]"
+                    }`}
+                  >
+                    {trendChart.delta >= 0 ? "+" : ""}
+                    {trendChart.delta.toFixed(1)}
+                  </span>
+                </div>
+              ) : undefined
+            }
+          >
+            {trendChart ? (
+              <div>
+                <svg
+                  viewBox={`0 0 ${trendChart.W} ${trendChart.H}`}
+                  className="w-full"
+                  role="img"
+                  aria-label={`最近 ${trend.length} 场评分趋势，最新 ${trendChart.last.toFixed(1)} 分`}
+                >
+                  <defs>
+                    <linearGradient id="rk-trend-fill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="var(--sg-blue)" stopOpacity="0.28" />
+                      <stop offset="100%" stopColor="var(--sg-blue)" stopOpacity="0.02" />
+                    </linearGradient>
+                  </defs>
+
+                  {/* 三条参考线：上限 / 均值 / 下限 */}
+                  {trendChart.grid.map((yy, i) => (
+                    <line
+                      key={i}
+                      x1={trendChart.padX}
+                      x2={trendChart.W - trendChart.padX}
+                      y1={yy}
+                      y2={yy}
+                      stroke="var(--sg-divider)"
+                      strokeWidth={1}
+                      strokeDasharray={i === 1 ? "4 4" : undefined}
+                    />
+                  ))}
+                  <text x={trendChart.padX} y={10} fontSize={9} fill="var(--sg-ink-2)">
+                    {trendChart.hi}
+                  </text>
+                  <text x={trendChart.padX} y={trendChart.H - 1} fontSize={9} fill="var(--sg-ink-2)">
+                    {trendChart.lo}
+                  </text>
+
+                  <path d={trendChart.area} fill="url(#rk-trend-fill)" />
+                  <polyline
+                    fill="none"
+                    stroke="var(--sg-blue)"
+                    strokeWidth={2}
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                    points={trendChart.line}
+                  />
+                  {trendChart.pts.map(([px, py], i) => (
+                    <g key={i}>
+                      <circle cx={px} cy={py} r={2.6} fill="var(--sg-blue)" />
+                      <circle cx={px} cy={py} r={7} fill="transparent">
+                        <title>{`第 ${i + 1} 场：${trend[i].toFixed(1)} 分`}</title>
+                      </circle>
+                    </g>
+                  ))}
+                </svg>
+
+                <div className="mt-0.5 flex justify-between text-[10px] text-[var(--sg-ink-2)]">
+                  <span>最早</span>
+                  <span>最近</span>
+                </div>
+              </div>
             ) : (
               <p className="text-[12px] text-[var(--sg-ink-2)]">数据积累中：至少 2 场才能画趋势。</p>
             )}
           </SectionCard>
 
-          <SectionCard title="常用英雄" className="min-h-0 flex-1">
-            <div className="space-y-1">
-              {champions.map((c) => (
-                <div key={c.championId} className="flex items-center justify-between gap-2 py-1 text-[12px]">
-                  <span className="truncate text-[var(--sg-ink-0)]">{c.championName}</span>
-                  <span className="shrink-0 tabular-nums text-[var(--sg-ink-2)]">{c.sample} 场</span>
+          <SectionCard title="常用英雄" description={`近 ${cachedMatches.length} 场`} className="min-h-0 flex-1">
+            <div className="space-y-1.5">
+              {championStats.map((c) => (
+                <div
+                  key={c.championId}
+                  className="flex items-center gap-2.5 rounded-[10px] bg-[var(--sg-fill-1)] px-2.5 py-1.5"
+                >
+                  <ChampionAvatar champRef={c.championId} name={c.championName} size="sm" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2 text-[12px]">
+                      <span className="truncate font-medium text-[var(--sg-ink-0)]">{c.championName}</span>
+                      <span className="shrink-0 tabular-nums text-[var(--sg-ink-2)]">
+                        {c.sample} 场 · 胜率 {c.winRate}%
+                      </span>
+                    </div>
+                    <div className="mt-1 h-1 rounded-full bg-[var(--sg-fill-2)]">
+                      <div
+                        className="h-1 rounded-full bg-[var(--sg-blue)]"
+                        style={{
+                          width: `${Math.max(6, Math.round((c.sample / Math.max(1, championStats[0]?.sample ?? 1)) * 100))}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>
           </SectionCard>
 
           <SectionCard title="模式分布">
-            <div className="space-y-1">
-              {modeSplit.map((m) => (
-                <div key={m.mode} className="flex items-center gap-2 text-[12px]">
-                  <span className="w-[110px] shrink-0 truncate text-[var(--sg-ink-1)]">{m.mode}</span>
-                  <div className="h-1.5 flex-1 rounded-full bg-[var(--sg-fill-1)]">
-                    <div
-                      className="h-1.5 rounded-full bg-[var(--sg-blue)]"
-                      style={{ width: `${Math.min(100, (m.games / cachedMatches.length) * 100)}%` }}
-                    />
+            <div className="space-y-2">
+              {modeSplit.map((m, i) => {
+                const palette = [
+                  "var(--sg-blue)",
+                  "var(--sg-success)",
+                  "var(--sg-warning)",
+                  "#a855f7",
+                  "var(--sg-ink-2)",
+                ];
+                return (
+                  <div key={m.mode} className="flex items-center gap-2 text-[12px]">
+                    <span className="w-[84px] shrink-0 truncate text-[var(--sg-ink-1)]">
+                      {modeLabel(m.mode)}
+                    </span>
+                    <div className="h-2 flex-1 rounded-full bg-[var(--sg-fill-1)]">
+                      <div
+                        className="h-2 rounded-full"
+                        style={{
+                          width: `${Math.max(4, Math.round((m.games / Math.max(1, cachedMatches.length)) * 100))}%`,
+                          backgroundColor: palette[i % palette.length],
+                        }}
+                      />
+                    </div>
+                    <span className="w-[86px] shrink-0 text-right tabular-nums text-[var(--sg-ink-2)]">
+                      {m.games} 场 · {m.winRate}%
+                    </span>
                   </div>
-                  <span className="w-[86px] shrink-0 text-right tabular-nums text-[var(--sg-ink-2)]">
-                    {m.games} 场 · {m.winRate}%
-                  </span>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </SectionCard>
         </div>

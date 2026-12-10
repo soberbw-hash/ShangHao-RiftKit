@@ -12,6 +12,7 @@ import {
 } from "@/design-system/components";
 import { CompactFeatureControl } from "@/components/FeatureToggleRow";
 import { formatPlayedAt } from "@/lib/format";
+import { MODE_LABELS } from "@/data/modeLabels";
 import {
   ChampionAvatar,
   ItemSlotRow,
@@ -21,17 +22,8 @@ import {
 import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
 import { aggregatePlayerScore, scoreSingleMatch } from "@/features/scoring/engine";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
-import type { GameModeId, MatchParticipantStats } from "@/types/domain";
+import type { MatchParticipantStats } from "@/types/domain";
 
-const MODE_LABELS: Record<GameModeId, string> = {
-  ranked_solo: "单双排",
-  ranked_flex: "灵活组排",
-  normal: "匹配模式",
-  aram: "极地大乱斗",
-  aram_hex: "海克斯大乱斗",
-  arena: "斗魂竞技场",
-  urf: "无限火力",
-};
 
 export const MatchHistoryPage = () => {
   const cachedMatches = useAppStore((s) => s.cachedMatches);

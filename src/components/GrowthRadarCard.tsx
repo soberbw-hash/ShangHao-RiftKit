@@ -10,9 +10,9 @@ import type { ChampionGrowthProfile } from "@/features/growth/profile";
  * 底部样本量 / 胜率 / KDA，最下方说明数据口径。
  * 颜色全部走设计系统变量，深色与浅色主题都成立。
  */
-const CENTER = { x: 150, y: 100 };
-const RADIUS = 62;
-const LABEL_RADIUS = 88;
+const CENTER = { x: 150, y: 108 };
+const RADIUS = 73;
+const LABEL_RADIUS = 97;
 
 const axisPoint = (index: number, radius: number) => {
   const angle = (Math.PI * 2 * index) / 6 - Math.PI / 2;
@@ -88,7 +88,7 @@ export const GrowthRadarCard = ({
       </div>
 
       <svg
-        viewBox="0 0 300 208"
+        viewBox="0 0 300 216"
         className="mt-0.5 min-h-0 w-full flex-1"
         role="img"
         aria-label={`${isAccount ? "账号" : profile.championName} 六维表现：${profile.dims
