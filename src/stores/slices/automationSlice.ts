@@ -22,7 +22,6 @@ export interface ProphetOptionsConfig {
   includeSelfHorse: boolean;
   autoOpenOverview: boolean;
   sendTierIds: string[];
-  flashKey: "D" | "F";
   aramWishlist: number[];
   aramAutoGrab: boolean;
   aramSwapDelayMs: number;
@@ -60,7 +59,6 @@ export const DEFAULT_PROPHET_CONFIG: ProphetOptionsConfig = {
   includeSelfHorse: false,
   autoOpenOverview: true,
   sendTierIds: ["tongtian", "xiaodai", "shang", "zhong"],
-  flashKey: "F",
   aramWishlist: [103, 145, 222, 81],
   aramAutoGrab: false,
   aramSwapDelayMs: 350,

@@ -152,7 +152,7 @@ export interface ChampionMeta {
     keystone: string;
     subRunes: string[];
     secondaryTree: string;
-    /** 副系的 2 个具体符文；静态库未收录时缺省，符文写入会因此被拒绝而不是写入错误配置 */
+    /** 副系的 2 个具体符文；静态库未收录时缺省（仅用于展示，不写入客户端） */
     secondaryRunes?: string[];
     shards: string[];
   };
@@ -232,12 +232,3 @@ export interface PlayerNoteRecord {
   updatedAt: string;
 }
 
-export interface RuneSyncPayload {
-  championId: number;
-  pageName: string;
-  primaryStyleId: number;
-  subStyleId: number;
-  selectedPerkIds: number[];
-  flashKey: "D" | "F";
-  secondarySpellId?: number;
-}

@@ -9,7 +9,6 @@ import {
   Send,
   Sparkles,
   Users,
-  Wand2,
   X,
 } from "lucide-react";
 import { ChampionPicker } from "@/components/ChampionPicker";
@@ -59,7 +58,6 @@ export const OverlayWindow = () => {
 
   const refreshClientStatus = useAppStore((s) => s.refreshClientStatus);
   const refreshLiveLobbyScout = useAppStore((s) => s.refreshLiveLobbyScout);
-  const updateActiveAccount = useAppStore((s) => s.updateActiveAccount);
   const dismissToast = useAppStore((s) => s.dismissToast);
   const pushToast = useAppStore((s) => s.pushToast);
 
@@ -277,16 +275,6 @@ export const OverlayWindow = () => {
     }
     const res = await desktopBridge.sendLcuLobbyChat(lines);
     pushToast({ tone: res.ok ? "success" : "warning", title: res.message });
-  };
-
-  const applySpells = async () => {
-    // 符文写入已下线：本地静态库缺副系符文，写入会覆盖用户真实符文页
-    const res = await desktopBridge.applyLcuSpellsOnly(account.prophetConfig.flashKey);
-    pushToast({
-      tone: res.ok ? "success" : "warning",
-      title: res.ok ? `已同步 ${account.prophetConfig.flashKey} 闪现键位` : "闪现同步未生效",
-      detail: res.message,
-    });
   };
 
   return (
@@ -591,19 +579,6 @@ export const OverlayWindow = () => {
                     className="h-8 text-[12px]"
                   />
                 </div>
-                <SegmentedControl
-                  value={account.prophetConfig.flashKey}
-                  onChange={(flashKey) =>
-                    updateActiveAccount((a) => ({
-                      ...a,
-                      prophetConfig: { ...a.prophetConfig, flashKey },
-                    }))
-                  }
-                  options={[
-                    { value: "D", label: "D闪" },
-                    { value: "F", label: "F闪" },
-                  ]}
-                />
               </div>
 
               <div className="rounded-[10px] bg-[#15181f] p-2.5 space-y-2">
@@ -611,13 +586,8 @@ export const OverlayWindow = () => {
                   <span className="font-semibold">
                     {champMeta.name} · {champMeta.recommendedBuilds.skillOrder}
                   </span>
-                  <Button size="sm" variant="primary" onClick={() => void applySpells()}>
-                    <Wand2 className="h-3 w-3" /> 同步闪现
-                  </Button>
                 </div>
-                <div className="text-[11px] text-[var(--sg-ink-2)]">
-                  推荐符文仅供对照，不会写入客户端；此处只同步 D/F 闪现与技能栏。
-                </div>
+                <div className="text-[11px] text-[var(--sg-ink-2)]">推荐符文与出装仅供对照，不会写入客户端。</div>
                 <div className="flex items-center gap-2 rounded-[8px] bg-[#181c24] px-2.5 py-1.5 text-[12px]">
                   <RuneBadge runeRef={champMeta.recommendedRunes.primaryTree} size="sm" />
                   <RuneBadge runeRef={champMeta.recommendedRunes.keystone} size="md" />

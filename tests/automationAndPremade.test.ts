@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  resolveAdaptiveSpells,
   resolveSafeBanTarget,
   resolveSafePickTarget,
 } from "@/features/automation/pickBanGuard";
@@ -101,11 +100,6 @@ describe("Phase 3 实战自动化决策、开黑识别与战报排版测试", ()
     });
     expect(pick.action).toBe("pick");
     expect(pick.championId).toBe(777);
-  });
-
-  it("D/F 闪现自适应映射正确槽位", () => {
-    expect(resolveAdaptiveSpells({ flashKey: "D", secondarySpellId: 14 })).toEqual([4, 14]);
-    expect(resolveAdaptiveSpells({ flashKey: "F", secondarySpellId: 12 })).toEqual([12, 4]);
   });
 
   it("识别共同对局开黑小队并高亮上号语音队友", () => {

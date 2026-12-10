@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Search, Star, Wand2 } from "lucide-react";
+import { Search, Star } from "lucide-react";
 import {
   Button,
   EmptyState,
@@ -29,7 +29,6 @@ import { CHAMPION_SKINS } from "@/data/skinsDb";
 import { matchChampionSearch } from "@/data/lolAssets";
 import { buildLocalChampionStats, hasEnoughSamples, sortChampions } from "@/features/tiering/localTiering";
 import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
-import { desktopBridge } from "@/services/bridge";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 
 export type GuidesSection = "champions" | "items" | "runes";
@@ -72,7 +71,6 @@ export const GuidesPage = ({
   const account = useAppStore(getActiveAccount);
   const cachedMatches = useAppStore((s) => s.cachedMatches);
   const updateActiveAccount = useAppStore((s) => s.updateActiveAccount);
-  const pushToast = useAppStore((s) => s.pushToast);
 
   const guideFeature = FEATURE_REGISTRY.find((f) => f.id === "guides.encyclopedia")!;
 
@@ -244,36 +242,6 @@ export const GuidesPage = ({
               description={selectedChamp.patchNotes}
               headerAction={
                 <div className="flex flex-wrap items-center gap-2">
-                  <SegmentedControl
-                    value={account.prophetConfig.flashKey}
-                    onChange={(flashKey) =>
-                      updateActiveAccount((a) => ({
-                        ...a,
-                        prophetConfig: { ...a.prophetConfig, flashKey },
-                      }))
-                    }
-                    options={[
-                      { value: "D", label: "D 闪现" },
-                      { value: "F", label: "F 闪现" },
-                    ]}
-                  />
-                  <Button
-                    size="sm"
-                    variant="primary"
-                    onClick={async () => {
-                      // 符文写入已下线：本地静态库缺副系符文，写入会覆盖用户真实符文页
-                      const res = await desktopBridge.applyLcuSpellsOnly(account.prophetConfig.flashKey);
-                      pushToast({
-                        tone: res.ok ? "success" : "warning",
-                        title: res.ok
-                          ? `已同步 ${account.prophetConfig.flashKey} 闪现键位`
-                          : "闪现同步未生效",
-                        detail: res.message,
-                      });
-                    }}
-                  >
-                    <Wand2 className="h-3.5 w-3.5" /> 同步闪现
-                  </Button>
                   <Button
                     size="sm"
                     variant={isFav ? "primary" : "secondary"}

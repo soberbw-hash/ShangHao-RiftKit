@@ -70,11 +70,3 @@ export function resolveSafePickTarget(params: {
 /**
  * 计算 D/F 闪现自适应后的召唤师技能槽位 [D槽, F槽]
  */
-export function resolveAdaptiveSpells(params: {
-  flashKey: "D" | "F";
-  secondarySpellId?: number;
-}): [number, number] {
-  const FLASH = 4;
-  const secondary = params.secondarySpellId && params.secondarySpellId !== FLASH ? params.secondarySpellId : 14;
-  return params.flashKey === "D" ? [FLASH, secondary] : [secondary, FLASH];
-}

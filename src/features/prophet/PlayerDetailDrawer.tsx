@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ShieldAlert, Sparkles, Star, Wand2, X } from "lucide-react";
+import { ShieldAlert, Sparkles, Star, X } from "lucide-react";
 import { Button, Input, SegmentedControl, StatusPill } from "@/design-system/components";
 import { AugmentCrest, ChampionAvatar, ItemIcon, RankCrestBadge, RuneBadge } from "@/components/LoLAssets";
 import { CHAMPIONS_DB } from "@/data/knowledgeBase";
@@ -9,18 +9,12 @@ import type { ComputedScoutSlot } from "./chatReportFormatter";
 export const PlayerDetailDrawer = ({
   item,
   existingNote,
-  flashKey,
-  onChangeFlashKey,
   onSaveNote,
-  onApplyChampionBuild,
   onClose,
 }: {
   item: ComputedScoutSlot;
   existingNote?: { alias: string; tags: string[]; pinned: boolean };
-  flashKey: "D" | "F";
-  onChangeFlashKey: (k: "D" | "F") => void;
   onSaveNote: (playerKey: string, alias: string, tag: "大腿" | "避坑") => void;
-  onApplyChampionBuild: (championId: number, championName: string, flashKey: "D" | "F") => void;
   onClose: () => void;
 }) => {
   const [noteDraft, setNoteDraft] = useState(existingNote?.alias ?? "");
@@ -139,25 +133,8 @@ export const PlayerDetailDrawer = ({
             <div className="space-y-2 rounded-[10px] bg-[var(--sg-fill-2)] p-3">
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold">
-                  <Sparkles className="h-3.5 w-3.5 text-[var(--sg-blue)]" /> {champMeta.name} 配装与符文同步
+                  <Sparkles className="h-3.5 w-3.5 text-[var(--sg-blue)]" /> {champMeta.name} 推荐配装与符文
                 </span>
-                <div className="flex items-center gap-1.5">
-                  <SegmentedControl
-                    value={flashKey}
-                    onChange={onChangeFlashKey}
-                    options={[
-                      { value: "D", label: "D 闪现" },
-                      { value: "F", label: "F 闪现" },
-                    ]}
-                  />
-                  <Button
-                    size="sm"
-                    variant="primary"
-                    onClick={() => onApplyChampionBuild(champMeta.id, champMeta.name, flashKey)}
-                  >
-                    <Wand2 className="h-3.5 w-3.5" /> 同步闪现
-                  </Button>
-                </div>
               </div>
 
               <div className="flex items-center gap-2 text-[12px]">
@@ -169,10 +146,6 @@ export const PlayerDetailDrawer = ({
                 <span className="truncate text-[var(--sg-ink-2)]">
                   ({champMeta.recommendedRunes.subRunes.join(" / ")})
                 </span>
-              </div>
-
-              <div className="text-[11px] text-[var(--sg-ink-2)]">
-                推荐符文仅供参考，不会写入客户端；此处只同步 D/F 闪现与技能栏。
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5 pt-1">

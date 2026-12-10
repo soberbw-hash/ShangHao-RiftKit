@@ -16,7 +16,7 @@ use crate::ai::validate_endpoint;
 use crate::backup::ConfigBackupEntry;
 use crate::core::resolve_app_paths;
 use crate::database::{AppDatabase, OptimizationTxRow, PlayerNoteRow};
-use crate::features::{AutomationRulesConfig, RuneSyncPayload};
+use crate::features::AutomationRulesConfig;
 use crate::game::{ClientStatusSnapshot, FriendLiveStatus, LcuService};
 use crate::host::HostRoomContext;
 use crate::performance::{
@@ -329,65 +329,6 @@ async fn send_lcu_lobby_chat(
     lines: Vec<String>,
 ) -> Result<ActionResult, String> {
     match state.lcu.send_champ_select_chat(None, lines).await {
-        Ok(msg) => Ok(ActionResult {
-            ok: true,
-            message: msg,
-        }),
-        Err(msg) => Ok(ActionResult {
-            ok: false,
-            message: msg,
-        }),
-    }
-}
-
-#[tauri::command]
-async fn apply_lcu_runes_and_spells(
-    state: State<'_, AppRuntime>,
-    payload: RuneSyncPayload,
-) -> Result<ActionResult, String> {
-    let (cred_opt, _, need_admin) = state.lcu.discover_credentials_with_diag(None).await;
-    let Some((_dir, cred)) = cred_opt else {
-        return Ok(ActionResult {
-            ok: false,
-            message: if need_admin {
-                "国服客户端以管理员权限运行，请点击「以管理员身份重启」后再写入符文".into()
-            } else {
-                "未检测到运行中的客户端，已为您保留在本地预设中".into()
-            },
-        });
-    };
-    match crate::features::apply_lcu_runes_and_spells(&state.lcu, &cred, &payload).await {
-        Ok(msg) => Ok(ActionResult {
-            ok: true,
-            message: msg,
-        }),
-        Err(msg) => Ok(ActionResult {
-            ok: false,
-            message: msg,
-        }),
-    }
-}
-
-#[tauri::command]
-async fn apply_lcu_spells_only(
-    state: State<'_, AppRuntime>,
-    flash_key: String,
-    secondary_spell_id: Option<i64>,
-) -> Result<ActionResult, String> {
-    let (cred_opt, _, need_admin) = state.lcu.discover_credentials_with_diag(None).await;
-    let Some((_dir, cred)) = cred_opt else {
-        return Ok(ActionResult {
-            ok: false,
-            message: if need_admin {
-                "国服客户端以管理员权限运行，请点击「以管理员身份重启」后再同步闪现".into()
-            } else {
-                "未检测到运行中的客户端，无法同步闪现键位".into()
-            },
-        });
-    };
-    match crate::features::apply_lcu_spells_only(&state.lcu, &cred, &flash_key, secondary_spell_id)
-        .await
-    {
         Ok(msg) => Ok(ActionResult {
             ok: true,
             message: msg,
@@ -1159,8 +1100,6 @@ pub fn run() {
             set_lcu_availability,
             set_lcu_profile_background,
             send_lcu_lobby_chat,
-            apply_lcu_runes_and_spells,
-            apply_lcu_spells_only,
             grab_aram_bench_champion,
             sync_automation_rules,
             list_player_notes,

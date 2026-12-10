@@ -44,7 +44,6 @@ export const ProphetPage = () => {
   const setCustomClientPath = useAppStore((s) => s.setCustomClientPath);
   const navigate = useAppStore((s) => s.navigate);
   const upsertPlayerNote = useAppStore((s) => s.upsertPlayerNote);
-  const updateActiveAccount = useAppStore((s) => s.updateActiveAccount);
   const pushToast = useAppStore((s) => s.pushToast);
 
   const isProphetEnabled = isFeatureEnabled(account, "prophet.panel");
@@ -382,25 +381,9 @@ export const ProphetPage = () => {
         <PlayerDetailDrawer
           item={selectedItem}
           existingNote={account.playerNotes[selectedItem.slot.displayName]}
-          flashKey={account.prophetConfig.flashKey}
-          onChangeFlashKey={(flashKey) =>
-            updateActiveAccount((a) => ({
-              ...a,
-              prophetConfig: { ...a.prophetConfig, flashKey },
-            }))
-          }
           onSaveNote={(playerKey, alias, tag) => {
             void upsertPlayerNote(playerKey, alias.trim() || tag, [tag], tag === "大腿");
             pushToast({ tone: "success", title: `已标记为「${tag}」并写入本地数据库`, detail: playerKey });
-          }}
-          onApplyChampionBuild={async (_championId, _championName, key) => {
-            // 符文写入已下线：本地静态库缺副系符文，写入会覆盖用户真实符文页。
-            const res = await desktopBridge.applyLcuSpellsOnly(key);
-            pushToast({
-              tone: res.ok ? "success" : "warning",
-              title: res.ok ? `已同步 ${key} 闪现键位` : "闪现键位同步未生效",
-              detail: res.message,
-            });
           }}
           onClose={() => setSelectedSlotId(null)}
         />

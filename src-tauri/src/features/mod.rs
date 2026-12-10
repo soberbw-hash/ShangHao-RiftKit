@@ -90,18 +90,6 @@ fn mark_handled(key: &str) -> bool {
     true
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct RuneSyncPayload {
-    pub champion_id: i64,
-    pub page_name: String,
-    pub primary_style_id: i64,
-    pub sub_style_id: i64,
-    pub selected_perk_ids: Vec<i64>,
-    pub flash_key: String,
-    pub secondary_spell_id: Option<i64>,
-}
-
 pub fn feature_backend_version() -> &'static str {
     "0.2.0-lcu"
 }
@@ -135,18 +123,6 @@ pub fn evaluate_safe_pick_target(pick_candidates: &[i64], unavailable: &[i64]) -
 }
 
 /// D/F 闪现自适应：返回 (spell1_id, spell2_id)
-pub fn resolve_adaptive_spell_ids(flash_key: &str, secondary_spell: Option<i64>) -> (i64, i64) {
-    const FLASH: i64 = 4;
-    let sec = secondary_spell
-        .filter(|&id| id > 0 && id != FLASH)
-        .unwrap_or(14);
-    if flash_key.eq_ignore_ascii_case("D") {
-        (FLASH, sec)
-    } else {
-        (sec, FLASH)
-    }
-}
-
 pub async fn accept_ready_check(lcu: &LcuService, cred: &LcuLockfile) -> Result<(), String> {
     if let Ok(state) = lcu
         .lcu_request(
@@ -188,127 +164,8 @@ pub async fn grab_aram_bench_champion(
 
 /// 符文页结构校验：任何无法确认合法的载荷一律拒绝写入，避免覆盖用户真实符文页。
 /// LCU `/lol-perks/v1/pages` 需要 9 个 perk：基石 + 3 主系 + 2 副系 + 3 属性碎片。
-pub fn validate_rune_payload(payload: &RuneSyncPayload) -> Result<(), String> {
-    const STYLE_IDS: [i64; 5] = [8000, 8100, 8200, 8300, 8400];
-
-    if !STYLE_IDS.contains(&payload.primary_style_id) {
-        return Err(format!("主系符文树 ID 非法: {}", payload.primary_style_id));
-    }
-    if !STYLE_IDS.contains(&payload.sub_style_id) {
-        return Err(format!("副系符文树 ID 非法: {}", payload.sub_style_id));
-    }
-    if payload.sub_style_id == payload.primary_style_id {
-        return Err("主系与副系不能是同一棵符文树".into());
-    }
-    if payload.selected_perk_ids.len() != 9 {
-        return Err(format!(
-            "符文页必须正好 9 个符文（基石+3主系+2副系+3碎片），当前 {} 个",
-            payload.selected_perk_ids.len()
-        ));
-    }
-    for (idx, &perk) in payload.selected_perk_ids.iter().enumerate() {
-        let is_shard_slot = idx >= 6;
-        if is_shard_slot {
-            if !(5001..=5008).contains(&perk) {
-                return Err(format!("第 {} 个属性碎片 ID 非法: {}", idx + 1, perk));
-            }
-        } else if !(8000..=8999).contains(&perk) {
-            return Err(format!("第 {} 个符文 ID 非法: {}", idx + 1, perk));
-        }
-    }
-    if payload.page_name.trim().is_empty() {
-        return Err("符文页名称不能为空".into());
-    }
-    Ok(())
-}
-
-pub async fn apply_lcu_runes_and_spells(
-    lcu: &LcuService,
-    cred: &LcuLockfile,
-    payload: &RuneSyncPayload,
-) -> Result<String, String> {
-    // 先校验再动客户端：校验不过绝不删除或创建任何符文页
-    validate_rune_payload(payload)?;
-
-    if let Ok(Value::Array(pages)) = lcu
-        .lcu_request(cred, reqwest::Method::GET, "/lol-perks/v1/pages", None)
-        .await
-    {
-        for p in pages {
-            let name = p.get("name").and_then(|v| v.as_str()).unwrap_or("");
-            let is_deletable = p
-                .get("isDeletable")
-                .and_then(|v| v.as_bool())
-                .unwrap_or(false);
-            if is_deletable && name.starts_with("RiftKit") {
-                if let Some(id) = p.get("id").and_then(|v| v.as_i64()) {
-                    let _ = lcu
-                        .lcu_request(
-                            cred,
-                            reqwest::Method::DELETE,
-                            &format!("/lol-perks/v1/pages/{id}"),
-                            None,
-                        )
-                        .await;
-                }
-            }
-        }
-    }
-
-    let body = json!({
-        "name": payload.page_name,
-        "primaryStyleId": payload.primary_style_id,
-        "subStyleId": payload.sub_style_id,
-        "selectedPerkIds": payload.selected_perk_ids,
-        "current": true
-    });
-    lcu.lcu_request(
-        cred,
-        reqwest::Method::POST,
-        "/lol-perks/v1/pages",
-        Some(body),
-    )
-    .await?;
-
-    let (spell1, spell2) =
-        resolve_adaptive_spell_ids(&payload.flash_key, payload.secondary_spell_id);
-    let _ = lcu
-        .lcu_request(
-            cred,
-            reqwest::Method::PATCH,
-            "/lol-champ-select/v1/session/my-selection",
-            Some(json!({ "spell1Id": spell1, "spell2Id": spell2 })),
-        )
-        .await;
-
-    Ok(format!(
-        "已写入符文页「{}」并同步 {} 闪现",
-        payload.page_name, payload.flash_key
-    ))
-}
-
 /// 仅同步 D/F 闪现与技能栏，绝不触碰符文页。
 /// 用于本地静态库缺少完整符文数据时，仍能安全完成闪现键位设置。
-pub async fn apply_lcu_spells_only(
-    lcu: &LcuService,
-    cred: &LcuLockfile,
-    flash_key: &str,
-    secondary_spell: Option<i64>,
-) -> Result<String, String> {
-    let (spell1, spell2) = resolve_adaptive_spell_ids(flash_key, secondary_spell);
-    lcu.lcu_request(
-        cred,
-        reqwest::Method::PATCH,
-        "/lol-champ-select/v1/session/my-selection",
-        Some(json!({ "spell1Id": spell1, "spell2Id": spell2 })),
-    )
-    .await?;
-    Ok(format!(
-        "已同步 {} 闪现与技能栏（未改动符文页）",
-        flash_key.to_ascii_uppercase()
-    ))
-}
-
 pub async fn tick_champ_select_automation(
     lcu: &LcuService,
     cred: &LcuLockfile,
@@ -567,49 +424,5 @@ mod tests {
         );
     }
 
-    #[test]
-    fn maps_adaptive_flash_key() {
-        assert_eq!(resolve_adaptive_spell_ids("D", Some(12)), (4, 12));
-        assert_eq!(resolve_adaptive_spell_ids("F", Some(12)), (12, 4));
-    }
-
-    fn sample_rune_payload() -> RuneSyncPayload {
-        RuneSyncPayload {
-            champion_id: 103,
-            page_name: "RiftKit · 阿狸".into(),
-            primary_style_id: 8100,
-            sub_style_id: 8200,
-            selected_perk_ids: vec![8112, 8139, 8138, 8106, 8226, 8210, 5008, 5008, 5001],
-            flash_key: "F".into(),
-            secondary_spell_id: Some(14),
-        }
-    }
-
-    #[test]
-    fn accepts_well_formed_rune_page() {
-        assert!(validate_rune_payload(&sample_rune_payload()).is_ok());
-    }
-
-    #[test]
-    fn rejects_incomplete_or_illegal_rune_page() {
-        let mut short = sample_rune_payload();
-        short.selected_perk_ids.truncate(6);
-        assert!(validate_rune_payload(&short).is_err());
-
-        let mut bad_shard = sample_rune_payload();
-        bad_shard.selected_perk_ids[8] = 9999;
-        assert!(validate_rune_payload(&bad_shard).is_err());
-
-        let mut bad_perk = sample_rune_payload();
-        bad_perk.selected_perk_ids[0] = 1234;
-        assert!(validate_rune_payload(&bad_perk).is_err());
-
-        let mut same_tree = sample_rune_payload();
-        same_tree.sub_style_id = same_tree.primary_style_id;
-        assert!(validate_rune_payload(&same_tree).is_err());
-
-        let mut bad_style = sample_rune_payload();
-        bad_style.primary_style_id = 7000;
-        assert!(validate_rune_payload(&bad_style).is_err());
-    }
 }
+

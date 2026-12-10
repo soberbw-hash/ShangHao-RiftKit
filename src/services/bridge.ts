@@ -8,7 +8,6 @@ import type {
   OptimizationTransaction,
   PerformanceSnapshot,
   PlayerNoteRecord,
-  RuneSyncPayload,
 } from "@/types/domain";
 
 /** Rust 状态中心推送的完整快照：version 用于解决初始化期间的竞争 */
@@ -492,27 +491,6 @@ export const desktopBridge = {
       return tauriInvoke<{ ok: boolean; message: string }>("send_lcu_lobby_chat", { lines });
     }
     return { ok: false, message: "需要桌面客户端且进入选人阶段才能发送聊天室消息" };
-  },
-
-  async applyLcuRunesAndSpells(payload: RuneSyncPayload): Promise<{ ok: boolean; message: string }> {
-    if (isTauriRuntime()) {
-      return tauriInvoke<{ ok: boolean; message: string }>("apply_lcu_runes_and_spells", { payload });
-    }
-    return { ok: false, message: "需要桌面客户端连接游戏后才能写入符文页" };
-  },
-
-  /** 仅同步 D/F 闪现与技能栏，不触碰符文页（符文数据不完整时的安全降级） */
-  async applyLcuSpellsOnly(
-    flashKey: "D" | "F",
-    secondarySpellId = 14,
-  ): Promise<{ ok: boolean; message: string }> {
-    if (isTauriRuntime()) {
-      return tauriInvoke<{ ok: boolean; message: string }>("apply_lcu_spells_only", {
-        flashKey,
-        secondarySpellId,
-      });
-    }
-    return { ok: false, message: "需要桌面客户端且进入选人阶段才能同步闪现键位" };
   },
 
   async grabAramBenchChampion(championId: number): Promise<{ ok: boolean; message: string }> {
