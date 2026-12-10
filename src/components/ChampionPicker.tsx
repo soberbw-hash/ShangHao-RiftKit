@@ -46,7 +46,8 @@ export const ChampionPicker: React.FC<ChampionPickerProps> = ({
   const listRef = useRef<HTMLDivElement>(null);
 
   const selected = useMemo(
-    () => options.find((c) => c.id === value) ?? options[0],
+    // 0 / 无效值表示「未选择」，不要回退到第一个英雄
+    () => options.find((c) => c.id === value) ?? null,
     [options, value],
   );
 

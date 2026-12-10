@@ -37,10 +37,25 @@ export const AutomationConfigPage = () => {
   };
 
   return (
-    <div className="grid items-start gap-3 lg:grid-cols-[1.35fr_1fr]">
-      <div className="space-y-3">
+    <div className="grid min-h-0 flex-1 content-start items-start gap-3 lg:grid-cols-[1.35fr_1fr]">
+      <div className="flex min-h-0 flex-col gap-3">
       <SectionCard
         title="选禁与自动化"
+        headerAction={
+          <div className="flex items-center gap-2">
+            <span className="text-[12px] font-medium text-[var(--sg-ink-0)]">自动播报</span>
+            <Switch
+              checked={cfg.autoSendLobbyMsg}
+              onChange={(v) =>
+                updateProphetCfg({
+                  autoSendLobbyMsg: v,
+                  ...(v ? { rankLookupEnabled: true } : {}),
+                })
+              }
+              ariaLabel="自动播报"
+            />
+          </div>
+        }
       >
 
         <div className="mt-3 grid gap-x-6 gap-y-3 rounded-[10px] bg-[var(--sg-glass-bg-soft)] p-4 text-[13px] md:grid-cols-2">
@@ -87,68 +102,79 @@ export const AutomationConfigPage = () => {
           </div>
         </div>
 
-        <div className="mt-2.5 flex items-center justify-between border-t border-[var(--sg-divider)] pt-2.5">
-          <span className="text-[13px] font-medium text-[var(--sg-ink-0)]">自动播报</span>
-          <Switch
-            checked={cfg.autoSendLobbyMsg}
-            onChange={(v) =>
-              updateProphetCfg({
-                autoSendLobbyMsg: v,
-                // 没有队友数据就没什么可播报的，开启时顺带打开段位/战绩查询
-                ...(v ? { rankLookupEnabled: true } : {}),
-              })
-            }
-            ariaLabel="自动播报"
-          />
-        </div>
-      </SectionCard>
+
+        </SectionCard>
 
       <SectionCard
         title="选人与禁选预置"
       >
         <PickBanQuickConfig />
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--sg-divider)] pt-3">
-          <div className="flex flex-wrap items-center gap-3 text-[13px]">
+        <div className="mt-3 border-t border-[var(--sg-divider)] pt-3">
+          <div className="flex items-center justify-between">
             <span className="font-semibold text-[var(--sg-ink-0)]">大乱斗替补秒抢</span>
-            <div className="flex items-center gap-2">
-              <span className="shrink-0 text-[var(--sg-ink-1)]">首选</span>
-              <div className="w-44">
-                <ChampionPicker
-                  ariaLabel="选择大乱斗秒抢首选英雄"
-                  value={cfg.aramWishlist[0] ?? 103}
-                  onChange={(championId) => {
-                    const rest = cfg.aramWishlist.filter((id) => id !== championId);
-                    updateProphetCfg({ aramWishlist: [championId, ...rest].slice(0, 5) });
-                  }}
-                  className="h-8 text-[12px]"
-                />
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="shrink-0 text-[var(--sg-ink-1)]">延迟</span>
-              <Select
-                aria-label="大乱斗换人延迟"
-                value={String(cfg.aramSwapDelayMs)}
-                onChange={(e) => updateProphetCfg({ aramSwapDelayMs: Number(e.target.value) })}
-                className="h-8 w-24 text-[12px]"
-              >
-                <option value="200">200 ms</option>
-                <option value="350">350 ms</option>
-                <option value="600">600 ms</option>
-              </Select>
+            <Switch
+              checked={cfg.aramAutoGrab}
+              onChange={(v) => handleToggle("aramAutoGrab", v, "大乱斗替补自动换人")}
+              ariaLabel="是否开启大乱斗自动换人"
+            />
+          </div>
+          <div className="mt-2 flex items-center gap-2">
+            <span className="shrink-0 text-[12px] text-[var(--sg-ink-1)]">候选英雄</span>
+            <div className="flex items-center gap-1.5">
+              {[0, 1, 2].map((idx) => (
+                <div key={idx} className="w-[112px]">
+                  <ChampionPicker
+                    ariaLabel={`大乱斗候选英雄 ${idx + 1}`}
+                    value={cfg.aramWishlist[idx] ?? 0}
+                    onChange={(championId) => {
+                      const next = [0, 1, 2].map((i) => cfg.aramWishlist[i] ?? 0);
+                      next[idx] = championId;
+                      const seen = new Set<number>();
+                      const cleaned = next.map((id) => {
+                        if (!id || seen.has(id)) return 0;
+                        seen.add(id);
+                        return id;
+                      });
+                      updateProphetCfg({ aramWishlist: cleaned });
+                    }}
+                    className="h-8 text-[12px]"
+                  />
+                </div>
+              ))}
             </div>
           </div>
-          <Switch
-            checked={cfg.aramAutoGrab}
-            onChange={(v) => handleToggle("aramAutoGrab", v, "大乱斗替补自动换人")}
-            ariaLabel="是否开启大乱斗自动换人"
-          />
+          <div className="mt-2 flex items-center gap-2">
+            <span className="shrink-0 text-[12px] text-[var(--sg-ink-1)]">换人延迟</span>
+            <Select
+              aria-label="大乱斗换人延迟"
+              value={String(cfg.aramSwapDelayMs)}
+              onChange={(e) => updateProphetCfg({ aramSwapDelayMs: Number(e.target.value) })}
+              className="h-8 w-24 text-[12px]"
+            >
+              <option value="200">200 ms</option>
+              <option value="350">350 ms</option>
+              <option value="600">600 ms</option>
+            </Select>
+            <span className="text-[11px] text-[var(--sg-ink-2)]">按 1 → 2 → 3 顺序尝试</span>
+          </div>
         </div>
+
       </SectionCard>
+
+      <div className="rounded-[12px] border border-[var(--sg-hairline)] bg-[var(--sg-content-surface)] px-4 py-3 shadow-[var(--sg-content-shadow)]">
+        <div className="flex items-center justify-between">
+          <span className="text-[12px] font-semibold text-[var(--sg-ink-0)]">播报内容示例</span>
+          <span className="text-[11px] text-[var(--sg-ink-2)]">每局进入选人后自动发送一次</span>
+        </div>
+        <div className="mt-1.5 space-y-0.5 text-[11px] leading-[16px] text-[var(--sg-ink-1)]">
+          <div className="truncate">[峡谷工具箱 · 我方战力速览]</div>
+          <div className="truncate">2楼｜打野｜▲ 上等马｜盲僧｜胜率 62%｜KDA 4.1/3.2/8.0｜评分 78.9</div>
+        </div>
+      </div>
 
       </div>
 
-      <div className="space-y-3">
+      <div className="flex min-h-0 flex-col gap-3">
       <SectionCard
         title="战力评价标签（6 档自定义）"
       >
@@ -195,16 +221,19 @@ export const AutomationConfigPage = () => {
           ))}
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--sg-divider)] pt-3">
-          <div className="flex flex-wrap items-center gap-3 text-[12px]">
-            <span className="font-semibold text-[var(--sg-ink-0)]">发送哪些评价标签：</span>
+        <div className="mt-3 border-t border-[var(--sg-divider)] pt-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[12px] font-semibold text-[var(--sg-ink-0)]">发送哪些评价标签</span>
+            <span className="text-[11px] text-[var(--sg-ink-2)]">仅发送勾选档位的中性战绩摘要</span>
+          </div>
+          <div className="mt-2 grid grid-cols-3 gap-x-2 gap-y-1.5 text-[12px]">
             {account.horseTiers.map((tier) => {
               const checked = cfg.sendTierIds.includes(tier.id);
               return (
-                <label key={tier.id} className="inline-flex cursor-pointer items-center gap-1.5">
+                <label key={tier.id} className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap">
                   <input
                     type="checkbox"
-                    className="h-3.5 w-3.5 accent-[var(--sg-blue)]"
+                    className="h-3.5 w-3.5 shrink-0 accent-[var(--sg-blue)]"
                     checked={checked}
                     onChange={(e) => {
                       const next = e.target.checked
@@ -218,12 +247,14 @@ export const AutomationConfigPage = () => {
               );
             })}
           </div>
-          <span className="text-[11px] text-[var(--sg-ink-2)]">仅发送勾选档位的中性战绩摘要</span>
         </div>
+
       </SectionCard>
 
       {/* 话术与 BP 预设：原先单独占「工具箱 → BP 与话术」一个入口，现并入本页 */}
-      <AutomationPage />
+      <div className="flex min-h-0 flex-1 flex-col">
+        <AutomationPage />
+      </div>
       </div>
     </div>
   );
