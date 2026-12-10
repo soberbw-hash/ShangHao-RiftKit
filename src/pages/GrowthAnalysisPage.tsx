@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { EmptyState, SectionCard } from "@/design-system/components";
 import { GrowthRadarCard } from "@/components/GrowthRadarCard";
 import { aggregatePlayerScore, scoreSingleMatch } from "@/features/scoring/engine";
-import { buildGrowthProfile, listPlayedChampions } from "@/features/growth/profile";
+import { buildAccountGrowthProfile, listPlayedChampions } from "@/features/growth/profile";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 
 /**
@@ -18,7 +18,7 @@ export const GrowthAnalysisPage = () => {
     () => aggregatePlayerScore(cachedMatches, account.horseTiers),
     [cachedMatches, account.horseTiers],
   );
-  const profile = useMemo(() => buildGrowthProfile(cachedMatches), [cachedMatches]);
+  const profile = useMemo(() => buildAccountGrowthProfile(cachedMatches), [cachedMatches]);
   const champions = useMemo(() => listPlayedChampions(cachedMatches, 6), [cachedMatches]);
 
   /** 最近 20 场单局评分，用于趋势折线（按时间正序） */

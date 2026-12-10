@@ -1,3 +1,4 @@
+import { Sparkles } from "lucide-react";
 import { ChampionAvatar } from "@/components/LoLAssets";
 import { cn } from "@/design-system/components";
 import type { ChampionGrowthProfile } from "@/features/growth/profile";
@@ -49,23 +50,32 @@ export const GrowthRadarCard = ({
   className?: string;
 }) => {
   const ratios = profile.dims.map((d) => d.ratio);
+  const isAccount = profile.scope === "account";
 
   return (
     <div
       className={cn(
-        "rounded-[12px] border border-[var(--sg-hairline)] bg-[var(--sg-content-surface)] px-3.5 py-3 shadow-[var(--sg-content-shadow)]",
+        "flex flex-col rounded-[12px] border border-[var(--sg-hairline)] bg-[var(--sg-content-surface)] px-3.5 py-3 shadow-[var(--sg-content-shadow)]",
         className,
       )}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <ChampionAvatar champRef={profile.championId} size="sm" />
+          {isAccount ? (
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-[var(--sg-blue-soft)] text-[var(--sg-blue-deep)]">
+              <Sparkles className="h-4 w-4" />
+            </span>
+          ) : (
+            <ChampionAvatar champRef={profile.championId} size="sm" />
+          )}
           <div className="min-w-0">
             <div className="truncate text-[14px] font-semibold text-[var(--sg-ink-0)]">
-              个人英雄表现
+              {isAccount ? "综合能力画像" : "个人英雄表现"}
             </div>
             <div className="truncate text-[11px] text-[var(--sg-ink-2)]">
-              {profile.championName} · 近 {profile.sample} 场 · {CONFIDENCE_TEXT[profile.confidence]}
+              {isAccount
+                ? `近 ${profile.sample} 场 · 全部英雄 · ${CONFIDENCE_TEXT[profile.confidence]}`
+                : `${profile.championName} · 近 ${profile.sample} 场 · ${CONFIDENCE_TEXT[profile.confidence]}`}
             </div>
           </div>
         </div>
@@ -79,9 +89,9 @@ export const GrowthRadarCard = ({
 
       <svg
         viewBox="0 0 300 208"
-        className="mt-0.5 w-full"
+        className="mt-0.5 min-h-0 w-full flex-1"
         role="img"
-        aria-label={`${profile.championName} 六维表现：${profile.dims
+        aria-label={`${isAccount ? "账号" : profile.championName} 六维表现：${profile.dims
           .map((d) => `${d.label} ${Math.round(d.ratio * 100)}`)
           .join("，")}`}
       >

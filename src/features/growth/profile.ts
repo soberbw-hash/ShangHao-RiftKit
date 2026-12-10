@@ -16,6 +16,8 @@ export interface GrowthDimension {
 }
 
 export interface ChampionGrowthProfile {
+  /** champion = 单个英雄；account = 该账号全部英雄的汇总 */
+  scope: "champion" | "account";
   championId: number;
   championName: string;
   sample: number;
@@ -88,6 +90,24 @@ export function buildGrowthProfile(
   const samples = selfMatches.filter((m) => m.championId === targetId);
   if (samples.length === 0) return null;
 
+  return summarizeProfile(samples, targetId, samples[0].championName, "champion");
+}
+
+/** 账号级汇总：不区分英雄，模式差异按每局分别归一后再平均 */
+export function buildAccountGrowthProfile(
+  matches: MatchParticipantStats[],
+): ChampionGrowthProfile | null {
+  const selfMatches = matches.filter((m) => m.isSelf !== false);
+  if (selfMatches.length === 0) return null;
+  return summarizeProfile(selfMatches, 0, "全部英雄", "account");
+}
+
+function summarizeProfile(
+  samples: MatchParticipantStats[],
+  championId: number,
+  championName: string,
+  scope: "champion" | "account",
+): ChampionGrowthProfile {
   const n = samples.length;
   const sum = (pick: (m: MatchParticipantStats) => number) =>
     samples.reduce((s, m) => s + pick(m), 0);
@@ -102,17 +122,25 @@ export function buildGrowthProfile(
   const killParticipationPerMin =
     sum((m) => perMinute(m.kills + m.assists, m.durationSec)) / n;
   const winRate = sum((m) => (m.win ? 1 : 0)) / n;
-  const avgKda = sum((m) => (m.deaths === 0 ? m.kills + m.assists : (m.kills + m.assists) / m.deaths)) / n;
+  const avgKda =
+    sum((m) => (m.deaths === 0 ? m.kills + m.assists : (m.kills + m.assists) / m.deaths)) / n;
 
   const ratings = samples.map(matchRating);
   const ratingMean = ratings.reduce((s, v) => s + v, 0) / n;
   // 波动越小越稳定；样本只有 1 场时不给满分
   const consistency = n < 2 ? 0.5 : clamp01(1 - stdev(ratings) / Math.max(0.08, ratingMean));
 
-  const aram = isAramLike(samples[0].mode);
-  const farming = aram
-    ? clamp01(goldPerMin / 520)
-    : clamp01(csPerMin / 8.5) * 0.6 + clamp01(goldPerMin / 430) * 0.4;
+  // 大乱斗/斗魂没有补刀概念：按每局各自的模式归一，混合模式汇总时才不会失真
+  const aramCount = samples.filter((m) => isAramLike(m.mode)).length;
+  const farmingPerMatch = samples.map((m) => {
+    const gold = perMinute(m.gold, m.durationSec);
+    const cs = perMinute(m.cs, m.durationSec);
+    return isAramLike(m.mode)
+      ? clamp01(gold / 520)
+      : clamp01(cs / 8.5) * 0.6 + clamp01(gold / 430) * 0.4;
+  });
+  const farming = farmingPerMatch.reduce((s, v) => s + v, 0) / n;
+  const mostlyAram = aramCount * 2 >= n;
 
   const dims: GrowthDimension[] = [
     {
@@ -131,7 +159,7 @@ export function buildGrowthProfile(
       key: "farming",
       label: DIMENSION_LABELS[2],
       ratio: farming,
-      detail: aram
+      detail: mostlyAram
         ? `每分钟 ${Math.round(goldPerMin)} 金币`
         : `每分钟 ${csPerMin.toFixed(1)} 补刀 · ${Math.round(goldPerMin)} 金币`,
     },
@@ -160,8 +188,9 @@ export function buildGrowthProfile(
   const overall = Math.round((dimScore * 0.85 + clamp01(winRate) * 0.15) * 1000) / 10;
 
   return {
-    championId: targetId,
-    championName: samples[0].championName,
+    scope,
+    championId,
+    championName,
     sample: n,
     winRate: Math.round(winRate * 100),
     avgKda: Math.round(avgKda * 10) / 10,
