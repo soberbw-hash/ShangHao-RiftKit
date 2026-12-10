@@ -42,12 +42,17 @@
 如果一直显示「当前不是你的选人/禁用回合」，说明还没轮到你；
 显示「候选英雄都已被占用」则去改候选列表。
 
-## 4. 选人期自动播报
+## 4. 自动播报
 
-- 开关：`autoSendLobbyMsg`（旧字段名沿用，语义即「进入选人自动发送」）
-- 内容：`autoChatMessage`，可在自动化页编辑或点预设
-- 时机：进入 `ChampSelect` 后，每个 `gameId` 只发一次
-- 通道：LCU 聊天室（`championSelect` 会话），不是键盘模拟
+- 开关：`autoSendLobbyMsg`（自动化页只有一行「自动播报」+ 开关）
+- 内容：前端把当前对局的战力速览交给 Rust（`set_auto_broadcast`），每人一行：
+  `2楼｜打野｜▲ 上等马｜盲僧｜胜率 62%｜KDA 4.1/3.2/8.0｜评分 78.9`
+- 通道：`POST /lol-chat/v1/conversations/{championSelect}/messages`
+  请求体 `{"body": "...", "type": "chat"}`（与 hh-lol-prophet 一致）；
+  个别版本不接受 `type`，失败后自动降级为只发 `body`
+- 时机：进入 `ChampSelect` 后，每个对局只发一次；没有队友数据时不发空消息
+- 确认：发送后回读最近 3 条消息，确认内容真的出现在聊天室，否则当作失败重试（间隔 6 秒）
+- 日志：`%LOCALAPPDATA%\ShangHao-LoL\logs\auto-broadcast.log`
 
 ## 5. 为什么没有「进游戏后自动发上等马」
 

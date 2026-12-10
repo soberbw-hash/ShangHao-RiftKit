@@ -1270,6 +1270,11 @@ impl LcuService {
         }
     }
 
+    /// 选人聊天请求体：必须带 `type: chat`，否则国服客户端会静默丢弃。
+    pub fn build_champ_select_chat_payload(text: &str) -> Value {
+        json!({ "body": text, "type": "chat" })
+    }
+
     pub async fn send_champ_select_chat(
         &self,
         custom_path: Option<&str>,
@@ -1284,6 +1289,19 @@ impl LcuService {
             }
             return Err("未检测到运行中的国服客户端".into());
         };
+
+        // 与 hh-lol-prophet 一致：整份战报合成一条消息，用换行分段，而不是刷 6 条
+        let text = lines
+            .iter()
+            .map(|l| l.trim())
+            .filter(|l| !l.is_empty())
+            .collect::<Vec<_>>()
+            .join("\n");
+        if text.is_empty() {
+            return Err("没有可播报的内容".into());
+        }
+        let text: String = text.chars().take(900).collect();
+
         let convs = self
             .lcu_request(
                 &cred,
@@ -1298,35 +1316,72 @@ impl LcuService {
                 .and_then(|c| c.get("id").and_then(|id| id.as_str()))
                 .map(|s| s.to_string())
         }) else {
-            return Err("当前未处于选人聊天会话中".into());
+            return Err("当前未处于选人聊天室（conversation 不存在）".into());
         };
 
         let path = format!("/lol-chat/v1/conversations/{conv_id}/messages");
-        let mut sent = 0usize;
-        let mut last_error: Option<String> = None;
-        for line in lines.iter().take(6) {
-            let trimmed = line.trim();
-            if trimmed.is_empty() {
-                continue;
-            }
+
+        // 国服客户端要求带 type=chat；个别版本不接受额外字段，因此失败后降级为只发 body
+        let body_for_retry = text.clone();
+        let mut delivered = false;
+        let mut failures: Vec<String> = Vec::new();
+
+        match self
+            .lcu_request(
+                &cred,
+                reqwest::Method::POST,
+                &path,
+                Some(Self::build_champ_select_chat_payload(&text)),
+            )
+            .await
+        {
+            Ok(_) => delivered = true,
+            Err(e) => failures.push(e),
+        }
+        if !delivered {
             match self
                 .lcu_request(
                     &cred,
                     reqwest::Method::POST,
                     &path,
-                    Some(json!({ "body": trimmed })),
+                    Some(json!({ "body": body_for_retry })),
                 )
                 .await
             {
-                Ok(_) => sent += 1,
-                Err(e) => last_error = Some(e),
+                Ok(_) => delivered = true,
+                Err(e) => failures.push(e),
             }
-            tokio::time::sleep(Duration::from_millis(120)).await;
         }
-        if sent == 0 {
-            return Err(last_error.unwrap_or_else(|| "聊天接口没有接受任何一行".into()));
+        if !delivered {
+            return Err(format!("发送失败：{}", failures.join("；兼容模式：")));
         }
-        Ok(format!("已发送 {sent} 行战力简报到选人聊天室"))
+
+        // 回读最近消息确认真的落到聊天室（客户端偶尔 200 但没入列）
+        // 用前 12 个字符做匹配，手动快捷消息（不含「战力速览」）也能正确校验
+        let needle: String = text.chars().take(12).collect();
+        let echoed = match self
+            .lcu_request(&cred, reqwest::Method::GET, &path, None)
+            .await
+        {
+            Ok(v) => v
+                .as_array()
+                .map(|arr| {
+                    arr.iter().rev().take(3).any(|m| {
+                        m.get("body")
+                            .and_then(|b| b.as_str())
+                            .map(|b| b.contains(needle.as_str()))
+                            .unwrap_or(false)
+                    })
+                })
+                .unwrap_or(true),
+            Err(_) => true,
+        };
+
+        if echoed {
+            Ok(format!("已发送 {} 行战力速览到选人聊天室", lines.len().min(6)))
+        } else {
+            Err("客户端返回成功，但聊天室里没有出现这条消息".into())
+        }
     }
 
     /// 拉取本人近期对局并返回可直接落库的记录（matchId / queueId / playedAt / 解析后的统计）
@@ -1455,5 +1510,17 @@ mod tests {
         let next = guard.advance();
         assert!(!guard.is_valid(old));
         assert!(guard.is_valid(next));
+    }
+}
+
+#[cfg(test)]
+mod chat_payload_tests {
+    use super::*;
+
+    #[test]
+    fn champ_select_chat_payload_matches_client_contract() {
+        let payload = LcuService::build_champ_select_chat_payload("第一行\n第二行");
+        assert_eq!(payload.get("type").and_then(|v| v.as_str()), Some("chat"));
+        assert_eq!(payload.get("body").and_then(|v| v.as_str()), Some("第一行\n第二行"));
     }
 }

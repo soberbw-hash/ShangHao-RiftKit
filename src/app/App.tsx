@@ -68,6 +68,13 @@ export const App = () => {
   useEffect(() => {
     if (!isTauriRuntime()) return;
     // 选人阶段把当前战报交给 Rust：后台只在进入选人时发一次，前端不直接发聊天
+    const selfTeam = liveLobbySlots.find((s) => s.isSelf)?.team ?? "blue";
+    const teamSize = liveLobbySlots.filter((s) => s.team === selfTeam).length;
+    // 人没齐时先不推：否则会把「只有两个人」的半份战报发出去，且本局不会再补发
+    if (teamSize < 5) {
+      void desktopBridge.setAutoBroadcast([]);
+      return;
+    }
     const lines = buildAutoBroadcastLines(liveLobbySlots, {
       horseTiers: activeAccount.horseTiers,
       includeSelf: prophetConfig.includeSelfHorse,

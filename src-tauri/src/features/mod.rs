@@ -25,7 +25,7 @@ pub struct AutomationRulesConfig {
 static HANDLED_ACTIONS: LazyLock<Mutex<Vec<String>>> = LazyLock::new(|| Mutex::new(Vec::new()));
 /// 已经自动发过话术的对局，避免重复刷屏。
 static CHAT_SENT_SESSIONS: LazyLock<Mutex<Vec<i64>>> = LazyLock::new(|| Mutex::new(Vec::new()));
-/// 发送失败后的节流：同一局至少间隔 15 秒再试，避免每秒打一次客户端接口。
+/// 发送失败后的节流：同一局至少间隔 6 秒再试，既不刷接口也不至于错过选人阶段。
 static CHAT_ATTEMPTS: LazyLock<Mutex<Vec<(i64, Instant)>>> = LazyLock::new(|| Mutex::new(Vec::new()));
 
 /// 播报只留文件日志（不占界面）：出问题时能看出是没数据、没登录还是接口拒绝。
@@ -47,7 +47,7 @@ fn chat_retry_allowed(session_id: i64) -> bool {
         return true;
     };
     match guard.iter().find(|(id, _)| *id == session_id) {
-        Some((_, at)) => at.elapsed() >= Duration::from_secs(15),
+        Some((_, at)) => at.elapsed() >= Duration::from_secs(6),
         None => true,
     }
 }
