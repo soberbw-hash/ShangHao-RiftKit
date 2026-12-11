@@ -60,11 +60,12 @@ jobs:
       - name: Rust 格式检查
         run: cargo fmt --manifest-path src-tauri/Cargo.toml --check
 
+      # CI 是干净环境：必须允许联网拉依赖；--offline 只用于本机已有缓存的场景
       - name: Rust Clippy
-        run: cargo clippy --offline --manifest-path src-tauri/Cargo.toml --all-targets
+        run: cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets
 
       - name: Rust 单元测试
-        run: cargo test --offline --manifest-path src-tauri/Cargo.toml
+        run: cargo test --manifest-path src-tauri/Cargo.toml
 
   release:
     name: 正式发布（仅标签触发）
