@@ -70,9 +70,10 @@ export function buildTidyLobbyReport(
             : item.agg.tier.id === "zhong"
               ? "●"
               : "▽";
-    // 顺序：楼层 位置 英雄｜战力 档位｜胜率｜KDA（单值）
-    // 战绩是「近 N 场综合」，不是这个英雄的专属数据——英雄只是他这局要玩的
-    return `${item.slot.floorIndex}楼 ${role} ${item.slot.championName}｜战力 ${item.agg.power} ${tagIcon}${item.agg.tier.label}｜胜率 ${item.agg.winRate}%｜KDA ${item.agg.kdaRatio.toFixed(1)}${premade}`;
+    // 只放「这个人最近怎么样」，不放本局英雄。
+    // 之前是「2楼 打野 盲僧｜胜率 62%」，英雄名紧挨着数据，谁都会读成
+    // 「盲僧的胜率」——而实际是近 N 场综合。英雄属于选人界面，不属于这份战报。
+    return `${item.slot.floorIndex}楼 ${role}｜战力 ${item.agg.power} ${tagIcon}${item.agg.tier.label}｜胜率 ${item.agg.winRate}%｜KDA ${item.agg.kdaRatio.toFixed(1)}${premade}`;
   });
 
   return [header, ...lines];

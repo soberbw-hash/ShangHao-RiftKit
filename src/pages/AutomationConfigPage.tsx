@@ -118,7 +118,7 @@ export const AutomationConfigPage = () => {
         </div>
         <div className="mt-1.5 space-y-0.5 text-[11px] leading-[16px] text-[var(--sg-ink-1)]">
           <div className="break-all">[峡谷工具箱 · 我方战力速览｜近 10 场综合]</div>
-          <div className="break-all">2楼 打野 盲僧｜战力 79 ▲上等马｜胜率 62%｜KDA 5.6</div>
+          <div className="break-all">2楼 打野｜战力 79 ▲上等马｜胜率 62%｜KDA 5.6</div>
         </div>
       </div>
 
