@@ -117,7 +117,7 @@ $signArgs = @(
     "--out", $releaseDir,
     "--name", $updateAsset,
     "--min", "0.5.0",
-    "--notes", (Get-Content (Join-Path $root "docs\RELEASE_NOTES.md") -Raw -ErrorAction SilentlyContinue)
+    "--notes", ([System.IO.File]::ReadAllText((Join-Path $root "docs\RELEASE_NOTES.md"), [System.Text.Encoding]::UTF8))
 )
 & $nodeBin @signArgs
 if ($LASTEXITCODE -ne 0) { Write-Host "[中止] 更新清单签名失败" -ForegroundColor Red; exit 1 }
