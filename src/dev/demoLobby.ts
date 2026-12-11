@@ -88,9 +88,15 @@ export function seedDemoLobby() {
     });
   }
   const state = useAppStore.getState();
+  // 仅开发预览：?clientPatch=16.24 可模拟「客户端比资料新」，用来验收落后提醒
+  const forcedPatch =
+    typeof window !== "undefined"
+      ? new URLSearchParams(window.location.search).get("clientPatch")
+      : null;
   state.setClientStatus({
     ...state.clientStatus,
     phase: "champ-select",
+    ...(forcedPatch ? { patch: forcedPatch } : {}),
     summonerName: "不进女色",
     summonerTag: "86813",
     currentChampionId: 55,

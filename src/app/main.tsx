@@ -50,7 +50,7 @@ async function bootstrap() {
   // 设计系统检查页：仅开发环境 + ?ds=1，正式构建里这段不会命中
   if (import.meta.env.DEV && new URLSearchParams(window.location.search).has("ds")) {
     const { DesignSystemPage } = await import("@/pages/DesignSystemPage");
-    ReactDOM.createRoot(document.getElementById("root")!).render(<DesignSystemPage />);
+  ReactDOM.createRoot(document.getElementById("root")!).render(<DesignSystemPage />);
     return;
   }
 
@@ -58,6 +58,12 @@ async function bootstrap() {
     import("./App"),
     import("@/pages/OverlayWindow"),
   ]);
+
+  if (import.meta.env.DEV) {
+    // 仅开发环境：暴露 store 供自动化验收读真实状态
+    const m = await import("@/stores/appStore");
+    (window as unknown as { __APP_STORE__: unknown }).__APP_STORE__ = m.useAppStore;
+  }
 
   ReactDOM.createRoot(document.getElementById("root")!).render(
     <React.StrictMode>

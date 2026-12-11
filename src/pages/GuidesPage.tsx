@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Search, Star } from "lucide-react";
 import { roleLabel, roleShort } from "@/data/roleLabels";
 import { briefText } from "@/lib/text";
+import { DataPatchBadge } from "@/features/gamedata/DataPatchBadge";
 import {
   Button,
   EmptyState,
@@ -162,14 +163,7 @@ export const GuidesPage = ({
         description={`${STATIC_KNOWLEDGE_META.source} · 版本 ${STATIC_KNOWLEDGE_META.patch}`}
         headerAction={
           <div className="flex flex-wrap items-center gap-2">
-            <StatusPill tone="neutral">
-              <span
-                className="whitespace-nowrap"
-                title={`静态资料版本 ${STATIC_KNOWLEDGE_META.patch}，整理于 ${STATIC_KNOWLEDGE_META.updatedAt}。T 级与推荐出装为人工标注，不是实时胜率统计。`}
-              >
-                补丁 {STATIC_KNOWLEDGE_META.patch.replace(/\s*\(.*\)$/, "")} · 静态资料
-              </span>
-            </StatusPill>
+            <DataPatchBadge />
             {hideSectionSwitch ? null : (
               <SegmentedControl
                 value={tab}
