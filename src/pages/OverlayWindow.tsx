@@ -547,7 +547,7 @@ export const OverlayWindow = () => {
                     <Users className="h-5 w-5 text-[#4da3ff]" />
                     <div className="text-[12px] font-semibold">选人/对局中展示双方战力</div>
                     <div className="text-[11px] text-[var(--sg-ink-2)]">
-                      点击任意玩家卡片即可展开他的近 10 场战绩面板
+                      点击任意玩家卡片即可展开他的近 20 场战绩面板
                     </div>
                   </div>
                 ) : (

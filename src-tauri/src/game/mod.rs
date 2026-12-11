@@ -24,6 +24,12 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::sync::{Mutex, Semaphore};
 
+/// 选人阶段每人拉取的近期场次。
+///
+/// 对齐 hh-lol-prophet（对局先知）的「最近 20 局」：一次请求就返回，
+/// LCU 在本地回环，成本几乎不变，但样本翻倍后波动明显变小。
+pub const SCOUT_MATCH_SAMPLE: usize = 20;
+
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "kebab-case")]
 pub enum ClientPhase {
@@ -743,7 +749,7 @@ impl LcuService {
         let raw_games = if hidden || puuid.is_empty() {
             Vec::new()
         } else {
-            self.fetch_recent_matches_by_puuid(cred, &puuid, 10)
+            self.fetch_recent_matches_by_puuid(cred, &puuid, SCOUT_MATCH_SAMPLE)
                 .await
                 .unwrap_or_else(|e| {
                     eprintln!("[scout] 拉取战绩失败 puuid={puuid}: {e}");

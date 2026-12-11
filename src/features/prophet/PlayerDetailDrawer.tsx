@@ -56,7 +56,7 @@ export const PlayerDetailDrawer = ({
       </div>
 
       <div className="mt-3 grid gap-4 md:grid-cols-2">
-        {/* 近期详细战绩（最多 10 场） */}
+        {/* 近期详细战绩（最多 20 场） */}
         <div className="space-y-2">
           <div className="text-[12px] font-semibold text-[var(--sg-ink-0)]">
             近期对局明细（{item.slot.matches.length} 场）

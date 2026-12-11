@@ -62,7 +62,7 @@ function match(championId: number, win: boolean, index: number): MatchParticipan
     items: [],
     summonerSpells: [4, 14],
     keystoneRune: 8112,
-    playedAt: "2026-12-08",
+    playedAt: new Date(Date.now() - 2 * 3600_000).toISOString(),
   };
 }
 

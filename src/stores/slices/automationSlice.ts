@@ -27,8 +27,6 @@ export interface ProphetOptionsConfig {
   autoBanPriorityIds: number[];
   autoSendLobbyMsg: boolean;
   includeSelfHorse: boolean;
-  /** 播报里是否带「本局英雄」。默认不带：英雄名紧挨数据会被读成该英雄的胜率 */
-  includeSlotChampion: boolean;
   autoOpenOverview: boolean;
   sendTierIds: string[];
   aramWishlist: number[];
@@ -73,7 +71,6 @@ const DEFAULT_PROPHET_CONFIG: ProphetOptionsConfig = {
   autoBanPriorityIds: [777, 157, 238],
   autoSendLobbyMsg: true,
   includeSelfHorse: true,
-  includeSlotChampion: false,
   autoOpenOverview: true,
   sendTierIds: ["tongtian", "xiaodai", "shang", "zhong"],
   aramWishlist: [103, 145, 222, 81],
