@@ -139,7 +139,7 @@ export const GrowthAnalysisPage = () => {
       </SectionCard>
 
       <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[1fr_1fr]">
-        {profile ? <GrowthRadarCard profile={profile} className="min-h-0" /> : <div />}
+        {profile ? <GrowthRadarCard profile={profile} variant="fill" className="min-h-0" /> : <div />}
 
         <div className="flex min-h-0 flex-col gap-3">
           <SectionCard

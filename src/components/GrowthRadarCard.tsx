@@ -39,9 +39,15 @@ const gridPoints = (scale: number) =>
 export const GrowthRadarCard = ({
   profile,
   className,
+  variant = "compact",
 }: {
   profile: ChampionGrowthProfile;
   className?: string;
+  /**
+   * compact：高度限幅，用于战绩页右侧的窄栏（那里必须一屏不滚动）。
+   * fill：跟随卡片撑满，用于个人分析页这种大卡片——否则雷达图会缩在角落。
+   */
+  variant?: "compact" | "fill";
 }) => {
   const ratios = profile.dims.map((d) => d.ratio);
   const isAccount = profile.scope === "account";
@@ -81,12 +87,15 @@ export const GrowthRadarCard = ({
         </div>
       </div>
 
-      {/* 高度用 clamp 限死：viewBox 的宽高比会让它在窄列里长到 260px+，
-          把下面的评分拆解挤到需要滚动。小窗口取 120px，大窗口最多 190px。 */}
+      {/* compact 限高是为了不把下面的评分拆解挤到需要滚动；
+          fill 时交给容器撑开，让六边形占满卡片。 */}
       <svg
         viewBox="0 0 300 216"
         preserveAspectRatio="xMidYMid meet"
-        className="mt-1 h-[clamp(156px,20vh,208px)] w-full"
+        className={cn(
+          "mt-1 w-full",
+          variant === "fill" ? "min-h-0 flex-1" : "h-[clamp(156px,20vh,208px)]",
+        )}
         role="img"
         aria-label={`${isAccount ? "账号" : profile.championName} 六维表现：${profile.dims
           .map((d) => `${d.label} ${Math.round(d.ratio * 100)}`)
