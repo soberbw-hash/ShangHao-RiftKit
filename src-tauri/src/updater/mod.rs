@@ -142,6 +142,46 @@ pub fn verify_manifest_signature(
     Ok(())
 }
 
+/// 替换前复核：此时只剩本地 `pending-update.json`，必须重新验一次发布者签名。
+///
+/// 只比对文件摘要是不够的——标记文件本身可被改写，攻击者可以把自己的 exe
+/// 连同它的摘要一起写进去。这里要求清单原文仍能通过内置公钥验签，
+/// 并核对版本、摘要、架构与产物名一致，才允许进入文件替换。
+pub fn verify_pending_manifest(
+    manifest_json: &str,
+    expected_version: &str,
+    expected_sha256: &str,
+    verifying_key_bytes: &[u8; 32],
+) -> Result<UpdateManifest, String> {
+    let manifest: UpdateManifest =
+        serde_json::from_str(manifest_json).map_err(|_| "清单原文无法解析".to_string())?;
+    verify_manifest_signature(&manifest, verifying_key_bytes)?;
+
+    if manifest.version != expected_version {
+        return Err(format!(
+            "清单版本 {} 与待应用版本 {} 不一致",
+            manifest.version, expected_version
+        ));
+    }
+    if !manifest.sha256.eq_ignore_ascii_case(expected_sha256) {
+        return Err("清单摘要与待应用摘要不一致".into());
+    }
+    if manifest.artifact_name.contains('/') || manifest.artifact_name.contains('\\') {
+        return Err("清单产物名包含路径分隔符".into());
+    }
+    if manifest.sha256.len() != 64 || !manifest.sha256.chars().all(|c| c.is_ascii_hexdigit()) {
+        return Err("清单摘要格式非法".into());
+    }
+    Ok(manifest)
+}
+
+/// 内置发布者公钥（hex 解码后供验签使用）
+pub fn default_public_key_bytes() -> Result<[u8; 32], String> {
+    let raw = hex::decode(service::DEFAULT_PUBLIC_KEY_HEX).map_err(|_| "内置公钥不是合法 hex")?;
+    raw.try_into()
+        .map_err(|_| "内置公钥长度必须为 32 字节".to_string())
+}
+
 /// 校验更新清单与安装包字节流（Ed25519 发布者签名 + SHA-256 + 防降级 + 架构 + 路径安全）
 pub fn verify_update_package(
     manifest: &UpdateManifest,
@@ -243,6 +283,49 @@ mod tests {
         assert!(verify_update_package(&manifest, "0.3.0", pkg, &verifying_key, staging).is_err());
         // 拒绝低于最低兼容版本
         assert!(verify_update_package(&manifest, "0.0.9", pkg, &verifying_key, staging).is_err());
+    }
+
+    #[test]
+    fn pending_manifest_must_keep_publisher_signature() {
+        let signing_key = SigningKey::from_bytes(&[9u8; 32]);
+        let verifying_key = signing_key.verifying_key().to_bytes();
+        let mut m = manifest();
+        m.sha256 = sha256_hex(b"payload");
+        sign(&mut m, &signing_key);
+
+        let json = serde_json::to_string(&m).unwrap();
+        assert!(verify_pending_manifest(&json, &m.version, &m.sha256, &verifying_key).is_ok());
+
+        // 只改标记里的摘要：签名仍然对不上，必须拒绝
+        assert!(
+            verify_pending_manifest(&json, &m.version, &"0".repeat(64), &verifying_key).is_err()
+        );
+        // 改版本号同理
+        assert!(verify_pending_manifest(&json, "9.9.9", &m.sha256, &verifying_key).is_err());
+
+        // 篡改清单正文但不重新签名：验签失败
+        let mut tampered = m.clone();
+        tampered.sha256 = "a".repeat(64);
+        let tampered_json = serde_json::to_string(&tampered).unwrap();
+        assert!(verify_pending_manifest(
+            &tampered_json,
+            &tampered.version,
+            &tampered.sha256,
+            &verifying_key
+        )
+        .is_err());
+    }
+
+    #[test]
+    fn pending_manifest_rejects_artifact_path_traversal() {
+        let signing_key = SigningKey::from_bytes(&[11u8; 32]);
+        let verifying_key = signing_key.verifying_key().to_bytes();
+        let mut m = manifest();
+        m.sha256 = sha256_hex(b"payload");
+        m.artifact_name = "..\\evil.exe".into();
+        sign(&mut m, &signing_key);
+        let json = serde_json::to_string(&m).unwrap();
+        assert!(verify_pending_manifest(&json, &m.version, &m.sha256, &verifying_key).is_err());
     }
 
     #[test]

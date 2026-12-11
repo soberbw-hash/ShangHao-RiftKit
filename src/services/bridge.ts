@@ -251,36 +251,28 @@ export const desktopBridge = {
     return unlisten;
   },
 
-  /** 主题变化广播给所有窗口（主窗口改主题时调用） */
-  async syncTheme(payload: {
-    mode: string;
-    hostTheme?: string;
-    accentHex: string;
-    glassOpacity: number;
-  }): Promise<void> {
+  /** 跨窗口业务配置：写入 SQLite（唯一真源）并广播 */
+  async saveAppConfig(key: string, value: unknown): Promise<void> {
     if (!isTauriRuntime()) return;
-    await tauriInvoke<void>("sync_theme", { payload });
+    await tauriInvoke<void>("save_app_config", { key, value });
   },
 
-  /** 订阅主题变化（悬浮窗用） */
-  async onTheme(
-    handler: (payload: {
-      mode: "light" | "dark" | "system" | "host";
-      hostTheme?: "light" | "dark";
-      accentHex: string;
-      glassOpacity: number;
-    }) => void,
+  async loadAppConfig<T>(key: string): Promise<T | null> {
+    if (!isTauriRuntime()) return null;
+    return tauriInvoke<T | null>("load_app_config", { key });
+  },
+
+  async onAppConfig(
+    handler: (payload: { key: string; value: unknown }) => void,
   ): Promise<() => void> {
     if (!isTauriRuntime()) return () => {};
     const { listen } = await import("@tauri-apps/api/event");
-    const unlisten = await listen<{
-      mode: "light" | "dark" | "system" | "host";
-      hostTheme?: "light" | "dark";
-      accentHex: string;
-      glassOpacity: number;
-    }>("riftkit://theme", (event) => {
-      handler(event.payload);
-    });
+    const unlisten = await listen<{ key: string; value: unknown }>(
+      "riftkit://config",
+      (event) => {
+        handler(event.payload);
+      },
+    );
     return unlisten;
   },
 

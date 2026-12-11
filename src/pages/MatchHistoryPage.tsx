@@ -108,7 +108,9 @@ export const MatchHistoryPage = () => {
           <SectionCard
             className="flex min-h-0 flex-col overflow-hidden"
             title={`对局流水 (${filteredMatches.length} 场)`}
-            description={`综合均分 ${agg.adjustedScore} · 胜率 ${agg.winRate}% · 平均 KDA ${agg.avgKda} · 规则 ${agg.ruleVersion.replace("sh-lol-score-", "")}`}
+            description={`综合均分 ${agg.validCount === 0 ? "—" : agg.adjustedScore} · 胜率 ${agg.winRate}% · 平均 KDA ${agg.avgKda}${
+              agg.excludedShortCount > 0 ? ` · 已排除 ${agg.excludedShortCount} 场短局` : ""
+            } · 规则 ${agg.ruleVersion.replace("sh-lol-score-", "")}`}
             headerAction={
               <div className="flex flex-wrap items-center gap-2">
                 <Select
@@ -289,6 +291,11 @@ export const MatchHistoryPage = () => {
                         <div className="mt-0.5 text-[12px] text-[var(--sg-ink-2)]">
                           经济 {selectedMatch.gold} · 视野 {selectedMatch.visionScore} · 承伤 {selectedMatch.damageTaken}
                         </div>
+                        {selectedScore.missingFields && selectedScore.missingFields.length > 0 ? (
+                          <div className="mt-0.5 whitespace-nowrap text-[11px] text-[var(--sg-ink-2)]">
+                            缺少：{selectedScore.missingFields.join(" / ")}（已按可用字段重算）
+                          </div>
+                        ) : null}
                         <div className="mt-1.5 flex items-center gap-2">
                           <SpellRuneCluster
                             spells={selectedMatch.summonerSpells}

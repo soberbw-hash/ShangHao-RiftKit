@@ -51,7 +51,7 @@ export interface GameDataStatus {
  * 版本号与生成时间由 scripts/generate-*.mjs 写进 `generated/gameDataMeta.json`，
  * 缺失时回落到语义化占位并明确标注来源。
  */
-export const BUNDLED_GAME_DATA_VERSION = "bundled-2026.12";
+export const BUNDLED_GAME_DATA_VERSION = "2026.12";
 
 /** 供界面显示「当前用的是内置数据还是外部包」 */
 export function gameDataStatus(): GameDataStatus {

@@ -66,7 +66,8 @@ export const DataSettingsPage = () => {
           <div>
             <div className="text-[11px] text-[var(--sg-ink-2)]">数据来源</div>
             <div className="mt-0.5 whitespace-nowrap text-[var(--sg-ink-0)]">
-              {data.source === "package" ? `外部数据包 v${data.version ?? "?"}` : "内置数据"}
+              {data.source === "package" ? "外部数据包" : "内置数据"}
+              {data.version ? ` v${data.version}` : ""}
             </div>
           </div>
           <div>

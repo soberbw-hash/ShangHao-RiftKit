@@ -131,6 +131,8 @@ export interface PlayerScoreResult {
   isShortGame: boolean;
   heuristicNotice: string;
   breakdown: ScoreBreakdownItem[];
+  /** 本局缺失的字段（已按可用字段重归一，不影响分数可解释性） */
+  missingFields?: string[];
 }
 
 export interface HorseTierRule {

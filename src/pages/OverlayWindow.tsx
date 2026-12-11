@@ -27,6 +27,7 @@ import { buildTidyLobbyReport, type ComputedScoutSlot } from "@/features/prophet
 import { applyPremadeAnnotations } from "@/features/prophet/premadeDetector";
 import { aggregatePlayerScore } from "@/features/scoring/engine";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
+import { onConfigChange } from "@/services/configStore";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 
 /** 折叠态高度：与顶栏一致，收起后只剩一条工具栏 */
@@ -78,13 +79,15 @@ export const OverlayWindow = () => {
     applyThemeToDocument(themeMode, hostContextTheme, accentHex, glassOpacity);
   }, [themeMode, hostContextTheme, accentHex, glassOpacity]);
 
+  // 主题与账号配置统一来自 Rust 真源：先载入，再跟随广播
   useEffect(() => {
     if (!isTauriRuntime()) return;
     let unlisten: (() => void) | null = null;
     let disposed = false;
     void (async () => {
-      unlisten = await desktopBridge.onTheme((payload) => {
-        applyThemeToDocument(payload.mode, payload.hostTheme, payload.accentHex, payload.glassOpacity);
+      await useAppStore.getState().hydrateSharedConfig();
+      unlisten = await onConfigChange((key, value) => {
+        useAppStore.getState().applySharedConfig(key, value);
       });
       if (disposed) unlisten?.();
     })();

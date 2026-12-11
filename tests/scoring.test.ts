@@ -85,6 +85,31 @@ describe("评分引擎确定性与边界处理", () => {
     expect(res.score).toBe(60);
   });
 
+  it("全是短局时不再用 60 分冒充真实水平", () => {
+    const remakeA: MatchParticipantStats = { ...baseMatch, durationSec: 180, win: true };
+    const remakeB: MatchParticipantStats = { ...baseMatch, durationSec: 120, win: false };
+    const agg = aggregatePlayerScore([remakeA, remakeB]);
+    expect(agg.validCount).toBe(0);
+    expect(agg.excludedShortCount).toBe(2);
+    expect(agg.tier.id).toBe("insufficient");
+    // 胜率仍然按真实胜负给出，不因短局保护而丢掉
+    expect(agg.winRate).toBe(50);
+  });
+
+  it("短局被排除但有效场次照常计入", () => {
+    const remake: MatchParticipantStats = { ...baseMatch, durationSec: 180 };
+    const agg = aggregatePlayerScore([baseMatch, remake]);
+    expect(agg.sampleCount).toBe(2);
+    expect(agg.validCount).toBe(1);
+    expect(agg.excludedShortCount).toBe(1);
+  });
+
+  it("缺失字段会被记下来，供界面解释分数来源", () => {
+    const res = scoreSingleMatch({ ...baseMatch, teamKills: 0, teamDamage: 0 });
+    expect(res.missingFields).toContain("队内总击杀");
+    expect(res.missingFields).toContain("队内总伤害");
+  });
+
   it("缺团队字段时重归一并降低可信度，空数组不评级", () => {
     const missingTeam = scoreSingleMatch({ ...baseMatch, teamKills: 0, teamDamage: 0 });
     expect(Number.isFinite(missingTeam.score)).toBe(true);

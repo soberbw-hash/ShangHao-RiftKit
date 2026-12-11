@@ -52,7 +52,16 @@ v0.7 只有一个 `session_generation`，且只在 LCU 端口变化时递增。�
 `puuid | sessionGeneration | lobbySessionId`，返回时再比一次；不一致直接丢弃。
 `matchesInFlight` 这类布尔量只防重复调用，防不了跨账号、跨局污染。
 
-## 6. 数据库隔离
+## 6. 跨窗口配置
+
+主题与账号配置只存在 Rust/SQLite（`app_settings` 的 `cfg:<name>` 键）：
+
+- 写入：`save_app_config` → 落库 → 广播 `riftkit://config`；
+- 读取：窗口启动时 `load_app_config`，先渲染真源值再等增量；
+- localStorage 只是启动缓存，不再作为跨窗口的真源；
+- 广播会回到发送者，`configStore` 用「应用远端值」标记避免回环写入。
+
+## 7. 数据库隔离
 
 - `match_cache`：`(match_id, region, puuid)` 主键，读取按 puuid + region 过滤；
 - `teammate_encounters`：`(account_puuid, match_key, puuid)` 唯一，按账号隔离；

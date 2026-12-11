@@ -30,6 +30,8 @@ struct Args {
     target: PathBuf,
     sha256: String,
     version: String,
+    /// pending-update.json：里面带着通过签名校验的清单原文
+    marker: Option<PathBuf>,
     restart: bool,
     log: Option<PathBuf>,
 }
@@ -40,6 +42,7 @@ fn parse_args() -> Result<Args, String> {
     let mut target = None;
     let mut sha256 = None;
     let mut version = String::new();
+    let mut marker = None;
     let mut restart = false;
     let mut log = None;
 
@@ -58,6 +61,7 @@ fn parse_args() -> Result<Args, String> {
             "--target" => target = Some(PathBuf::from(take("--target")?)),
             "--sha256" => sha256 = Some(take("--sha256")?),
             "--version" => version = take("--version")?,
+            "--marker" => marker = Some(PathBuf::from(take("--marker")?)),
             "--log" => log = Some(PathBuf::from(take("--log")?)),
             "--restart" => restart = true,
             other => return Err(format!("未知参数: {other}")),
@@ -70,6 +74,7 @@ fn parse_args() -> Result<Args, String> {
         target: target.ok_or("缺少 --target")?,
         sha256: sha256.ok_or("缺少 --sha256")?.to_ascii_lowercase(),
         version,
+        marker,
         restart,
         log,
     })
@@ -204,6 +209,62 @@ fn validate_paths(args: &Args, logger: &Logger) -> bool {
     true
 }
 
+/// 从 pending-update.json 取出清单原文，用内置公钥重新验签。
+///
+/// 标记文件可以被本地改写，所以「摘要一致」只证明文件没被替换成别的内容；
+/// 必须再确认这份清单本身是发布者签过的，才允许替换 exe。
+fn verify_marker(args: &Args, logger: &Logger) -> bool {
+    let Some(marker) = &args.marker else {
+        logger.write("缺少 --marker，无法复核发布者签名，拒绝替换");
+        return false;
+    };
+    let raw = match fs::read(marker) {
+        Ok(v) => v,
+        Err(e) => {
+            logger.write(&format!("读取更新标记失败: {e}"));
+            return false;
+        }
+    };
+    let parsed: serde_json::Value = match serde_json::from_slice(&raw) {
+        Ok(v) => v,
+        Err(e) => {
+            logger.write(&format!("更新标记格式错误: {e}"));
+            return false;
+        }
+    };
+    let Some(manifest_json) = parsed.get("manifestJson").and_then(|v| v.as_str()) else {
+        logger.write("更新标记里没有清单原文，拒绝替换");
+        return false;
+    };
+    let key = match shanghao_lol_lib::updater::default_public_key_bytes() {
+        Ok(v) => v,
+        Err(e) => {
+            logger.write(&format!("内置公钥不可用: {e}"));
+            return false;
+        }
+    };
+    match shanghao_lol_lib::updater::verify_pending_manifest(
+        manifest_json,
+        &args.version,
+        &args.sha256,
+        &key,
+    ) {
+        Ok(m) => {
+            logger.write(&format!(
+                "清单签名复核通过：{}（{} 字节产物 {}）",
+                m.version,
+                m.artifact_name.len(),
+                m.artifact_name
+            ));
+            true
+        }
+        Err(e) => {
+            logger.write(&format!("清单签名复核失败，拒绝替换：{e}"));
+            false
+        }
+    }
+}
+
 fn finish(args: &Args, logger: &Logger) -> i32 {
     if args.sha256.len() != 64 || !args.sha256.chars().all(|c| c.is_ascii_hexdigit()) {
         logger.write("摘要格式非法，拒绝替换");
@@ -211,6 +272,10 @@ fn finish(args: &Args, logger: &Logger) -> i32 {
     }
     // 0. 先做路径约束：不允许替换任意文件
     if !validate_paths(args, logger) {
+        return 1;
+    }
+    // 0.1 复核发布者签名：本地标记文件不可信
+    if !verify_marker(args, logger) {
         return 1;
     }
 

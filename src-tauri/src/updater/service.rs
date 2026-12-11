@@ -80,6 +80,9 @@ pub struct PendingUpdate {
     pub version: String,
     pub staged_path: String,
     pub sha256: String,
+    /// 通过签名校验的清单原文：辅助进程在替换文件前会重新验一次
+    #[serde(default)]
+    pub manifest_json: Option<String>,
 }
 
 pub struct UpdateService {
@@ -364,6 +367,9 @@ impl UpdateService {
             version: manifest.version.clone(),
             staged_path: staged.to_string_lossy().to_string(),
             sha256: manifest.sha256.clone(),
+            manifest_json: Some(
+                serde_json::to_string(&manifest).map_err(|e| format!("序列化清单失败: {e}"))?,
+            ),
         };
         let marker = data_dir.join(STAGED_UPDATE_FILE);
         std::fs::write(
@@ -410,10 +416,6 @@ pub fn helper_binary() -> Option<PathBuf> {
 /// 主程序只做「校验暂存文件仍然存在」与「拉起子进程」，
 /// 真正的文件替换、失败回滚、重启都由辅助进程完成。
 pub fn spawn_update_helper(restart: bool) -> Result<(), String> {
-    if HELPER_LAUNCHED.swap(true, Ordering::SeqCst) {
-        // 已经有一个替换者了，重复调用视为成功（幂等）
-        return Ok(());
-    }
     let data_dir = crate::core::resolve_app_paths().data_dir;
     let pending = read_pending_update(&data_dir)
         .ok_or_else(|| "没有待应用的更新，请先检查并下载".to_string())?;
@@ -440,6 +442,8 @@ pub fn spawn_update_helper(restart: bool) -> Result<(), String> {
         .arg(&current)
         .arg("--sha256")
         .arg(&pending.sha256)
+        .arg("--marker")
+        .arg(data_dir.join(STAGED_UPDATE_FILE))
         .arg("--version")
         .arg(&pending.version)
         .arg("--log")
@@ -452,6 +456,12 @@ pub fn spawn_update_helper(restart: bool) -> Result<(), String> {
         use std::os::windows::process::CommandExt;
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         command.creation_flags(CREATE_NO_WINDOW);
+    }
+    // 只有真正要拉起进程时才占用「已启动」标记：
+    // 之前的写法在暂存文件缺失、辅助程序不存在等失败分支里也会留下 true，
+    // 导致之后所有重试都被误判成「已经启动过」。
+    if HELPER_LAUNCHED.swap(true, Ordering::SeqCst) {
+        return Ok(());
     }
     match command.spawn() {
         Ok(_) => Ok(()),
@@ -482,6 +492,16 @@ pub fn spawn_update_on_exit() {
 /// 旧文件 → `.old`，复制新文件到原路径，失败则把 `.old` 改回来。
 /// 正常情况下这条路径不会被用到——它只在辅助进程不可用时兜底。
 pub fn apply_staged_update(data_dir: &Path, exe_path: &Path) -> Result<Option<String>, String> {
+    let key = super::default_public_key_bytes().map_err(|e| format!("内置公钥不可用: {e}"))?;
+    apply_staged_update_with_key(data_dir, exe_path, &key)
+}
+
+/// 与 `apply_staged_update` 相同，但显式传入验签公钥（测试用）
+pub fn apply_staged_update_with_key(
+    data_dir: &Path,
+    exe_path: &Path,
+    verifying_key: &[u8; 32],
+) -> Result<Option<String>, String> {
     let marker = pending_marker(data_dir);
     let backup = exe_path.with_extension("exe.old");
 
@@ -495,6 +515,17 @@ pub fn apply_staged_update(data_dir: &Path, exe_path: &Path) -> Result<Option<St
     let raw = std::fs::read(&marker).map_err(|e| format!("读取更新标记失败: {e}"))?;
     let pending: PendingUpdate =
         serde_json::from_slice(&raw).map_err(|e| format!("更新标记格式错误: {e}"))?;
+
+    // 兜底路径同样先复核签名：不能因为绕过了辅助进程就降低信任要求
+    match pending.manifest_json.as_deref() {
+        Some(json) => {
+            super::verify_pending_manifest(json, &pending.version, &pending.sha256, verifying_key)?;
+        }
+        None => {
+            let _ = std::fs::remove_file(&marker);
+            return Err("更新标记缺少可验签的清单引用，已取消本次更新".into());
+        }
+    }
 
     let staged = PathBuf::from(&pending.staged_path);
     if !staged.exists() {
@@ -562,6 +593,23 @@ mod tests {
         manifest
     }
 
+    /// 生成「已签名清单 + 待应用标记」，供兜底替换路径的测试使用
+    fn signed_pending(
+        version: &str,
+        staged: &Path,
+        staged_bytes: &[u8],
+        signing_key: &SigningKey,
+    ) -> (PendingUpdate, [u8; 32]) {
+        let m = signed_manifest(version, staged_bytes, signing_key);
+        let pending = PendingUpdate {
+            version: version.to_string(),
+            staged_path: staged.to_string_lossy().to_string(),
+            sha256: m.sha256.clone(),
+            manifest_json: Some(serde_json::to_string(&m).unwrap()),
+        };
+        (pending, signing_key.verifying_key().to_bytes())
+    }
+
     #[test]
     fn manifest_signature_roundtrip() {
         let key = SigningKey::from_bytes(&[9u8; 32]);
@@ -594,25 +642,24 @@ mod tests {
 
         let staged = dir.join("staged.exe");
         std::fs::write(&staged, b"new-binary").unwrap();
-        let pending = PendingUpdate {
-            version: "0.5.0".into(),
-            staged_path: staged.to_string_lossy().to_string(),
-            sha256: sha256_hex(b"new-binary"),
-        };
+        let signing_key = SigningKey::from_bytes(&[13u8; 32]);
+        let (pending, key) = signed_pending("0.5.0", &staged, b"new-binary", &signing_key);
         std::fs::write(
             dir.join("pending-update.json"),
             serde_json::to_vec(&pending).unwrap(),
         )
         .unwrap();
 
-        let applied = apply_staged_update(&dir, &exe).expect("apply");
+        let applied = apply_staged_update_with_key(&dir, &exe, &key).expect("apply");
         assert_eq!(applied.as_deref(), Some("0.5.0"));
         assert_eq!(std::fs::read(&exe).unwrap(), b"new-binary");
         assert!(!dir.join("pending-update.json").exists());
         assert!(!staged.exists());
 
         // 第二次调用没有标记，应当什么都不做
-        assert!(apply_staged_update(&dir, &exe).unwrap().is_none());
+        assert!(apply_staged_update_with_key(&dir, &exe, &key)
+            .unwrap()
+            .is_none());
 
         let _ = std::fs::remove_dir_all(dir);
     }
@@ -626,18 +673,15 @@ mod tests {
 
         let staged = dir.join("staged.exe");
         std::fs::write(&staged, b"tampered").unwrap();
-        let pending = PendingUpdate {
-            version: "0.5.0".into(),
-            staged_path: staged.to_string_lossy().to_string(),
-            sha256: sha256_hex(b"expected"),
-        };
+        let signing_key = SigningKey::from_bytes(&[13u8; 32]);
+        let (pending, key) = signed_pending("0.5.0", &staged, b"expected", &signing_key);
         std::fs::write(
             dir.join("pending-update.json"),
             serde_json::to_vec(&pending).unwrap(),
         )
         .unwrap();
 
-        assert!(apply_staged_update(&dir, &exe).is_err());
+        assert!(apply_staged_update_with_key(&dir, &exe, &key).is_err());
         assert_eq!(std::fs::read(&exe).unwrap(), b"old-binary");
         assert!(!dir.join("pending-update.json").exists());
 

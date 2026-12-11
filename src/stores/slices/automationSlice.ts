@@ -3,6 +3,7 @@ import { setFeatureEnabled, setFeaturesEnabled } from "@/features/registry/featu
 import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
 import { DEFAULT_HORSE_TIERS } from "@/features/scoring/engine";
 import { desktopBridge } from "@/services/bridge";
+import { CONFIG_KEYS, isApplyingRemoteConfig, saveConfig } from "@/services/configStore";
 import type { HorseTierRule } from "@/types/domain";
 import type { AppState } from "@/stores/appStore";
 
@@ -276,7 +277,17 @@ export const createAutomationSlice = (
         aramWishlist: updated.prophetConfig.aramWishlist,
         aramAutoGrab: updated.prophetConfig.aramAutoGrab,
         aramSwapDelayMs: updated.prophetConfig.aramSwapDelayMs,
+        scoutRankLookup: Boolean(
+          updated.prophetConfig.rankLookupEnabled || updated.prophetConfig.autoSendLobbyMsg,
+        ),
       });
+      // 业务配置进 Rust 真源：悬浮窗与主窗口不会再各用一份
+      if (!isApplyingRemoteConfig()) {
+        void saveConfig(CONFIG_KEYS.accounts, {
+          activeAccountKey: next.activeAccountKey,
+          accounts: next.accounts,
+        });
+      }
       return next;
     }),
 
@@ -293,6 +304,12 @@ export const createAutomationSlice = (
         accounts: { ...s.accounts, [accountKey]: existing },
       };
       persist(next);
+      if (!isApplyingRemoteConfig()) {
+        void saveConfig(CONFIG_KEYS.accounts, {
+          activeAccountKey: next.activeAccountKey,
+          accounts: next.accounts,
+        });
+      }
       return next;
     }),
 

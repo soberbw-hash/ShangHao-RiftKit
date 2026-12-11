@@ -182,6 +182,7 @@ export function scoreSingleMatch(
       isShortGame: true,
       heuristicNotice: "对局时长不足有效阈值，按短局/重开保护不纳入极端扣分。",
       breakdown: [{ label: "短局保护", delta: 0, detail: `时长 ${Math.round(m.durationSec)}s < ${baseline.minValidSec}s` }],
+      missingFields: [],
     };
   }
 
@@ -191,6 +192,9 @@ export function scoreSingleMatch(
   };
   const arch = ARCHETYPE_BONUS[m.archetype ?? "fighter"] ?? ARCHETYPE_BONUS.fighter;
   const breakdown: ScoreBreakdownItem[] = [];
+  // 记录「这一局哪些数据客户端没给」：缺失时我们已经把对应权重归零重归一，
+  // 但用户需要知道分数是在什么信息量下算出来的
+  const missingFields: string[] = [];
 
   // 1. KDA 标准化（0 死亡采用 0.65 分母上限修正并封顶，防止 1/0/2 虚高到 100）
   const effectiveDeaths = m.deaths === 0 ? 0.85 : m.deaths;
@@ -201,13 +205,19 @@ export function scoreSingleMatch(
   const hasTeamKills = m.teamKills > 0;
   const kp = hasTeamKills ? clamp((m.kills + m.assists) / m.teamKills, 0, 1) : 0;
   const kpFactor = hasTeamKills ? clamp(kp / 0.68, 0, 1.2) : 0;
-  if (!hasTeamKills) weights.kpWeight = 0;
+  if (!hasTeamKills) {
+    weights.kpWeight = 0;
+    missingFields.push("队内总击杀");
+  }
 
   // 3. 输出占比
   const hasTeamDmg = m.teamDamage > 0;
   const dmgShare = hasTeamDmg ? clamp(m.damageDealt / m.teamDamage, 0, 0.55) : 0;
   const dmgFactor = hasTeamDmg ? clamp((dmgShare * arch.dmgMul) / 0.25, 0, 1.25) : 0;
-  if (!hasTeamDmg) weights.dmgShareWeight = 0;
+  if (!hasTeamDmg) {
+    weights.dmgShareWeight = 0;
+    missingFields.push("队内总伤害");
+  }
 
   // 4. 承伤耐力（坦克/战士加权）
   const dmgTakenPerMin = safeDiv(m.damageTaken, durationMin, 0);
@@ -223,7 +233,10 @@ export function scoreSingleMatch(
     ? ((m.healingDone ?? 0) + (m.shieldDone ?? 0)) / 9000 + (m.ccScore ?? 0) / 35
     : 0;
   const utilFactor = hasUtilityData ? clamp((utilityScore * arch.utilMul) / 1.4, 0, 1.25) : 0;
-  if (!hasUtilityData) weights.utilWeight = 0;
+  if (!hasUtilityData) {
+    weights.utilWeight = 0;
+    missingFields.push("治疗/护盾/控制");
+  }
 
   // 6. 经济与补刀转化
   const csPerMin = safeDiv(m.cs, durationMin, 0);
@@ -305,6 +318,7 @@ export function scoreSingleMatch(
     isShortGame: false,
     heuristicNotice: "基于本地启发式多角色权重计算，仅作参考，不代表官方隐藏分或代练判定。",
     breakdown,
+    missingFields,
   };
 }
 
@@ -321,6 +335,8 @@ export function aggregatePlayerScore(
   avgKda: string;
   sampleCount: number;
   validCount: number;
+  /** 被短局/重开保护排除的场次 */
+  excludedShortCount: number;
   confidence: number;
   /** 生成这些分数所用的规则版本：跨版本分数不可直接比较 */
   ruleVersion: string;
@@ -335,6 +351,7 @@ export function aggregatePlayerScore(
       avgKda: "0.0 / 0.0 / 0.0",
       sampleCount: 0,
       validCount: 0,
+      excludedShortCount: 0,
       confidence: 0,
       ruleVersion: SCORING_RULE_VERSION,
       tier: { id: "nodata", label: "暂无数据", minScore: 0, color: "#78879a", description: "受隐私保护或暂无有效场次" },
@@ -347,7 +364,33 @@ export function aggregatePlayerScore(
     return m.durationSec >= minSec;
   });
 
-  const target = valid.length > 0 ? valid : matches;
+  const excludedShortCount = matches.length - valid.length;
+
+  if (valid.length === 0) {
+    // 全是短局/重开：给出「样本不足」而不是把 60 分当成真实水平
+    const wins = matches.filter((m) => m.win).length;
+    return {
+      avgScore: 0,
+      adjustedScore: 0,
+      winRate: Number(((wins / matches.length) * 100).toFixed(1)),
+      avgKda: "— / — / —",
+      sampleCount: matches.length,
+      validCount: 0,
+      excludedShortCount,
+      confidence: 0.1,
+      ruleVersion: SCORING_RULE_VERSION,
+      tier: {
+        id: "insufficient",
+        label: "样本不足",
+        minScore: 0,
+        color: "#78879a",
+        description: "有效对局不足，暂不评级",
+      },
+      streak: { type: "none", count: 0 },
+    };
+  }
+
+  const target = valid;
   const scores = target.map((m) => scoreSingleMatch(m, tierRules));
   const rawAvg = scores.reduce((acc, s) => acc + s.score, 0) / scores.length;
 
@@ -376,6 +419,7 @@ export function aggregatePlayerScore(
     avgKda: `${(sumK / target.length).toFixed(1)} / ${(sumD / target.length).toFixed(1)} / ${(sumA / target.length).toFixed(1)}`,
     sampleCount: matches.length,
     validCount: valid.length,
+    excludedShortCount,
     confidence,
     ruleVersion: SCORING_RULE_VERSION,
     tier: resolveHorseTier(adjusted, tierRules),

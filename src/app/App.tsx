@@ -9,6 +9,7 @@ import { RecordsWorkspace } from "@/pages/workspaces/RecordsWorkspace";
 import { SettingsWorkspace } from "@/pages/workspaces/SettingsWorkspace";
 import type { NavPageId } from "@/features/registry/featureRegistry";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
+import { onConfigChange } from "@/services/configStore";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 import { buildAutoBroadcastLines } from "@/features/prophet/autoBroadcast";
 
@@ -36,15 +37,7 @@ export const App = () => {
 
   useEffect(() => {
     applyThemeToDocument(themeMode, hostTheme ?? "dark", accentHex, glassOpacity);
-    // 同一份主题同步给悬浮窗等其它窗口，避免两边深浅色不一致
-    if (isTauriRuntime()) {
-      void desktopBridge.syncTheme({
-        mode: themeMode,
-        hostTheme: hostTheme ?? undefined,
-        accentHex,
-        glassOpacity,
-      });
-    }
+    // 主题通过「共享配置」通道广播（setThemeConfig 里写入 Rust 真源）
   }, [accentHex, glassOpacity, themeMode, hostTheme]);
 
   useEffect(() => {
@@ -99,12 +92,18 @@ export const App = () => {
     let disposed = false;
     let unlisten: (() => void) | null = null;
     let lobbyUnlisten: (() => void) | null = null;
+    let configUnlisten: (() => void) | null = null;
 
     void (async () => {
       await desktopBridge.setClientPath(useAppStore.getState().customClientPath || null);
       if (disposed) return;
       unlisten = await desktopBridge.onGameState((snapshot) => {
         useAppStore.getState().applyGameState(snapshot);
+      });
+      // 先从 Rust 真源载入主题与账号配置，再订阅其它窗口的变更
+      await useAppStore.getState().hydrateSharedConfig();
+      configUnlisten = await onConfigChange((key, value) => {
+        useAppStore.getState().applySharedConfig(key, value);
       });
       // 双方阵容由 Rust 集中探测后广播，主窗口只消费
       lobbyUnlisten = await desktopBridge.onLobbySlots((payload) => {
@@ -120,6 +119,7 @@ export const App = () => {
       disposed = true;
       unlisten?.();
       lobbyUnlisten?.();
+      configUnlisten?.();
     };
   }, [loadPlayerNotes, refreshClientStatus, refreshFriendsLive, refreshMatches]);
 

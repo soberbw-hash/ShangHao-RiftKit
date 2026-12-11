@@ -175,11 +175,37 @@ async fn refresh_game_state(
     Ok(state.state.refresh_once(Some(&app)).await)
 }
 
-/// 主题变化广播：主窗口改主题后，悬浮窗与其它窗口立即跟随
+/// 跨窗口业务配置：写进 SQLite（唯一真源），再广播给所有窗口。
+///
+/// 之前这些配置各存各的 localStorage：主窗口改了，悬浮窗还是旧主题，
+/// 两个窗口互相覆盖。现在 key 固定为 `cfg:<name>`，前端只当缓存。
 #[tauri::command]
-fn sync_theme(app: tauri::AppHandle, payload: Value) -> Result<(), String> {
-    app.emit("riftkit://theme", payload)
-        .map_err(|e| e.to_string())
+fn save_app_config(
+    app: tauri::AppHandle,
+    state: State<'_, AppRuntime>,
+    key: String,
+    value: Value,
+) -> Result<(), String> {
+    if key.trim().is_empty() {
+        return Err("配置键不能为空".into());
+    }
+    let payload = value.to_string();
+    state.db.set_app_setting(&format!("cfg:{key}"), &payload)?;
+    let _ = app.emit(
+        "riftkit://config",
+        serde_json::json!({ "key": key, "value": value }),
+    );
+    Ok(())
+}
+
+#[tauri::command]
+fn load_app_config(state: State<'_, AppRuntime>, key: String) -> Option<Value> {
+    state
+        .db
+        .get_app_setting(&format!("cfg:{key}"))
+        .ok()
+        .flatten()
+        .and_then(|raw| serde_json::from_str::<Value>(&raw).ok())
 }
 
 /// 读取状态中心缓存的双方阵容（窗口打开时先渲染，再等事件增量）
@@ -1188,7 +1214,8 @@ pub fn run() {
             get_game_state,
             refresh_game_state,
             get_cached_lobby_slots,
-            sync_theme,
+            save_app_config,
+            load_app_config,
             set_client_path,
             get_cached_matches,
             list_local_identities,

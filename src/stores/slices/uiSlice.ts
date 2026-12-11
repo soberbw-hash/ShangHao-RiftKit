@@ -2,7 +2,9 @@ import type { StateCreator } from "zustand";
 import type { ToastItem } from "@/design-system/components";
 import { applyThemeToDocument, type ThemeMode } from "@/design-system/tokens";
 import type { NavPageId } from "@/features/registry/featureRegistry";
-import { desktopBridge } from "@/services/bridge";
+import { desktopBridge, isTauriRuntime } from "@/services/bridge";
+import { CONFIG_KEYS, isApplyingRemoteConfig, loadConfig, saveConfig } from "@/services/configStore";
+import { normalizeAccount } from "@/stores/slices/automationSlice";
 import type {
   AppState,
   GuidesTabId,
@@ -39,6 +41,10 @@ export interface UiSlice {
   /** 全局搜索的通用目标：装备 / 符文 / 海克斯等，页面据此直接定位并选中 */
   focusTarget: FocusTarget | null;
   setFocusTarget: (target: FocusTarget | null) => void;
+  /** 从 Rust 载入跨窗口配置（主题 + 账号），没有就把本地缓存推到 Rust */
+  hydrateSharedConfig: () => Promise<void>;
+  /** 应用其它窗口广播过来的配置 */
+  applySharedConfig: (key: string, value: unknown) => void;
   themeMode: ThemeMode;
   accentHex: string;
   glassOpacity: number;
@@ -210,8 +216,108 @@ export const createUiSlice = (
         next.glassOpacity,
       );
       persist(next);
+      // 主题写进 Rust 真源并广播给其它窗口；本地 localStorage 只当启动缓存
+      if (!isApplyingRemoteConfig()) {
+        void saveConfig(CONFIG_KEYS.theme, {
+          themeMode: next.themeMode,
+          accentHex: next.accentHex,
+          glassOpacity: next.glassOpacity,
+        });
+      }
       return next;
     }),
+
+  hydrateSharedConfig: async () => {
+    if (!isTauriRuntime()) return;
+    const [theme, accounts] = await Promise.all([
+      loadConfig<{ themeMode: ThemeMode; accentHex: string; glassOpacity: number }>(
+        CONFIG_KEYS.theme,
+      ),
+      loadConfig<{ activeAccountKey: string; accounts: Record<string, unknown> }>(
+        CONFIG_KEYS.accounts,
+      ),
+    ]);
+
+    if (!theme && !accounts) {
+      // 首次运行：把 localStorage 里的现状推上去，作为真源初始值（一次性迁移）
+      const s = get();
+      await saveConfig(CONFIG_KEYS.theme, {
+        themeMode: s.themeMode,
+        accentHex: s.accentHex,
+        glassOpacity: s.glassOpacity,
+      });
+      await saveConfig(CONFIG_KEYS.accounts, {
+        activeAccountKey: s.activeAccountKey,
+        accounts: s.accounts,
+      });
+      return;
+    }
+
+    set((s) => {
+      const nextAccounts = accounts?.accounts
+        ? Object.fromEntries(
+            Object.entries(accounts.accounts).map(([key, raw]) => [
+              key,
+              normalizeAccount(raw as never, key),
+            ]),
+          )
+        : s.accounts;
+      const next = {
+        ...s,
+        ...(theme
+          ? {
+              themeMode: theme.themeMode ?? s.themeMode,
+              accentHex: theme.accentHex ?? s.accentHex,
+              glassOpacity: theme.glassOpacity ?? s.glassOpacity,
+            }
+          : {}),
+        ...(accounts
+          ? {
+              activeAccountKey: accounts.activeAccountKey || s.activeAccountKey,
+              accounts: nextAccounts,
+            }
+          : {}),
+      };
+      applyThemeToDocument(
+        next.themeMode,
+        next.hostContext.connected ? "dark" : undefined,
+        next.accentHex,
+        next.glassOpacity,
+      );
+      return next;
+    });
+  },
+
+  applySharedConfig: (key, value) => {
+    if (key === CONFIG_KEYS.theme) {
+      const payload = value as { themeMode?: ThemeMode; accentHex?: string; glassOpacity?: number };
+      set((s) => {
+        const next = {
+          ...s,
+          themeMode: payload.themeMode ?? s.themeMode,
+          accentHex: payload.accentHex ?? s.accentHex,
+          glassOpacity: payload.glassOpacity ?? s.glassOpacity,
+        };
+        applyThemeToDocument(
+          next.themeMode,
+          next.hostContext.connected ? "dark" : undefined,
+          next.accentHex,
+          next.glassOpacity,
+        );
+        return next;
+      });
+    } else if (key === CONFIG_KEYS.accounts) {
+      const payload = value as { activeAccountKey?: string; accounts?: Record<string, unknown> };
+      if (!payload.accounts) return;
+      const normalized = Object.fromEntries(
+        Object.entries(payload.accounts).map(([k, raw]) => [k, normalizeAccount(raw as never, k)]),
+      );
+      set((s) => ({
+        activeAccountKey: payload.activeAccountKey || s.activeAccountKey,
+        accounts: normalized,
+      }));
+    }
+  },
 
   setCloseBehavior: (closeBehavior) => {
     void desktopBridge.setCloseBehavior(closeBehavior);
