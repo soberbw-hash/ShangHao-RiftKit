@@ -11,6 +11,16 @@ import type {
   SettingsTabId,
 } from "@/stores/appStore";
 
+/** 全局搜索的跳转目标：能表达「打开哪个对象」，而不只是「去哪个页面」 */
+export type FocusTarget =
+  | { kind: "champion"; id: number }
+  | { kind: "item"; id: string }
+  | { kind: "rune"; id: string; tree?: string }
+  | { kind: "augment"; id: string }
+  | { kind: "match"; id: string }
+  | { kind: "setting"; tab: string };
+
+
 export type CloseBehavior = "minimize-to-tray" | "exit";
 
 export interface UiSlice {
@@ -26,6 +36,9 @@ export interface UiSlice {
   /** 全局搜索选中的英雄：攻略页据此切换选中项 */
   focusChampionId: number | null;
   setFocusChampionId: (id: number | null) => void;
+  /** 全局搜索的通用目标：装备 / 符文 / 海克斯等，页面据此直接定位并选中 */
+  focusTarget: FocusTarget | null;
+  setFocusTarget: (target: FocusTarget | null) => void;
   themeMode: ThemeMode;
   accentHex: string;
   glassOpacity: number;
@@ -87,6 +100,7 @@ export const createUiSlice = (
   sidebarCollapsed: false,
   globalSearch: "",
   focusChampionId: null,
+  focusTarget: null,
   ...initial,
   toasts: [],
 
@@ -184,6 +198,7 @@ export const createUiSlice = (
   setSidebarCollapsed: (sidebarCollapsed) => set({ sidebarCollapsed }),
   setGlobalSearch: (globalSearch) => set({ globalSearch }),
   setFocusChampionId: (focusChampionId) => set({ focusChampionId }),
+  setFocusTarget: (focusTarget) => set({ focusTarget }),
 
   setThemeConfig: (patch) =>
     set((s) => {

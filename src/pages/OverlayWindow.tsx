@@ -35,11 +35,18 @@ const COLLAPSED_HEIGHT = 44;
 const GEOMETRY_KEY = "riftkit-overlay-geometry-v1";
 
 interface OverlayGeometry {
+  /** 展开态尺寸：折叠不得覆盖它 */
   width: number;
   height: number;
   x: number;
   y: number;
+  /** 记录当时的显示器名，插拔后据此判断原屏是否还在 */
+  monitor?: string | null;
 }
+
+const DEFAULT_EXPANDED = { width: 370, height: 620 };
+/** 任务栏/边框预留：Windows 工作区高度通常是屏幕高度减去一条任务栏 */
+const WORK_AREA_MARGIN = 48;
 
 export const OverlayWindow = () => {
   const [tab, setTab] = useState<"team" | "augments" | "build">("team");
@@ -61,33 +68,78 @@ export const OverlayWindow = () => {
   const dismissToast = useAppStore((s) => s.dismissToast);
   const pushToast = useAppStore((s) => s.pushToast);
 
+  // 主题与主窗口同源：读同一份 store 配置，再跟随 Rust 广播的实时变化
+  const themeMode = useAppStore((s) => s.themeMode);
+  const accentHex = useAppStore((s) => s.accentHex);
+  const glassOpacity = useAppStore((s) => s.glassOpacity);
+  const hostContextTheme = useAppStore((s) => s.hostContext?.theme);
+
   useEffect(() => {
-    applyThemeToDocument("dark", "dark", "#4da3ff", 92);
+    applyThemeToDocument(themeMode, hostContextTheme, accentHex, glassOpacity);
+  }, [themeMode, hostContextTheme, accentHex, glassOpacity]);
+
+  useEffect(() => {
+    if (!isTauriRuntime()) return;
+    let unlisten: (() => void) | null = null;
+    let disposed = false;
+    void (async () => {
+      unlisten = await desktopBridge.onTheme((payload) => {
+        applyThemeToDocument(payload.mode, payload.hostTheme, payload.accentHex, payload.glassOpacity);
+      });
+      if (disposed) unlisten?.();
+    })();
+    return () => {
+      disposed = true;
+      unlisten?.();
+    };
   }, []);
 
-  // 位置与尺寸记忆：多显示器/分辨率变化后不能把窗口丢到屏幕外
+  // 位置与尺寸记忆：按真实显示器位置计算边界（副屏可能在主屏左侧/上方，坐标为负）
   useEffect(() => {
     if (!isTauriRuntime()) return;
     let disposed = false;
     let saveTimer: number | null = null;
+    const unlisteners: Array<() => void> = [];
 
     void (async () => {
-      const { getCurrentWindow, LogicalSize, LogicalPosition, currentMonitor } = await import(
+      const { getCurrentWindow, LogicalSize, LogicalPosition, availableMonitors } = await import(
         "@tauri-apps/api/window"
       );
       const win = getCurrentWindow();
 
-      const clampIntoMonitor = async (geo: OverlayGeometry): Promise<OverlayGeometry> => {
-        const monitor = await currentMonitor().catch(() => null);
-        if (!monitor) return geo;
-        const scale = monitor.scaleFactor || 1;
-        const mw = monitor.size.width / scale;
-        const mh = monitor.size.height / scale;
-        const width = Math.min(Math.max(320, geo.width), Math.max(320, mw - 24));
-        const height = Math.min(Math.max(COLLAPSED_HEIGHT, geo.height), Math.max(COLLAPSED_HEIGHT, mh - 48));
-        const x = Math.min(Math.max(0, geo.x), Math.max(0, mw - width - 8));
-        const y = Math.min(Math.max(0, geo.y), Math.max(0, mh - height - 48));
-        return { width, height, x, y };
+      const monitors = await availableMonitors().catch(() => []);
+      const rectOf = (m: (typeof monitors)[number]) => {
+        const scale = m.scaleFactor || 1;
+        const w = m.size.width / scale;
+        const h = m.size.height / scale;
+        // position 可能是负值（副屏在左/上方），不能 clamp 到 0
+        const x = m.position.x / scale;
+        const y = m.position.y / scale;
+        return { x, y, w, h, name: m.name ?? null };
+      };
+      const rects = monitors.map(rectOf);
+
+      /** 找出包含该坐标的显示器；找不到就退回第一块（主屏） */
+      const monitorFor = (x: number, y: number, name?: string | null) => {
+        const byName = name ? rects.find((r) => r.name === name) : undefined;
+        if (byName) return byName;
+        const contains = rects.find(
+          (r) => x >= r.x - 1 && x < r.x + r.w && y >= r.y - 1 && y < r.y + r.h,
+        );
+        return contains ?? rects[0] ?? null;
+      };
+
+      const clampTo = (geo: OverlayGeometry): OverlayGeometry => {
+        const target = monitorFor(geo.x, geo.y, geo.monitor);
+        if (!target) return geo;
+        const maxW = Math.max(300, target.w - 16);
+        const maxH = Math.max(COLLAPSED_HEIGHT, target.h - WORK_AREA_MARGIN);
+        const width = Math.round(Math.min(Math.max(300, geo.width), maxW));
+        const height = Math.round(Math.min(Math.max(COLLAPSED_HEIGHT, geo.height), maxH));
+        // 边界以显示器自身原点为基准，负坐标同样成立
+        const x = Math.round(Math.min(Math.max(target.x + 4, geo.x), target.x + target.w - width - 4));
+        const y = Math.round(Math.min(Math.max(target.y + 4, geo.y), target.y + target.h - height - 8));
+        return { width, height, x, y, monitor: target.name };
       };
 
       let saved: OverlayGeometry | null = null;
@@ -98,8 +150,16 @@ export const OverlayWindow = () => {
         saved = null;
       }
 
-      if (saved) {
-        const geo = await clampIntoMonitor(saved);
+      if (saved && Number.isFinite(saved.width) && Number.isFinite(saved.height)) {
+        // 只恢复「展开态」尺寸；折叠态的窄条不会写回这里
+        const expanded = {
+          width: saved.width || DEFAULT_EXPANDED.width,
+          height: Math.max(200, saved.height || DEFAULT_EXPANDED.height),
+          x: saved.x,
+          y: saved.y,
+          monitor: saved.monitor ?? null,
+        };
+        const geo = clampTo(expanded);
         expandedSizeRef.current = { width: geo.width, height: geo.height };
         await win.setSize(new LogicalSize(geo.width, geo.height)).catch(() => {});
         await win.setPosition(new LogicalPosition(geo.x, geo.y)).catch(() => {});
@@ -113,11 +173,34 @@ export const OverlayWindow = () => {
             const pos = await win.outerPosition().catch(() => null);
             const scale = await win.scaleFactor().catch(() => 1);
             if (!size || !pos) return;
+            const logical = { w: Math.round(size.width / scale), h: Math.round(size.height / scale) };
+            const x = Math.round(pos.x / scale);
+            const y = Math.round(pos.y / scale);
+            // 折叠时只更新位置，保留上一次真实的展开尺寸
+            if (logical.h <= COLLAPSED_HEIGHT + 8) {
+              try {
+                const prev = JSON.parse(
+                  localStorage.getItem(GEOMETRY_KEY) ?? "null",
+                ) as OverlayGeometry | null;
+                const keep = prev && prev.width && prev.height
+                  ? prev
+                  : { ...expandedSizeRef.current, x, y, monitor: null };
+                localStorage.setItem(
+                  GEOMETRY_KEY,
+                  JSON.stringify({ ...keep, x, y, monitor: monitorFor(x, y, keep.monitor)?.name ?? null }),
+                );
+              } catch {
+                // 忽略存储异常
+              }
+              return;
+            }
+            expandedSizeRef.current = { width: logical.w, height: logical.h };
             const geo: OverlayGeometry = {
-              width: Math.round(size.width / scale),
-              height: Math.round(size.height / scale),
-              x: Math.round(pos.x / scale),
-              y: Math.round(pos.y / scale),
+              width: logical.w,
+              height: logical.h,
+              x,
+              y,
+              monitor: monitorFor(x, y, null)?.name ?? null,
             };
             try {
               localStorage.setItem(GEOMETRY_KEY, JSON.stringify(geo));
@@ -128,17 +211,21 @@ export const OverlayWindow = () => {
         }, 400);
       };
 
-      const unlistenSize = await win.onResized(() => persist());
-      const unlistenMove = await win.onMoved(() => persist());
+      const onSize = await win.onResized(() => persist());
+      const onMove = await win.onMoved(() => persist());
+      unlisteners.push(onSize, onMove);
       if (disposed) {
-        unlistenSize();
-        unlistenMove();
+        unlisteners.forEach((off) => off());
+        unlisteners.length = 0;
       }
     })();
 
     return () => {
       disposed = true;
       if (saveTimer) window.clearTimeout(saveTimer);
+      // 正常卸载同样要摘掉监听，否则多次开关会叠加重复回调
+      unlisteners.forEach((off) => off());
+      unlisteners.length = 0;
     };
   }, []);
 
@@ -150,29 +237,42 @@ export const OverlayWindow = () => {
     }
     let disposed = false;
     let unlisten: (() => void) | null = null;
+    let lobbyUnlisten: (() => void) | null = null;
     void (async () => {
       unlisten = await desktopBridge.onGameState((snapshot) => {
         useAppStore.getState().applyGameState(snapshot);
       });
+      lobbyUnlisten = await desktopBridge.onLobbySlots((payload) => {
+        useAppStore.getState().applyLobbySlotsEvent(payload);
+      });
       if (disposed) {
         unlisten?.();
+        lobbyUnlisten?.();
         return;
       }
       await useAppStore.getState().refreshClientStatus();
+      // 先渲染 Rust 缓存的阵容，再等事件增量，避免刚打开时空白
+      const cached = await desktopBridge.getCachedLobbySlots();
+      if (!disposed && cached.length > 0) {
+        useAppStore.getState().setLiveLobbySlots(cached);
+      }
     })();
     return () => {
       disposed = true;
       unlisten?.();
+      lobbyUnlisten?.();
     };
   }, [refreshClientStatus]);
 
-  // 阶段切换时按需拉一次队伍快照；窗口隐藏时不请求
+  // 阶段切换只补一次缓存快照；真正的探测由 Rust 集中完成
   useEffect(() => {
     if (!isTauriRuntime() || document.hidden) return;
     if (["champ-select", "loading", "in-game", "post-game"].includes(clientStatus.phase)) {
-      void refreshLiveLobbyScout();
+      void desktopBridge.getCachedLobbySlots().then((slots) => {
+        if (slots.length > 0) useAppStore.getState().setLiveLobbySlots(slots);
+      });
     }
-  }, [clientStatus.phase, refreshLiveLobbyScout]);
+  }, [clientStatus.phase]);
 
   // 悬浮窗被重新呼出时，若还停在收起状态就自动展开，避免只看到一条窄条
   useEffect(() => {
@@ -182,7 +282,9 @@ export const OverlayWindow = () => {
       setCollapsed(false);
       // 呼出时补一次数据，避免长时间隐藏后显示旧内容
       void useAppStore.getState().refreshClientStatus();
-      void useAppStore.getState().refreshLiveLobbyScout();
+      void desktopBridge.getCachedLobbySlots().then((slots) => {
+        if (slots.length > 0) useAppStore.getState().setLiveLobbySlots(slots);
+      });
       void (async () => {
         const { getCurrentWindow, LogicalSize } = await import("@tauri-apps/api/window");
         const win = getCurrentWindow();

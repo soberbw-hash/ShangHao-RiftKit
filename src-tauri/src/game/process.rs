@@ -112,6 +112,10 @@ pub fn probe_client_status(custom_path: Option<&str>, generation: u64) -> Client
         availability: None,
         need_admin: false,
         session_generation: generation,
+        client_session_id: None,
+        account_session_id: None,
+        lobby_session_id: None,
+        match_session_id: None,
         last_error: None,
         updated_at: Utc::now().to_rfc3339(),
     }

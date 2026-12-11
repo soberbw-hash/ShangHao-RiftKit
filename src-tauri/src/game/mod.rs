@@ -1,6 +1,7 @@
 mod discovery;
 mod matches;
 mod process;
+mod session;
 mod transport;
 
 pub use discovery::{
@@ -9,6 +10,7 @@ pub use discovery::{
 pub(crate) use discovery::{query_ux_cmdline_via_cim, read_valid_lockfile};
 pub(crate) use process::cached_process_scan;
 pub use process::probe_client_status;
+pub use session::{SessionHints, SessionIds, SessionTracker};
 
 use base64::{engine::general_purpose::STANDARD as B64, Engine as _};
 use chrono::Utc;
@@ -56,7 +58,16 @@ pub struct ClientStatusSnapshot {
     pub current_queue_id: Option<i64>,
     pub availability: Option<String>,
     pub need_admin: bool,
+    /// 单调代次：客户端重启或账号切换都会推进，旧异步结果据此作废
     pub session_generation: u64,
+    /// 客户端会话（端口 + 进程号派生）。未知时为 null，不用 0 冒充。
+    pub client_session_id: Option<String>,
+    /// 账号会话（真实 puuid）
+    pub account_session_id: Option<String>,
+    /// 选人会话（gameId，或进入选人的唯一令牌）
+    pub lobby_session_id: Option<String>,
+    /// 比赛会话（gameId）；只有加载/对局/结算阶段才有值
+    pub match_session_id: Option<String>,
     pub last_error: Option<String>,
     pub updated_at: String,
 }
@@ -82,47 +93,15 @@ pub struct LcuLockfile {
     pub protocol: String,
 }
 
-pub struct SessionGenerationGuard {
-    current_generation: u64,
-    last_port: Option<u16>,
-}
-
-impl SessionGenerationGuard {
-    pub fn new() -> Self {
-        Self {
-            current_generation: 1,
-            last_port: None,
-        }
-    }
-
-    pub fn advance(&mut self) -> u64 {
-        self.current_generation += 1;
-        self.current_generation
-    }
-
-    pub fn sync_port(&mut self, port: Option<u16>) -> u64 {
-        if port != self.last_port {
-            self.last_port = port;
-            self.current_generation += 1;
-        }
-        self.current_generation
-    }
-
-    pub fn current(&self) -> u64 {
-        self.current_generation
-    }
-
-    pub fn is_valid(&self, gen: u64) -> bool {
-        self.current_generation == gen
-    }
-}
+/// 兼容别名：老的调用点仍在用 `SessionGenerationGuard` 这个名字。
+pub type SessionGenerationGuard = SessionTracker;
 
 /// 专用于本地 127.0.0.1 LCU 的 HTTPS 与并发限流客户端
 pub struct LcuService {
     http_local: reqwest::Client,
     scout_semaphore: Arc<Semaphore>,
     match_ttl_cache: Mutex<HashMap<String, (Instant, Vec<Value>)>>,
-    generation_guard: Arc<Mutex<SessionGenerationGuard>>,
+    session_tracker: Arc<Mutex<SessionTracker>>,
     cached_cred: Mutex<Option<LcuLockfile>>,
     last_cim_probe: Mutex<Option<Instant>>,
 }
@@ -140,14 +119,14 @@ impl LcuService {
             http_local,
             scout_semaphore: Arc::new(Semaphore::new(4)),
             match_ttl_cache: Mutex::new(HashMap::new()),
-            generation_guard: Arc::new(Mutex::new(SessionGenerationGuard::new())),
+            session_tracker: Arc::new(Mutex::new(SessionTracker::new())),
             cached_cred: Mutex::new(None),
             last_cim_probe: Mutex::new(None),
         }
     }
 
-    pub fn generation_guard(&self) -> Arc<Mutex<SessionGenerationGuard>> {
-        Arc::clone(&self.generation_guard)
+    pub fn generation_guard(&self) -> Arc<Mutex<SessionTracker>> {
+        Arc::clone(&self.session_tracker)
     }
 
     fn scan_running_client(&self, custom_path: Option<&str>) -> (Option<PathBuf>, bool) {
@@ -235,8 +214,8 @@ impl LcuService {
         let (cred_opt, ux_running, need_admin) =
             self.discover_credentials_with_diag(custom_path).await;
         let Some((_dir, cred)) = cred_opt else {
-            let mut guard = self.generation_guard.lock().await;
-            let gen = guard.sync_port(None);
+            // 探测失败不代表换了客户端：这里不推进代次，只把会话标记为未知
+            let gen = self.generation_guard().lock().await.current();
             return ClientStatusSnapshot {
                 phase: if ux_running && need_admin {
                     ClientPhase::Login
@@ -250,13 +229,12 @@ impl LcuService {
                     basic.last_error
                 },
                 session_generation: gen,
+                client_session_id: None,
+                account_session_id: None,
+                lobby_session_id: None,
+                match_session_id: None,
                 ..basic
             };
-        };
-
-        let gen = {
-            let mut guard = self.generation_guard.lock().await;
-            guard.sync_port(Some(cred.port))
         };
 
         let summoner_res = self
@@ -368,11 +346,14 @@ impl LcuService {
 
         let mut current_champion_id: Option<i64> = None;
         let mut current_queue_id: Option<i64> = None;
+        let mut game_id: Option<i64> = None;
         if matches!(
             phase,
             ClientPhase::ChampSelect
                 | ClientPhase::Loading
                 | ClientPhase::InGame
+                | ClientPhase::PostGame
+                | ClientPhase::Reconnecting
                 | ClientPhase::ReadyCheck
                 | ClientPhase::Matchmaking
         ) {
@@ -388,6 +369,13 @@ impl LcuService {
                 current_queue_id = gf_session
                     .pointer("/gameData/queue/id")
                     .and_then(|v| v.as_i64());
+                // gameId 是唯一可靠的「这一场」标识：选人时给出选人会话，
+                // 进入加载/对局后同一个值就是比赛会话
+                game_id = gf_session
+                    .pointer("/gameData/gameId")
+                    .and_then(|v| v.as_i64())
+                    .or_else(|| gf_session.get("gameId").and_then(|v| v.as_i64()))
+                    .filter(|id| *id > 0);
             }
         }
         if matches!(phase, ClientPhase::ChampSelect) {
@@ -423,6 +411,33 @@ impl LcuService {
             }
         }
 
+        let ids = {
+            let guard = self.generation_guard();
+            let mut tracker = guard.lock().await;
+            tracker.update(
+                SessionHints {
+                    client_key: Some((cred.pid, cred.port)),
+                    puuid: puuid.clone(),
+                    // 只有加载 / 对局 / 结算阶段，gameId 才代表「比赛」；
+                    // 选人阶段它只作为选人会话标识
+                    game_id,
+                },
+                matches!(phase, ClientPhase::ChampSelect),
+            )
+        };
+        // 只有真正进入比赛，才暴露比赛会话
+        let match_session_id = if matches!(
+            phase,
+            ClientPhase::Loading
+                | ClientPhase::InGame
+                | ClientPhase::PostGame
+                | ClientPhase::Reconnecting
+        ) {
+            ids.match_session_id.clone()
+        } else {
+            None
+        };
+
         ClientStatusSnapshot {
             phase,
             runtime_source: "tauri-live".into(),
@@ -439,10 +454,19 @@ impl LcuService {
             current_queue_id,
             availability,
             need_admin: false,
-            session_generation: gen,
+            session_generation: ids.generation,
+            client_session_id: ids.client_session_id,
+            account_session_id: ids.account_session_id,
+            lobby_session_id: ids.lobby_session_id,
+            match_session_id,
             last_error: None,
             updated_at: Utc::now().to_rfc3339(),
         }
+    }
+
+    /// 让近期对局缓存立即失效：结算后要马上看到刚结束的那场
+    pub async fn invalidate_match_cache(&self) {
+        self.match_ttl_cache.lock().await.clear();
     }
 
     /// 拉取某个账号的近期对局。
@@ -1378,7 +1402,10 @@ impl LcuService {
         };
 
         if echoed {
-            Ok(format!("已发送 {} 行战力速览到选人聊天室", lines.len().min(6)))
+            Ok(format!(
+                "已发送 {} 行战力速览到选人聊天室",
+                lines.len().min(6)
+            ))
         } else {
             Err("客户端返回成功，但聊天室里没有出现这条消息".into())
         }
@@ -1506,8 +1533,29 @@ mod tests {
     #[test]
     fn rejects_stale_generation() {
         let mut guard = SessionGenerationGuard::new();
-        let old = 1;
-        let next = guard.advance();
+        let old = guard.current();
+        // 换账号 → 代次推进
+        let next = guard
+            .update(
+                SessionHints {
+                    client_key: Some((1, 5000)),
+                    puuid: Some("a".into()),
+                    game_id: None,
+                },
+                false,
+            )
+            .generation;
+        let next = guard
+            .update(
+                SessionHints {
+                    client_key: Some((1, 5000)),
+                    puuid: Some("b".into()),
+                    game_id: None,
+                },
+                false,
+            )
+            .generation
+            .max(next);
         assert!(!guard.is_valid(old));
         assert!(guard.is_valid(next));
     }
@@ -1521,6 +1569,9 @@ mod chat_payload_tests {
     fn champ_select_chat_payload_matches_client_contract() {
         let payload = LcuService::build_champ_select_chat_payload("第一行\n第二行");
         assert_eq!(payload.get("type").and_then(|v| v.as_str()), Some("chat"));
-        assert_eq!(payload.get("body").and_then(|v| v.as_str()), Some("第一行\n第二行"));
+        assert_eq!(
+            payload.get("body").and_then(|v| v.as_str()),
+            Some("第一行\n第二行")
+        );
     }
 }

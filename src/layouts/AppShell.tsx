@@ -250,7 +250,7 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
         </aside>
 
         <main className="sg-scroll min-w-0 flex-1 overflow-y-auto pr-0.5">
-          <div key={activePrimaryNav} className="sg-page-in mx-auto flex h-full max-w-[1180px] flex-col gap-3 pb-2">
+          <div key={activePrimaryNav} className="sg-page-in mx-auto flex h-full max-w-[1180px] flex-col gap-2.5 pb-1">
             {children}
           </div>
         </main>

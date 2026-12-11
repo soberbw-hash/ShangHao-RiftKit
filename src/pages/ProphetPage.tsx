@@ -266,7 +266,7 @@ export const ProphetPage = () => {
             </div>
           </div>
         ) : (
-          <div className="mt-3 space-y-3">
+          <div className="mt-2 flex min-h-0 flex-1 flex-col gap-2">
             <MatchHeaderBar
               isRealLobbyActive={isRealLobbyActive}
               teamTab={teamTab}
@@ -328,7 +328,7 @@ export const ProphetPage = () => {
             </div>
 
             {teamTab === "all" ? (
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid min-h-0 flex-1 gap-4 md:grid-cols-2">
                 <TeamSideColumn
                   team="blue"
                   items={blueSlots}

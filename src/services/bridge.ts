@@ -6,9 +6,21 @@ import type {
   FriendLiveStatus,
   MatchParticipantStats,
   OptimizationTransaction,
-  PerformanceSnapshot,
   PlayerNoteRecord,
 } from "@/types/domain";
+
+/** 开黑档案一行：聚合后的同队玩家 */
+export interface TeammateRecord {
+  displayName: string;
+  encounters: number;
+  lastSeen: string;
+  championId: number | null;
+  mode?: string | null;
+  wins?: number;
+  decided?: number;
+  completed?: number;
+  firstSeen?: string | null;
+}
 
 /** Rust 状态中心推送的完整快照：version 用于解决初始化期间的竞争 */
 /** 与 Rust updater::service::UpdateStatus 对应 */
@@ -78,18 +90,59 @@ function enrichSlot(s: LobbySlotAnalysis): LobbySlotAnalysis {
 
 export const desktopBridge = {
   /** 记录一次同队遇到的玩家（只写本机，不发网络） */
-  async recordTeammates(
-    entries: Array<{ puuid: string; displayName: string; championId: number }>,
-  ): Promise<number> {
-    if (!isTauriRuntime() || entries.length === 0) return 0;
-    return tauriInvoke<number>("record_teammates", { entries });
+  /**
+   * 记录同队玩家。调用方必须提供真实的比赛/选人会话标识与己方队伍，
+   * 后端会再校验一次「只记己方、同一场只记一次」。
+   */
+  async recordTeammates(payload: {
+    accountPuuid: string;
+    region?: string;
+    matchKey: string;
+    selfTeam: "blue" | "red";
+    entries: Array<{
+      puuid: string;
+      displayName: string;
+      championId: number;
+      team: string;
+      mode?: string;
+      won?: boolean;
+      completed?: boolean;
+    }>;
+  }): Promise<number> {
+    if (!isTauriRuntime() || payload.entries.length === 0) return 0;
+    return tauriInvoke<number>("record_teammates", {
+      accountPuuid: payload.accountPuuid,
+      region: payload.region ?? "CN",
+      matchKey: payload.matchKey,
+      selfTeam: payload.selfTeam,
+      entries: payload.entries,
+    });
   },
 
-  async listTeammates(): Promise<
-    Array<{ displayName: string; encounters: number; lastSeen: string; championId: number | null }>
-  > {
+  async listTeammates(accountPuuid?: string | null): Promise<TeammateRecord[]> {
     if (!isTauriRuntime()) return [];
-    return tauriInvoke("list_teammates");
+    return tauriInvoke<TeammateRecord[]>("list_teammates", {
+      accountPuuid: accountPuuid ?? null,
+    });
+  },
+
+  async saveAiReport(payload: {
+    id: string;
+    accountPuuid: string;
+    matchId: string;
+    model: string;
+    report: unknown;
+  }): Promise<void> {
+    if (!isTauriRuntime()) return;
+    await tauriInvoke<void>("save_ai_report", payload);
+  },
+
+  async listAiReports(
+    accountPuuid: string,
+    matchId: string,
+  ): Promise<Array<{ id: string; createdAt: string; model: string; report: unknown }>> {
+    if (!isTauriRuntime()) return [];
+    return tauriInvoke("list_ai_reports", { accountPuuid, matchId });
   },
 
   /** 读取外部游戏数据包；无包或校验失败时返回 null（继续用内置数据） */
@@ -180,6 +233,63 @@ export const desktopBridge = {
     return unlisten;
   },
 
+  /**
+   * 订阅双方阵容变化（Rust 集中探测后广播，主窗口与悬浮窗共用一份）。
+   */
+  async onLobbySlots(
+    handler: (payload: { version: number; sessionId: string | null; slots: LobbySlotAnalysis[] }) => void,
+  ): Promise<() => void> {
+    if (!isTauriRuntime()) return () => {};
+    const { listen } = await import("@tauri-apps/api/event");
+    const unlisten = await listen<{
+      version: number;
+      sessionId: string | null;
+      slots: LobbySlotAnalysis[];
+    }>("riftkit://lobby-slots", (event) => {
+      handler(event.payload);
+    });
+    return unlisten;
+  },
+
+  /** 主题变化广播给所有窗口（主窗口改主题时调用） */
+  async syncTheme(payload: {
+    mode: string;
+    hostTheme?: string;
+    accentHex: string;
+    glassOpacity: number;
+  }): Promise<void> {
+    if (!isTauriRuntime()) return;
+    await tauriInvoke<void>("sync_theme", { payload });
+  },
+
+  /** 订阅主题变化（悬浮窗用） */
+  async onTheme(
+    handler: (payload: {
+      mode: "light" | "dark" | "system" | "host";
+      hostTheme?: "light" | "dark";
+      accentHex: string;
+      glassOpacity: number;
+    }) => void,
+  ): Promise<() => void> {
+    if (!isTauriRuntime()) return () => {};
+    const { listen } = await import("@tauri-apps/api/event");
+    const unlisten = await listen<{
+      mode: "light" | "dark" | "system" | "host";
+      hostTheme?: "light" | "dark";
+      accentHex: string;
+      glassOpacity: number;
+    }>("riftkit://theme", (event) => {
+      handler(event.payload);
+    });
+    return unlisten;
+  },
+
+  /** 读取 Rust 侧缓存的双方阵容（用于窗口打开时初始化） */
+  async getCachedLobbySlots(): Promise<LobbySlotAnalysis[]> {
+    if (!isTauriRuntime()) return [];
+    return tauriInvoke<LobbySlotAnalysis[]>("get_cached_lobby_slots");
+  },
+
   async getClientStatus(customPath?: string | null): Promise<ClientStatusSnapshot> {
     if (isTauriRuntime()) {
       return tauriInvoke<ClientStatusSnapshot>("get_client_status", { customPath: customPath ?? null });
@@ -203,47 +313,24 @@ export const desktopBridge = {
     };
   },
 
-  async getCachedMatches(puuid?: string | null, region?: string | null): Promise<MatchParticipantStats[]> {
+  async getCachedMatches(
+    puuid?: string | null,
+    region?: string | null,
+    limit?: number,
+  ): Promise<MatchParticipantStats[]> {
     if (!isTauriRuntime()) return [];
     const matches = await tauriInvoke<MatchParticipantStats[]>("get_cached_matches", {
       puuid: puuid ?? null,
       region: region ?? null,
+      limit: limit ?? 30,
     });
     return matches.map(enrichMatch);
   },
 
   /** 实机拉取本人近期对局并写入本地 SQLite 缓存；返回本次落库条数 */
-  async syncSelfMatches(): Promise<number> {
+  async syncSelfMatches(limit?: number, force?: boolean): Promise<number> {
     if (!isTauriRuntime()) return 0;
-    return tauriInvoke<number>("sync_self_matches");
-  },
-
-  async samplePerformance(): Promise<PerformanceSnapshot> {
-    if (isTauriRuntime()) {
-      return tauriInvoke<PerformanceSnapshot>("sample_performance");
-    }
-    return {
-      sampledAt: new Date().toLocaleTimeString("zh-CN", { hour12: false }),
-      source: "需要桌面客户端才能采集 Windows 性能计数器",
-      cpuUsagePct: 0,
-      memoryUsedMb: 0,
-      memoryTotalMb: 0,
-      gameProcessCpuPct: null,
-      gameProcessMemMb: null,
-      shanghaoProcessMemMb: null,
-      gpuName: "未采集",
-      gpuTempC: null,
-      cpuTempC: null,
-      fpsEstimateNote: "网页环境不采集帧时间",
-      networkAdapter: "未采集",
-      gatewayPingMs: null,
-      publicPingMs: null,
-      jitterMs: null,
-      packetLossPct: null,
-      networkDisclaimer: "普通公网 ping 仅作本地连通参考，不等于腾讯国服真实游戏延迟。",
-      gameModeEnabled: null,
-      activePowerPlan: "未采集",
-    };
+    return tauriInvoke<number>("sync_self_matches", { limit: limit ?? 30, force: force ?? false });
   },
 
   async applyOptimization(target: string, targetValue: string, dryRun: boolean): Promise<OptimizationTransaction> {
@@ -450,6 +537,7 @@ export const desktopBridge = {
     aramWishlist: number[];
     aramAutoGrab: boolean;
     aramSwapDelayMs: number;
+    scoutRankLookup?: boolean;
   }): Promise<void> {
     if (isTauriRuntime()) {
       await tauriInvoke("sync_automation_rules", { config });

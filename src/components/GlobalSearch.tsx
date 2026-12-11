@@ -3,8 +3,10 @@ import { Search } from "lucide-react";
 import { CHAMPIONS_DB, ITEMS_DB, RUNES_DB, AUGMENTS_DB } from "@/data/knowledgeBase";
 import { useAppStore } from "@/stores/appStore";
 import type { NavPageId } from "@/features/registry/featureRegistry";
+import { MODE_LABELS } from "@/data/modeLabels";
+import { formatPlayedAt } from "@/lib/format";
 
-type Group = "英雄" | "装备" | "符文" | "海克斯" | "页面";
+type Group = "英雄" | "装备" | "符文" | "海克斯" | "对局" | "设置" | "页面";
 
 interface Result {
   id: string;
@@ -25,7 +27,16 @@ const PAGE_TARGETS: Array<{ title: string; keywords: string; page: NavPageId }> 
   { title: "符文", keywords: "符文", page: "guides" },
   { title: "海克斯", keywords: "海克斯 强化 augment", page: "specialModes" },
   { title: "自动化", keywords: "自动化 自动接受 选人 大乱斗", page: "autoRules" },
-  { title: "设置", keywords: "设置 连接 外观 数据 关于", page: "settings" },
+  { title: "设置", keywords: "设置", page: "settings" },
+];
+
+/** 直达具体设置分类（避免只落到「通用」） */
+const SETTING_TARGETS: Array<{ title: string; keywords: string; tab: string }> = [
+  { title: "连接设置", keywords: "连接 客户端 路径 区域 lcu", tab: "connection" },
+  { title: "外观设置", keywords: "外观 主题 深浅色", tab: "appearance" },
+  { title: "数据与 AI 模型", keywords: "数据 ai 模型 密钥 endpoint 游戏资料", tab: "data" },
+  { title: "上号联动", keywords: "上号 宿主 联动 语音房 授权", tab: "host" },
+  { title: "关于与更新", keywords: "关于 更新 版本", tab: "about" },
 ];
 
 /**
@@ -40,6 +51,9 @@ export const GlobalSearch = () => {
   const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useAppStore((s) => s.navigate);
   const setFocusChampionId = useAppStore((s) => s.setFocusChampionId);
+  const setFocusTarget = useAppStore((s) => s.setFocusTarget);
+  const setPrimaryAndTab = useAppStore((s) => s.setPrimaryAndTab);
+  const recentMatches = useAppStore((s) => s.cachedMatches);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -77,7 +91,8 @@ export const GlobalSearch = () => {
           subtitle: c.title ?? "",
           run: () => {
             setFocusChampionId(c.id);
-            navigate("guides");
+            setFocusTarget({ kind: "champion", id: c.id });
+            setPrimaryAndTab("library", "heroes");
           },
         });
       }
@@ -89,7 +104,10 @@ export const GlobalSearch = () => {
           group: "装备",
           title: item.name,
           subtitle: `${item.tier} · ${item.gold} 金`,
-          run: () => navigate("guides"),
+          run: () => {
+            setFocusTarget({ kind: "item", id: String(item.id) });
+            setPrimaryAndTab("library", "items");
+          },
         });
       }
     }
@@ -100,7 +118,10 @@ export const GlobalSearch = () => {
           group: "符文",
           title: r.name,
           subtitle: r.tree,
-          run: () => navigate("guides"),
+          run: () => {
+            setFocusTarget({ kind: "rune", id: String(r.id), tree: r.tree });
+            setPrimaryAndTab("library", "runes");
+          },
         });
       }
     }
@@ -111,10 +132,46 @@ export const GlobalSearch = () => {
           group: "海克斯",
           title: a.name,
           subtitle: `${a.mode} · ${a.tier}`,
-          run: () => navigate("specialModes"),
+          run: () => {
+            setFocusTarget({ kind: "augment", id: a.id });
+            setPrimaryAndTab("library", "augments");
+          },
         });
       }
     }
+    // 历史对局：按英雄名 / 模式名 / 时间找得到那一局
+    for (const m of recentMatches.slice(0, 80)) {
+      if (list.length > 80) break;
+      const when = formatPlayedAt(m.playedAt);
+      if (match([m.championName, MODE_LABELS[m.mode] ?? m.mode, when])) {
+        list.push({
+          id: `match-${m.matchId ?? `${m.playedAt}-${m.championId}`}`,
+          group: "对局",
+          title: `${m.championName} ${m.kills}/${m.deaths}/${m.assists}`,
+          subtitle: `${when} · ${MODE_LABELS[m.mode] ?? m.mode}`,
+          run: () => {
+            setPrimaryAndTab("records", "matches");
+            if (m.matchId) setFocusTarget({ kind: "match", id: m.matchId });
+          },
+        });
+      }
+    }
+
+    for (const st of SETTING_TARGETS) {
+      if (match([st.title, st.keywords])) {
+        list.push({
+          id: `setting-${st.tab}`,
+          group: "设置",
+          title: st.title,
+          subtitle: "设置项",
+          run: () => {
+            setFocusTarget({ kind: "setting", tab: st.tab });
+            setPrimaryAndTab("settings", st.tab);
+          },
+        });
+      }
+    }
+
     for (const p of PAGE_TARGETS) {
       if (match([p.title, p.keywords])) {
         list.push({
@@ -127,7 +184,14 @@ export const GlobalSearch = () => {
       }
     }
     return list.slice(0, 40);
-  }, [navigate, query, setFocusChampionId]);
+  }, [
+    navigate,
+    query,
+    recentMatches,
+    setFocusChampionId,
+    setFocusTarget,
+    setPrimaryAndTab,
+  ]);
 
   useEffect(() => {
     setActiveIndex(0);

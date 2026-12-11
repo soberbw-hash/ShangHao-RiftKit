@@ -44,6 +44,17 @@ export type GuidesSection = "champions" | "items" | "runes";
  * 避免页面里出现两套同义切换器。
  */
 
+/** 用 id 反查名字，作为搜索框内容：比"打开默认页"更精确 */
+function findItemName(id: string): string {
+  const hit = ITEMS_DB.find((i) => String(i.id) === id);
+  return hit?.name ?? "";
+}
+
+function findRuneName(id: string): string {
+  const hit = RUNES_DB.find((r) => String(r.id) === id);
+  return hit?.name ?? "";
+}
+
 export const GuidesPage = ({
   section = "champions",
   hideSectionSwitch = false,
@@ -68,6 +79,8 @@ export const GuidesPage = ({
   const [selectedChampId, setSelectedChampId] = useState(103);
   const focusChampionId = useAppStore((s) => s.focusChampionId);
   const setFocusChampionId = useAppStore((s) => s.setFocusChampionId);
+  const focusTarget = useAppStore((s) => s.focusTarget);
+  const setFocusTarget = useAppStore((s) => s.setFocusTarget);
 
   useEffect(() => {
     setTab(section);
@@ -79,6 +92,22 @@ export const GuidesPage = ({
     setSelectedChampId(focusChampionId);
     setFocusChampionId(null);
   }, [focusChampionId, setFocusChampionId]);
+
+  // 搜索到装备 / 符文 / 海克斯：切到对应标签并把它筛出来，而不是只打开默认页
+  useEffect(() => {
+    if (!focusTarget) return;
+    if (focusTarget.kind === "item") {
+      setTab("items");
+      setItemTierFilter("全部");
+      setSearch(findItemName(focusTarget.id));
+      setFocusTarget(null);
+    } else if (focusTarget.kind === "rune") {
+      setTab("runes");
+      if (focusTarget.tree) setRuneTree(focusTarget.tree);
+      setSearch(findRuneName(focusTarget.id));
+      setFocusTarget(null);
+    }
+  }, [focusTarget, setFocusTarget]);
 
   const account = useAppStore(getActiveAccount);
   const cachedMatches = useAppStore((s) => s.cachedMatches);

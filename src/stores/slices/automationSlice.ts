@@ -8,6 +8,14 @@ import type { AppState } from "@/stores/appStore";
 
 export type ProfilePresetId = "light" | "balanced" | "rich" | "custom";
 
+/** AI 复盘配置：按账号隔离，密钥单独存系统安全存储 */
+export interface AiReviewConfig {
+  endpoint: string;
+  model: string;
+  /** 用户已确认上传范围（每次生成仍需确认，这里只记默认值） */
+  consentAccepted: boolean;
+}
+
 export interface ProphetOptionsConfig {
   autoAccept: boolean;
   autoPick: boolean;
@@ -39,6 +47,8 @@ export interface AccountProfileConfig {
   quickMessages: string[];
   playerNotes: Record<string, { alias: string; tags: string[]; pinned: boolean }>;
   lanePresets: Record<string, { primary: number[]; backup: number[]; bans: number[] }>;
+  /** AI 复盘配置（endpoint / 模型名）；空值表示还没配置 */
+  aiReview: AiReviewConfig;
 }
 
 export const DEFAULT_FEATURE_TOGGLES: Record<string, boolean> = Object.fromEntries(
@@ -85,6 +95,17 @@ export const DEFAULT_ACCOUNT_CONFIG: AccountProfileConfig = {
     ADC: { primary: [145, 222], backup: [103], bans: [222] },
     SUPPORT: { primary: [412, 117], backup: [412], bans: [412] },
   },
+  aiReview: {
+    endpoint: "http://127.0.0.1:11434/v1/chat/completions",
+    model: "",
+    consentAccepted: false,
+  },
+};
+
+export const DEFAULT_AI_REVIEW: AiReviewConfig = {
+  endpoint: "http://127.0.0.1:11434/v1/chat/completions",
+  model: "",
+  consentAccepted: false,
 };
 
 export function normalizeAccount(raw: Partial<AccountProfileConfig> | undefined, key: string): AccountProfileConfig {
@@ -95,6 +116,8 @@ export function normalizeAccount(raw: Partial<AccountProfileConfig> | undefined,
     featureToggles: { ...DEFAULT_FEATURE_TOGGLES, ...(raw?.featureToggles ?? {}) },
     horseTiers: raw?.horseTiers?.length === 6 ? raw.horseTiers : DEFAULT_HORSE_TIERS,
     prophetConfig: { ...DEFAULT_PROPHET_CONFIG, ...(raw?.prophetConfig ?? {}) },
+    // 老配置没有 aiReview，补默认值而不是留 undefined
+    aiReview: { ...DEFAULT_AI_REVIEW, ...(raw?.aiReview ?? {}) },
   };
 }
 
@@ -124,6 +147,9 @@ function syncRules(account: AccountProfileConfig) {
     aramWishlist: account.prophetConfig.aramWishlist,
     aramAutoGrab: account.prophetConfig.aramAutoGrab,
     aramSwapDelayMs: account.prophetConfig.aramSwapDelayMs,
+    scoutRankLookup: Boolean(
+      account.prophetConfig.rankLookupEnabled || account.prophetConfig.autoSendLobbyMsg,
+    ),
   });
 }
 

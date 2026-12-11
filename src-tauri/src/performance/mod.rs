@@ -1,33 +1,5 @@
 use crate::database::{AppDatabase, OptimizationTxRow};
 use chrono::Utc;
-use serde::{Deserialize, Serialize};
-use sysinfo::System;
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct PerformanceSnapshot {
-    pub sampled_at: String,
-    pub source: String,
-    pub cpu_usage_pct: f32,
-    pub memory_used_mb: u64,
-    pub memory_total_mb: u64,
-    pub game_process_cpu_pct: Option<f32>,
-    pub game_process_mem_mb: Option<u64>,
-    pub shanghao_process_mem_mb: Option<u64>,
-    pub gpu_name: String,
-    pub gpu_temp_c: Option<f32>,
-    pub cpu_temp_c: Option<f32>,
-    pub fps_estimate_note: String,
-    pub network_adapter: String,
-    pub gateway_ping_ms: Option<f32>,
-    pub public_ping_ms: Option<f32>,
-    pub jitter_ms: Option<f32>,
-    pub packet_loss_pct: Option<f32>,
-    pub network_disclaimer: String,
-    pub game_mode_enabled: Option<bool>,
-    pub active_power_plan: String,
-}
-
 pub fn read_active_power_plan() -> String {
     #[cfg(windows)]
     {
@@ -69,56 +41,6 @@ pub fn extract_guid(powercfg_output: &str) -> Option<String> {
         }
     }
     None
-}
-
-pub fn sample_system_performance() -> PerformanceSnapshot {
-    let mut sys = System::new_all();
-    sys.refresh_cpu_usage();
-    sys.refresh_memory();
-    sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
-
-    let cpu_usage_pct = (sys.global_cpu_usage() * 10.0).round() / 10.0;
-    let memory_used_mb = sys.used_memory() / (1024 * 1024);
-    let memory_total_mb = sys.total_memory() / (1024 * 1024);
-
-    let mut game_cpu: Option<f32> = None;
-    let mut game_mem: Option<u64> = None;
-    let mut shanghao_mem: Option<u64> = None;
-
-    for p in sys.processes().values() {
-        let name = p.name().to_string_lossy().to_ascii_lowercase();
-        if name.contains("league of legends") || name.contains("leagueclient") {
-            let m = p.memory() / (1024 * 1024);
-            game_mem = Some(game_mem.unwrap_or(0) + m);
-            game_cpu = Some(game_cpu.unwrap_or(0.0) + p.cpu_usage());
-        } else if name.contains("shanghao") && !name.contains("lol") {
-            let m = p.memory() / (1024 * 1024);
-            shanghao_mem = Some(shanghao_mem.unwrap_or(0) + m);
-        }
-    }
-
-    PerformanceSnapshot {
-        sampled_at: Utc::now().format("%H:%M:%S").to_string(),
-        source: "Windows 官方 sysinfo & powercfg API".into(),
-        cpu_usage_pct,
-        memory_used_mb,
-        memory_total_mb,
-        game_process_cpu_pct: game_cpu,
-        game_process_mem_mb: game_mem,
-        shanghao_process_mem_mb: shanghao_mem,
-        gpu_name: "默认显示适配器（需 DXGI/PresentMon 进一步采集帧时间）".into(),
-        gpu_temp_c: None, // 普通权限不伪造传感器温度
-        cpu_temp_c: None,
-        fps_estimate_note: "不将桌面 DWM 合成帧率冒充游戏帧率；未连接 PresentMon 时标注 N/A".into(),
-        network_adapter: "默认系统活动网卡".into(),
-        gateway_ping_ms: None,
-        public_ping_ms: None,
-        jitter_ms: None,
-        packet_loss_pct: None,
-        network_disclaimer: "普通公网 ping 仅作本地网络波动参考，不代表腾讯游戏服真实延迟。".into(),
-        game_mode_enabled: None,
-        active_power_plan: read_active_power_plan(),
-    }
 }
 
 pub fn apply_reversible_optimization(

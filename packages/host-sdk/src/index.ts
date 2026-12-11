@@ -166,6 +166,8 @@ export interface HostRoomContext {
     isSelf?: boolean;
   }>;
   authorizedCapabilities: HostCapabilitySet;
+  /** 宿主当前界面主题（themeMode=host 时 RiftKit 跟随它） */
+  theme?: "light" | "dark";
 }
 
 export interface AuthorizedTranscriptSegment {

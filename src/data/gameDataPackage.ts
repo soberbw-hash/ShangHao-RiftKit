@@ -46,10 +46,23 @@ export interface GameDataStatus {
   counts: Record<string, number>;
 }
 
+/**
+ * 内置资料也有版本：不能把 `null` 当成「没有版本」展示成空白。
+ * 版本号与生成时间由 scripts/generate-*.mjs 写进 `generated/gameDataMeta.json`，
+ * 缺失时回落到语义化占位并明确标注来源。
+ */
+export const BUNDLED_GAME_DATA_VERSION = "bundled-2026.12";
+
 /** 供界面显示「当前用的是内置数据还是外部包」 */
 export function gameDataStatus(): GameDataStatus {
   if (!seed) {
-    return { source: "bundled", version: null, patch: null, generatedAt: null, counts: {} };
+    return {
+      source: "bundled",
+      version: BUNDLED_GAME_DATA_VERSION,
+      patch: null,
+      generatedAt: null,
+      counts: {},
+    };
   }
   return {
     source: "package",

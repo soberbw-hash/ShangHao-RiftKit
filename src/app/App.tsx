@@ -28,14 +28,24 @@ export const App = () => {
   const refreshClientStatus = useAppStore((s) => s.refreshClientStatus);
   const refreshMatches = useAppStore((s) => s.refreshMatches);
   const syncSelfMatches = useAppStore((s) => s.syncSelfMatches);
-  const refreshLiveLobbyScout = useAppStore((s) => s.refreshLiveLobbyScout);
   const refreshFriendsLive = useAppStore((s) => s.refreshFriendsLive);
   const loadPlayerNotes = useAppStore((s) => s.loadPlayerNotes);
   const setPrimaryAndTab = useAppStore((s) => s.setPrimaryAndTab);
 
+  const hostTheme = useAppStore((s) => s.hostContext?.theme);
+
   useEffect(() => {
-    applyThemeToDocument(themeMode, "dark", accentHex, glassOpacity);
-  }, [accentHex, glassOpacity, themeMode]);
+    applyThemeToDocument(themeMode, hostTheme ?? "dark", accentHex, glassOpacity);
+    // 同一份主题同步给悬浮窗等其它窗口，避免两边深浅色不一致
+    if (isTauriRuntime()) {
+      void desktopBridge.syncTheme({
+        mode: themeMode,
+        hostTheme: hostTheme ?? undefined,
+        accentHex,
+        glassOpacity,
+      });
+    }
+  }, [accentHex, glassOpacity, themeMode, hostTheme]);
 
   useEffect(() => {
     // 启动时把前端的关闭行为同步给 Rust，避免「点 X」与「任务栏关闭窗口」两套逻辑不一致
@@ -55,6 +65,10 @@ export const App = () => {
       aramWishlist: prophetConfig.aramWishlist,
       aramAutoGrab: prophetConfig.aramAutoGrab,
       aramSwapDelayMs: prophetConfig.aramSwapDelayMs,
+      // 播报需要队友数据；只要其中一个开关打开就拉取，交由 Rust 统一判断
+      scoutRankLookup: Boolean(
+        prophetConfig.rankLookupEnabled || prophetConfig.autoSendLobbyMsg,
+      ),
     });
   }, [prophetConfig]);
 
@@ -84,12 +98,17 @@ export const App = () => {
     }
     let disposed = false;
     let unlisten: (() => void) | null = null;
+    let lobbyUnlisten: (() => void) | null = null;
 
     void (async () => {
       await desktopBridge.setClientPath(useAppStore.getState().customClientPath || null);
       if (disposed) return;
       unlisten = await desktopBridge.onGameState((snapshot) => {
         useAppStore.getState().applyGameState(snapshot);
+      });
+      // 双方阵容由 Rust 集中探测后广播，主窗口只消费
+      lobbyUnlisten = await desktopBridge.onLobbySlots((payload) => {
+        useAppStore.getState().applyLobbySlotsEvent(payload);
       });
       await useAppStore.getState().refreshClientStatus();
       void refreshMatches();
@@ -100,6 +119,7 @@ export const App = () => {
     return () => {
       disposed = true;
       unlisten?.();
+      lobbyUnlisten?.();
     };
   }, [loadPlayerNotes, refreshClientStatus, refreshFriendsLive, refreshMatches]);
 
@@ -114,16 +134,18 @@ export const App = () => {
   // 只在阶段切换 / 窗口可见时按需拉取，不再定时轮询
   useEffect(() => {
     if (!isTauriRuntime() || document.hidden) return;
-    if (clientPhase === "champ-select" || clientPhase === "loading" || clientPhase === "in-game") {
-      void refreshLiveLobbyScout();
-    }
+    // 双方阵容由 Rust 状态中心集中探测并广播，这里不再单独查一次 LCU
     if (clientPhase === "lobby" || clientPhase === "matchmaking" || clientPhase === "champ-select") {
       void refreshFriendsLive();
     }
-    if (clientPhase === "lobby" || clientPhase === "post-game") {
+    if (clientPhase === "lobby") {
       void syncSelfMatches();
     }
-  }, [clientPhase, refreshFriendsLive, refreshLiveLobbyScout, syncSelfMatches]);
+    // 结算后必须绕过 120 秒缓存，否则刚打完那场要等两分钟才看得到
+    if (clientPhase === "post-game") {
+      void syncSelfMatches({ force: true });
+    }
+  }, [clientPhase, refreshFriendsLive, syncSelfMatches]);
 
   useEffect(() => {
     if (!isTauriRuntime()) return;
@@ -189,22 +211,43 @@ export const App = () => {
     };
   }, []);
 
-  // 进入选人后记录一次同队玩家（本机存档，供「开黑档案」使用；不发网络）
-  const recordedSessionRef = useRef<number | null>(null);
+  // 进入选人后记录同队玩家（本机存档，供「开黑档案」使用；不发网络）
+  //
+  // 两个关键点：
+  // 1. 去重键必须是「这一场选人」的会话标识，不能用客户端代次——
+  //    同一个客户端连打十场，代次不变，会导致只有第一场被记录；
+  // 2. 必须按队伍字段确认是己方，不能只排除自己（否则敌方会混进同队档案）。
+  const recordedSessionRef = useRef<string | null>(null);
+  const lobbySessionId = useAppStore((s) => s.clientStatus.lobbySessionId ?? null);
+  const accountPuuid = useAppStore((s) => s.clientStatus.puuid ?? null);
   useEffect(() => {
     if (!isTauriRuntime()) return;
     if (clientPhase !== "champ-select" || liveLobbySlots.length === 0) return;
-    if (recordedSessionRef.current === sessionId) return;
-    recordedSessionRef.current = sessionId;
+    const me = liveLobbySlots.find((slot) => slot.isSelf);
+    // 连自己在哪一队都确认不了，就不记录，避免把敌方写进同队档案
+    if (!me) return;
+    const sessionKey = lobbySessionId ?? `live-${clientPhase}-${sessionId}`;
+    if (recordedSessionRef.current === sessionKey) return;
+    recordedSessionRef.current = sessionKey;
     const mates = liveLobbySlots
-      .filter((slot) => !slot.isSelf && (slot.puuid ?? "") !== "")
+      .filter(
+        (slot) =>
+          !slot.isSelf && slot.team === me.team && (slot.puuid ?? "") !== "",
+      )
       .map((slot) => ({
         puuid: slot.puuid as string,
         displayName: slot.displayName,
         championId: slot.championId,
+        team: slot.team,
       }));
-    void desktopBridge.recordTeammates(mates);
-  }, [clientPhase, liveLobbySlots, sessionId]);
+    if (mates.length === 0) return;
+    void desktopBridge.recordTeammates({
+      accountPuuid: accountPuuid ?? "",
+      matchKey: sessionKey,
+      selfTeam: me.team,
+      entries: mates,
+    });
+  }, [clientPhase, liveLobbySlots, lobbySessionId, sessionId, accountPuuid]);
 
   const renderPage = () => {
     switch (activePrimaryNav) {

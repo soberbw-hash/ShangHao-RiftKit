@@ -33,7 +33,20 @@ pub struct AppDatabase {
     conn: Mutex<Connection>,
 }
 
-const CURRENT_SCHEMA_VERSION: i64 = 4;
+const CURRENT_SCHEMA_VERSION: i64 = 5;
+
+/// 一条同队记录（由前端从选人/对局快照整理后传入）。
+#[derive(Debug, Clone)]
+pub struct TeammateEntry {
+    pub puuid: String,
+    pub display_name: String,
+    pub champion_id: i64,
+    /// "blue" / "red"：队友关系以可信队伍字段为准，不看排列顺序
+    pub team: String,
+    pub mode: Option<String>,
+    pub won: Option<bool>,
+    pub completed: bool,
+}
 
 impl AppDatabase {
     pub fn open(db_path: PathBuf) -> Result<Self, String> {
@@ -203,7 +216,76 @@ impl AppDatabase {
             tx.commit().map_err(|e| e.to_string())?;
         }
 
+        if applied_version < 5 {
+            let tx = conn.transaction().map_err(|e| e.to_string())?;
+            // 旧表以 (puuid, seen_at) 为主键：没有账号隔离、没有比赛身份，
+            // 也区分不了敌我。旧数据原样改名保留，新表按正确维度重建。
+            let has_old: i64 = tx
+                .query_row(
+                    "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'teammate_encounters'",
+                    [],
+                    |row| row.get(0),
+                )
+                .unwrap_or(0);
+            if has_old > 0 {
+                tx.execute_batch(
+                    "ALTER TABLE teammate_encounters RENAME TO teammate_encounters_legacy;",
+                )
+                .map_err(|e| format!("备份旧同队表失败: {e}"))?;
+            }
+            tx.execute_batch(
+                "
+                CREATE TABLE IF NOT EXISTS teammate_encounters (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    account_puuid TEXT NOT NULL,
+                    region TEXT NOT NULL DEFAULT 'CN',
+                    match_key TEXT NOT NULL,
+                    puuid TEXT NOT NULL,
+                    display_name TEXT NOT NULL,
+                    champion_id INTEGER,
+                    team TEXT NOT NULL DEFAULT 'ally',
+                    mode TEXT,
+                    won INTEGER,
+                    completed INTEGER NOT NULL DEFAULT 0,
+                    source TEXT NOT NULL DEFAULT 'match',
+                    seen_at TEXT NOT NULL,
+                    UNIQUE (account_puuid, match_key, puuid)
+                );
+                CREATE INDEX IF NOT EXISTS idx_teammate_account
+                    ON teammate_encounters (account_puuid, seen_at DESC);
+                CREATE INDEX IF NOT EXISTS idx_teammate_puuid
+                    ON teammate_encounters (account_puuid, puuid, seen_at DESC);
+
+                CREATE TABLE IF NOT EXISTS ai_reports (
+                    id TEXT PRIMARY KEY,
+                    account_puuid TEXT NOT NULL,
+                    match_id TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    model TEXT NOT NULL,
+                    payload_json TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_ai_reports_match
+                    ON ai_reports (account_puuid, match_id, created_at DESC);
+                ",
+            )
+            .map_err(|e| format!("执行 v5 迁移失败: {e}"))?;
+
+            tx.execute(
+                "INSERT INTO schema_migrations (version, applied_at) VALUES (?1, ?2)",
+                params![5i64, Utc::now().to_rfc3339()],
+            )
+            .map_err(|e| e.to_string())?;
+            tx.commit().map_err(|e| e.to_string())?;
+        }
+
         Ok(())
+    }
+
+    /// 退出前把 WAL 落盘：崩溃/强杀后减少恢复工作量
+    pub fn checkpoint(&self) {
+        if let Ok(conn) = self.conn.lock() {
+            let _ = conn.execute_batch("PRAGMA wal_checkpoint(TRUNCATE);");
+        }
     }
 
     /// 应用级设置持久化（关闭行为等需要跨重启保持的状态）
@@ -463,61 +545,189 @@ impl AppDatabase {
         Ok(())
     }
 
-    /// 记录一次「同队遇到」：只保存公开的昵称与英雄，用于本机开黑档案。
-    pub fn record_teammates(&self, entries: &[(String, String, i64)]) -> Result<usize, String> {
+    /// 记录一次「同队遇到」。
+    ///
+    /// 规则：
+    /// - 必须带账号与比赛会话标识，否则无法按账号隔离、也无法去重；
+    /// - 只记录己方队伍（`team == self_team`），敌方不进入同队档案；
+    /// - 同一场比赛重复刷新只更新不新增（UNIQUE 约束 + upsert）。
+    pub fn record_teammates(
+        &self,
+        account_puuid: &str,
+        region: &str,
+        match_key: &str,
+        self_team: &str,
+        entries: &[TeammateEntry],
+    ) -> Result<usize, String> {
         if entries.is_empty() {
             return Ok(0);
+        }
+        if account_puuid.trim().is_empty() {
+            return Err("未识别到当前账号，暂不记录同队数据".into());
+        }
+        if match_key.trim().is_empty() {
+            return Err("缺少比赛会话标识，暂不记录同队数据".into());
         }
         let conn = self.conn.lock().map_err(|_| "数据库锁异常".to_string())?;
         let seen_at = Utc::now().to_rfc3339();
         let mut written = 0usize;
-        for (puuid, display_name, champion_id) in entries {
-            if puuid.trim().is_empty() {
+        for entry in entries {
+            if entry.puuid.trim().is_empty() || entry.puuid == account_puuid {
                 continue;
             }
-            if conn
+            // 无法确认是自己队伍的一律不记
+            if entry.team != self_team {
+                continue;
+            }
+            let won = entry.won.map(|w| if w { 1i64 } else { 0i64 });
+            let ok = conn
                 .execute(
-                    "INSERT OR REPLACE INTO teammate_encounters (puuid, display_name, champion_id, seen_at)
-                     VALUES (?1, ?2, ?3, ?4)",
-                    params![puuid, display_name, champion_id, seen_at],
+                    "INSERT INTO teammate_encounters
+                        (account_puuid, region, match_key, puuid, display_name, champion_id,
+                         team, mode, won, completed, source, seen_at)
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, 'match', ?11)
+                     ON CONFLICT (account_puuid, match_key, puuid) DO UPDATE SET
+                        display_name = excluded.display_name,
+                        champion_id  = excluded.champion_id,
+                        mode         = COALESCE(excluded.mode, teammate_encounters.mode),
+                        won          = COALESCE(excluded.won, teammate_encounters.won),
+                        completed    = MAX(teammate_encounters.completed, excluded.completed)",
+                    params![
+                        account_puuid,
+                        region,
+                        match_key,
+                        entry.puuid,
+                        entry.display_name,
+                        entry.champion_id,
+                        entry.team,
+                        entry.mode,
+                        won,
+                        if entry.completed { 1i64 } else { 0i64 },
+                        seen_at
+                    ],
                 )
-                .is_ok()
-            {
+                .is_ok();
+            if ok {
                 written += 1;
             }
         }
         Ok(written)
     }
 
-    /// 同队记录汇总：按玩家聚合次数与最近时间
-    pub fn list_teammates(&self, limit: usize) -> Result<Vec<Value>, String> {
+    /// 同队记录汇总：按玩家聚合。
+    ///
+    /// 最近英雄与最近昵称必须取自「最近一条记录」，不能用 MAX(champion_id)——
+    /// 那只是数值最大的英雄 ID，和最近玩什么无关。
+    pub fn list_teammates(&self, account_puuid: &str, limit: usize) -> Result<Vec<Value>, String> {
+        if account_puuid.trim().is_empty() {
+            return Ok(Vec::new());
+        }
         let conn = self.conn.lock().map_err(|_| "数据库锁异常".to_string())?;
         let mut stmt = conn
             .prepare(
-                "SELECT display_name, COUNT(*) AS encounters, MAX(seen_at) AS last_seen, MAX(champion_id)
-                 FROM teammate_encounters
-                 GROUP BY puuid
+                "WITH mine AS (
+                     SELECT * FROM teammate_encounters WHERE account_puuid = ?1
+                 ),
+                 latest AS (
+                     SELECT puuid, display_name, champion_id, mode,
+                            ROW_NUMBER() OVER (PARTITION BY puuid ORDER BY seen_at DESC, id DESC) AS rn
+                     FROM mine
+                 )
+                 SELECT l.display_name,
+                        COUNT(m.id) AS encounters,
+                        MAX(m.seen_at) AS last_seen,
+                        l.champion_id,
+                        l.mode,
+                        SUM(CASE WHEN m.won = 1 THEN 1 ELSE 0 END) AS wins,
+                        SUM(CASE WHEN m.won IS NOT NULL THEN 1 ELSE 0 END) AS decided,
+                        SUM(CASE WHEN m.completed = 1 THEN 1 ELSE 0 END) AS completed,
+                        MIN(m.seen_at) AS first_seen
+                 FROM mine m
+                 JOIN latest l ON l.puuid = m.puuid AND l.rn = 1
+                 GROUP BY m.puuid
                  ORDER BY last_seen DESC
-                 LIMIT ?1",
+                 LIMIT ?2",
             )
             .map_err(|e| e.to_string())?;
         let rows = stmt
-            .query_map(params![limit as i64], |r| {
+            .query_map(params![account_puuid, limit as i64], |r| {
                 Ok(serde_json::json!({
                     "displayName": r.get::<_, String>(0)?,
                     "encounters": r.get::<_, i64>(1)?,
                     "lastSeen": r.get::<_, String>(2)?,
                     "championId": r.get::<_, Option<i64>>(3)?,
+                    "mode": r.get::<_, Option<String>>(4)?,
+                    "wins": r.get::<_, Option<i64>>(5)?.unwrap_or(0),
+                    "decided": r.get::<_, Option<i64>>(6)?.unwrap_or(0),
+                    "completed": r.get::<_, Option<i64>>(7)?.unwrap_or(0),
+                    "firstSeen": r.get::<_, Option<String>>(8)?,
                 }))
             })
             .map_err(|e| e.to_string())?;
-        let mut out = Vec::new();
-        for row in rows {
-            if let Ok(v) = row {
-                out.push(v);
-            }
+        // 行解析失败直接跳过：单条坏数据不该让整张列表报错
+        Ok(rows.flatten().collect())
+    }
+
+    /// 保存一份单局复盘报告：按「账号 + 比赛」隔离，同一场比赛可以有多份历史报告。
+    pub fn save_ai_report(
+        &self,
+        id: &str,
+        account_puuid: &str,
+        match_id: &str,
+        model: &str,
+        payload: &Value,
+    ) -> Result<(), String> {
+        if account_puuid.trim().is_empty() || match_id.trim().is_empty() {
+            return Err("缺少账号或比赛标识，无法保存复盘".into());
         }
-        Ok(out)
+        let conn = self.conn.lock().map_err(|_| "数据库锁异常".to_string())?;
+        conn.execute(
+            "INSERT OR REPLACE INTO ai_reports
+                (id, account_puuid, match_id, created_at, model, payload_json)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            params![
+                id,
+                account_puuid,
+                match_id,
+                Utc::now().to_rfc3339(),
+                model,
+                payload.to_string()
+            ],
+        )
+        .map_err(|e| e.to_string())?;
+        Ok(())
+    }
+
+    pub fn list_ai_reports(
+        &self,
+        account_puuid: &str,
+        match_id: &str,
+        limit: usize,
+    ) -> Result<Vec<Value>, String> {
+        if account_puuid.trim().is_empty() || match_id.trim().is_empty() {
+            return Ok(Vec::new());
+        }
+        let conn = self.conn.lock().map_err(|_| "数据库锁异常".to_string())?;
+        let mut stmt = conn
+            .prepare(
+                "SELECT id, created_at, model, payload_json FROM ai_reports
+                 WHERE account_puuid = ?1 AND match_id = ?2
+                 ORDER BY created_at DESC LIMIT ?3",
+            )
+            .map_err(|e| e.to_string())?;
+        let rows = stmt
+            .query_map(params![account_puuid, match_id, limit as i64], |r| {
+                let raw: String = r.get(3)?;
+                Ok(serde_json::json!({
+                    "id": r.get::<_, String>(0)?,
+                    "createdAt": r.get::<_, String>(1)?,
+                    "model": r.get::<_, String>(2)?,
+                    "report": serde_json::from_str::<Value>(&raw).unwrap_or(Value::Null),
+                }))
+            })
+            .map_err(|e| e.to_string())?;
+        // 行解析失败直接跳过：单条坏数据不该让整张列表报错
+        Ok(rows.flatten().collect())
     }
 
     /// 一致性备份。

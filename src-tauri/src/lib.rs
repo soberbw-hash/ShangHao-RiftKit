@@ -19,7 +19,6 @@ use crate::game::{ClientStatusSnapshot, FriendLiveStatus, LcuService};
 use crate::host::HostRoomContext;
 use crate::performance::{
     apply_reversible_optimization, restore_all_pending_optimizations, restore_optimization_by_id,
-    sample_system_performance, PerformanceSnapshot,
 };
 use crate::security::{load_dpapi_secret, save_dpapi_secret};
 use crate::state::{GameStateService, GameStateSnapshot};
@@ -31,7 +30,7 @@ use std::sync::Arc;
 use tauri::{
     menu::{Menu, MenuItem},
     tray::{MouseButton, TrayIconBuilder, TrayIconEvent},
-    LogicalSize, Manager, State, WindowEvent,
+    Emitter, LogicalSize, Manager, State, WindowEvent,
 };
 
 /// 构造不弹出黑色控制台窗口的子进程（Windows 11 下防止触发 WindowsTerminal/conhost 弹窗）
@@ -113,12 +112,19 @@ pub fn request_shutdown(app: &tauri::AppHandle) {
 fn shutdown_app(app: &tauri::AppHandle) {
     if let Some(runtime) = app.try_state::<AppRuntime>() {
         runtime.exit_on_close.store(true, Ordering::Relaxed);
+        // 1) 先让状态中心停下：不再发起新的 LCU 探测
+        runtime.state.stop();
+        // 2) 回滚仍在生效的系统优化（电源方案等），避免留下改过的系统设置
         let _ = restore_all_pending_optimizations(&runtime.db);
+        // 3) 宿主连接最后释放：外壳进程此时仍在等我们的退出事件
+        host::shutdown();
+        // 4) SQLite 走 WAL，关闭前落盘一次 checkpoint
+        runtime.db.checkpoint();
     }
     app.exit(0);
+    // 最后兜底：仅当事件循环仍被窗口关闭拦截时才强杀，正常路径不会走到这里
     std::thread::spawn(|| {
-        std::thread::sleep(std::time::Duration::from_millis(1200));
-        // 事件循环若仍被窗口关闭拦截，这里强制结束进程
+        std::thread::sleep(std::time::Duration::from_millis(2500));
         std::process::exit(0);
     });
 }
@@ -164,7 +170,22 @@ async fn refresh_game_state(
     app: tauri::AppHandle,
     state: State<'_, AppRuntime>,
 ) -> Result<GameStateSnapshot, String> {
+    // 用户主动刷新：跳过最小间隔与请求合并，拿到当下真实状态
+    state.state.request_force_refresh();
     Ok(state.state.refresh_once(Some(&app)).await)
+}
+
+/// 主题变化广播：主窗口改主题后，悬浮窗与其它窗口立即跟随
+#[tauri::command]
+fn sync_theme(app: tauri::AppHandle, payload: Value) -> Result<(), String> {
+    app.emit("riftkit://theme", payload)
+        .map_err(|e| e.to_string())
+}
+
+/// 读取状态中心缓存的双方阵容（窗口打开时先渲染，再等事件增量）
+#[tauri::command]
+fn get_cached_lobby_slots(state: State<'_, AppRuntime>) -> Vec<Value> {
+    state.state.lobby_slots()
 }
 
 /// 设置自定义客户端路径（状态中心据此探测）
@@ -182,6 +203,7 @@ fn get_cached_matches(
     state: State<AppRuntime>,
     puuid: Option<String>,
     region: Option<String>,
+    limit: Option<usize>,
 ) -> Vec<Value> {
     let resolved = puuid.filter(|p| !p.trim().is_empty()).or_else(|| {
         state
@@ -200,9 +222,11 @@ fn get_cached_matches(
             .ok()
             .flatten()
     });
+    // 30 只是默认展示量，本地库可以给出更多历史
+    let limit = limit.unwrap_or(30).clamp(1, 500);
     state
         .db
-        .list_matches_for_identity(region.as_deref(), &puuid, 30)
+        .list_matches_for_identity(region.as_deref(), &puuid, limit)
         .unwrap_or_default()
 }
 
@@ -249,15 +273,28 @@ async fn lookup_summoner_matches(
 
 /// 实机拉取本人近期对局并写入本地 SQLite 缓存（此前 match_cache 没有任何写入路径）
 #[tauri::command]
-async fn sync_self_matches(state: State<'_, AppRuntime>) -> Result<usize, String> {
+async fn sync_self_matches(
+    state: State<'_, AppRuntime>,
+    limit: Option<usize>,
+    force: Option<bool>,
+) -> Result<usize, String> {
+    if force.unwrap_or(false) {
+        // 刚结算那一场会被 120 秒 TTL 缓存挡住，强制同步时必须先失效
+        state.lcu.invalidate_match_cache().await;
+    }
     let records = state
         .lcu
-        .fetch_self_matches_for_cache(None, 30)
+        .fetch_self_matches_for_cache(None, limit.unwrap_or(30).clamp(1, 200))
         .await
         .map_err(|e| format!("同步战绩失败：{e}"))?;
     let mut written = 0usize;
     let mut last_puuid: Option<String> = None;
-    for (match_id, queue_id, played_at, payload) in records {
+    for (match_id, queue_id, played_at, mut payload) in records {
+        // 把 matchId 一起写进快照：前端之前只有「下标」可用来定位某一场，
+        // 列表一变就指错比赛（AI 复盘尤其依赖稳定身份）
+        if let Some(obj) = payload.as_object_mut() {
+            obj.insert("matchId".into(), serde_json::json!(match_id.clone()));
+        }
         let Some(puuid) = payload.get("puuid").and_then(|v| v.as_str()) else {
             continue;
         };
@@ -411,11 +448,6 @@ fn publish_host_game_status(_summary: Value) -> ActionResult {
 }
 
 #[tauri::command]
-fn sample_performance() -> PerformanceSnapshot {
-    sample_system_performance()
-}
-
-#[tauri::command]
 fn apply_optimization(
     state: State<AppRuntime>,
     target: String,
@@ -508,27 +540,91 @@ async fn analyze_match_with_ai(
 #[tauri::command]
 fn record_teammates(
     state: State<AppRuntime>,
+    account_puuid: Option<String>,
+    region: Option<String>,
+    match_key: Option<String>,
+    self_team: Option<String>,
     entries: Vec<serde_json::Value>,
 ) -> Result<usize, String> {
-    let mut rows: Vec<(String, String, i64)> = Vec::new();
-    for entry in entries {
-        let puuid = entry.get("puuid").and_then(|v| v.as_str()).unwrap_or("");
-        let name = entry
-            .get("displayName")
-            .and_then(|v| v.as_str())
-            .unwrap_or("");
-        let champ = entry
-            .get("championId")
-            .and_then(|v| v.as_i64())
-            .unwrap_or(0);
-        rows.push((puuid.to_string(), name.to_string(), champ));
-    }
-    state.db.record_teammates(&rows)
+    let account = account_puuid.unwrap_or_default();
+    let match_key = match_key.unwrap_or_default();
+    let self_team = self_team.unwrap_or_else(|| "blue".into());
+    let region = region.unwrap_or_else(|| "CN".into());
+
+    let rows: Vec<crate::database::TeammateEntry> = entries
+        .into_iter()
+        .filter_map(|entry| {
+            let puuid = entry.get("puuid").and_then(|v| v.as_str())?.to_string();
+            if puuid.trim().is_empty() {
+                return None;
+            }
+            Some(crate::database::TeammateEntry {
+                puuid,
+                display_name: entry
+                    .get("displayName")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string(),
+                champion_id: entry
+                    .get("championId")
+                    .and_then(|v| v.as_i64())
+                    .unwrap_or(0),
+                team: entry
+                    .get("team")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string(),
+                mode: entry
+                    .get("mode")
+                    .and_then(|v| v.as_str())
+                    .map(|s| s.to_string()),
+                won: entry.get("won").and_then(|v| v.as_bool()),
+                completed: entry
+                    .get("completed")
+                    .and_then(|v| v.as_bool())
+                    .unwrap_or(false),
+            })
+        })
+        .collect();
+
+    state
+        .db
+        .record_teammates(&account, &region, &match_key, &self_team, &rows)
+}
+
+/// 同队档案：按当前账号隔离
+#[tauri::command]
+fn list_teammates(
+    state: State<AppRuntime>,
+    account_puuid: Option<String>,
+) -> Result<Vec<Value>, String> {
+    state
+        .db
+        .list_teammates(&account_puuid.unwrap_or_default(), 50)
+}
+
+/// 保存单局 AI 复盘（按账号 + 比赛隔离）
+#[tauri::command]
+fn save_ai_report(
+    state: State<AppRuntime>,
+    id: String,
+    account_puuid: String,
+    match_id: String,
+    model: String,
+    report: Value,
+) -> Result<(), String> {
+    state
+        .db
+        .save_ai_report(&id, &account_puuid, &match_id, &model, &report)
 }
 
 #[tauri::command]
-fn list_teammates(state: State<AppRuntime>) -> Result<Vec<Value>, String> {
-    state.db.list_teammates(50)
+fn list_ai_reports(
+    state: State<AppRuntime>,
+    account_puuid: String,
+    match_id: String,
+) -> Result<Vec<Value>, String> {
+    state.db.list_ai_reports(&account_puuid, &match_id, 20)
 }
 
 /// 读取外部游戏数据包（无包时返回 null，前端继续用内置数据）
@@ -772,7 +868,9 @@ fn ensure_overlay_window(
     .skip_taskbar(true)
     .focused(false);
 
-    let win = builder.build().map_err(|e| format!("创建悬浮窗失败: {e}"))?;
+    let win = builder
+        .build()
+        .map_err(|e| format!("创建悬浮窗失败: {e}"))?;
     apply_rounded_corners(&win);
     Ok(win)
 }
@@ -1089,6 +1187,8 @@ pub fn run() {
             get_client_status,
             get_game_state,
             refresh_game_state,
+            get_cached_lobby_slots,
+            sync_theme,
             set_client_path,
             get_cached_matches,
             list_local_identities,
@@ -1105,7 +1205,6 @@ pub fn run() {
             upsert_player_note,
             delete_player_note,
             publish_host_game_status,
-            sample_performance,
             apply_optimization,
             restore_optimization,
             save_ai_key_secure,
@@ -1114,6 +1213,8 @@ pub fn run() {
             runtime_info,
             record_teammates,
             list_teammates,
+            save_ai_report,
+            list_ai_reports,
             load_game_data_package,
             game_data_dir,
             update_status,

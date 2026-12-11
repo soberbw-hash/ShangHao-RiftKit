@@ -47,5 +47,7 @@ Thumbs.db
 desktop.ini
 
 # 生成物：便携目录与外部数据包不重复入库（分发走 zip / Release）
+# 本地构建与发布目录：二进制走 GitHub Releases，不进源码仓库
+release/
 release/game-data/
 release/ShangHao-RiftKit-便携版/

@@ -157,9 +157,60 @@ fn marker_path() -> Option<PathBuf> {
         .map(|base| base.join("ShangHao-LoL").join("pending-update.json"))
 }
 
+/// 只允许替换 RiftKit 自己的主程序，且暂存包必须来自本应用的 updates 目录。
+///
+/// `pending-update.json` 是本地可改文件，所以不能只信里面的路径：
+/// 这里对目标名、目标目录、暂存目录再做一次约束，避免被当成任意文件替换器。
+fn validate_paths(args: &Args, logger: &Logger) -> bool {
+    const TARGET_NAME: &str = "ShangHao-RiftKit.exe";
+
+    let target_name = args
+        .target
+        .file_name()
+        .map(|n| n.to_string_lossy().to_ascii_lowercase())
+        .unwrap_or_default();
+    if target_name != TARGET_NAME.to_ascii_lowercase() {
+        logger.write(&format!(
+            "目标文件名不是 {TARGET_NAME}，拒绝替换：{}",
+            args.target.display()
+        ));
+        return false;
+    }
+
+    // 暂存包必须位于 ...\ShangHao-LoL\updates\ 之下
+    let source_lower = args
+        .source
+        .to_string_lossy()
+        .replace('/', "\\")
+        .to_ascii_lowercase();
+    if !source_lower.contains("shanghao-lol\\updates\\") {
+        logger.write(&format!(
+            "暂存包不在应用的 updates 目录，拒绝替换：{}",
+            args.source.display()
+        ));
+        return false;
+    }
+    if args.source.components().any(|c| match c {
+        std::path::Component::ParentDir => true,
+        _ => false,
+    }) {
+        logger.write("暂存路径包含 ..，拒绝替换");
+        return false;
+    }
+    if !args.source.is_file() {
+        logger.write("暂存包不存在，取消更新");
+        return false;
+    }
+    true
+}
+
 fn finish(args: &Args, logger: &Logger) -> i32 {
-    if args.sha256.len() != 64 {
+    if args.sha256.len() != 64 || !args.sha256.chars().all(|c| c.is_ascii_hexdigit()) {
         logger.write("摘要格式非法，拒绝替换");
+        return 1;
+    }
+    // 0. 先做路径约束：不允许替换任意文件
+    if !validate_paths(args, logger) {
         return 1;
     }
 

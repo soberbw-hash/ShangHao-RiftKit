@@ -250,6 +250,16 @@ pub fn spawn_event_forwarder(
     });
 }
 
+/// 退出前主动释放宿主状态：连接计数归零、上下文清空，
+/// 宿主侧看到断开后不会继续把事件发给一个不再响应的进程。
+pub fn shutdown() {
+    ACTIVE_CONNECTIONS.store(0, Ordering::SeqCst);
+    HOST_CONNECTED.store(false, Ordering::Relaxed);
+    if let Ok(mut guard) = HOST_INFO.lock() {
+        *guard = HostSessionInfo::default();
+    }
+}
+
 pub fn mark_host_connected() {
     HOST_CONNECTED.store(true, Ordering::Relaxed);
 }

@@ -27,6 +27,21 @@ export const SpecialModesPage = ({
 
   const account = useAppStore(getActiveAccount);
   const updateActiveAccount = useAppStore((s) => s.updateActiveAccount);
+  const focusTarget = useAppStore((s) => s.focusTarget);
+  const setFocusTarget = useAppStore((s) => s.setFocusTarget);
+
+  // 搜索跳到某个海克斯：清掉筛选并按名字定位，而不是只打开默认页
+  useEffect(() => {
+    if (!focusTarget || focusTarget.kind !== "augment") return;
+    const hit = AUGMENTS_DB.find((a) => a.id === focusTarget.id);
+    if (hit) {
+      setAugmentModeFilter("全部");
+      setTierFilter("全部");
+      setFavOnly(false);
+      setSearch(hit.name);
+    }
+    setFocusTarget(null);
+  }, [focusTarget, setFocusTarget]);
 
   const modeFeature = FEATURE_REGISTRY.find((f) => f.id === "modes.special")!;
 

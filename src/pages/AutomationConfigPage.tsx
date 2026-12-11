@@ -83,7 +83,7 @@ export const AutomationConfigPage = () => {
           <div className="flex items-center justify-between gap-3">
             <span className="inline-flex items-center gap-1">
               查询队友段位
-              <InfoHint text="开启后才会向客户端请求队友排位段位；关闭时不发送任何 ranked-stats 请求，段位显示为「未查询」。" />
+              <InfoHint text="开启后才会向客户端请求队友排位段位；关闭时不发送任何 ranked-stats 请求，段位显示为「未查询」。自动播报需要队友数据，开启播报会自动打开这一项。" />
             </span>
             <Switch
               checked={cfg.rankLookupEnabled}
@@ -91,6 +91,12 @@ export const AutomationConfigPage = () => {
               ariaLabel="是否查询队友段位"
             />
           </div>
+
+          {cfg.autoSendLobbyMsg && !cfg.rankLookupEnabled ? (
+            <p className="text-[11px] text-[var(--sg-warning)]">
+              自动播报已开启，需要「查询队友段位」取队友数据
+            </p>
+          ) : null}
 
           <div className="flex items-center justify-between gap-3">
             <span>战报附带自身战力标签</span>

@@ -110,6 +110,7 @@ export function seedDemoLobby() {
     const m = buildMatch(i, championName, championId);
     return {
       ...m,
+      matchId: `DEMO${String(i).padStart(4, "0")}`,
       puuid: "puuid-demo",
       mode,
       win: i % 3 !== 0,
@@ -121,4 +122,16 @@ export function seedDemoLobby() {
     };
   });
   useAppStore.setState({ cachedMatches: matches });
+  // 顺便打开 AI 复盘，便于检查「报告列表撑高时详情能内部滚动」
+  useAppStore.getState().updateActiveAccount((acc) => ({
+    ...acc,
+    featureToggles: { ...acc.featureToggles, "ai.coach": true },
+  }));
+  demoSeedActive = true;
 }
+
+/**
+ * 演示数据已注入时，别再让「读取本地缓存」把假数据清空：
+ * 浏览器里没有 Rust 后端，getCachedMatches 只会返回空数组。
+ */
+export let demoSeedActive = false;

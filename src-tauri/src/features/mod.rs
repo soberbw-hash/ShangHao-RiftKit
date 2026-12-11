@@ -19,6 +19,9 @@ pub struct AutomationRulesConfig {
     /// 进入选人后自动把战力速览发到队伍聊天（只走 LCU 聊天，不模拟键鼠）
     #[serde(default)]
     pub auto_chat_enabled: bool,
+    /// 选人阶段是否拉取队友段位/战绩（由前端的查询开关与播报开关合成）
+    #[serde(default)]
+    pub scout_rank_lookup: bool,
 }
 
 /// 已经处理过的回合，键为 `sessionId:actionId`，防止每秒重复 PATCH。
@@ -26,7 +29,8 @@ static HANDLED_ACTIONS: LazyLock<Mutex<Vec<String>>> = LazyLock::new(|| Mutex::n
 /// 已经自动发过话术的对局，避免重复刷屏。
 static CHAT_SENT_SESSIONS: LazyLock<Mutex<Vec<i64>>> = LazyLock::new(|| Mutex::new(Vec::new()));
 /// 发送失败后的节流：同一局至少间隔 6 秒再试，既不刷接口也不至于错过选人阶段。
-static CHAT_ATTEMPTS: LazyLock<Mutex<Vec<(i64, Instant)>>> = LazyLock::new(|| Mutex::new(Vec::new()));
+static CHAT_ATTEMPTS: LazyLock<Mutex<Vec<(i64, Instant)>>> =
+    LazyLock::new(|| Mutex::new(Vec::new()));
 
 /// 播报只留文件日志（不占界面）：出问题时能看出是没数据、没登录还是接口拒绝。
 fn broadcast_log(message: &str) {
@@ -266,7 +270,11 @@ pub async fn tick_champ_select_automation(
     for group in &actions_groups {
         if let Some(actions) = group.as_array() {
             for act in actions {
-                if act.get("completed").and_then(|v| v.as_bool()).unwrap_or(false) {
+                if act
+                    .get("completed")
+                    .and_then(|v| v.as_bool())
+                    .unwrap_or(false)
+                {
                     if let Some(cid) = act.get("championId").and_then(|v| v.as_i64()) {
                         if cid > 0 {
                             unavailable.push(cid);
@@ -281,7 +289,10 @@ pub async fn tick_champ_select_automation(
     for group in &actions_groups {
         if let Some(actions) = group.as_array() {
             for act in actions {
-                let actor = act.get("actorCellId").and_then(|v| v.as_i64()).unwrap_or(-1);
+                let actor = act
+                    .get("actorCellId")
+                    .and_then(|v| v.as_i64())
+                    .unwrap_or(-1);
                 let in_progress = act
                     .get("isInProgress")
                     .and_then(|v| v.as_bool())
@@ -362,6 +373,4 @@ mod tests {
             Some(777)
         );
     }
-
 }
-

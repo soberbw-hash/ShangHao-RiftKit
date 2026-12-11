@@ -14,12 +14,21 @@ use crate::game::{ClientPhase, ClientStatusSnapshot, LcuService};
 use serde::Serialize;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, RwLock};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter};
 use tokio::sync::Mutex as AsyncMutex;
 
+/// 同一份快照在这个时间内可被复用：多个调用者同时到达时只真正探测一次。
+const PROBE_MIN_INTERVAL: Duration = Duration::from_millis(350);
+
 /// 状态变化事件名。前端订阅它，不再轮询。
 pub const EVENT_GAME_STATE: &str = "riftkit://game-state";
+/// 选人/对局双方阵容变化事件：主窗口与悬浮窗订阅同一份数据。
+pub const EVENT_LOBBY_SLOTS: &str = "riftkit://lobby-slots";
+
+/// 选人阶段阵容探测间隔：队友换英雄不会改变 gameflow 阶段，
+/// 只能靠这条集中式轮询发现变化；3.5 秒足够快，也不至于把 LCU 刷爆。
+const LOBBY_SCOUT_INTERVAL: Duration = Duration::from_millis(3500);
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -37,9 +46,23 @@ pub struct GameStateService {
     custom_path: RwLock<Option<String>>,
     snapshot: RwLock<GameStateSnapshot>,
     version: AtomicU64,
-    /// 单飞：并发调用 refresh 时只真正探测一次
+    /// 串行化探测（保证同一时刻只有一次 IO）
     probing: AsyncMutex<()>,
+    /// 单飞：每个调用者进门先取一个序号，探测开始时记下已覆盖到的序号，
+    /// 之后进来的调用者若发现「已有探测覆盖到我的序号」，直接复用结果，不再排队重跑。
+    request_seq: AtomicU64,
+    covered_seq: AtomicU64,
+    last_probe_at: RwLock<Option<Instant>>,
+    /// 用户点「重新探测」时 bypass 最小间隔
+    force_next: AtomicBool,
+    /// 双方阵容快照：主窗口与悬浮窗都从这里取，避免各自查一遍
+    lobby_slots: RwLock<Vec<serde_json::Value>>,
+    lobby_fingerprint: RwLock<String>,
+    lobby_session_id: RwLock<Option<String>>,
+    lobby_version: AtomicU64,
     started: AtomicBool,
+    /// 退出流程会先置位：后台循环在下一轮醒来时干净退出，而不是被强杀
+    stopped: AtomicBool,
     /// 供宿主协议等模块订阅状态变化（与 WebView 事件同一份数据）
     broadcaster: std::sync::OnceLock<tokio::sync::broadcast::Sender<GameStateSnapshot>>,
 }
@@ -65,6 +88,10 @@ fn initial_snapshot() -> GameStateSnapshot {
             availability: None,
             need_admin: false,
             session_generation: 0,
+            client_session_id: None,
+            account_session_id: None,
+            lobby_session_id: None,
+            match_session_id: None,
             last_error: None,
             updated_at: chrono::Utc::now().to_rfc3339(),
         },
@@ -113,7 +140,16 @@ impl GameStateService {
             snapshot: RwLock::new(initial_snapshot()),
             version: AtomicU64::new(0),
             probing: AsyncMutex::new(()),
+            request_seq: AtomicU64::new(0),
+            covered_seq: AtomicU64::new(0),
+            last_probe_at: RwLock::new(None),
+            force_next: AtomicBool::new(false),
+            lobby_slots: RwLock::new(Vec::new()),
+            lobby_fingerprint: RwLock::new(String::new()),
+            lobby_session_id: RwLock::new(None),
+            lobby_version: AtomicU64::new(0),
             started: AtomicBool::new(false),
+            stopped: AtomicBool::new(false),
             broadcaster: std::sync::OnceLock::new(),
         })
     }
@@ -148,12 +184,56 @@ impl GameStateService {
             .unwrap_or_else(|_| initial_snapshot())
     }
 
-    /// 单飞刷新：并发调用会被串行化，只有一次真正探测。
+    /// 请求停止后台循环（退出流程第一步）
+    pub fn stop(&self) {
+        self.stopped.store(true, Ordering::SeqCst);
+    }
+
+    pub fn is_stopped(&self) -> bool {
+        self.stopped.load(Ordering::SeqCst)
+    }
+
+    /// 强制下一次探测：用户主动刷新时不想被最小间隔挡住。
+    pub fn request_force_refresh(&self) {
+        self.force_next.store(true, Ordering::SeqCst);
+    }
+
+    /// 单飞刷新。
+    ///
+    /// 旧实现只用一把异步锁把并发调用「排队」，三个调用者会依次跑三次完全相同的
+    /// 探测。现在改成请求合并：
+    /// 1. 每个调用者进门先领一个递增序号；
+    /// 2. 抢到锁的那位把「本次探测覆盖到的最新序号」记下来后再去做 IO；
+    /// 3. 后续调用者拿到锁时，如果发现覆盖序号已经 >= 自己的序号，说明别人的探测
+    ///    已经包含了我的请求，直接复用结果；
+    /// 4. 另外若距上次探测不足 `PROBE_MIN_INTERVAL`，也直接复用，避免抖动式刷接口。
     pub async fn refresh_once(&self, app: Option<&AppHandle>) -> GameStateSnapshot {
+        let my_seq = self.request_seq.fetch_add(1, Ordering::SeqCst) + 1;
+
+        let force = self.force_next.swap(false, Ordering::SeqCst);
+        if !force && self.probe_is_fresh() {
+            return self.snapshot();
+        }
+
         let _guard = self.probing.lock().await;
+
+        // 等锁期间别人可能已经跑完一次，覆盖到了我的请求
+        if !force && self.covered_seq.load(Ordering::SeqCst) >= my_seq {
+            return self.snapshot();
+        }
+        if !force && self.probe_is_fresh() {
+            return self.snapshot();
+        }
+
+        // 本次探测覆盖到「此刻为止所有已到达的请求」
+        let covered = self.request_seq.load(Ordering::SeqCst);
+        self.covered_seq.store(covered, Ordering::SeqCst);
 
         let path = self.custom_path();
         let status = self.lcu.probe_live_status(path.as_deref()).await;
+        if let Ok(mut guard) = self.last_probe_at.write() {
+            *guard = Some(Instant::now());
+        }
 
         let previous = self.snapshot();
         let changed = fingerprint(&previous.status) != fingerprint(&status);
@@ -182,6 +262,94 @@ impl GameStateService {
         next
     }
 
+    /// 当前缓存的双方阵容（不触发 IO）
+    pub fn lobby_slots(&self) -> Vec<serde_json::Value> {
+        self.lobby_slots
+            .read()
+            .map(|s| s.clone())
+            .unwrap_or_default()
+    }
+
+    pub fn lobby_session_id(&self) -> Option<String> {
+        self.lobby_session_id.read().ok().and_then(|g| g.clone())
+    }
+
+    /// 写入新阵容；内容确实变化才广播，避免同一份数据反复触发渲染。
+    fn update_lobby_slots(
+        &self,
+        slots: Vec<serde_json::Value>,
+        session_id: Option<String>,
+        app: Option<&AppHandle>,
+    ) {
+        let mut keys: Vec<String> = slots
+            .iter()
+            .map(|s| {
+                format!(
+                    "{}|{}|{}|{}",
+                    s.get("team").and_then(|v| v.as_str()).unwrap_or(""),
+                    s.get("puuid").and_then(|v| v.as_str()).unwrap_or(""),
+                    s.get("championId").and_then(|v| v.as_i64()).unwrap_or(0),
+                    s.get("displayName").and_then(|v| v.as_str()).unwrap_or(""),
+                )
+            })
+            .collect();
+        keys.sort();
+        let fingerprint = format!(
+            "{}::{}",
+            session_id.clone().unwrap_or_default(),
+            keys.join(",")
+        );
+
+        let unchanged = self
+            .lobby_fingerprint
+            .read()
+            .map(|f| *f == fingerprint)
+            .unwrap_or(false);
+        if unchanged {
+            return;
+        }
+        if let Ok(mut guard) = self.lobby_fingerprint.write() {
+            *guard = fingerprint;
+        }
+        if let Ok(mut guard) = self.lobby_slots.write() {
+            *guard = slots.clone();
+        }
+        if let Ok(mut guard) = self.lobby_session_id.write() {
+            *guard = session_id.clone();
+        }
+        let version = self.lobby_version.fetch_add(1, Ordering::SeqCst) + 1;
+        if let Some(app) = app {
+            let _ = app.emit(
+                EVENT_LOBBY_SLOTS,
+                serde_json::json!({
+                    "version": version,
+                    "sessionId": session_id,
+                    "slots": slots,
+                }),
+            );
+        }
+    }
+
+    /// 清空阵容（离开选人且不在对局中）
+    pub fn clear_lobby_slots(&self, app: Option<&AppHandle>) {
+        let already_empty = self
+            .lobby_slots
+            .read()
+            .map(|s| s.is_empty())
+            .unwrap_or(true);
+        self.update_lobby_slots(Vec::new(), None, app);
+        let _ = already_empty;
+    }
+
+    fn probe_is_fresh(&self) -> bool {
+        self.last_probe_at
+            .read()
+            .ok()
+            .and_then(|g| *g)
+            .map(|at| at.elapsed() < PROBE_MIN_INTERVAL)
+            .unwrap_or(false)
+    }
+
     /// 后台循环：自适应轮询 + 在就绪/选人阶段驱动自动化。
     /// 只会被启动一次（`started` 保证幂等）。
     pub fn spawn_loop(
@@ -194,7 +362,12 @@ impl GameStateService {
             return;
         }
         tauri::async_runtime::spawn(async move {
+            let mut last_lobby_scout = Instant::now() - LOBBY_SCOUT_INTERVAL;
             loop {
+                // 已请求退出：不再发起新的 LCU 请求
+                if self.stopped.load(Ordering::SeqCst) {
+                    break;
+                }
                 let snap = self.refresh_once(Some(&app)).await;
                 let phase = snap.status.phase.clone();
 
@@ -219,10 +392,7 @@ impl GameStateService {
                                 ClientPhase::ChampSelect => {
                                     let lines = broadcast.read().await.clone();
                                     let _ = features::tick_champ_select_automation(
-                                        &self.lcu,
-                                        &cred,
-                                        &cfg,
-                                        &lines,
+                                        &self.lcu, &cred, &cfg, &lines,
                                     )
                                     .await;
                                 }
@@ -230,6 +400,31 @@ impl GameStateService {
                             }
                         }
                     }
+                }
+
+                // 选人阶段集中探测双方阵容：阶段不变但队友会换英雄，
+                // 只在 Rust 这一处查，主窗口与悬浮窗共享同一份结果
+                if phase == ClientPhase::ChampSelect {
+                    if last_lobby_scout.elapsed() >= LOBBY_SCOUT_INTERVAL {
+                        last_lobby_scout = Instant::now();
+                        let scout_rank = rules.read().await.scout_rank_lookup;
+                        let slots = self.lcu.fetch_live_lobby_scout(None, scout_rank).await;
+                        if !slots.is_empty() {
+                            self.update_lobby_slots(
+                                slots,
+                                snap.status.lobby_session_id.clone(),
+                                Some(&app),
+                            );
+                        }
+                    }
+                } else if matches!(
+                    phase,
+                    ClientPhase::Lobby
+                        | ClientPhase::Stopped
+                        | ClientPhase::Login
+                        | ClientPhase::NotInstalled
+                ) {
+                    self.clear_lobby_slots(Some(&app));
                 }
 
                 tokio::time::sleep(poll_interval(&snap.status)).await;

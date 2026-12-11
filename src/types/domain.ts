@@ -65,12 +65,23 @@ export interface ClientStatusSnapshot {
   currentQueueId?: number | null;
   availability?: "chat" | "away" | "offline" | null;
   needAdmin?: boolean;
+  /** 单调代次：客户端重启或账号切换都会推进 */
   sessionGeneration: number;
+  /** 客户端会话（端口 + 进程号）；未知为 null */
+  clientSessionId?: string | null;
+  /** 账号会话（真实 puuid） */
+  accountSessionId?: string | null;
+  /** 选人会话（gameId 或进入选人的唯一令牌） */
+  lobbySessionId?: string | null;
+  /** 比赛会话（gameId）；仅加载/对局/结算阶段有值 */
+  matchSessionId?: string | null;
   lastError: string | null;
   updatedAt: string;
 }
 
 export interface MatchParticipantStats {
+  /** 稳定比赛标识（后端写入缓存时带上）；旧数据可能缺失 */
+  matchId?: string;
   puuid: string;
   summonerName: string;
   tag: string;

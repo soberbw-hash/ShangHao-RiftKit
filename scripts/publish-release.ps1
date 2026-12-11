@@ -28,7 +28,20 @@ try {
     $OutputEncoding = [Console]::OutputEncoding
 } catch {}
 $root = Split-Path -Parent $PSScriptRoot
-$gh = "C:\Program Files\GitHub CLI\gh.exe"
+# gh 优先从 PATH / 环境变量发现，避免把开发机路径写死
+$gh = $env:RIFTKIT_GH_PATH
+if (-not $gh) {
+    $cmd = Get-Command gh -ErrorAction SilentlyContinue
+    if ($cmd) { $gh = $cmd.Source }
+}
+if (-not $gh) {
+    foreach ($cand in @(
+        "C:\Program Files\GitHub CLI\gh.exe",
+        "$env:LOCALAPPDATA\Programs\GitHub CLI\gh.exe"
+    )) {
+        if (Test-Path $cand) { $gh = $cand; break }
+    }
+}
 $git = (Get-Command git -ErrorAction SilentlyContinue).Source
 if (-not $git) {
     foreach ($cand in @("C:\Program Files\Git\cmd\git.exe", "C:\Program Files (x86)\Git\cmd\git.exe")) {
@@ -155,7 +168,7 @@ Step "提交并打标签 $tag"
 Push-Location $root
 try {
     & $git add -u
-    & $git add release 2>$null
+    # 构建产物不进源码仓库（release/ 已忽略），只提交版本号与文档变更
     if (& $git status --porcelain) {
         & $git -c user.name="sober" -c user.email="sober@local" commit -q -m "release: $tag"
         Write-Host "    已提交"

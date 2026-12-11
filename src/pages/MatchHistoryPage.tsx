@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { GrowthRadarCard } from "@/components/GrowthRadarCard";
 import { buildGrowthProfile } from "@/features/growth/profile";
 import { isFeatureEnabled } from "@/features/registry/featureState";
 import { Bot, RefreshCw } from "lucide-react";
+import { MatchReviewPanel } from "@/features/ai/MatchReviewPanel";
 import {
   Button,
   EmptyState,
@@ -29,13 +30,28 @@ import type { MatchParticipantStats } from "@/types/domain";
 export const MatchHistoryPage = () => {
   const cachedMatches = useAppStore((s) => s.cachedMatches);
   const syncSelfMatches = useAppStore((s) => s.syncSelfMatches);
+  const matchLimit = useAppStore((s) => s.matchLimit);
+  const setMatchLimit = useAppStore((s) => s.setMatchLimit);
+  const focusTarget = useAppStore((s) => s.focusTarget);
+  const setFocusTarget = useAppStore((s) => s.setFocusTarget);
+
+  // 从全局搜索跳过来：直接选中那一场（按稳定 matchId，不靠下标）
+  useEffect(() => {
+    if (!focusTarget || focusTarget.kind !== "match") return;
+    setSelectedMatchId(focusTarget.id);
+    setShowReview(false);
+    setModeFilter("all");
+    setWinFilter("all");
+    setFocusTarget(null);
+  }, [focusTarget, setFocusTarget]);
   const account = useAppStore(getActiveAccount);
-  const navigate = useAppStore((s) => s.navigate);
 
   const clientStatus = useAppStore((s) => s.clientStatus);
   const [modeFilter, setModeFilter] = useState<string>("all");
   const [winFilter, setWinFilter] = useState<"all" | "win" | "loss">("all");
-  const [selectedMatchIdx, setSelectedMatchIdx] = useState<number>(0);
+  // 选中态用稳定 matchId：列表筛选/插入新比赛时下标会指向别的对局
+  const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null);
+  const [showReview, setShowReview] = useState(false);
 
   const matchFeature = FEATURE_REGISTRY.find((f) => f.id === "matches.center")!;
   const isEnabled = isFeatureEnabled(account, matchFeature.id);
@@ -54,9 +70,18 @@ export const MatchHistoryPage = () => {
 
   // 六维画像只依赖当前筛选后的本机对局，不引入任何演示数据
   // 六维画像按「当前选中对局的英雄」聚合；同英雄之间切换不会变，换英雄才会变
+  const selectedMatch: MatchParticipantStats | undefined = useMemo(() => {
+    if (filteredMatches.length === 0) return undefined;
+    if (selectedMatchId) {
+      const hit = filteredMatches.find((m) => m.matchId === selectedMatchId);
+      if (hit) return hit;
+    }
+    return filteredMatches[0];
+  }, [filteredMatches, selectedMatchId]);
+
   const growthProfile = useMemo(
-    () => buildGrowthProfile(filteredMatches, filteredMatches[selectedMatchIdx]?.championId),
-    [filteredMatches, selectedMatchIdx],
+    () => buildGrowthProfile(filteredMatches, selectedMatch?.championId),
+    [filteredMatches, selectedMatch],
   );
 
   const agg = useMemo(
@@ -64,7 +89,6 @@ export const MatchHistoryPage = () => {
     [filteredMatches, account.horseTiers],
   );
 
-  const selectedMatch: MatchParticipantStats | undefined = filteredMatches[selectedMatchIdx] ?? filteredMatches[0];
   const selectedScore = useMemo(
     () => (selectedMatch ? scoreSingleMatch(selectedMatch, account.horseTiers) : null),
     [selectedMatch, account.horseTiers],
@@ -87,6 +111,22 @@ export const MatchHistoryPage = () => {
             description={`综合均分 ${agg.adjustedScore} · 胜率 ${agg.winRate}% · 平均 KDA ${agg.avgKda} · 规则 ${agg.ruleVersion.replace("sh-lol-score-", "")}`}
             headerAction={
               <div className="flex flex-wrap items-center gap-2">
+                <Select
+                  value={String(matchLimit)}
+                  onChange={(e) => {
+                    const next = Number(e.target.value);
+                    setMatchLimit(next);
+                    // 本地库可能没这么多：顺手同步一次，失败也不影响已缓存内容
+                    void syncSelfMatches({ limit: next });
+                  }}
+                  className="h-7 text-[12px]"
+                  title="展示范围（本地已保存的场次）"
+                >
+                  <option value="30">最近 30 场</option>
+                  <option value="50">最近 50 场</option>
+                  <option value="100">最近 100 场</option>
+                  <option value="200">最近 200 场</option>
+                </Select>
                 <Select value={modeFilter} onChange={(e) => setModeFilter(e.target.value)} className="h-7 text-[12px]">
                   <option value="all">全部模式</option>
                   {Object.entries(MODE_LABELS).map(([k, v]) => (
@@ -118,7 +158,7 @@ export const MatchHistoryPage = () => {
                 }
                 action={
                   cachedMatches.length === 0 ? (
-                    <Button size="sm" variant="secondary" onClick={() => void syncSelfMatches()}>
+                    <Button size="sm" variant="secondary" onClick={() => void syncSelfMatches({ force: true })}>
                       <RefreshCw className="h-3.5 w-3.5" /> 重新读取本地缓存
                     </Button>
                   ) : undefined
@@ -137,12 +177,18 @@ export const MatchHistoryPage = () => {
                 </div>
                 {filteredMatches.map((m, idx) => {
                   const res = scoreSingleMatch(m, account.horseTiers);
-                  const active = idx === selectedMatchIdx;
+                  const active =
+                    selectedMatch?.matchId != null
+                      ? m.matchId === selectedMatch.matchId
+                      : m === selectedMatch;
                   return (
                     <button
                       key={`${m.playedAt}-${m.championId}-${idx}`}
                       type="button"
-                      onClick={() => setSelectedMatchIdx(idx)}
+                      onClick={() => {
+                        setSelectedMatchId(m.matchId ?? null);
+                        setShowReview(false);
+                      }}
                       className={`grid w-full grid-cols-[76px_minmax(84px,1fr)_44px_116px_140px_70px] items-center gap-x-2 gap-y-0.5 rounded-[14px] border border-l-4 px-3 py-2.5 text-left transition ${
                         m.win ? "border-l-[#3b82f6]" : "border-l-[#ef4444]"
                       } ${
@@ -210,14 +256,19 @@ export const MatchHistoryPage = () => {
               title="单局评分拆解与记分板"
               headerAction={
                 selectedMatch ? (
-                  <Button size="sm" variant="secondary" onClick={() => navigate("aiCoach")}>
-                    <Bot className="h-3.5 w-3.5" /> AI 教练复盘 →
+                  <Button
+                    size="sm"
+                    variant={showReview ? "primary" : "secondary"}
+                    onClick={() => setShowReview((v) => !v)}
+                  >
+                    <Bot className="h-3.5 w-3.5" /> AI 复盘
                   </Button>
                 ) : null
               }
             >
               {selectedMatch && selectedScore ? (
-                <div className="space-y-2.5">
+                // 内容（含 AI 报告）允许在详情内部滚动，但不撑破卡片
+                <div className="sg-scroll min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
                   <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[12px] bg-[var(--sg-fill-2)] p-2.5">
                     <div className="flex items-center gap-2.5">
                       <ChampionAvatar
@@ -272,6 +323,8 @@ export const MatchHistoryPage = () => {
                       </div>
                     ))}
                   </div>
+
+                  {showReview ? <MatchReviewPanel match={selectedMatch} /> : null}
                 </div>
               ) : (
                 <EmptyState title="请选择一场对局" description="点击左侧列表查看单局分项加减分详情。" />
