@@ -4,7 +4,7 @@ import { Search, Star } from "lucide-react";
 import { Button, Input, SectionCard, SegmentedControl, StatusPill } from "@/design-system/components";
 import { CompactFeatureControl } from "@/components/FeatureToggleRow";
 import { AugmentCrest } from "@/components/LoLAssets";
-import { AUGMENTS_DB } from "@/data/knowledgeBase";
+import { AUGMENTS_DB, STATIC_KNOWLEDGE_META } from "@/data/knowledgeBase";
 import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 import type { AugmentMeta } from "@/types/domain";
@@ -75,7 +75,19 @@ export const SpecialModesPage = ({
       <SectionCard
         title={`海克斯强化检索与收藏 (${filteredAugments.length})`}
         description={`已同步官方全量强化：海克斯大乱斗 ${aramAugCount} 枚 + 斗魂竞技场 ${arenaAugCount} 枚。`}
-        headerAction={<CompactFeatureControl feature={modeFeature} />}
+        headerAction={
+          <div className="flex items-center gap-2">
+            <StatusPill tone="neutral">
+              <span
+                className="whitespace-nowrap"
+                title={`静态资料版本 ${STATIC_KNOWLEDGE_META.patch}，整理于 ${STATIC_KNOWLEDGE_META.updatedAt}`}
+              >
+                补丁 {STATIC_KNOWLEDGE_META.patch.replace(/\s*\(.*\)$/, "")} · 静态资料
+              </span>
+            </StatusPill>
+            <CompactFeatureControl feature={modeFeature} />
+          </div>
+        }
       >
         <div className="mb-2.5 flex flex-wrap items-center gap-2">
           <div className="relative min-w-[200px] flex-1">

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Search, Star } from "lucide-react";
 import { roleLabel, roleShort } from "@/data/roleLabels";
+import { briefText } from "@/lib/text";
 import {
   Button,
   EmptyState,
@@ -161,6 +162,14 @@ export const GuidesPage = ({
         description={`${STATIC_KNOWLEDGE_META.source} · 版本 ${STATIC_KNOWLEDGE_META.patch}`}
         headerAction={
           <div className="flex flex-wrap items-center gap-2">
+            <StatusPill tone="neutral">
+              <span
+                className="whitespace-nowrap"
+                title={`静态资料版本 ${STATIC_KNOWLEDGE_META.patch}，整理于 ${STATIC_KNOWLEDGE_META.updatedAt}。T 级与推荐出装为人工标注，不是实时胜率统计。`}
+              >
+                补丁 {STATIC_KNOWLEDGE_META.patch.replace(/\s*\(.*\)$/, "")} · 静态资料
+              </span>
+            </StatusPill>
             {hideSectionSwitch ? null : (
               <SegmentedControl
                 value={tab}
@@ -312,10 +321,12 @@ export const GuidesPage = ({
                         tone={selectedTier === "T1" ? "blue" : selectedTier === "T2" ? "success" : "neutral"}
                       >
                         {selectedTier}
-                        {selectedLocalStat
-                          ? ` · 本机 ${selectedLocalStat.games} 场 ${selectedLocalStat.winRate}%`
-                          : " · 参考"}
                       </StatusPill>
+                      {selectedLocalStat ? (
+                        <StatusPill tone="neutral">
+                          本机 {selectedLocalStat.games} 场 {selectedLocalStat.winRate}%
+                        </StatusPill>
+                      ) : null}
                       <StatusPill tone="blue">{selectedChamp.roles.map(roleLabel).join(" / ")}</StatusPill>
                       <StatusPill tone="neutral">{selectedChamp.damageType} 输出</StatusPill>
                     </div>
@@ -423,8 +434,12 @@ export const GuidesPage = ({
                     <div className="w-full truncate text-[12px] font-semibold text-[var(--sg-ink-0)]">
                       {sp.name}
                     </div>
-                    <p className="line-clamp-5 text-[11px] leading-[16px] text-[var(--sg-ink-1)]">
-                      {sp.summary}
+                    {/* 只在标点处收尾，绝不把词切一半；完整原文放在 title 里 */}
+                    <p
+                      className="mt-0.5 w-full text-[11px] leading-[16px] text-[var(--sg-ink-1)]"
+                      title={sp.summary}
+                    >
+                      {briefText(sp.summary)}
                     </p>
                   </div>
                 ))}
@@ -441,7 +456,7 @@ export const GuidesPage = ({
         <SectionCard
           className="flex min-h-0 flex-1 flex-col"
           title={`装备百科 · ${ITEMS_DB.length} 件`}
-          description="覆盖召唤师峡谷商店在售全部装备，属性、售价与合成路径均取自 Data Dragon 16.23.1 官方元数据。"
+          description="覆盖召唤师峡谷商店在售全部装备，属性、售价与合成路径取自 Data Dragon 官方元数据（当前快照见右上角补丁号）。"
           headerAction={
             <SegmentedControl
               value={itemTierFilter}

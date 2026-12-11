@@ -76,21 +76,46 @@ async function main() {
     });
   }
 
-  // Featured champion skills
-  const featuredChamps = ["Ahri", "LeeSin", "Kaisa", "Thresh", "Darius", "Jinx", "Yone", "Lulu"];
+  // 全部英雄技能图标：本地缓存，避免运行时依赖 CDN（社区源会限流，表现为「有的英雄有图标、有的空白」）
+  const allKeys = Object.keys(champLookup).filter((k) => /^[A-Za-z][A-Za-z0-9]*$/.test(k));
   let abilityOk = 0;
-  for (const key of featuredChamps) {
-    const detail = (await fetchJson(`https://ddragon.leagueoflegends.com/cdn/${VERSION}/data/zh_CN/champion/${key}.json`)).data[key];
-    const passiveImg = detail.passive.image.full;
-    tasks.push(async () => {
-      if (await downloadFile(`https://ddragon.leagueoflegends.com/cdn/${VERSION}/img/passive/${passiveImg}`, path.join(OUT, "abilities", `${key}_P.png`))) abilityOk++;
-    });
-    const slots = ["Q", "W", "E", "R"];
-    detail.spells.forEach((sp, idx) => {
-      tasks.push(async () => {
-        if (await downloadFile(`https://ddragon.leagueoflegends.com/cdn/${VERSION}/img/spell/${sp.image.full}`, path.join(OUT, "abilities", `${key}_${slots[idx]}.png`))) abilityOk++;
+  const SLOTS = ["Q", "W", "E", "R"];
+  for (const key of allKeys) {
+    // DDragon 有该英雄详情时用它（图标文件名最准）；新英雄缺失时退回 CommunityDragon
+    let detail = null;
+    try {
+      detail = (await fetchJson(`https://ddragon.leagueoflegends.com/cdn/${VERSION}/data/zh_CN/champion/${key}.json`)).data[key];
+    } catch {
+      detail = null;
+    }
+    if (detail) {
+      const passiveImg = detail.passive?.image?.full;
+      if (passiveImg) {
+        tasks.push(async () => {
+          if (await downloadFile(`https://ddragon.leagueoflegends.com/cdn/${VERSION}/img/passive/${passiveImg}`, path.join(OUT, "abilities", `${key}_P.png`))) abilityOk++;
+        });
+      }
+      detail.spells?.forEach((sp, idx) => {
+        const file = sp?.image?.full;
+        if (!file) return;
+        tasks.push(async () => {
+          if (await downloadFile(`https://ddragon.leagueoflegends.com/cdn/${VERSION}/img/spell/${file}`, path.join(OUT, "abilities", `${key}_${SLOTS[idx]}.png`))) abilityOk++;
+        });
       });
-    });
+    }
+    // 无论 DDragon 成功与否，都补齐 5 个槽位（已存在且体积正常的会跳过）
+    for (const slot of ["P", ...SLOTS]) {
+      tasks.push(async () => {
+        const dest = path.join(OUT, "abilities", `${key}_${slot}.png`);
+        if (fs.existsSync(dest) && fs.statSync(dest).size > 200) {
+          abilityOk++;
+          return;
+        }
+        if (await downloadFile(`https://cdn.communitydragon.org/latest/champion/${key}/ability-icon/${slot.toLowerCase()}`, dest)) abilityOk++;
+      });
+    }
+    // 每 20 个英雄让出一次，避免把社区 CDN 打限流
+    if (allKeys.indexOf(key) % 20 === 19) await new Promise((r) => setTimeout(r, 250));
   }
 
   // Items
