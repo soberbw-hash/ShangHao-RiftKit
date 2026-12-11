@@ -10,8 +10,8 @@ pub use discovery::{
 pub(crate) use discovery::{
     query_ux_cmdline_via_cim, read_lockfile_state, read_valid_lockfile, LockfileState,
 };
-pub(crate) use process::cached_process_scan;
 pub use process::probe_client_status;
+pub(crate) use process::{cached_process_scan, describe_processes};
 pub use session::{SessionHints, SessionIds, SessionTracker};
 
 use base64::{engine::general_purpose::STANDARD as B64, Engine as _};
@@ -192,20 +192,30 @@ impl LcuService {
         custom_path: Option<&str>,
     ) -> (Option<(PathBuf, LcuLockfile)>, bool, bool) {
         let (install_dir_opt, ux_running) = self.scan_running_client(custom_path);
-        let Some(install_dir) = install_dir_opt else {
-            *self.cached_cred.lock().await = None;
-            return (None, false, false);
-        };
 
-        if let Some(parsed) = read_valid_lockfile(&install_dir) {
-            *self.cached_cred.lock().await = Some(parsed.clone());
-            return (Some((install_dir, parsed)), ux_running, false);
+        if let Some(dir) = install_dir_opt.as_ref() {
+            if let Some(parsed) = read_valid_lockfile(dir) {
+                *self.cached_cred.lock().await = Some(parsed.clone());
+                return (Some((dir.clone(), parsed)), ux_running, false);
+            }
         }
 
+        // 找不到安装目录不等于客户端没开：
+        // 对局先知（hh-lol-prophet）根本不依赖目录，直接从进程命令行读 --app-port / --remoting-auth-token。
+        // 这里同样按「进程在跑就试命令行」处理，避免「客户端明明开着却识别不到」。
         if !ux_running {
-            *self.cached_cred.lock().await = None;
-            return (None, false, false);
+            let Some(dir) = install_dir_opt else {
+                *self.cached_cred.lock().await = None;
+                return (None, false, false);
+            };
+            return (
+                None,
+                ux_running,
+                matches!(read_lockfile_state(&dir), LockfileState::Denied),
+            );
         }
+
+        let install_dir = install_dir_opt.unwrap_or_default();
 
         if let Some(cached) = self.cached_cred.lock().await.clone() {
             return (Some((install_dir, cached)), true, false);

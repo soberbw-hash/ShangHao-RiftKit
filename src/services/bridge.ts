@@ -178,6 +178,21 @@ export const desktopBridge = {
     return tauriInvoke<{ version: string; patch: string }>("apply_game_data_update");
   },
 
+  async clientDiagnostics(): Promise<{
+    processes: { pid: number; name: string; exe: string | null }[];
+    lcuRunning: boolean;
+    installDir: string | null;
+    lockfile: string;
+    cmdlinePort: number | null;
+    cmdlineToken: string | null;
+    httpsOk: boolean;
+    httpsError: string | null;
+    champSelectConversation: string | null;
+  } | null> {
+    if (!isTauriRuntime()) return null;
+    return tauriInvoke("client_diagnostics");
+  },
+
   async gameDataDir(): Promise<string | null> {
     if (!isTauriRuntime()) return null;
     return tauriInvoke<string>("game_data_dir");

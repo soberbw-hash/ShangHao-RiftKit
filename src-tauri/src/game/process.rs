@@ -39,6 +39,41 @@ pub(crate) fn cached_process_scan() -> ProcessScan {
     scan
 }
 
+/// 用 Win32 直接取进程映像路径。
+///
+/// `sysinfo` 在进程权限较高（WeGame 拉起、管理员运行）时拿不到 exe 路径，
+/// 于是「客户端明明开着却识别不到安装目录」。`QueryFullProcessImageNameW`
+/// 只要求 PROCESS_QUERY_LIMITED_INFORMATION，命中率高得多。
+#[cfg(windows)]
+fn exe_path_by_pid(pid: u32) -> Option<std::path::PathBuf> {
+    use windows_sys::Win32::Foundation::CloseHandle;
+    use windows_sys::Win32::System::Threading::{
+        OpenProcess, QueryFullProcessImageNameW, PROCESS_QUERY_LIMITED_INFORMATION,
+    };
+
+    unsafe {
+        let handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+        if handle.is_null() {
+            return None;
+        }
+        let mut buf = vec![0u16; 1024];
+        let mut len = buf.len() as u32;
+        let ok = QueryFullProcessImageNameW(handle, 0, buf.as_mut_ptr(), &mut len);
+        CloseHandle(handle);
+        if ok == 0 || len == 0 {
+            return None;
+        }
+        Some(std::path::PathBuf::from(String::from_utf16_lossy(
+            &buf[..len as usize],
+        )))
+    }
+}
+
+#[cfg(not(windows))]
+fn exe_path_by_pid(_pid: u32) -> Option<std::path::PathBuf> {
+    None
+}
+
 pub(crate) fn perform_process_scan() -> ProcessScan {
     let mut sys = System::new();
     sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
@@ -46,9 +81,17 @@ pub(crate) fn perform_process_scan() -> ProcessScan {
     let mut scan = ProcessScan::default();
     for proc_info in sys.processes().values() {
         let name = proc_info.name().to_string_lossy().to_ascii_lowercase();
-        if name.contains("leagueclientux") || name == "leagueclient.exe" {
+        if name.contains("leagueclientux")
+            || name == "leagueclient.exe"
+            || name.contains("riotclientux")
+        {
             scan.lcu_running = true;
-            if let Some(exe) = proc_info.exe() {
+            // sysinfo 拿不到时用 Win32 补一次
+            let exe_owned = proc_info
+                .exe()
+                .map(|p| p.to_path_buf())
+                .or_else(|| exe_path_by_pid(proc_info.pid().as_u32()));
+            if let Some(exe) = exe_owned.as_deref() {
                 scan.process_install_dir = exe
                     .parent()
                     .and_then(|p| {
@@ -67,6 +110,33 @@ pub(crate) fn perform_process_scan() -> ProcessScan {
         }
     }
     scan
+}
+
+/// 诊断用：把与客户端相关的进程列出来（进程名 / 路径）。
+/// 「客户端开着却识别不到」这类问题，只有看到实际进程名才能判断。
+pub fn describe_processes() -> Vec<(u32, String, Option<String>)> {
+    let mut sys = System::new();
+    sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
+    let mut out = Vec::new();
+    for proc_info in sys.processes().values() {
+        let name = proc_info.name().to_string_lossy().to_string();
+        let lower = name.to_ascii_lowercase();
+        if lower.contains("league")
+            || lower.contains("riot")
+            || lower.contains("wegame")
+            || lower.contains("tencent")
+        {
+            let exe = proc_info
+                .exe()
+                .map(|p| p.to_string_lossy().to_string())
+                .or_else(|| {
+                    exe_path_by_pid(proc_info.pid().as_u32())
+                        .map(|p| p.to_string_lossy().to_string())
+                });
+            out.push((proc_info.pid().as_u32(), name, exe));
+        }
+    }
+    out
 }
 
 pub fn probe_client_status(custom_path: Option<&str>, generation: u64) -> ClientStatusSnapshot {

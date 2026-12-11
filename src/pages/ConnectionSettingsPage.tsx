@@ -1,10 +1,23 @@
 import { useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { Button, Input, SectionCard, StatusPill } from "@/design-system/components";
+import { Stethoscope } from "lucide-react";
 import { desktopBridge } from "@/services/bridge";
 import { useAppStore } from "@/stores/appStore";
 
 /** 连接：账号、大区、客户端路径与探测；技术细节折叠，不占主界面 */
+type Diagnostics = {
+  processes: { pid: number; name: string; exe: string | null }[];
+  lcuRunning: boolean;
+  installDir: string | null;
+  lockfile: string;
+  cmdlinePort: number | null;
+  cmdlineToken: string | null;
+  httpsOk: boolean;
+  httpsError: string | null;
+  champSelectConversation: string | null;
+};
+
 export const ConnectionSettingsPage = () => {
   const clientStatus = useAppStore((s) => s.clientStatus);
   const customPath = useAppStore((s) => s.customClientPath);
@@ -13,6 +26,22 @@ export const ConnectionSettingsPage = () => {
   const activeAccountKey = useAppStore((s) => s.activeAccountKey);
   const switchAccount = useAppStore((s) => s.switchAccount);
   const pushToast = useAppStore((s) => s.pushToast);
+  const [diag, setDiag] = useState<Diagnostics | null>(null);
+  const [diagBusy, setDiagBusy] = useState(false);
+
+  const runDiagnostics = async () => {
+    setDiagBusy(true);
+    try {
+      const res = (await desktopBridge.clientDiagnostics()) as Diagnostics | null;
+      if (!res) {
+        pushToast({ tone: "info", title: "浏览器预览无法诊断", detail: "需要在桌面客户端里运行" });
+        return;
+      }
+      setDiag(res);
+    } finally {
+      setDiagBusy(false);
+    }
+  };
   const [pathDraft, setPathDraft] = useState(customPath);
 
   const phaseText =
@@ -66,12 +95,40 @@ export const ConnectionSettingsPage = () => {
           >
             <RefreshCw className="h-3.5 w-3.5" /> 重新探测
           </Button>
-          clientStatus.needAdmin ? (
+          {clientStatus.needAdmin ? (
             <span className="text-[11px] text-[var(--sg-ink-2)]">
               客户端以管理员权限运行，正在等待可读取
             </span>
-          ) : null
+          ) : null}
+          <Button size="sm" variant="secondary" onClick={() => void runDiagnostics()} disabled={diagBusy}>
+            <Stethoscope className="h-3.5 w-3.5" /> {diagBusy ? "诊断中…" : "连接诊断"}
+          </Button>
         </div>
+        {diag ? (
+          <div className="mt-2 rounded-[10px] bg-[var(--sg-fill-1)] p-2.5 text-[11px] leading-[18px] text-[var(--sg-ink-1)]">
+            <div className="mb-1 font-medium text-[var(--sg-ink-0)]">诊断结果</div>
+            <div>客户端进程：{diag.lcuRunning ? "已发现" : "未发现"}</div>
+            <div>安装目录：{diag.installDir ?? "未识别"}</div>
+            <div>lockfile：{diag.lockfile}</div>
+            <div>
+              命令行凭据：
+              {diag.cmdlinePort ? `端口 ${diag.cmdlinePort} · 令牌 ${diag.cmdlineToken}` : "读不到"}
+            </div>
+            <div>
+              聊天接口：{diag.httpsOk ? "可用" : `不可用${diag.httpsError ? `（${diag.httpsError}）` : ""}`}
+            </div>
+            <div>选人聊天室：{diag.champSelectConversation ?? "未找到（不在选人阶段）"}</div>
+            <div className="mt-1 border-t border-[var(--sg-divider)] pt-1">
+              相关进程：
+              {diag.processes.slice(0, 6).map((proc) => (
+                <div key={proc.pid} className="truncate">
+                  · {proc.name}（{proc.pid}）{proc.exe ? ` ${proc.exe}` : " 路径不可读"}
+                </div>
+              ))}
+            </div>
+            <div className="mt-1 text-[var(--sg-ink-2)]">把这段内容发给我，就能判断卡在哪一步。</div>
+          </div>
+        ) : null}
       </SectionCard>
 
       <SectionCard title="安装路径" description="自动检测失败时手动指定英雄联盟安装目录。">

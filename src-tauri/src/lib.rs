@@ -690,6 +690,78 @@ async fn apply_game_data_update(manifest_url: Option<String>) -> Result<serde_js
     }))
 }
 
+/// 连接诊断：把「找进程 → 读凭据 → 打接口 → 找聊天室」每一步的结果摊开。
+///
+/// 之前只有一句「客户端未识别」，用户和我们都只能猜；现在能看到卡在哪一步。
+#[tauri::command]
+async fn client_diagnostics(state: State<'_, AppRuntime>) -> Result<serde_json::Value, String> {
+    let processes: Vec<serde_json::Value> = crate::game::describe_processes()
+        .into_iter()
+        .map(|(pid, name, exe)| serde_json::json!({ "pid": pid, "name": name, "exe": exe }))
+        .collect();
+
+    let scan_dir = crate::game::cached_process_scan();
+    let install_dir = scan_dir
+        .process_install_dir
+        .clone()
+        .or_else(|| crate::game::detect_lol_install_dir(None));
+
+    let lockfile = install_dir
+        .as_ref()
+        .map(|dir| match crate::game::read_lockfile_state(dir) {
+            crate::game::LockfileState::Ok(_) => "ok",
+            crate::game::LockfileState::Empty => "empty",
+            crate::game::LockfileState::Missing => "missing",
+            crate::game::LockfileState::Denied => "denied",
+        })
+        .unwrap_or("no-dir");
+
+    let cmdline = crate::game::query_ux_cmdline_via_cim();
+    let mut https_ok = false;
+    let mut conversation: Option<String> = None;
+    let mut https_error: Option<String> = None;
+
+    let (cred_opt, _, _) = state.lcu.discover_credentials_with_diag(None).await;
+    if let Some((_dir, cred)) = cred_opt {
+        match state
+            .lcu
+            .lcu_request(
+                &cred,
+                reqwest::Method::GET,
+                "/lol-chat/v1/conversations",
+                None,
+            )
+            .await
+        {
+            Ok(list) => {
+                https_ok = true;
+                conversation = list.as_array().and_then(|arr| {
+                    arr.iter()
+                        .find(|c| c.get("type").and_then(|t| t.as_str()) == Some("championSelect"))
+                        .and_then(|c| c.get("id").and_then(|id| id.as_str()))
+                        .map(|s| s.to_string())
+                });
+            }
+            Err(e) => https_error = Some(e),
+        }
+    }
+
+    Ok(serde_json::json!({
+        "processes": processes,
+        "lcuRunning": scan_dir.lcu_running,
+        "installDir": install_dir.map(|p| p.to_string_lossy().to_string()),
+        "lockfile": lockfile,
+        "cmdlinePort": cmdline.as_ref().map(|c| c.port),
+        "cmdlineToken": cmdline.as_ref().map(|c| {
+            let t = &c.password_ephemeral;
+            if t.len() <= 6 { "***".to_string() } else { format!("{}***{}", &t[..3], &t[t.len()-3..]) }
+        }),
+        "httpsOk": https_ok,
+        "httpsError": https_error,
+        "champSelectConversation": conversation,
+    }))
+}
+
 #[tauri::command]
 fn game_data_dir() -> String {
     crate::game_data::package_dir(&crate::core::resolve_app_paths().data_dir)
@@ -1275,6 +1347,7 @@ pub fn run() {
             load_game_data_package,
             check_game_data_update,
             apply_game_data_update,
+            client_diagnostics,
             game_data_dir,
             update_status,
             update_check,
