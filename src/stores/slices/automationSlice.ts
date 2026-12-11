@@ -101,9 +101,10 @@ export const DEFAULT_ACCOUNT_CONFIG: AccountProfileConfig = {
     ADC: { primary: [145, 222], backup: [103], bans: [222] },
     SUPPORT: { primary: [412, 117], backup: [412], bans: [412] },
   },
+  // 默认给 DeepSeek：地址与模型名都填好，用户只需要贴一个 Key
   aiReview: {
-    endpoint: "http://127.0.0.1:11434/v1/chat/completions",
-    model: "",
+    endpoint: "https://api.deepseek.com/v1/chat/completions",
+    model: "deepseek-chat",
     consentAccepted: false,
   },
 };

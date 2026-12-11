@@ -1,0 +1,185 @@
+import { useEffect, useState } from "react";
+import { Check, KeyRound } from "lucide-react";
+import { Button, Input, SectionCard, StatusPill } from "@/design-system/components";
+import {
+  AI_MODEL_PRESETS,
+  DEFAULT_AI_PRESET,
+  isLoopbackEndpoint,
+  matchPreset,
+} from "@/features/ai/modelPresets";
+import { desktopBridge, isTauriRuntime } from "@/services/bridge";
+import { getActiveAccount, useAppStore } from "@/stores/appStore";
+
+const AI_PROVIDER = "user_ai_provider";
+
+/**
+ * AI 复盘模型配置。
+ *
+ * 只有一个「保存」：模型地址/名称写进本地配置，Key 写进系统凭据管理器——
+ * 用户不需要理解这两者存在哪，只需要知道「点保存就行」。
+ */
+export const AiModelSettingsCard = () => {
+  const account = useAppStore(getActiveAccount);
+  const updateActiveAccount = useAppStore((s) => s.updateActiveAccount);
+  const pushToast = useAppStore((s) => s.pushToast);
+
+  const ai = account.aiReview;
+  const [endpoint, setEndpoint] = useState(ai.endpoint || DEFAULT_AI_PRESET.endpoint);
+  const [model, setModel] = useState(ai.model || DEFAULT_AI_PRESET.model);
+  const [apiKey, setApiKey] = useState("");
+  const [keyState, setKeyState] = useState<{ configured: boolean; masked: string }>({
+    configured: false,
+    masked: "",
+  });
+
+  useEffect(() => {
+    if (!isTauriRuntime()) return;
+    void desktopBridge.getAiKeyStatus(AI_PROVIDER).then(setKeyState);
+  }, []);
+
+  const activePreset = matchPreset(endpoint, model);
+  const loopback = isLoopbackEndpoint(endpoint);
+  const keyReady = keyState.configured || loopback;
+  const dirty =
+    endpoint.trim() !== ai.endpoint || model.trim() !== ai.model || apiKey.trim().length > 0;
+  // 还差 Key 时按钮不能显示「已保存」——否则看起来像配好了，实际跑不了
+  const needsKey = !loopback && !keyState.configured;
+  const canSave = dirty || needsKey;
+
+  const applyPreset = (id: string) => {
+    const preset = AI_MODEL_PRESETS.find((p) => p.id === id);
+    if (!preset) return;
+    setEndpoint(preset.endpoint);
+    setModel(preset.model);
+  };
+
+  /** 唯一保存入口：地址/模型进配置，Key 进系统凭据管理器 */
+  const save = async () => {
+    const ep = endpoint.trim();
+    const md = model.trim();
+    if (!ep) {
+      pushToast({ tone: "warning", title: "还差模型地址", detail: "点上面的预设即可自动填好" });
+      return;
+    }
+    if (!md) {
+      pushToast({ tone: "warning", title: "还差模型名称", detail: "DeepSeek 填 deepseek-chat 即可" });
+      return;
+    }
+
+    const key = apiKey.trim();
+    if (key) {
+      const res = await desktopBridge.saveAiApiKey(AI_PROVIDER, key, ep);
+      if (!res.ok) {
+        pushToast({ tone: "warning", title: "密钥没存进去", detail: "需要桌面客户端才能写入系统凭据管理器" });
+        return;
+      }
+      setKeyState({ configured: true, masked: res.masked });
+      setApiKey("");
+    } else if (!isLoopbackEndpoint(ep) && !keyState.configured) {
+      pushToast({
+        tone: "warning",
+        title: "这个地址需要 API Key",
+        detail: "DeepSeek 的 Key 在 platform.deepseek.com 创建，粘贴到上面的输入框再保存",
+      });
+      return;
+    }
+
+    updateActiveAccount((acc) => ({
+      ...acc,
+      aiReview: { ...acc.aiReview, endpoint: ep, model: md },
+    }));
+    pushToast({
+      tone: "success",
+      title: "已保存",
+      detail: key ? `密钥已加密存入系统凭据管理器（${keyState.masked || "已保存"}）` : "复盘会使用这份配置",
+    });
+  };
+
+  return (
+    <SectionCard
+      title="AI 复盘模型"
+      description="只影响单局复盘。密钥进系统凭据管理器，不写进配置文件、不进日志。"
+      headerAction={
+        <StatusPill tone={keyReady ? "success" : "warning"}>
+          {loopback ? "本地模型 · 无需 Key" : keyState.configured ? `Key ${keyState.masked}` : "缺少 Key"}
+        </StatusPill>
+      }
+    >
+      {/* 预设按钮：点一下就把地址和模型名填好，不用你背 URL */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="text-[11px] text-[var(--sg-ink-2)]">常用：</span>
+        {AI_MODEL_PRESETS.map((preset) => {
+          const active = activePreset?.id === preset.id;
+          return (
+            <button
+              key={preset.id}
+              type="button"
+              onClick={() => applyPreset(preset.id)}
+              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] transition-colors ${
+                active
+                  ? "border-[var(--sg-blue)] bg-[var(--sg-blue-soft)] text-[var(--sg-blue-deep)]"
+                  : "border-[var(--sg-hairline)] text-[var(--sg-ink-1)] hover:bg-[var(--sg-row-hover)]"
+              }`}
+            >
+              {active ? <Check className="h-3 w-3" /> : null}
+              {preset.name}
+            </button>
+          );
+        })}
+        {activePreset?.keyHint ? (
+          <span className="text-[11px] text-[var(--sg-ink-2)]">{activePreset.keyHint}</span>
+        ) : null}
+      </div>
+
+      <div className="mt-2 grid gap-2 text-[12px] md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <label className="flex items-center gap-2">
+          <span className="w-[64px] shrink-0 whitespace-nowrap text-[var(--sg-ink-1)]">模型地址</span>
+          <Input
+            value={endpoint}
+            onChange={(e) => setEndpoint(e.target.value)}
+            placeholder={DEFAULT_AI_PRESET.endpoint}
+            className="h-8 text-[12px]"
+          />
+        </label>
+        <label className="flex items-center gap-2">
+          <span className="w-[64px] shrink-0 whitespace-nowrap text-[var(--sg-ink-1)]">模型名称</span>
+          <Input
+            value={model}
+            onChange={(e) => setModel(e.target.value)}
+            placeholder={DEFAULT_AI_PRESET.model}
+            className="h-8 text-[12px]"
+          />
+        </label>
+      </div>
+
+      <div className="mt-2 flex flex-wrap items-center gap-2 text-[12px]">
+        <label className="flex min-w-0 flex-1 items-center gap-2">
+          <span className="inline-flex w-[64px] shrink-0 items-center gap-1 whitespace-nowrap text-[var(--sg-ink-1)]">
+            <KeyRound className="h-3 w-3" /> API Key
+          </span>
+          <Input
+            type="password"
+            value={apiKey}
+            onChange={(e) => setApiKey(e.target.value)}
+            placeholder={
+              loopback
+                ? "本地模型不需要"
+                : keyState.configured
+                  ? `已保存 ${keyState.masked}，粘贴新 Key 可替换`
+                  : "粘贴 DeepSeek 的 sk-… Key"
+            }
+            className="h-8 min-w-0 flex-1 text-[12px]"
+          />
+        </label>
+        <Button size="sm" variant="primary" onClick={() => void save()} disabled={!canSave}>
+          {canSave ? "保存" : "已保存"}
+        </Button>
+      </div>
+
+      <p className="mt-1.5 text-[11px] leading-[17px] text-[var(--sg-ink-2)]">
+        点「保存」时：地址与模型名写进本机配置，Key 加密存进 Windows 凭据管理器。
+        两者都不上传，卸载本程序即一并清除。
+      </p>
+    </SectionCard>
+  );
+};

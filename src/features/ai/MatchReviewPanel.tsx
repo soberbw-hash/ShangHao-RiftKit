@@ -139,7 +139,7 @@ export const MatchReviewPanel = ({ match }: { match: MatchParticipantStats }) =>
       pushToast({
         tone: "warning",
         title: "还没有选择复盘模型",
-        detail: "到「设置 → 数据」里填模型地址与模型名。",
+        detail: "到「设置 → 数据 → AI 复盘模型」选 DeepSeek，贴一个 Key 再保存。",
         action: { label: "去设置", onClick: goToModelSettings },
       });
       return;
@@ -147,8 +147,8 @@ export const MatchReviewPanel = ({ match }: { match: MatchParticipantStats }) =>
     if (!keyConfigured && !isLoopbackEndpoint(aiConfig.endpoint)) {
       pushToast({
         tone: "warning",
-        title: "远程模型还没有保存密钥",
-        detail: "在「设置 → 数据」里填写并保存 API Key。",
+        title: "还没有填 DeepSeek 的 Key",
+        detail: "「设置 → 数据 → AI 复盘模型」粘贴 Key，点一次保存即可。",
         action: { label: "去设置", onClick: goToModelSettings },
       });
       return;

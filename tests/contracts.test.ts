@@ -94,6 +94,26 @@ describe("首次启动默认值（产品定义，改这里等于改产品承诺�
   });
 });
 
+describe("AI 模型默认值（少让用户做选择）", () => {
+  it("默认预设是 DeepSeek，且地址/模型都齐全", async () => {
+    const { DEFAULT_AI_PRESET, AI_MODEL_PRESETS } = await import("@/features/ai/modelPresets");
+    expect(DEFAULT_AI_PRESET.id).toBe("deepseek");
+    expect(DEFAULT_AI_PRESET.endpoint.startsWith("https://api.deepseek.com")).toBe(true);
+    expect(DEFAULT_AI_PRESET.model.length).toBeGreaterThan(0);
+    // 所有远程预设必须 https；本地预设允许 http 回环
+    for (const p of AI_MODEL_PRESETS) {
+      if (p.needsKey) expect(p.endpoint.startsWith("https://")).toBe(true);
+    }
+  });
+
+  it("账号默认配置与 DeepSeek 预设保持一致（不会一个说 DeepSeek、一个填 Ollama）", async () => {
+    const { DEFAULT_ACCOUNT_CONFIG } = await import("@/stores/slices/automationSlice");
+    const { DEFAULT_AI_PRESET } = await import("@/features/ai/modelPresets");
+    expect(DEFAULT_ACCOUNT_CONFIG.aiReview.endpoint).toBe(DEFAULT_AI_PRESET.endpoint);
+    expect(DEFAULT_ACCOUNT_CONFIG.aiReview.model).toBe(DEFAULT_AI_PRESET.model);
+  });
+});
+
 describe("设计 Token（替代 DESIGN_SYSTEM.md）", () => {
   const css = readFileSync(join(ROOT, "src/design-system/tokens.css"), "utf8");
   const declared = new Set([...css.matchAll(/--sg-[a-z0-9-]+(?=:)/g)].map((m) => m[0]));
