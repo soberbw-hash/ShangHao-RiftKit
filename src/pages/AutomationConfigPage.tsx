@@ -111,6 +111,17 @@ export const AutomationConfigPage = () => {
 
         </SectionCard>
 
+      <div className="rounded-[12px] border border-[var(--sg-hairline)] bg-[var(--sg-content-surface)] px-4 py-3 shadow-[var(--sg-content-shadow)]">
+        <div className="flex items-center justify-between">
+          <span className="text-[12px] font-semibold text-[var(--sg-ink-0)]">播报内容示例</span>
+          <span className="text-[11px] text-[var(--sg-ink-2)]">每局进入选人后自动发送一次</span>
+        </div>
+        <div className="mt-1.5 space-y-0.5 text-[11px] leading-[16px] text-[var(--sg-ink-1)]">
+          <div className="break-all">[峡谷工具箱 · 我方战力速览｜近 10 场综合]</div>
+          <div className="break-all">2楼 打野 盲僧｜战力 79 ▲上等马｜胜率 62%｜KDA 5.6</div>
+        </div>
+      </div>
+
       <SectionCard
         title="选人与禁选预置"
       >
@@ -166,17 +177,6 @@ export const AutomationConfigPage = () => {
         </div>
 
       </SectionCard>
-
-      <div className="rounded-[12px] border border-[var(--sg-hairline)] bg-[var(--sg-content-surface)] px-4 py-3 shadow-[var(--sg-content-shadow)]">
-        <div className="flex items-center justify-between">
-          <span className="text-[12px] font-semibold text-[var(--sg-ink-0)]">播报内容示例</span>
-          <span className="text-[11px] text-[var(--sg-ink-2)]">每局进入选人后自动发送一次</span>
-        </div>
-        <div className="mt-1.5 space-y-0.5 text-[11px] leading-[16px] text-[var(--sg-ink-1)]">
-          <div className="break-all">[峡谷工具箱 · 我方战力速览｜近 10 场综合]</div>
-          <div className="break-all">2楼 打野 盲僧｜战力 79 ▲上等马｜胜率 62%｜KDA 5.6</div>
-        </div>
-      </div>
 
       </div>
 
