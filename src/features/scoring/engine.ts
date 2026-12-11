@@ -15,11 +15,6 @@ export const SCORING_RULE_VERSION = "sh-lol-score-v1.3.0";
  * v1.3.0 起按模式调整权重（大乱斗/斗技场不吃视野与经济权重）。
  * 跨版本分数**不可直接比较**：算法变化会表现为「水平突然变化」，比较时必须先重算。
  */
-export const SCORING_RULE_HISTORY = [
-  { version: "sh-lol-score-v1.2.0", note: "统一角色权重 + 模式基线" },
-  { version: "sh-lol-score-v1.3.0", note: "按模式重排权重，缺失字段重归一" },
-] as const;
-
 export function isScoreComparable(a: string, b: string): boolean {
   return a === b;
 }
@@ -153,8 +148,20 @@ function safeDiv(num: number, den: number, fallback = 0): number {
   return num / den;
 }
 
-export function resolveHorseTier(score: number, rules: HorseTierRule[] = DEFAULT_HORSE_TIERS): HorseTierRule {
-  const sorted = [...rules].sort((a, b) => b.minScore - a.minScore);
+/**
+ * 降序排好的档位表缓存。
+ *
+ * 原来每次 resolveHorseTier 都 `[...rules].sort()`：英雄列表一次排序要解析 170 次，
+ * 每次都在拷贝+排序 6 个元素的数组。按数组引用缓存，同一份 rules 只排一次。
+ */
+const sortedTierCache = new WeakMap<HorseTierRule[], HorseTierRule[]>();
+
+function resolveHorseTier(score: number, rules: HorseTierRule[] = DEFAULT_HORSE_TIERS): HorseTierRule {
+  let sorted = sortedTierCache.get(rules);
+  if (!sorted) {
+    sorted = [...rules].sort((a, b) => b.minScore - a.minScore);
+    sortedTierCache.set(rules, sorted);
+  }
   for (const rule of sorted) {
     if (score >= rule.minScore) return rule;
   }
@@ -165,7 +172,32 @@ export function resolveHorseTier(score: number, rules: HorseTierRule[] = DEFAULT
  * 确定性单局评分引擎（纯函数）
  * 处理 0 死亡、除零/NaN、短局/重开、辅助/坦克职责差异、缺字段重归一与启发式可信度提示。
  */
+const scoreCache = new WeakMap<MatchParticipantStats, WeakMap<HorseTierRule[], PlayerScoreResult>>();
+
+/**
+ * 带缓存的单局评分。
+ *
+ * 评分是纯函数：同一场对局 + 同一份档位规则 → 结果永远相同。
+ * 战绩页每行都算一次、每次重渲染再算一遍，30 场就是 60 次重复计算。
+ * 用比赛对象做键（WeakMap，随对象回收），重渲染时直接命中缓存。
+ */
 export function scoreSingleMatch(
+  m: MatchParticipantStats,
+  tierRules: HorseTierRule[] = DEFAULT_HORSE_TIERS,
+): PlayerScoreResult {
+  let perRules = scoreCache.get(m);
+  if (!perRules) {
+    perRules = new WeakMap();
+    scoreCache.set(m, perRules);
+  }
+  const hit = perRules.get(tierRules);
+  if (hit) return hit;
+  const result = computeSingleMatch(m, tierRules);
+  perRules.set(tierRules, result);
+  return result;
+}
+
+function computeSingleMatch(
   m: MatchParticipantStats,
   tierRules: HorseTierRule[] = DEFAULT_HORSE_TIERS,
 ): PlayerScoreResult {

@@ -1,7 +1,7 @@
 // Auto-generated from Riot Data Dragon 16.23.1 zh_CN item.json
 // 数据源：https://ddragon.leagueoflegends.com/cdn/16.23.1/data/zh_CN/item.json
 // 收录范围：召唤师峡谷（map 11）且商店可购买的全部装备
-export interface GeneratedItemMeta {
+interface GeneratedItemMeta {
   id: number;
   name: string;
   tier: "基础" | "进阶" | "传说" | "鞋类" | "消耗品" | "打野" | "对线";

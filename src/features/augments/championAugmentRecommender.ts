@@ -1,7 +1,7 @@
 import { AUGMENTS_DB, CHAMPIONS_DB } from "@/data/knowledgeBase";
 import type { AugmentMeta, ChampionMeta } from "@/types/domain";
 
-export interface ChampionAugmentRecommendation {
+interface ChampionAugmentRecommendation {
   champion: ChampionMeta;
   prismatic: AugmentMeta[];
   gold: AugmentMeta[];

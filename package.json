@@ -20,7 +20,12 @@
     "version:check": "node scripts/version.mjs check",
     "version:sync": "node scripts/version.mjs sync",
     "release:sign": "node scripts/sign-update.mjs",
-    "data:export": "node scripts/export-game-data.mjs"
+    "data:export": "node scripts/export-game-data.mjs",
+    "lint": "eslint \"src/**/*.{ts,tsx}\" \"tests/**/*.ts\"",
+    "bench": "vitest bench --run bench/core.bench.ts",
+    "audit:dead": "node scripts/dead-code.mjs",
+    "audit:context": "node scripts/context-audit.mjs",
+    "verify": "npm run typecheck && npm run lint && npm run test && npm run build"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-sc": "^5.2.5",
@@ -32,12 +37,17 @@
     "zustand": "^5.0.3"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@tailwindcss/vite": "^4.0.9",
+    "@types/node": "^26.6.11",
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.3",
     "@vitejs/plugin-react": "^4.3.4",
+    "eslint": "^9.39.5",
+    "fast-check": "^4.11.0",
     "tailwindcss": "^4.0.9",
     "typescript": "^5.7.3",
+    "typescript-eslint": "^8.75.0",
     "vite": "^6.1.0",
     "vitest": "^3.0.5"
   }

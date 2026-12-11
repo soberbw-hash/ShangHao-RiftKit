@@ -131,6 +131,76 @@ impl SessionTracker {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use proptest::prelude::*;
+
+    /// 任意一组探测线索
+    fn arb_hints() -> impl Strategy<Value = SessionHints> {
+        (
+            prop::option::of((1u32..100_000, 1u16..65535)),
+            prop::option::of("[a-zA-Z0-9-]{0,24}"),
+            prop::option::of(1i64..9_000_000_000),
+        )
+            .prop_map(|(client_key, puuid, game_id)| SessionHints {
+                client_key,
+                puuid: puuid.filter(|p| !p.is_empty()),
+                game_id,
+            })
+    }
+
+    proptest! {
+        #![proptest_config(ProptestConfig::with_cases(400))]
+
+        /// 不变量：代次只会前进，不会回退（回退会让旧结果被判成有效）
+        #[test]
+        fn generation_never_decreases(seq in prop::collection::vec((arb_hints(), any::<bool>()), 1..12)) {
+            let mut tracker = SessionTracker::new();
+            let mut last = tracker.current();
+            for (hints, in_cs) in seq {
+                let ids = tracker.update(hints, in_cs);
+                prop_assert!(ids.generation >= last);
+                last = ids.generation;
+            }
+        }
+
+        /// 不变量：客户端与账号都没变时，代次必须保持不变
+        #[test]
+        fn stable_identity_keeps_generation(
+            hints in arb_hints(),
+            in_cs in any::<bool>(),
+            repeat in 2usize..6,
+        ) {
+            let mut tracker = SessionTracker::new();
+            let first = tracker.update(hints.clone(), in_cs).generation;
+            for _ in 0..repeat {
+                let again = tracker.update(hints.clone(), in_cs).generation;
+                prop_assert_eq!(again, first);
+            }
+        }
+
+        /// 不变量：空线索下所有会话标识为 None，绝不用 0 冒充身份
+        #[test]
+        fn unknown_hints_never_fabricate_ids(in_cs in any::<bool>()) {
+            let mut tracker = SessionTracker::new();
+            let ids = tracker.update(SessionHints::default(), in_cs);
+            prop_assert!(ids.client_session_id.is_none());
+            prop_assert!(ids.account_session_id.is_none());
+            prop_assert!(ids.match_session_id.is_none());
+        }
+
+        /// 不变量：换账号必然推进代次（否则旧账号结果会覆盖新账号）
+        #[test]
+        fn account_switch_always_advances(
+            client in (1u32..9999, 1u16..65535),
+            a in "[a-z]{1,8}",
+            b in "[a-z]{1,8}",
+        ) {
+            prop_assume!(a != b);
+            let mut tracker = SessionTracker::new();
+            let first = tracker.update(SessionHints { client_key: Some(client), puuid: Some(a), game_id: None }, false).generation;
+            let second = tracker.update(SessionHints { client_key: Some(client), puuid: Some(b), game_id: None }, false).generation;
+            prop_assert!(second > first);
+        }
+    }
 
     fn hints(pid: u32, port: u16, puuid: &str, game: Option<i64>) -> SessionHints {
         SessionHints {

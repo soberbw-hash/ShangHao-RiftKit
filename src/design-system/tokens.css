@@ -27,6 +27,8 @@
   --sg-warning-soft: rgba(217, 145, 38, 0.13);
   --sg-danger: #d94c5a;
   --sg-danger-soft: rgba(217, 76, 90, 0.12);
+  /* 图表第 4 序列：只在多序列图表里用，避免和语义色抢含义 */
+  --sg-purple: #8b5cf6;
 
   --sg-ink-0: #20232b;
   --sg-ink-1: #606672;
@@ -81,6 +83,7 @@ html[data-theme="dark"] {
   --sg-warning-soft: rgba(229, 169, 59, 0.14);
   --sg-danger: #e25c69;
   --sg-danger-soft: rgba(226, 92, 105, 0.14);
+  --sg-purple: #a78bfa;
 
   --sg-ink-0: #e8e9ed;
   --sg-ink-1: #a0a3ad;

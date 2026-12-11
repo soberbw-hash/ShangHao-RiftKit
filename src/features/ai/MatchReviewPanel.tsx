@@ -9,7 +9,7 @@ import type { MatchParticipantStats } from "@/types/domain";
 
 const AI_PROVIDER = "user_ai_provider";
 
-export interface StructuredAiReport {
+interface StructuredAiReport {
   id: string;
   createdAt: string;
   model: string;

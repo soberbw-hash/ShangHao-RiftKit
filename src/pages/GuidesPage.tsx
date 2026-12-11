@@ -36,7 +36,7 @@ import {
 import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 
-export type GuidesSection = "champions" | "items" | "runes";
+type GuidesSection = "champions" | "items" | "runes";
 
 /**
  * 攻略模块。
@@ -88,7 +88,7 @@ export const GuidesPage = ({
 
   // 全局搜索跳转过来时，直接定位到该英雄
   useEffect(() => {
-    if (focusChampionId == null) return;
+    if (focusChampionId === null || focusChampionId === undefined) return;
     setSelectedChampId(focusChampionId);
     setFocusChampionId(null);
   }, [focusChampionId, setFocusChampionId]);

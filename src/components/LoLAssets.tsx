@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { cn } from "@/design-system/components";
+import { augmentTierStyle } from "@/data/augmentTierPalette";
 import {
   getAbilityCdnFallbackUrl,
   getAbilityIconUrl,
@@ -374,24 +375,8 @@ export const AugmentCrest = ({
   iconUrl?: string;
   cdnFallbackUrl?: string;
 }) => {
-  const styles =
-    tier === "棱彩"
-      ? {
-          bg: "from-[#f472b6]/30 via-[#a78bfa]/25 to-[#38bdf8]/30",
-          ring: "border-[#c084fc]/60",
-          inner: "#f5d0fe",
-        }
-      : tier === "金色"
-        ? {
-            bg: "from-[#fde68a]/25 via-[#eab308]/20 to-[#b45309]/25",
-            ring: "border-[#eab308]/55",
-            inner: "#fef08a",
-          }
-        : {
-            bg: "from-[#cbd5e1]/20 via-[#94a3b8]/15 to-[#475569]/25",
-            ring: "border-[#94a3b8]/45",
-            inner: "#e2e8f0",
-          };
+  // 档位配色收敛到数据层：组件里不再出现字面量颜色
+  const styles = augmentTierStyle(tier);
 
   const primarySrc = iconUrl ?? (augmentId ? getAugmentIconUrl(augmentId) : null);
   const fallbackSrc = cdnFallbackUrl ?? (augmentId ? getAugmentCdnFallbackUrl(augmentId) : null);

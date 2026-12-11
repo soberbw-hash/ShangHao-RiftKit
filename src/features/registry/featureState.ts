@@ -27,7 +27,7 @@ const patchProphet = (
   prophetConfig: { ...account.prophetConfig, ...patch },
 });
 
-export const PROPHET_BACKED_FEATURES: Record<string, ProphetBacked> = {
+const PROPHET_BACKED_FEATURES: Record<string, ProphetBacked> = {
   "auto.accept": {
     get: (a) => Boolean(a.prophetConfig.autoAccept),
     set: (a, v) => patchProphet(a, { autoAccept: v }),

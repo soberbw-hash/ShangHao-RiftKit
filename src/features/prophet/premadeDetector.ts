@@ -1,6 +1,6 @@
 import type { LobbySlotAnalysis } from "@/features/prophet/types";
 
-export interface PremadeDetectionInput {
+interface PremadeDetectionInput {
   slotId: string;
   displayName: string;
   team: "blue" | "red";

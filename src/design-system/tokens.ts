@@ -1,49 +1,14 @@
-export const SHANGHAO_TOKENS = {
-  version: "3.4.25-aligned",
-  colors: {
-    light: {
-      bg0: "#f3f7fc",
-      bg1: "#eaf1f8",
-      ink0: "#172235",
-      ink1: "#42536a",
-      ink2: "#78879a",
-      blue: "#4da3ff",
-      blueDeep: "#2f6fcc",
-      success: "#18b66a",
-      warning: "#f59e0b",
-      danger: "#ff5a5a",
-    },
-    dark: {
-      bg0: "#0f1622",
-      bg1: "#162030",
-      ink0: "#eef4fc",
-      ink1: "#b8c7dc",
-      ink2: "#7e92ad",
-      blue: "#5cadff",
-      blueDeep: "#89c3ff",
-      success: "#24c979",
-      warning: "#fbbf24",
-      danger: "#ff6b6b",
-    },
-  },
-  radii: {
-    sm: "12px",
-    md: "16px",
-    lg: "22px",
-    xl: "30px",
-    pill: "999px",
-  },
-  motion: {
-    easeOut: [0.22, 1, 0.36, 1] as const,
-    durationFastMs: 150,
-    durationNormalMs: 280,
-    tooltipDelayMs: 360,
-  },
-} as const;
-
 export type ThemeMode = "light" | "dark" | "system" | "host";
 
-export function sanitizeHexAccent(color?: string): string | null {
+/**
+ * 默认强调色。以前在 appStore 里写了两份字面量（#3b7be0 / #4da3ff），
+ * 迁移时很容易只改一处；现在统一从这里取。
+ */
+export const DEFAULT_ACCENT_HEX = "#3b7be0";
+/** 旧版本遗留的默认值，仅用于识别「用户从未改过」的历史配置 */
+export const LEGACY_ACCENT_HEX = "#4da3ff";
+
+function sanitizeHexAccent(color?: string): string | null {
   if (!color) return null;
   const trimmed = color.trim();
   return /^#[0-9a-fA-F]{6}$/.test(trimmed) ? trimmed : null;

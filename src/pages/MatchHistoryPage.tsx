@@ -180,7 +180,7 @@ export const MatchHistoryPage = () => {
                 {filteredMatches.map((m, idx) => {
                   const res = scoreSingleMatch(m, account.horseTiers);
                   const active =
-                    selectedMatch?.matchId != null
+                    selectedMatch?.matchId !== null && selectedMatch?.matchId !== undefined
                       ? m.matchId === selectedMatch.matchId
                       : m === selectedMatch;
                   return (

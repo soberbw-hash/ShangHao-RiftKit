@@ -6,7 +6,7 @@ import type { MatchParticipantStats } from "@/types/domain";
  * 所有数值都由本地真实对局计算，没有任何演示数据、也没有伪造的胜率或强度排名。
  * 样本不足时会显式标注可信度，而不是给一个看起来很确定的分数。
  */
-export interface GrowthDimension {
+interface GrowthDimension {
   key: string;
   label: string;
   /** 0..1，用于雷达图半径 */

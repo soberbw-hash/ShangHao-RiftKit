@@ -1,5 +1,5 @@
 // Auto-generated from Riot Data Dragon 16.23.1 zh_CN championFull.json
-export interface ChampionSkinEntry {
+interface ChampionSkinEntry {
   id: number;
   num: number;
   name: string;

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { ThemeMode } from "@/design-system/tokens";
+import { DEFAULT_ACCENT_HEX, LEGACY_ACCENT_HEX, type ThemeMode } from "@/design-system/tokens";
 import {
   createAutomationSlice,
   DEFAULT_ACCOUNT_CONFIG,
@@ -121,7 +121,7 @@ function loadInitialPersisted(): {
           themeMode: parsed.themeMode ?? "dark",
           // 自定义强调色 / 玻璃透明度 / 壁纸 / 粒子 / 流光已移除：
           // 旧配置一律不再生效，统一回落到设计 Token 的中性默认值
-          accentHex: "#3b7be0",
+          accentHex: DEFAULT_ACCENT_HEX,
           glassOpacity: 90,
           minimalMode: true,
           wallpaperUrl: "",
@@ -144,7 +144,8 @@ function loadInitialPersisted(): {
   }
   return {
     themeMode: "dark",
-    accentHex: "#4da3ff",
+    // 全新安装沿用旧默认值，保持与历史截图/文档一致的观感
+    accentHex: LEGACY_ACCENT_HEX,
     glassOpacity: 90,
     minimalMode: true,
     wallpaperUrl: "",

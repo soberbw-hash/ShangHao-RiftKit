@@ -1,5 +1,5 @@
 // Auto-generated from Riot Data Dragon 16.23.1 zh_CN runesReforged.json
-export interface GeneratedRuneMeta {
+interface GeneratedRuneMeta {
   id: number;
   treeId: number;
   tree: string;

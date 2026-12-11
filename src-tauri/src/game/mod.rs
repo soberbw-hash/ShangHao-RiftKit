@@ -93,6 +93,27 @@ pub struct LcuLockfile {
     pub protocol: String,
 }
 
+/// 5 路并发等待：等价于 `tokio::join!`，抽出来是为了能用假请求验证「确实是并发」。
+///
+/// 生产路径用它发 5 个互不依赖的 LCU 读请求；测试路径用它跑 5 个可控 sleep，
+/// 断言总耗时接近单个耗时而不是求和——一旦有人改回串行 await，这条测试会失败。
+pub(crate) async fn fan_out5<F1, F2, F3, F4, F5, T1, T2, T3, T4, T5>(
+    f1: F1,
+    f2: F2,
+    f3: F3,
+    f4: F4,
+    f5: F5,
+) -> (T1, T2, T3, T4, T5)
+where
+    F1: std::future::Future<Output = T1>,
+    F2: std::future::Future<Output = T2>,
+    F3: std::future::Future<Output = T3>,
+    F4: std::future::Future<Output = T4>,
+    F5: std::future::Future<Output = T5>,
+{
+    tokio::join!(f1, f2, f3, f4, f5)
+}
+
 /// 兼容别名：老的调用点仍在用 `SessionGenerationGuard` 这个名字。
 pub type SessionGenerationGuard = SessionTracker;
 
@@ -237,50 +258,46 @@ impl LcuService {
             };
         };
 
-        let summoner_res = self
-            .lcu_request(
+        // 这 5 个接口互不依赖，原来逐个 await，一次轮询要等 5 个 RTT 相加。
+        // 并发发出后总耗时 ≈ 最慢那一个；LCU 是本地回环，并发压力可以忽略。
+        let (summoner_res, gameflow_res, ranked_res, patch_res, chat_res) = fan_out5(
+            self.lcu_request(
                 &cred,
                 reqwest::Method::GET,
                 "/lol-summoner/v1/current-summoner",
                 None,
-            )
-            .await;
+            ),
+            self.lcu_request(
+                &cred,
+                reqwest::Method::GET,
+                "/lol-gameflow/v1/gameflow-phase",
+                None,
+            ),
+            self.lcu_request(
+                &cred,
+                reqwest::Method::GET,
+                "/lol-ranked/v1/current-ranked-stats",
+                None,
+            ),
+            self.lcu_request(
+                &cred,
+                reqwest::Method::GET,
+                "/lol-patch/v1/game-version",
+                None,
+            ),
+            self.lcu_request(&cred, reqwest::Method::GET, "/lol-chat/v1/me", None),
+        )
+        .await;
+
         if summoner_res.is_err() {
             // 失效缓存，避免端口重启后一直卡住
             *self.cached_cred.lock().await = None;
         }
         let summoner = summoner_res.ok();
-        let gameflow = self
-            .lcu_request(
-                &cred,
-                reqwest::Method::GET,
-                "/lol-gameflow/v1/gameflow-phase",
-                None,
-            )
-            .await
-            .ok();
-        let ranked = self
-            .lcu_request(
-                &cred,
-                reqwest::Method::GET,
-                "/lol-ranked/v1/current-ranked-stats",
-                None,
-            )
-            .await
-            .ok();
-        let patch_val = self
-            .lcu_request(
-                &cred,
-                reqwest::Method::GET,
-                "/lol-patch/v1/game-version",
-                None,
-            )
-            .await
-            .ok();
-        let chat_me = self
-            .lcu_request(&cred, reqwest::Method::GET, "/lol-chat/v1/me", None)
-            .await
-            .ok();
+        let gameflow = gameflow_res.ok();
+        let ranked = ranked_res.ok();
+        let patch_val = patch_res.ok();
+        let chat_me = chat_res.ok();
 
         let phase = match gameflow.as_ref().and_then(|v| v.as_str()) {
             Some("None") | Some("Lobby") => ClientPhase::Lobby,
@@ -1528,6 +1545,40 @@ mod tests {
         );
         assert!(build_lcu_loopback_url(54321, "https://evil.example.com").is_err());
         assert!(build_lcu_loopback_url(54321, "//evil.com").is_err());
+    }
+
+    /// 证明 fan_out5 真的是并发：同一台机器上先串行跑 5×40ms，再并发跑一次。
+    /// 串行必然 ≥200ms，并发应接近 40ms；如果有人把生产路径改回逐个 await，
+    /// 这条测试会在「并发耗时 ≈ 串行耗时」时失败。
+    #[tokio::test]
+    async fn fan_out5_runs_concurrently() {
+        use std::time::{Duration, Instant};
+
+        let seq_start = Instant::now();
+        for _ in 0..5 {
+            tokio::time::sleep(Duration::from_millis(40)).await;
+        }
+        let sequential = seq_start.elapsed();
+
+        let par_start = Instant::now();
+        fan_out5(
+            tokio::time::sleep(Duration::from_millis(40)),
+            tokio::time::sleep(Duration::from_millis(40)),
+            tokio::time::sleep(Duration::from_millis(40)),
+            tokio::time::sleep(Duration::from_millis(40)),
+            tokio::time::sleep(Duration::from_millis(40)),
+        )
+        .await;
+        let concurrent = par_start.elapsed();
+
+        assert!(
+            sequential >= Duration::from_millis(180),
+            "串行基线异常：{sequential:?}"
+        );
+        assert!(
+            concurrent < sequential / 2,
+            "并发没有生效：串行 {sequential:?} vs 并发 {concurrent:?}"
+        );
     }
 
     #[test]

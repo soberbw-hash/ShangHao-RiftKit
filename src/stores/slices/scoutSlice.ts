@@ -2,6 +2,7 @@ import type { StateCreator } from "zustand";
 import type { LobbySlotAnalysis } from "@/features/prophet/types";
 import type { MatchParticipantStats } from "@/types/domain";
 import { desktopBridge } from "@/services/bridge";
+import { fingerprintOf } from "@/services/requestContext";
 import type { AppState } from "@/stores/appStore";
 
 // 轮询周期短（选人阶段 1s）而后端探测可能超过 1s，不做在途去重会堆积并发请求
@@ -9,21 +10,11 @@ let matchesInFlight = false;
 let scoutInFlight = false;
 
 /**
- * 请求代次：每次「换号 / 换客户端 / 换一场」都推进。
- * 异步结果回来时必须再确认一次上下文，否则旧结果会覆盖新数据。
+ * 上下文指纹：账号 + 客户端代次 + 选人会话。
+ * 只保留这一种判定方式——之前还叠了一个「事件代次」变量，但没有任何地方递增它，
+ * 实际起作用的只有指纹，留着反而让人以为有两层保护。
  */
-let requestEpoch = 0;
-export const bumpScoutEpoch = () => {
-  requestEpoch += 1;
-};
-
-/** 当前上下文指纹：账号 + 客户端代次 + 选人会话 */
-function contextKey(state: {
-  clientStatus: { puuid?: string | null; sessionGeneration?: number; lobbySessionId?: string | null };
-}): string {
-  const s = state.clientStatus;
-  return `${s.puuid ?? ""}|${s.sessionGeneration ?? 0}|${s.lobbySessionId ?? ""}`;
-}
+const contextKey = fingerprintOf;
 
 export interface ScoutSlice {
   cachedMatches: MatchParticipantStats[];
@@ -60,7 +51,6 @@ export const createScoutSlice = (): StateCreator<AppState, [], [], ScoutSlice> =
       if (demo.demoSeedActive) return;
     }
     matchesInFlight = true;
-    const epoch = requestEpoch;
     const ctx = contextKey(get());
     try {
       const matches = await desktopBridge.getCachedMatches(
@@ -69,7 +59,7 @@ export const createScoutSlice = (): StateCreator<AppState, [], [], ScoutSlice> =
         get().matchLimit,
       );
       // 期间换了账号 / 换了客户端：结果作废，不能覆盖当前界面
-      if (epoch !== requestEpoch || ctx !== contextKey(get())) return;
+      if (ctx !== contextKey(get())) return;
       set({ cachedMatches: matches });
     } finally {
       matchesInFlight = false;
@@ -80,7 +70,6 @@ export const createScoutSlice = (): StateCreator<AppState, [], [], ScoutSlice> =
   syncSelfMatches: async (options) => {
     if (matchesInFlight) return;
     matchesInFlight = true;
-    const epoch = requestEpoch;
     const ctx = contextKey(get());
     const limit = options?.limit ?? get().matchLimit;
     try {
@@ -90,7 +79,7 @@ export const createScoutSlice = (): StateCreator<AppState, [], [], ScoutSlice> =
         "CN",
         limit,
       );
-      if (epoch !== requestEpoch || ctx !== contextKey(get())) return;
+      if (ctx !== contextKey(get())) return;
       set({ cachedMatches: matches });
     } finally {
       matchesInFlight = false;
@@ -107,11 +96,10 @@ export const createScoutSlice = (): StateCreator<AppState, [], [], ScoutSlice> =
       const rankLookup = Boolean(
         acc?.prophetConfig.rankLookupEnabled || acc?.prophetConfig.autoSendLobbyMsg,
       );
-      const epoch = requestEpoch;
       const ctx = contextKey(get());
       const slots = await desktopBridge.getLiveLobbyScout(rankLookup);
       // 数据回来时可能已经进入下一场选人（或已换号），旧阵容一律丢弃
-      if (epoch !== requestEpoch || ctx !== contextKey(get())) return;
+      if (ctx !== contextKey(get())) return;
       const phase = get().clientStatus.phase;
       // 选人阶段的数据在加载/对局中要留着：LCU 此时已不返回 session，
       // 但「双方战力」正好是进游戏后最需要看的

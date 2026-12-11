@@ -1,9 +1,9 @@
 import { aggregatePlayerScore } from "@/features/scoring/engine";
 import type { ChampionMeta, MatchParticipantStats } from "@/types/domain";
 
-export type ChampionTier = "T1" | "T2" | "T3";
+type ChampionTier = "T1" | "T2" | "T3";
 
-export interface LocalChampionStat {
+interface LocalChampionStat {
   championId: number;
   games: number;
   wins: number;
@@ -66,10 +66,10 @@ export function hasEnoughSamples(stat: LocalChampionStat | undefined): boolean {
   return Boolean(stat && stat.games >= MIN_GAMES_FOR_TIER);
 }
 
-export const TIER_RANK: Record<ChampionTier, number> = { T1: 0, T2: 1, T3: 2 };
+const TIER_RANK: Record<ChampionTier, number> = { T1: 0, T2: 1, T3: 2 };
 
 /** 「常玩」口径：最近 20 场里用到 ≥3 场就算常玩（与档位判定的最小样本一致） */
-export const RECENT_WINDOW = 20;
+const RECENT_WINDOW = 20;
 export const FREQUENT_GAMES_THRESHOLD = 3;
 
 /** 统计最近 N 场里每个英雄用了几场，用于「常玩」排序与标记 */

@@ -591,7 +591,12 @@ impl AppDatabase {
                         champion_id  = excluded.champion_id,
                         mode         = COALESCE(excluded.mode, teammate_encounters.mode),
                         won          = COALESCE(excluded.won, teammate_encounters.won),
-                        completed    = MAX(teammate_encounters.completed, excluded.completed)",
+                        completed    = MAX(teammate_encounters.completed, excluded.completed),
+                        seen_at      = excluded.seen_at,
+                        -- id 自增到新值，让「最近英雄」的排序与「最后一次写入」严格一致：
+                        -- 只按 seen_at 排序时，同一批次写入的时间戳可能完全相同，
+                        -- 排序会退化成随机（属性测试就是这么发现反例的）。
+                        id           = (SELECT IFNULL(MAX(id), 0) + 1 FROM teammate_encounters)",
                     params![
                         account_puuid,
                         region,
@@ -781,7 +786,94 @@ impl AppDatabase {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use proptest::prelude::*;
     use serde_json::json;
+    use std::collections::HashMap;
+
+    /// 一条随机写入：同队记录的全部输入维度
+    fn arb_write() -> impl Strategy<Value = (String, String, String, String, i64, bool, bool)> {
+        (
+            prop::sample::select(vec!["acc-a".to_string(), "acc-b".to_string()]),
+            prop::sample::select(vec!["m1".to_string(), "m2".to_string(), "m3".to_string()]),
+            prop::sample::select(vec!["p1".to_string(), "p2".to_string(), "p3".to_string()]),
+            prop::sample::select(vec!["blue".to_string(), "red".to_string()]),
+            1i64..40,
+            any::<bool>(), // carried: 是否带队伍字段（false 时传空串，模拟不可信）
+            any::<bool>(), // completed
+        )
+    }
+
+    proptest! {
+        #![proptest_config(ProptestConfig::with_cases(120))]
+
+        /// 模型测试：随机写入序列后，数据库聚合结果必须等于一个独立参考模型。
+        ///
+        /// 覆盖三条历史 bug：
+        /// 1. 同一场重复刷新会重复计数 → 参考模型用 HashSet 语义，count 只能是 1
+        /// 2. 敌方被写进同队档案 → 参考模型只收 team == self_team
+        /// 3. 「最近英雄」取成 MAX(champion_id) → 参考模型是「最后一次写入」
+        #[test]
+        fn teammate_aggregation_matches_reference_model(
+            writes in prop::collection::vec(arb_write(), 1..25),
+            self_team in prop::sample::select(vec!["blue".to_string(), "red".to_string()]),
+        ) {
+            let tmp = std::env::temp_dir().join(format!("sh_lol_prop_{}.db", rand::random::<u32>()));
+            let db = AppDatabase::open(tmp.clone()).expect("open db");
+            let account = "acc-a";
+
+            // 参考模型：(match, puuid) 去重后计数；每个 puuid 记「最后一次写入的英雄」
+            let mut matches_per_puuid: HashMap<String, std::collections::HashSet<String>> = HashMap::new();
+            let mut last_champ: HashMap<String, i64> = HashMap::new();
+
+            let mut apply = |acc: &String, match_key: &String, puuid: &String, team: &String, champ: &i64, has_team: &bool, completed: &bool| {
+                let team_field = if *has_team { team.clone() } else { String::new() };
+                let entry = TeammateEntry {
+                    puuid: puuid.clone(),
+                    display_name: format!("name-{puuid}"),
+                    champion_id: *champ,
+                    team: team_field.clone(),
+                    mode: None,
+                    won: None,
+                    completed: *completed,
+                };
+                let _ = db.record_teammates(acc, "CN", match_key, &self_team, std::slice::from_ref(&entry));
+                if acc == account && &team_field == &self_team {
+                    matches_per_puuid
+                        .entry(puuid.clone())
+                        .or_default()
+                        .insert(match_key.clone());
+                    last_champ.insert(puuid.clone(), *champ);
+                }
+            };
+
+            for (acc, match_key, puuid, team, champ, has_team, completed) in &writes {
+                apply(acc, match_key, puuid, team, champ, has_team, completed);
+            }
+            // 幂等性：整批再写一次，计数不能翻倍
+            for (acc, match_key, puuid, team, champ, has_team, completed) in &writes {
+                apply(acc, match_key, puuid, team, champ, has_team, completed);
+            }
+
+            let rows = db.list_teammates(account, 100).expect("list");
+            prop_assert_eq!(rows.len(), matches_per_puuid.len());
+
+            for row in rows {
+                let name = row.get("displayName").and_then(|v| v.as_str()).unwrap_or_default().to_string();
+                let puuid = name.trim_start_matches("name-").to_string();
+                let encounters = row.get("encounters").and_then(|v| v.as_i64()).unwrap_or(0);
+                let expected = matches_per_puuid.get(&puuid).map(|s| s.len()).unwrap_or(0) as i64;
+                prop_assert_eq!(encounters, expected, "同队次数必须等于去重后的比赛数");
+
+                // 最近英雄 = 最后一次写入，而不是数值最大的 champion_id
+                if let Some(champ) = last_champ.get(&puuid) {
+                    let got = row.get("championId").and_then(|v| v.as_i64());
+                    prop_assert_eq!(got, Some(*champ), "最近英雄必须取最后一次写入");
+                }
+            }
+
+            let _ = std::fs::remove_file(&tmp);
+        }
+    }
 
     #[test]
     fn sqlite_migration_and_tx_roundtrip() {

@@ -166,8 +166,11 @@ pub fn verify_pending_manifest(
     if !manifest.sha256.eq_ignore_ascii_case(expected_sha256) {
         return Err("清单摘要与待应用摘要不一致".into());
     }
-    if manifest.artifact_name.contains('/') || manifest.artifact_name.contains('\\') {
-        return Err("清单产物名包含路径分隔符".into());
+    // 反例来自属性测试：`..` 不含分隔符，但同样是目录穿越。
+    // 只挡 '/' '\\' 会漏掉 "." 与 ".."，以及空文件名。
+    let name = manifest.artifact_name.trim();
+    if name.is_empty() || name == "." || name == ".." || name.contains('/') || name.contains('\\') {
+        return Err(format!("清单产物名不是安全的文件名: {name:?}"));
     }
     if manifest.sha256.len() != 64 || !manifest.sha256.chars().all(|c| c.is_ascii_hexdigit()) {
         return Err("清单摘要格式非法".into());
@@ -237,6 +240,7 @@ pub fn prepare_safe_update(
 mod tests {
     use super::*;
     use ed25519_dalek::{Signer, SigningKey};
+    use proptest::prelude::*;
 
     fn manifest() -> UpdateManifest {
         UpdateManifest {
@@ -283,6 +287,62 @@ mod tests {
         assert!(verify_update_package(&manifest, "0.3.0", pkg, &verifying_key, staging).is_err());
         // 拒绝低于最低兼容版本
         assert!(verify_update_package(&manifest, "0.0.9", pkg, &verifying_key, staging).is_err());
+    }
+
+    proptest! {
+        #![proptest_config(proptest::prelude::ProptestConfig::with_cases(200))]
+
+        /// 不变量：产物名里出现路径分隔符一律拒绝（防目录穿越）
+        ///
+        /// 注意不要把 ".exe" 后缀拼在 ".." 后面——"....exe" 其实是合法文件名，
+        /// 那样写出来的「反例」是测试自身的 bug，不是实现的问题。
+        #[test]
+        fn artifact_name_with_separators_is_always_rejected(
+            head in "[A-Za-z0-9]{0,8}",
+            tail in "[A-Za-z0-9]{0,8}",
+            sep in prop::sample::select(vec!["/", "\\", "..\\", "../", "a/b"]),
+        ) {
+            let signing_key = SigningKey::from_bytes(&[21u8; 32]);
+            let verifying_key = signing_key.verifying_key().to_bytes();
+            let mut m = manifest();
+            m.sha256 = sha256_hex(b"payload");
+            m.artifact_name = format!("{head}{sep}{tail}");
+            sign(&mut m, &signing_key);
+            let json = serde_json::to_string(&m).unwrap();
+            prop_assert!(verify_pending_manifest(&json, &m.version, &m.sha256, &verifying_key).is_err());
+        }
+
+        /// 不变量：空名、"."、".." 这类「不含分隔符但仍是穿越」的名字必须拒绝
+        #[test]
+        fn dot_only_artifact_names_are_rejected(name in prop::sample::select(vec!["", ".", "..", "  ", " .. "])) {
+            let signing_key = SigningKey::from_bytes(&[25u8; 32]);
+            let verifying_key = signing_key.verifying_key().to_bytes();
+            let mut m = manifest();
+            m.sha256 = sha256_hex(b"payload");
+            m.artifact_name = name.to_string();
+            sign(&mut m, &signing_key);
+            let json = serde_json::to_string(&m).unwrap();
+            prop_assert!(verify_pending_manifest(&json, &m.version, &m.sha256, &verifying_key).is_err());
+        }
+
+        /// 不变量：摘要或版本与待应用值不一致时，永远通不过复核
+        #[test]
+        fn mismatched_version_or_digest_is_always_rejected(
+            other_version in r"[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{1,2}",
+            other_digest in "[0-9a-f]{64}",
+        ) {
+            let signing_key = SigningKey::from_bytes(&[23u8; 32]);
+            let verifying_key = signing_key.verifying_key().to_bytes();
+            let mut m = manifest();
+            m.sha256 = sha256_hex(b"payload");
+            sign(&mut m, &signing_key);
+            let json = serde_json::to_string(&m).unwrap();
+
+            prop_assume!(other_version != m.version);
+            prop_assert!(verify_pending_manifest(&json, &other_version, &m.sha256, &verifying_key).is_err());
+            prop_assume!(other_digest != m.sha256);
+            prop_assert!(verify_pending_manifest(&json, &m.version, &other_digest, &verifying_key).is_err());
+        }
     }
 
     #[test]

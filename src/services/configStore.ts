@@ -51,7 +51,7 @@ export async function saveConfig(key: string, value: unknown): Promise<void> {
   }
 }
 
-export type ConfigListener = (key: string, value: unknown) => void;
+type ConfigListener = (key: string, value: unknown) => void;
 
 export async function onConfigChange(listener: ConfigListener): Promise<() => void> {
   if (!isTauriRuntime()) return () => {};

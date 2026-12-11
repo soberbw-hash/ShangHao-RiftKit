@@ -10,7 +10,7 @@ import type { AppState } from "@/stores/appStore";
 export type ProfilePresetId = "light" | "balanced" | "rich" | "custom";
 
 /** AI 复盘配置：按账号隔离，密钥单独存系统安全存储 */
-export interface AiReviewConfig {
+interface AiReviewConfig {
   endpoint: string;
   model: string;
   /** 用户已确认上传范围（每次生成仍需确认，这里只记默认值） */
@@ -52,11 +52,11 @@ export interface AccountProfileConfig {
   aiReview: AiReviewConfig;
 }
 
-export const DEFAULT_FEATURE_TOGGLES: Record<string, boolean> = Object.fromEntries(
+const DEFAULT_FEATURE_TOGGLES: Record<string, boolean> = Object.fromEntries(
   FEATURE_REGISTRY.map((f) => [f.id, f.defaultEnabled]),
 );
 
-export const DEFAULT_PROPHET_CONFIG: ProphetOptionsConfig = {
+const DEFAULT_PROPHET_CONFIG: ProphetOptionsConfig = {
   autoAccept: false,
   autoPick: false,
   autoPickChampionId: 103,
@@ -103,7 +103,7 @@ export const DEFAULT_ACCOUNT_CONFIG: AccountProfileConfig = {
   },
 };
 
-export const DEFAULT_AI_REVIEW: AiReviewConfig = {
+const DEFAULT_AI_REVIEW: AiReviewConfig = {
   endpoint: "http://127.0.0.1:11434/v1/chat/completions",
   model: "",
   consentAccepted: false,

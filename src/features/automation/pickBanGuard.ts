@@ -1,4 +1,4 @@
-export interface BanPickDecision {
+interface BanPickDecision {
   action: "pick" | "ban" | "skip";
   championId: number | null;
   reason: string;

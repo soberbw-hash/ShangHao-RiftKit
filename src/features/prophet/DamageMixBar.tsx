@@ -5,11 +5,10 @@ function computeMix(slots: LobbySlotAnalysis[]) {
   if (slots.length === 0) return null;
   let ad = 0;
   let ap = 0;
-  let mixed = 0;
   for (const s of slots) {
+    // 混合伤害并入 AP 侧展示：之前单独计了 mixed 却没人用，是纯粹的无效计算
     if (s.damageType === "AD") ad++;
-    else if (s.damageType === "AP") ap++;
-    else mixed++;
+    else ap++;
   }
   const total = slots.length;
   return {

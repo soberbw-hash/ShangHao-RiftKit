@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 67ec650585be0612b66d9e9dcd97e721f9aa59a4ff811954aa589f6d0dbf0542 # shrinks to writes = [("acc-a", "m1", "p3", "red", 1, true, false), ("acc-a", "m2", "p3", "red", 1, true, false), ("acc-a", "m1", "p3", "red", 2, true, false)], self_team = "red"

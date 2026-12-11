@@ -308,7 +308,7 @@ export const GrowthAnalysisPage = () => {
                   "var(--sg-blue)",
                   "var(--sg-success)",
                   "var(--sg-warning)",
-                  "#a855f7",
+                  "var(--sg-purple)",
                   "var(--sg-ink-2)",
                 ];
                 return (

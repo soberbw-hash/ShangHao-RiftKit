@@ -9,7 +9,7 @@
  *   这样模块级派生索引（id→meta、名称→id）天然基于生效的数据，不需要重建。
  * - 本文件不能 import 任何数据模块，否则会形成循环依赖。
  */
-export interface GameDataManifest {
+interface GameDataManifest {
   schemaVersion: number;
   version: string;
   patch: string;
@@ -18,7 +18,7 @@ export interface GameDataManifest {
   files: Record<string, { sha256: string; count: number }>;
 }
 
-export interface GameDataSeeded extends Partial<GameDataManifest> {
+interface GameDataSeeded extends Partial<GameDataManifest> {
   champions?: unknown[];
   items?: unknown[];
   runes?: unknown[];
@@ -36,9 +36,9 @@ export function gameDataSeed(): GameDataSeeded | null {
   return seed;
 }
 
-export type GameDataSource = "bundled" | "package";
+type GameDataSource = "bundled" | "package";
 
-export interface GameDataStatus {
+interface GameDataStatus {
   source: GameDataSource;
   version: string | null;
   patch: string | null;
@@ -51,7 +51,7 @@ export interface GameDataStatus {
  * 版本号与生成时间由 scripts/generate-*.mjs 写进 `generated/gameDataMeta.json`，
  * 缺失时回落到语义化占位并明确标注来源。
  */
-export const BUNDLED_GAME_DATA_VERSION = "2026.12";
+const BUNDLED_GAME_DATA_VERSION = "2026.12";
 
 /** 供界面显示「当前用的是内置数据还是外部包」 */
 export function gameDataStatus(): GameDataStatus {

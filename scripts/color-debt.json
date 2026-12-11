@@ -1,0 +1,11 @@
+{
+  "src/components/LoLAssets.tsx": 12,
+  "src/design-system/components.tsx": 9,
+  "src/features/prophet/DamageMixBar.tsx": 5,
+  "src/features/prophet/PremadeBadge.tsx": 8,
+  "src/features/prophet/TeamSideColumn.tsx": 2,
+  "src/layouts/AppShell.tsx": 2,
+  "src/pages/GuidesPage.tsx": 2,
+  "src/pages/MatchHistoryPage.tsx": 6,
+  "src/pages/OverlayWindow.tsx": 22
+}

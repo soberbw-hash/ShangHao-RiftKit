@@ -1,6 +1,6 @@
 import type { ClientPhase, FeatureRuntimeState, VerificationLevel } from "@/types/domain";
 
-export type FeatureCategoryId = "common" | "assistant" | "extensions" | "system";
+type FeatureCategoryId = "common" | "assistant" | "extensions" | "system";
 
 export type NavPageId =
   | "prophet"

@@ -2,6 +2,7 @@ import type { StateCreator } from "zustand";
 import type { ToastItem } from "@/design-system/components";
 import { applyThemeToDocument, type ThemeMode } from "@/design-system/tokens";
 import type { NavPageId } from "@/features/registry/featureRegistry";
+import { PAGE_ROUTES } from "@/features/registry/pageRoutes";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
 import { CONFIG_KEYS, isApplyingRemoteConfig, loadConfig, saveConfig } from "@/services/configStore";
 import { normalizeAccount } from "@/stores/slices/automationSlice";
@@ -14,7 +15,7 @@ import type {
 } from "@/stores/appStore";
 
 /** 全局搜索的跳转目标：能表达「打开哪个对象」，而不只是「去哪个页面」 */
-export type FocusTarget =
+type FocusTarget =
   | { kind: "champion"; id: number }
   | { kind: "item"; id: string }
   | { kind: "rune"; id: string; tree?: string }
@@ -114,52 +115,12 @@ export const createUiSlice = (
   navigate: (activePage) =>
     set((s) => {
       const nextTabs = { ...s.subTabs };
-      let primary: PrimaryNavId = "prophet";
-      if (activePage === "prophet") {
-        primary = "prophet";
-      } else if (activePage === "autoRules") {
-        primary = "autoRules";
-      } else if (activePage === "matches") {
-        primary = "records";
-        nextTabs.records = "matches";
-      } else if (activePage === "players") {
-        primary = "records";
-        nextTabs.records = "players";
-      } else if (activePage === "analysis") {
-        primary = "records";
-        nextTabs.records = "analysis";
-      } else if (activePage === "squad") {
-        primary = "records";
-        nextTabs.records = "squad";
-      } else if (activePage === "aiCoach") {
-        primary = "records";
-        nextTabs.records = "matches";
-      } else if (activePage === "guides") {
-        primary = "library";
-        nextTabs.guides = "heroes";
-      } else if (activePage === "specialModes") {
-        primary = "library";
-        nextTabs.guides = "augments";
-      } else if (activePage === "collection") {
-        primary = "library";
-        nextTabs.guides = "heroes";
-      } else if (activePage === "hostLink") {
-        primary = "settings";
-        nextTabs.settings = "host";
-      } else if (activePage === "tools") {
-        primary = "settings";
-        nextTabs.settings = "data";
-      } else if (activePage === "personalization") {
-        primary = "settings";
-        nextTabs.settings = "appearance";
-      } else if (activePage === "featureManager" || activePage === "settings") {
-        primary = "settings";
-        nextTabs.settings = "general";
-      } else if (activePage === "about") {
-        primary = "settings";
-        nextTabs.settings = "about";
-      }
-      return { activePage, activePrimaryNav: primary, subTabs: nextTabs };
+      // 映射表是唯一真源：新增页面只需补一张表项，类型与测试会强制覆盖完整
+      const route = PAGE_ROUTES[activePage];
+      if (route.records) nextTabs.records = route.records;
+      if (route.guides) nextTabs.guides = route.guides;
+      if (route.settings) nextTabs.settings = route.settings;
+      return { activePage, activePrimaryNav: route.primary, subTabs: nextTabs };
     }),
 
   setPrimaryAndTab: (primary, tab) =>
