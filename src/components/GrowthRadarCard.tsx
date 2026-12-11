@@ -36,12 +36,6 @@ const gridPoints = (scale: number) =>
     return `${p.x.toFixed(2)},${p.y.toFixed(2)}`;
   }).join(" ");
 
-const CONFIDENCE_TEXT: Record<ChampionGrowthProfile["confidence"], string> = {
-  low: "样本不足，仅供参考",
-  medium: "样本一般",
-  high: "样本充足",
-};
-
 export const GrowthRadarCard = ({
   profile,
   className,
@@ -55,7 +49,7 @@ export const GrowthRadarCard = ({
   return (
     <div
       className={cn(
-        "flex flex-col rounded-[12px] border border-[var(--sg-hairline)] bg-[var(--sg-content-surface)] px-3.5 py-3 shadow-[var(--sg-content-shadow)]",
+        "flex flex-col rounded-[12px] border border-[var(--sg-hairline)] bg-[var(--sg-content-surface)] px-3.5 py-2.5 shadow-[var(--sg-content-shadow)]",
         className,
       )}
     >
@@ -74,8 +68,8 @@ export const GrowthRadarCard = ({
             </div>
             <div className="truncate text-[11px] text-[var(--sg-ink-2)]">
               {isAccount
-                ? `近 ${profile.sample} 场 · 全部英雄 · ${CONFIDENCE_TEXT[profile.confidence]}`
-                : `${profile.championName} · 近 ${profile.sample} 场 · ${CONFIDENCE_TEXT[profile.confidence]}`}
+                ? `近 ${profile.sample} 场 · 胜率 ${profile.winRate}% · KDA ${profile.avgKda.toFixed(1)}`
+                : `${profile.championName} · 近 ${profile.sample} 场 · 胜率 ${profile.winRate}% · KDA ${profile.avgKda.toFixed(1)}`}
             </div>
           </div>
         </div>
@@ -87,9 +81,12 @@ export const GrowthRadarCard = ({
         </div>
       </div>
 
+      {/* 高度用 clamp 限死：viewBox 的宽高比会让它在窄列里长到 260px+，
+          把下面的评分拆解挤到需要滚动。小窗口取 120px，大窗口最多 190px。 */}
       <svg
         viewBox="0 0 300 216"
-        className="mt-0.5 min-h-0 w-full flex-1"
+        preserveAspectRatio="xMidYMid meet"
+        className="mt-1 h-[clamp(156px,20vh,208px)] w-full"
         role="img"
         aria-label={`${isAccount ? "账号" : profile.championName} 六维表现：${profile.dims
           .map((d) => `${d.label} ${Math.round(d.ratio * 100)}`)
@@ -155,20 +152,6 @@ export const GrowthRadarCard = ({
         })}
       </svg>
 
-      <div className="mt-0.5 grid grid-cols-3 gap-2 border-t border-[var(--sg-divider)] pt-2 text-center">
-        {[
-          { label: "样本数量", value: `${profile.sample} 场` },
-          { label: "近期胜率", value: `${profile.winRate}%` },
-          { label: "平均 KDA", value: profile.avgKda.toFixed(1) },
-        ].map((item) => (
-          <div key={item.label}>
-            <div className="text-[10px] text-[var(--sg-ink-2)]">{item.label}</div>
-            <div className="mt-0.5 text-[13px] font-semibold tabular-nums text-[var(--sg-ink-0)]">
-              {item.value}
-            </div>
-          </div>
-        ))}
-      </div>
 
     </div>
   );

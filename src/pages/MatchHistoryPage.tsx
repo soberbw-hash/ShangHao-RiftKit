@@ -27,6 +27,14 @@ import { getActiveAccount, useAppStore } from "@/stores/appStore";
 import type { MatchParticipantStats } from "@/types/domain";
 
 
+/** 一场对局的稳定键：matchId 缺失时退化为内容指纹，保证选中态可切换 */
+export function matchKey(m: MatchParticipantStats): string {
+  return (
+    m.matchId ??
+    `${m.playedAt}|${m.championId}|${m.kills}-${m.deaths}-${m.assists}|${m.mode}`
+  );
+}
+
 export const MatchHistoryPage = () => {
   const cachedMatches = useAppStore((s) => s.cachedMatches);
   const syncSelfMatches = useAppStore((s) => s.syncSelfMatches);
@@ -49,7 +57,8 @@ export const MatchHistoryPage = () => {
   const clientStatus = useAppStore((s) => s.clientStatus);
   const [modeFilter, setModeFilter] = useState<string>("all");
   const [winFilter, setWinFilter] = useState<"all" | "win" | "loss">("all");
-  // 选中态用稳定 matchId：列表筛选/插入新比赛时下标会指向别的对局
+  // 选中态用稳定键：优先 matchId，旧缓存没有 matchId 时用内容派生的 key。
+  // 之前只认 matchId，导致历史缓存「点了没反应、切不了」。
   const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null);
   const [showReview, setShowReview] = useState(false);
 
@@ -73,7 +82,7 @@ export const MatchHistoryPage = () => {
   const selectedMatch: MatchParticipantStats | undefined = useMemo(() => {
     if (filteredMatches.length === 0) return undefined;
     if (selectedMatchId) {
-      const hit = filteredMatches.find((m) => m.matchId === selectedMatchId);
+      const hit = filteredMatches.find((m) => matchKey(m) === selectedMatchId);
       if (hit) return hit;
     }
     return filteredMatches[0];
@@ -181,14 +190,14 @@ export const MatchHistoryPage = () => {
                   const res = scoreSingleMatch(m, account.horseTiers);
                   const active =
                     selectedMatch?.matchId !== null && selectedMatch?.matchId !== undefined
-                      ? m.matchId === selectedMatch.matchId
+                      ? matchKey(m) === matchKey(selectedMatch)
                       : m === selectedMatch;
                   return (
                     <button
                       key={`${m.playedAt}-${m.championId}-${idx}`}
                       type="button"
                       onClick={() => {
-                        setSelectedMatchId(m.matchId ?? null);
+                        setSelectedMatchId(matchKey(m));
                         setShowReview(false);
                       }}
                       className={`grid w-full grid-cols-[76px_minmax(84px,1fr)_44px_116px_140px_70px] items-center gap-x-2 gap-y-0.5 rounded-[14px] border border-l-4 px-3 py-2.5 text-left transition ${
