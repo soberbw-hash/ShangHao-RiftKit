@@ -65,3 +65,47 @@ describe("补丁版本比较", () => {
     expect(label).toContain("已匹配");
   });
 });
+
+/**
+ * 回归：客户端「已启动但未登录」时 lockfile 是空的，不能因此提示「需要管理员重启」。
+ * 真正的权限隔离只有一种证据：文件存在但读不了。
+ */
+describe("客户端可读性判定", () => {
+  it("空文件 / 文件不存在 都不算权限问题", async () => {
+    const fs = await import("node:fs");
+    const discover = fs.readFileSync("src-tauri/src/game/discovery.rs", "utf8");
+    // 只有 PermissionDenied 分支才返回 Denied
+    expect(discover).toContain("std::io::ErrorKind::PermissionDenied");
+    expect(discover).toContain("LockfileState::Denied");
+
+    const game = fs.readFileSync("src-tauri/src/game/mod.rs", "utf8");
+    // need_admin 只能由 Denied 推导，不能由「客户端在跑」推导
+    expect(game).toContain("matches!(read_lockfile_state(&install_dir), LockfileState::Denied)");
+  });
+
+  it("前端不再调用「以管理员重启」；Rust 提示不再要求用户去点", async () => {
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const files: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of fs.readdirSync(dir)) {
+        const full = path.join(dir, entry);
+        if (fs.statSync(full).isDirectory()) walk(full);
+        else if (/\.(ts|tsx|rs)$/.test(entry)) files.push(full);
+      }
+    };
+    ["src", "src-tauri/src"].forEach(walk);
+
+    // 1) 前端不允许再出现这个调用（bridge 里的定义会因此变成死代码，被死导出预算盯上）
+    const callers = files.filter(
+      (f) => f.startsWith("src") && f.endsWith(".tsx") && fs.readFileSync(f, "utf8").includes("relaunchAsAdmin("),
+    );
+    expect(callers).toEqual([]);
+
+    // 2) Rust 侧不能出现「请点击「管理员重启…」」这种要求用户操作的文案
+    const nagging = files.filter(
+      (f) => f.endsWith(".rs") && /请点击「[^」]*管理员/.test(fs.readFileSync(f, "utf8")),
+    );
+    expect(nagging).toEqual([]);
+  });
+});

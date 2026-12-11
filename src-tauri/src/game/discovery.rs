@@ -61,23 +61,62 @@ pub fn build_lcu_loopback_url(port: u16, path: &str) -> Result<String, String> {
     Ok(format!("https://127.0.0.1:{port}{path}"))
 }
 
-pub(crate) fn read_valid_lockfile(dir: &Path) -> Option<LcuLockfile> {
+/// 读 lockfile 的四种结果。
+///
+/// 之前只返回 Option，把「文件不存在 / 文件是空的 / 没权限读」混成一种，
+/// 于是客户端只是还没登录就被告知「需要管理员重启」——这是误判，也是多余的操作。
+pub(crate) enum LockfileState {
+    Ok(LcuLockfile),
+    /// 文件在但内容为空或解析失败：客户端正在启动 / 还没登录
+    Empty,
+    /// 没有文件
+    Missing,
+    /// 文件在但读不了：才是真正的权限隔离
+    Denied,
+}
+
+pub(crate) fn read_lockfile_state(dir: &Path) -> LockfileState {
     let lf_candidates = [
         dir.join("LeagueClient").join("lockfile"),
         dir.join("lockfile"),
     ];
+    let mut saw_file = false;
+    let mut denied = false;
     for lf in lf_candidates {
-        if lf.exists() {
-            if let Ok(content) = std::fs::read_to_string(&lf) {
-                if !content.trim().is_empty() {
-                    if let Ok(parsed) = parse_lockfile(&content) {
-                        return Some(parsed);
+        match std::fs::read_to_string(&lf) {
+            Ok(content) => {
+                saw_file = true;
+                if content.trim().is_empty() {
+                    continue;
+                }
+                if let Ok(parsed) = parse_lockfile(&content) {
+                    return LockfileState::Ok(parsed);
+                }
+            }
+            Err(err) => {
+                if lf.exists() {
+                    saw_file = true;
+                    if err.kind() == std::io::ErrorKind::PermissionDenied {
+                        denied = true;
                     }
                 }
             }
         }
     }
-    None
+    if denied {
+        LockfileState::Denied
+    } else if saw_file {
+        LockfileState::Empty
+    } else {
+        LockfileState::Missing
+    }
+}
+
+pub(crate) fn read_valid_lockfile(dir: &Path) -> Option<LcuLockfile> {
+    match read_lockfile_state(dir) {
+        LockfileState::Ok(parsed) => Some(parsed),
+        _ => None,
+    }
 }
 
 pub(crate) fn looks_like_lol_dir(dir: &Path) -> bool {

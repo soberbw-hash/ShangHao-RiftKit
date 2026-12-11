@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { RefreshCw, ShieldAlert } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { Button, Input, SectionCard, StatusPill } from "@/design-system/components";
 import { desktopBridge } from "@/services/bridge";
 import { useAppStore } from "@/stores/appStore";
@@ -66,20 +66,11 @@ export const ConnectionSettingsPage = () => {
           >
             <RefreshCw className="h-3.5 w-3.5" /> 重新探测
           </Button>
-          {clientStatus.needAdmin ? (
-            <Button
-              size="sm"
-              variant="primary"
-              onClick={() => {
-                void (async () => {
-                  const res = await desktopBridge.relaunchAsAdmin();
-                  if (!res.ok) pushToast({ tone: "warning", title: res.message });
-                })();
-              }}
-            >
-              <ShieldAlert className="h-3.5 w-3.5" /> 以管理员身份重启
-            </Button>
-          ) : null}
+          clientStatus.needAdmin ? (
+            <span className="text-[11px] text-[var(--sg-ink-2)]">
+              客户端以管理员权限运行，正在等待可读取
+            </span>
+          ) : null
         </div>
       </SectionCard>
 

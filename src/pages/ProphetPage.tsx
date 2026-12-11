@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { isFeatureEnabled } from "@/features/registry/featureState";
-import { FolderSearch, PanelLeft, PowerOff, RefreshCw, ShieldAlert, ShieldCheck, Sparkles, Users } from "lucide-react";
+import { FolderSearch, PanelLeft, PowerOff, RefreshCw, ShieldCheck, Sparkles, Users } from "lucide-react";
 import {
   Button,
   EmptyState,
@@ -141,7 +141,7 @@ export const ProphetPage = () => {
     : clientStatus.phase === "login"
       ? "客户端已启动（未登录）"
       : clientStatus.needAdmin
-        ? "客户端运行中（需管理员权限）"
+        ? "客户端运行中（等待读取）"
         : clientStatus.installPath
           ? "客户端待机（未登录或未启动游戏）"
           : "未识别游戏安装目录";
@@ -168,18 +168,9 @@ export const ProphetPage = () => {
 
         <div className="flex items-center gap-1.5">
           {clientStatus.needAdmin ? (
-            <Button
-              size="sm"
-              variant="primary"
-              onClick={() => {
-                void (async () => {
-                  const res = await desktopBridge.relaunchAsAdmin();
-                  if (!res.ok) pushToast({ tone: "warning", title: res.message });
-                })();
-              }}
-            >
-              <ShieldAlert className="h-3.5 w-3.5" /> 管理员重启
-            </Button>
+            // 不弹「以管理员重启」：那是让用户替程序解决权限问题。
+            // 这里只说明状态，后台会静默重试，可读时自动连上。
+            <span className="text-[11px] text-[var(--sg-ink-2)]">正在等待客户端可读取</span>
           ) : null}
           <Button
             size="sm"

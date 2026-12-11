@@ -7,7 +7,9 @@ mod transport;
 pub use discovery::{
     build_lcu_loopback_url, detect_lol_install_dir, parse_lockfile, parse_ux_cmdline_credentials,
 };
-pub(crate) use discovery::{query_ux_cmdline_via_cim, read_valid_lockfile};
+pub(crate) use discovery::{
+    query_ux_cmdline_via_cim, read_lockfile_state, read_valid_lockfile, LockfileState,
+};
 pub(crate) use process::cached_process_scan;
 pub use process::probe_client_status;
 pub use session::{SessionHints, SessionIds, SessionTracker};
@@ -221,8 +223,10 @@ impl LcuService {
             }
         }
 
-        // 客户端在运行但既无非空 lockfile 又无权读取 LeagueClientUx 命令行 -> 属于管理员权限隔离
-        (None, true, true)
+        // 只有「lockfile 存在但读不了」才算权限隔离。
+        // 文件不存在/为空只是客户端还在启动或未登录，不能因此提示「以管理员重启」。
+        let denied = matches!(read_lockfile_state(&install_dir), LockfileState::Denied);
+        (None, true, denied)
     }
 
     fn auth_header(cred: &LcuLockfile) -> String {
@@ -245,7 +249,10 @@ impl LcuService {
                 },
                 need_admin,
                 last_error: if ux_running && need_admin {
-                    Some("NEED_ADMIN: 国服客户端（WeGame）正以管理员权限运行，请点击「以管理员身份重启」以连接 LCU".into())
+                    // 不要求用户做任何操作：保持静默重试，客户端一旦可读就自动连上
+                    Some(
+                        "WAITING_CLIENT: 客户端以管理员权限运行，正在等待可读取（无需操作）".into(),
+                    )
                 } else {
                     basic.last_error
                 },
@@ -1024,7 +1031,7 @@ impl LcuService {
             self.discover_credentials_with_diag(custom_path).await;
         let Some((_dir, cred)) = cred_opt else {
             if ux_running && need_admin {
-                return Err("国服客户端以管理员权限运行，请点击「管理员重启连接」后查询".into());
+                return Err("国服客户端以管理员权限运行，暂时无法查询".into());
             }
             return Err("未检测到运行中的国服客户端".into());
         };
@@ -1175,9 +1182,7 @@ impl LcuService {
             self.discover_credentials_with_diag(custom_path).await;
         let Some((_dir, cred)) = cred_opt else {
             if ux_running && need_admin {
-                return Err(
-                    "国服客户端正以管理员权限运行，请点击「以管理员身份重启」后再切换状态".into(),
-                );
+                return Err("国服客户端正以管理员权限运行，暂时无法切换状态".into());
             }
             return Err("未检测到运行中的国服客户端".into());
         };
@@ -1258,9 +1263,7 @@ impl LcuService {
             self.discover_credentials_with_diag(custom_path).await;
         let Some((_dir, cred)) = cred_opt else {
             if ux_running && need_admin {
-                return Err(
-                    "国服客户端正以管理员权限运行，请点击「管理员重启连接」后再更换生涯背景".into(),
-                );
+                return Err("国服客户端正以管理员权限运行，暂时无法更换生涯背景".into());
             }
             return Err("未检测到运行中的国服客户端，无法设置生涯背景".into());
         };
@@ -1324,9 +1327,7 @@ impl LcuService {
         let (cred_opt, _, need_admin) = self.discover_credentials_with_diag(custom_path).await;
         let Some((_dir, cred)) = cred_opt else {
             if need_admin {
-                return Err(
-                    "国服客户端正以管理员权限运行，请点击「以管理员身份重启」后使用".into(),
-                );
+                return Err("国服客户端正以管理员权限运行，暂时无法使用".into());
             }
             return Err("未检测到运行中的国服客户端".into());
         };

@@ -412,7 +412,7 @@ async fn grab_aram_bench_champion(
         return Ok(ActionResult {
             ok: false,
             message: if need_admin {
-                "国服客户端以管理员权限运行，请点击「以管理员身份重启」后再使用自动换人".into()
+                "国服客户端以管理员权限运行，暂时无法使用自动换人".into()
             } else {
                 "仅运行中的客户端支持大乱斗替补换人".into()
             },

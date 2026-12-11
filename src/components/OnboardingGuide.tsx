@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, PanelLeft, PlugZap, ShieldAlert, X } from "lucide-react";
+import { Check, PanelLeft, PlugZap, X } from "lucide-react";
 import { Button } from "@/design-system/components";
 import { desktopBridge } from "@/services/bridge";
 import { useAppStore } from "@/stores/appStore";
@@ -77,18 +77,7 @@ export const OnboardingGuide = () => {
 
       <div className="ml-auto flex shrink-0 items-center gap-1">
         {needAdmin ? (
-          <Button
-            size="sm"
-            variant="primary"
-            onClick={() => {
-              void (async () => {
-                const res = await desktopBridge.relaunchAsAdmin();
-                if (!res.ok) pushToast({ tone: "warning", title: res.message });
-              })();
-            }}
-          >
-            <ShieldAlert className="h-3.5 w-3.5" /> 管理员重启
-          </Button>
+          <span className="text-[11px] text-[var(--sg-ink-2)]">等待客户端可读取</span>
         ) : connected ? (
           <Button
             size="sm"
