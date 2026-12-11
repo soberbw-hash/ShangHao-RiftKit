@@ -26,6 +26,8 @@ export function buildTidyLobbyReport(
   options: {
     allowedTierIds: Set<string>;
     includeSelf: boolean;
+    /** 是否在本行带上本局英雄名（默认不带，避免与「近 N 场综合」混淆） */
+    includeSlotChampion?: boolean;
     teamScope?: "blue" | "red" | "all";
     titlePrefix?: string;
   },
@@ -70,10 +72,11 @@ export function buildTidyLobbyReport(
             : item.agg.tier.id === "zhong"
               ? "●"
               : "▽";
-    // 只放「这个人最近怎么样」，不放本局英雄。
+    const champ = options.includeSlotChampion ? ` ${item.slot.championName}` : "";
+    // 只放「这个人最近怎么样」，默认不放本局英雄。
     // 之前是「2楼 打野 盲僧｜胜率 62%」，英雄名紧挨着数据，谁都会读成
     // 「盲僧的胜率」——而实际是近 N 场综合。英雄属于选人界面，不属于这份战报。
-    return `${item.slot.floorIndex}楼 ${role}｜战力 ${item.agg.power} ${tagIcon}${item.agg.tier.label}｜胜率 ${item.agg.winRate}%｜KDA ${item.agg.kdaRatio.toFixed(1)}${premade}`;
+    return `${item.slot.floorIndex}楼 ${role}${champ}｜战力 ${item.agg.power} ${tagIcon}${item.agg.tier.label}｜胜率 ${item.agg.winRate}%｜KDA ${item.agg.kdaRatio.toFixed(1)}${premade}`;
   });
 
   return [header, ...lines];

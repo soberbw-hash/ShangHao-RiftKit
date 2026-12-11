@@ -25,7 +25,13 @@ export const AutomationConfigPage = () => {
   };
 
   const handleToggle = (
-    key: "autoAccept" | "includeSelfHorse" | "rankLookupEnabled" | "autoOpenOverview" | "aramAutoGrab",
+    key:
+      | "autoAccept"
+      | "includeSelfHorse"
+      | "includeSlotChampion"
+      | "rankLookupEnabled"
+      | "autoOpenOverview"
+      | "aramAutoGrab",
     next: boolean,
     label: string,
   ) => {
@@ -104,6 +110,20 @@ export const AutomationConfigPage = () => {
               checked={cfg.includeSelfHorse}
               onChange={(v) => handleToggle("includeSelfHorse", v, "自身战力标签")}
               ariaLabel="是否发送自身战力标签"
+            />
+          </div>
+
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <div>播报里显示本局英雄</div>
+              <div className="text-[11px] text-[var(--sg-ink-2)]">
+                默认关闭：英雄名紧挨战绩，容易被读成「这个英雄的胜率」
+              </div>
+            </div>
+            <Switch
+              checked={cfg.includeSlotChampion}
+              onChange={(v) => handleToggle("includeSlotChampion", v, "本局英雄")}
+              ariaLabel="是否在播报里显示本局英雄"
             />
           </div>
         </div>

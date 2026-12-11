@@ -659,7 +659,37 @@ fn load_game_data_package() -> Result<Option<Value>, String> {
     crate::game_data::load_package(&crate::core::resolve_app_paths().data_dir)
 }
 
-/// 数据包应该放在哪里（供界面显示与「打开目录」）
+/// 检查远端资料包（默认走项目自己的 release 资产）
+#[tauri::command]
+async fn check_game_data_update(manifest_url: Option<String>) -> Result<serde_json::Value, String> {
+    let url = manifest_url
+        .filter(|u| !u.trim().is_empty())
+        .unwrap_or_else(|| crate::game_data::DEFAULT_DATA_MANIFEST_URL.to_string());
+    let (_, info) = crate::game_data::fetch_remote_manifest(&url).await?;
+    Ok(serde_json::json!({
+        "manifestUrl": url,
+        "version": info.version,
+        "patch": info.patch,
+        "generatedAt": info.generated_at,
+        "files": info.files,
+    }))
+}
+
+/// 下载并安装远端资料包：逐文件校验 SHA-256 与条目数，全部通过才替换
+#[tauri::command]
+async fn apply_game_data_update(manifest_url: Option<String>) -> Result<serde_json::Value, String> {
+    let url = manifest_url
+        .filter(|u| !u.trim().is_empty())
+        .unwrap_or_else(|| crate::game_data::DEFAULT_DATA_MANIFEST_URL.to_string());
+    let paths = crate::core::resolve_app_paths();
+    let info = crate::game_data::install_remote_package(&url, &paths.data_dir).await?;
+    Ok(serde_json::json!({
+        "version": info.version,
+        "patch": info.patch,
+        "files": info.files,
+    }))
+}
+
 #[tauri::command]
 fn game_data_dir() -> String {
     crate::game_data::package_dir(&crate::core::resolve_app_paths().data_dir)
@@ -1243,6 +1273,8 @@ pub fn run() {
             save_ai_report,
             list_ai_reports,
             load_game_data_package,
+            check_game_data_update,
+            apply_game_data_update,
             game_data_dir,
             update_status,
             update_check,

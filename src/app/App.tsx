@@ -79,9 +79,15 @@ export const App = () => {
     const lines = buildAutoBroadcastLines(liveLobbySlots, {
       horseTiers: activeAccount.horseTiers,
       includeSelf: prophetConfig.includeSelfHorse,
+      includeSlotChampion: prophetConfig.includeSlotChampion,
     });
     void desktopBridge.setAutoBroadcast(lines);
-  }, [liveLobbySlots, activeAccount.horseTiers, prophetConfig.includeSelfHorse]);
+  }, [
+    liveLobbySlots,
+    activeAccount.horseTiers,
+    prophetConfig.includeSelfHorse,
+    prophetConfig.includeSlotChampion,
+  ]);
 
   // 初始化：先订阅状态事件，再拉一次快照。版本号会丢弃初始化期间乱序到达的事件。
   useEffect(() => {

@@ -11,7 +11,7 @@ import type { LobbySlotAnalysis } from "./types";
  */
 export function buildAutoBroadcastLines(
   slots: LobbySlotAnalysis[],
-  options: { horseTiers: HorseTierRule[]; includeSelf: boolean },
+  options: { horseTiers: HorseTierRule[]; includeSelf: boolean; includeSlotChampion?: boolean },
 ): string[] {
   if (slots.length === 0) return [];
 
@@ -27,6 +27,7 @@ export function buildAutoBroadcastLines(
     // 自动播报不做档位裁剪：低分也是一条真实信息，漏人反而让人以为功能坏了
     allowedTierIds: new Set(options.horseTiers.map((t) => t.id)),
     includeSelf: options.includeSelf,
+    includeSlotChampion: options.includeSlotChampion,
     teamScope,
     titlePrefix: `[峡谷工具箱 · 我方战力速览]`,
   });

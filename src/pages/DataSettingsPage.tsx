@@ -2,6 +2,8 @@ import { Button, SectionCard } from "@/design-system/components";
 import { ToolsPage } from "@/pages/ToolsPage";
 import { gameDataStatus } from "@/data/gameDataPackage";
 import { AiModelSettingsCard } from "@/features/ai/AiModelSettingsCard";
+import { DataUpdateBlock } from "@/features/gamedata/DataUpdateBlock";
+import { desktopBridge } from "@/services/bridge";
 import { useAppStore } from "@/stores/appStore";
 
 /** 数据：游戏资料、AI 模型配置、客户端工具 */
@@ -47,17 +49,17 @@ export const DataSettingsPage = () => {
             variant="secondary"
             className="shrink-0"
             onClick={() =>
-              pushToast({
-                tone: "info",
-                title: "远程资料源尚未配置",
-                // 不编造下载地址：等正式资料服务上线再接自动检查
-                detail: `当前使用${data.source === "package" ? "外部数据包" : "内置数据"} v${data.version ?? "-"}；可手动放入已校验的数据包。`,
+              void desktopBridge.gameDataDir().then((dir) => {
+                if (dir) {
+                  pushToast({ tone: "info", title: "资料目录", detail: dir });
+                }
               })
             }
           >
-            检查更新
+            打开数据目录
           </Button>
         </div>
+        <DataUpdateBlock />
       </SectionCard>
 
       <AiModelSettingsCard />

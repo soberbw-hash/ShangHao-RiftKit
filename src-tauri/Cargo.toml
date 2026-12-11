@@ -1,6 +1,6 @@
 [package]
 name = "shanghao-lol"
-version = "0.8.1"
+version = "0.8.2"
 description = "上号 · 峡谷工具箱 (ShangHao RiftKit)"
 authors = ["ShangHao Team"]
 edition = "2021"

@@ -28,6 +28,7 @@ npm run rebuild       # 重建 exe 并刷新桌面快捷方式（推荐）
 | `npm run bench` | 计分/画像热路径基准 |
 | `node scripts/dead-code.mjs` | 死导出扫描 |
 | `node scripts/context-audit.mjs` | 文档 token 账本 |
+| `node scripts/export-game-data.mjs` + `gh release ...` | 发资料包（tag `data-latest`） |
 
 ## 浏览器预览的边界
 

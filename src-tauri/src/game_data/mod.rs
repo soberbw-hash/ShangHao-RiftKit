@@ -152,6 +152,31 @@ mod tests {
     use super::*;
     use serde_json::json;
 
+    #[test]
+    fn remote_manifest_parsing_rejects_incomplete() {
+        // 正常清单
+        let ok = serde_json::json!({
+            "schemaVersion": 1, "version": "3", "patch": "16.24",
+            "generatedAt": "2026-12-11T00:00:00Z",
+            "files": { "champions": { "sha256": "a".repeat(64), "count": 173 } }
+        });
+        let (_, info) = parse_manifest(serde_json::to_vec(&ok).unwrap().as_slice()).unwrap();
+        assert_eq!(info.patch, "16.24");
+        assert_eq!(info.files, vec![("champions".to_string(), 173)]);
+
+        // 缺 patch -> 拒绝，避免拿不到版本还去覆盖本地资料
+        let no_patch = serde_json::json!({ "version": "3", "files": { "champions": { "sha256": "a".repeat(64), "count": 1 } } });
+        assert!(parse_manifest(serde_json::to_vec(&no_patch).unwrap().as_slice()).is_err());
+
+        // files 为空 -> 拒绝，防止用空包清掉现有资料
+        let empty = serde_json::json!({ "version": "3", "patch": "16.24", "files": {} });
+        assert!(parse_manifest(serde_json::to_vec(&empty).unwrap().as_slice()).is_err());
+
+        // sha 长度不对 -> 拒绝
+        let bad_sha = serde_json::json!({ "version": "3", "patch": "16.24", "files": { "runes": { "sha256": "zz", "count": 1 } } });
+        assert!(parse_manifest(serde_json::to_vec(&bad_sha).unwrap().as_slice()).is_err());
+    }
+
     fn write_pkg(dir: &Path, tamper: Option<&str>) {
         let pkg = dir.join("game-data");
         std::fs::create_dir_all(&pkg).unwrap();
@@ -244,4 +269,175 @@ mod tests {
         );
         assert!(value["datasets"]["augments"].as_array().unwrap().len() > 300);
     }
+}
+
+// ---------------------------------------------------------------------------
+// 远程资料包
+//
+// 本地包的存在只解决「怎么装」，不解决「从哪拿」。这里接一个真实的来源：
+// 项目自己的 release 资产（tag `data-latest`），清单与数据文件同源，
+// 逐个文件校验 SHA-256 与条目数后才落盘，全部通过才替换。
+// ---------------------------------------------------------------------------
+
+/// 请求超时：资料包是几个百 KB 的文件，15 秒足够，也避免界面卡住
+const REMOTE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(15);
+const MAX_REMOTE_FILE_BYTES: u64 = 24 * 1024 * 1024;
+
+/// 默认来源：与程序更新用的是同一个仓库，避免多一个可信域
+pub const DEFAULT_DATA_MANIFEST_URL: &str =
+    "https://github.com/soberbw-hash/ShangHao-RiftKit/releases/download/data-latest/manifest.json";
+
+#[derive(serde::Serialize, Clone, Debug, PartialEq)]
+pub struct RemoteDataInfo {
+    pub version: String,
+    pub patch: String,
+    pub generated_at: String,
+    pub files: Vec<(String, u64)>,
+}
+
+fn http_client() -> Result<reqwest::Client, String> {
+    reqwest::Client::builder()
+        .timeout(REMOTE_TIMEOUT)
+        .build()
+        .map_err(|e| format!("初始化网络客户端失败：{e}"))
+}
+
+/// 统一解析清单：远端和本地包用同一套字段
+pub fn parse_manifest(bytes: &[u8]) -> Result<(Value, RemoteDataInfo), String> {
+    let manifest: Value =
+        serde_json::from_slice(bytes).map_err(|e| format!("清单不是合法 JSON：{e}"))?;
+    let version = manifest
+        .get("version")
+        .and_then(|v| v.as_str())
+        .ok_or("清单缺少 version")?
+        .to_string();
+    let patch = manifest
+        .get("patch")
+        .and_then(|v| v.as_str())
+        .ok_or("清单缺少 patch")?
+        .to_string();
+    let generated_at = manifest
+        .get("generatedAt")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string();
+    let files = manifest
+        .get("files")
+        .and_then(|v| v.as_object())
+        .ok_or("清单缺少 files")?;
+    if files.is_empty() {
+        return Err("清单 files 为空".into());
+    }
+    let mut list = Vec::new();
+    for (name, _) in files.iter() {
+        let (_, count) = file_meta(files, name)?;
+        list.push((name.clone(), count));
+    }
+    Ok((
+        manifest,
+        RemoteDataInfo {
+            version,
+            patch,
+            generated_at,
+            files: list,
+        },
+    ))
+}
+
+pub async fn fetch_remote_manifest(url: &str) -> Result<(Value, RemoteDataInfo), String> {
+    let client = http_client()?;
+    let resp = client
+        .get(url)
+        .send()
+        .await
+        .map_err(|e| format!("下载清单失败：{e}"))?;
+    if !resp.status().is_success() {
+        return Err(format!("下载清单失败：HTTP {}", resp.status()));
+    }
+    let bytes = resp
+        .bytes()
+        .await
+        .map_err(|e| format!("读取清单失败：{e}"))?;
+    parse_manifest(&bytes)
+}
+
+/// 把远端包落到 `data_dir/game-data`：先写临时目录，全部校验通过后整体替换。
+pub async fn install_remote_package(url: &str, data_dir: &Path) -> Result<RemoteDataInfo, String> {
+    let (manifest, info) = fetch_remote_manifest(url).await?;
+    let base = url
+        .rsplit_once('/')
+        .map(|(p, _)| p.to_string())
+        .ok_or("清单地址不合法")?;
+    let client = http_client()?;
+
+    let target = package_dir(data_dir);
+    let staging = data_dir.join("game-data.staging");
+    let _ = std::fs::remove_dir_all(&staging);
+    std::fs::create_dir_all(&staging).map_err(|e| format!("创建临时目录失败：{e}"))?;
+
+    let files = manifest
+        .get("files")
+        .and_then(|v| v.as_object())
+        .cloned()
+        .ok_or("清单缺少 files")?;
+
+    for name in files.keys() {
+        let (expected_sha, expected_count) = file_meta(&files, name)?;
+        let file_url = format!("{base}/{name}.json");
+        let resp = client
+            .get(&file_url)
+            .send()
+            .await
+            .map_err(|e| format!("下载 {name}.json 失败：{e}"))?;
+        if !resp.status().is_success() {
+            let _ = std::fs::remove_dir_all(&staging);
+            return Err(format!("下载 {name}.json 失败：HTTP {}", resp.status()));
+        }
+        if let Some(len) = resp.content_length() {
+            if len > MAX_REMOTE_FILE_BYTES {
+                let _ = std::fs::remove_dir_all(&staging);
+                return Err(format!("{name}.json 体积异常（{len} 字节）"));
+            }
+        }
+        let bytes = resp
+            .bytes()
+            .await
+            .map_err(|e| format!("读取 {name}.json 失败：{e}"))?;
+        if sha256_hex(&bytes) != expected_sha {
+            let _ = std::fs::remove_dir_all(&staging);
+            return Err(format!("{name}.json 摘要校验失败，已放弃安装"));
+        }
+        let parsed: Value = serde_json::from_slice(&bytes)
+            .map_err(|e| format!("{name}.json 不是合法 JSON：{e}"))?;
+        let actual_count = parsed
+            .as_array()
+            .map(|a| a.len())
+            .or_else(|| parsed.as_object().map(|o| o.len()))
+            .unwrap_or(0) as u64;
+        if actual_count != expected_count {
+            let _ = std::fs::remove_dir_all(&staging);
+            return Err(format!(
+                "{name}.json 条目数不符：清单 {expected_count}，实际 {actual_count}"
+            ));
+        }
+        std::fs::write(staging.join(format!("{name}.json")), &bytes)
+            .map_err(|e| format!("写入 {name}.json 失败：{e}"))?;
+    }
+
+    std::fs::write(
+        staging.join("manifest.json"),
+        serde_json::to_vec_pretty(&manifest).map_err(|e| format!("序列化清单失败：{e}"))?,
+    )
+    .map_err(|e| format!("写入清单失败：{e}"))?;
+
+    // 落盘后再整体替换，避免中途失败留下半个包
+    if target.exists() {
+        let _ = std::fs::remove_dir_all(&target);
+    }
+    std::fs::rename(&staging, &target).map_err(|e| format!("替换资料包失败：{e}"))?;
+    // 立刻按本地加载流程自检一遍，坏包不留给下次启动
+    if load_package(data_dir)?.is_none() {
+        return Err("安装后自检失败：资料包未能加载".into());
+    }
+    Ok(info)
 }
