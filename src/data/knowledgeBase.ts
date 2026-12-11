@@ -418,6 +418,14 @@ export function resolveItemNames(itemIds: number[]): string[] {
   return itemIds.map((id) => ITEM_BY_ID.get(id)?.name ?? `装备 #${id}`);
 }
 
+/** 装备名 → id：数据里的推荐出装写的是中文名，写装备方案要 id */
+const ITEM_ID_BY_NAME = new Map<string, number>(ITEMS_DB.map((item) => [item.name, item.id]));
+
+/** 按中文名解析装备 id；解析不到的返回 null，由调用方决定是否跳过 */
+export function resolveItemIdByName(name: string): number | null {
+  return ITEM_ID_BY_NAME.get(name.trim()) ?? null;
+}
+
 /** 合成配件去重汇总：同一配件出现多次时合并为「名称 ×N」 */
 export function groupItemIds(itemIds: number[]): Array<{ id: number; count: number }> {
   const counter = new Map<number, number>();

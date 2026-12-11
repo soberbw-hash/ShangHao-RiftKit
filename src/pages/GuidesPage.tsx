@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { Search, Star } from "lucide-react";
+import { Download, Search, Star } from "lucide-react";
 import { roleLabel, roleShort } from "@/data/roleLabels";
 import { briefText } from "@/lib/text";
+import { resolveItemIdByName } from "@/data/knowledgeBase";
+import { desktopBridge } from "@/services/bridge";
 import { DataPatchBadge } from "@/features/gamedata/DataPatchBadge";
 import {
   Button,
@@ -79,6 +81,7 @@ export const GuidesPage = ({
   /** 档位来源：默认用本机真实统计，无样本的英雄自动回退到内置参考档位 */
   const [search, setSearch] = useState("");
   const [selectedChampId, setSelectedChampId] = useState(103);
+  const pushToast = useAppStore((s) => s.pushToast);
   const focusChampionId = useAppStore((s) => s.focusChampionId);
   const setFocusChampionId = useAppStore((s) => s.setFocusChampionId);
   const focusTarget = useAppStore((s) => s.focusTarget);
@@ -140,6 +143,39 @@ export const GuidesPage = ({
   const isFav = account.favoriteChampions.includes(selectedChamp.id);
   const selectedLocalStat = localStats.get(selectedChamp.id);
   const selectedTier = selectedChamp.tier;
+
+  /** 把当前英雄的推荐出装写成客户端的「配装方案」，商店里可直接点 */
+  const importBuilds = async () => {
+    const toItems = (names: string[]) =>
+      names
+        .map((name) => resolveItemIdByName(name))
+        .filter((id): id is number => id !== null)
+        .map((id) => ({ id: String(id), count: 1 }));
+    const blocks = [
+      { type: "出门装", items: toItems(selectedChamp.recommendedBuilds.starter) },
+      { type: "核心出装", items: toItems(selectedChamp.recommendedBuilds.core) },
+      { type: "可选装备", items: toItems(selectedChamp.recommendedBuilds.situational) },
+    ].filter((b) => b.items.length > 0);
+
+    if (blocks.length === 0) {
+      pushToast({ tone: "warning", title: "这套出装解析不到装备 id", detail: "数据里可能只有中文名对不上客户端" });
+      return;
+    }
+    const res = await desktopBridge.applyItemSet(
+      `上号 · ${selectedChamp.name}`,
+      selectedChamp.id,
+      blocks,
+    );
+    if (!res) {
+      pushToast({ tone: "info", title: "浏览器预览无法写入客户端", detail: "请在桌面客户端里使用" });
+      return;
+    }
+    pushToast({
+      tone: "success",
+      title: "已导入配装方案",
+      detail: `商店 → 配装方案 → ${res.title}（共 ${res.count} 套）`,
+    });
+  };
 
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -334,7 +370,12 @@ export const GuidesPage = ({
 
               <div className="grid gap-3 md:grid-cols-2">
                 <div className="rounded-[14px] bg-[var(--sg-fill-1)] p-3">
-                  <div className="text-[13px] font-semibold">推荐出装图标路径</div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="text-[13px] font-semibold">推荐出装</div>
+                    <Button size="sm" variant="secondary" onClick={() => void importBuilds()}>
+                      <Download className="h-3.5 w-3.5" /> 导入到商店
+                    </Button>
+                  </div>
                   <div className="mt-2.5 space-y-2 text-[12px]">
                     <div className="flex items-center gap-2">
                       <span className="w-10 shrink-0 text-[var(--sg-ink-2)]">出门</span>

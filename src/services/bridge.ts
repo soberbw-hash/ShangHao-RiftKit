@@ -178,6 +178,19 @@ export const desktopBridge = {
     return tauriInvoke<{ version: string; patch: string }>("apply_game_data_update");
   },
 
+  /**
+   * 把推荐出装写进客户端「配装方案」。
+   * blocks 结构：[{ type: "核心出装", items: [{ id: "6655", count: 1 }] }]
+   */
+  async applyItemSet(
+    title: string,
+    championId: number | null,
+    blocks: Array<{ type: string; items: Array<{ id: string; count: number }> }>,
+  ): Promise<{ title: string; count: number } | null> {
+    if (!isTauriRuntime()) return null;
+    return tauriInvoke("apply_item_set", { title, championId, blocks });
+  },
+
   async clientDiagnostics(): Promise<{
     processes: { pid: number; name: string; exe: string | null }[];
     lcuRunning: boolean;

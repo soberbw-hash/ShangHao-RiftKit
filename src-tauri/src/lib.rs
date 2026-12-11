@@ -762,6 +762,79 @@ async fn client_diagnostics(state: State<'_, AppRuntime>) -> Result<serde_json::
     }))
 }
 
+
+/// 把推荐出装写进客户端的「配装方案」。
+///
+/// 这是 LCU 的公开能力（/lol-item-sets/v1/item-sets/{summonerId}/sets），
+/// 不读内存、不改游戏文件；写进去之后商店的「配装方案」页就能直接点。
+/// 关键点：**保留用户已有方案**，只在最前面插入我们这一条。
+#[tauri::command]
+async fn apply_item_set(
+    state: State<'_, AppRuntime>,
+    title: String,
+    champion_id: Option<i64>,
+    blocks: Vec<serde_json::Value>,
+) -> Result<serde_json::Value, String> {
+    let (cred_opt, _, _) = state.lcu.discover_credentials_with_diag(None).await;
+    let Some((_dir, cred)) = cred_opt else {
+        return Err("还没连上客户端，无法写入配装方案".into());
+    };
+
+    let summoner = state
+        .lcu
+        .lcu_request(&cred, reqwest::Method::GET, "/lol-summoner/v1/current-summoner", None)
+        .await?;
+    let summoner_id = summoner
+        .get("summonerId")
+        .and_then(|v| v.as_i64())
+        .ok_or("客户端还没登录，拿不到 summonerId")?;
+
+    let path = format!("/lol-item-sets/v1/item-sets/{summoner_id}/sets");
+    let current = state
+        .lcu
+        .lcu_request(&cred, reqwest::Method::GET, &path, None)
+        .await
+        .unwrap_or_else(|_| serde_json::json!({ "itemSets": [], "timestamp": 0 }));
+
+    let mut sets = current
+        .get("itemSets")
+        .and_then(|v| v.as_array())
+        .cloned()
+        .unwrap_or_default();
+
+    let title_trimmed: String = title.chars().take(40).collect();
+    // 同名方案先删掉，避免每导入一次就多一条
+    sets.retain(|s| s.get("title").and_then(|t| t.as_str()) != Some(title_trimmed.as_str()));
+
+    let set = serde_json::json!({
+        "title": title_trimmed,
+        "type": "custom",
+        "map": "any",
+        "mode": "any",
+        "priority": true,
+        "sortrank": 0,
+        "startedFrom": "blank",
+        // 关联到当前英雄时只在选到这个英雄时出现；不传则对所有英雄可见
+        "associatedChampions": champion_id.map(|id| vec![id]).unwrap_or_default(),
+        "associatedMaps": [],
+        "blocks": blocks,
+    });
+    sets.insert(0, set);
+
+    let body = serde_json::json!({
+        "accountId": current.get("accountId").cloned().unwrap_or(serde_json::json!(0)),
+        "itemSets": sets,
+        "timestamp": chrono::Utc::now().timestamp_millis(),
+    });
+
+    state
+        .lcu
+        .lcu_request(&cred, reqwest::Method::PUT, &path, Some(body))
+        .await?;
+
+    Ok(serde_json::json!({ "title": title_trimmed, "count": sets.len() }))
+}
+
 #[tauri::command]
 fn game_data_dir() -> String {
     crate::game_data::package_dir(&crate::core::resolve_app_paths().data_dir)
@@ -1348,6 +1421,7 @@ pub fn run() {
             check_game_data_update,
             apply_game_data_update,
             client_diagnostics,
+            apply_item_set,
             game_data_dir,
             update_status,
             update_check,
