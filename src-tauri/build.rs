@@ -6,7 +6,9 @@ use std::path::Path;
 /// 实际遇到过「dist 已重新构建，但 exe 里仍是旧前端」的情况，表现就是改了代码没生效。
 /// 这里把 dist 下每个文件都登记一遍，并用文件总数当指纹兜底。
 fn watch_dist(dir: &Path, count: &mut usize) {
-    let Ok(entries) = std::fs::read_dir(dir) else { return };
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
     for entry in entries.flatten() {
         let path = entry.path();
         if path.is_dir() {
