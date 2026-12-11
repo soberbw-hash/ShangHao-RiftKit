@@ -56,22 +56,27 @@ const DEFAULT_FEATURE_TOGGLES: Record<string, boolean> = Object.fromEntries(
   FEATURE_REGISTRY.map((f) => [f.id, f.defaultEnabled]),
 );
 
+/**
+ * 首次启动的默认值（产品定义，由 tests/contracts.test.ts 守着）：
+ * - 只读 / 无需替玩家做选择的：默认开启（接受对局、查询队友段位、战报附带自身标签、自动播报、进对局唤醒）
+ * - 会替玩家做选择的：默认关闭，必须手动开（自动预选/锁定、自动禁选、大乱斗替补秒抢）
+ */
 const DEFAULT_PROPHET_CONFIG: ProphetOptionsConfig = {
-  autoAccept: false,
+  autoAccept: true,
   autoPick: false,
   autoPickChampionId: 103,
   autoPickPriorityIds: [103, 777, 145],
   autoBan: false,
   autoBanChampionId: 777,
   autoBanPriorityIds: [777, 157, 238],
-  autoSendLobbyMsg: false,
-  includeSelfHorse: false,
+  autoSendLobbyMsg: true,
+  includeSelfHorse: true,
   autoOpenOverview: true,
   sendTierIds: ["tongtian", "xiaodai", "shang", "zhong"],
   aramWishlist: [103, 145, 222, 81],
   aramAutoGrab: false,
   aramSwapDelayMs: 350,
-  rankLookupEnabled: false,
+  rankLookupEnabled: true,
 };
 
 export const DEFAULT_ACCOUNT_CONFIG: AccountProfileConfig = {

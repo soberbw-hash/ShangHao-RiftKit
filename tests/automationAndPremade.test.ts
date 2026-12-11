@@ -129,7 +129,7 @@ describe("Phase 3 实战自动化决策、开黑识别与战报排版测试", ()
     });
     // blue 1号位是自己(isSelf=true)，5号位匿名，因此输出表头 + 2/3/4楼共 4 行
     expect(lines.length).toBe(4);
-    expect(lines[1]).toContain("2楼｜");
+    expect(lines[1]).toMatch(/^2楼 /);
   });
 
   it("支持按英雄名字、称号、英文与常见外号检索全量英雄列表", () => {

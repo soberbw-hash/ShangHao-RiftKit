@@ -163,8 +163,9 @@ export const FEATURE_REGISTRY: readonly FeatureDefinition[] = [
     resourceCost: "极低",
     modifiesGameOrSystem: "仅提交一次准备确认",
     disableRecovery: "关闭后立即停止，不再自动确认。",
-    defaultEnabled: false,
-    requiresConfirmationToEnable: true,
+    // 默认开启：只提交一次公开的准备确认接口，不替玩家做选择
+    defaultEnabled: true,
+    requiresConfirmationToEnable: false,
     sharedDependencies: ["client-bus"],
     applicablePhases: ["ready-check"],
     verification: "implemented-unverified",

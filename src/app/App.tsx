@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { applyThemeToDocument } from "@/design-system/tokens";
 import { GlobalSearch } from "@/components/GlobalSearch";
+import { FirstRunGuide } from "@/features/onboarding/FirstRunGuide";
 import { AppShell } from "@/layouts/AppShell";
 import { AutomationConfigPage } from "@/pages/AutomationConfigPage";
 import { ProphetPage } from "@/pages/ProphetPage";
@@ -267,6 +268,7 @@ export const App = () => {
   return (
     <AppShell>
       <GlobalSearch />
+      <FirstRunGuide />
       {renderPage()}
     </AppShell>
   );

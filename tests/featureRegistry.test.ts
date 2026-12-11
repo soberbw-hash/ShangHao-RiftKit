@@ -7,16 +7,19 @@ import {
 } from "@/features/registry/featureRegistry";
 
 describe("Feature Registry 状态机", () => {
-  it("所有功能 ID 唯一且高风险项默认关闭", () => {
+  it("所有功能 ID 唯一；替玩家做选择的功能默认关闭", () => {
     const ids = FEATURE_REGISTRY.map((f) => f.id);
     expect(new Set(ids).size).toBe(ids.length);
 
-    // 会替用户操作客户端的功能一律默认关闭
-    for (const id of ["auto.accept", "auto.pickBan", "auto.aramGrab"]) {
+    // 会替玩家「做选择」的默认关闭；只提交一次准备确认的自动接受按产品定义默认开启
+    for (const id of ["auto.pickBan", "auto.aramGrab"]) {
       const feature = FEATURE_REGISTRY.find((f) => f.id === id)!;
       expect(feature.defaultEnabled, id).toBe(false);
       expect(feature.requiresConfirmationToEnable, id).toBe(true);
     }
+    const accept = FEATURE_REGISTRY.find((f) => f.id === "auto.accept")!;
+    expect(accept.defaultEnabled).toBe(true);
+    expect(accept.requiresConfirmationToEnable).toBeFalsy();
     const ai = FEATURE_REGISTRY.find((f) => f.id === "ai.coach")!;
     expect(ai.defaultEnabled).toBe(false);
   });

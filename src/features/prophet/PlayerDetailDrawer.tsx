@@ -46,7 +46,7 @@ export const PlayerDetailDrawer = ({
             </div>
             <div className="mt-0.5 tabular-nums text-[12px] text-[var(--sg-ink-2)]">
               综合评分 {item.agg.adjustedScore}（{item.agg.tier.label}）· 近期胜率 {item.agg.winRate}% · 均 KDA{" "}
-              {item.agg.avgKda}
+              {item.agg.kdaRatio.toFixed(1)}
             </div>
           </div>
         </div>

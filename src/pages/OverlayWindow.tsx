@@ -489,7 +489,7 @@ export const OverlayWindow = () => {
                     <div className="truncate text-[14px] font-semibold">{inspectedSlot.slot.displayName}</div>
                     <div className="mt-0.5 tabular-nums text-[12px] text-[var(--sg-ink-2)]">
                       {inspectedSlot.agg.tier.label} · 胜率 {inspectedSlot.agg.winRate}% · 均 KDA{" "}
-                      {inspectedSlot.agg.avgKda}
+                      {inspectedSlot.agg.kdaRatio.toFixed(1)}
                     </div>
                   </div>
                 </div>
@@ -572,7 +572,7 @@ export const OverlayWindow = () => {
                             <div className="mt-0.5 flex items-center gap-2 text-[11px] tabular-nums text-[var(--sg-ink-2)]">
                               <span>{slot.championName}</span>
                               <span>胜率 {agg.winRate}%</span>
-                              <span>KDA {agg.avgKda}</span>
+                              <span>KDA {agg.kdaRatio.toFixed(1)}</span>
                             </div>
                           </div>
                           <StatusPill
@@ -610,7 +610,7 @@ export const OverlayWindow = () => {
                                 <div className="mt-0.5 flex items-center gap-2 text-[11px] tabular-nums text-[var(--sg-ink-2)]">
                                   <span>{slot.championName}</span>
                                   <span>胜率 {agg.winRate}%</span>
-                                  <span>KDA {agg.avgKda}</span>
+                                  <span>KDA {agg.kdaRatio.toFixed(1)}</span>
                                 </div>
                               </div>
                               <StatusPill

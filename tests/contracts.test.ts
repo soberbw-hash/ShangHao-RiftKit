@@ -66,6 +66,34 @@ describe("功能注册表（替代 FEATURE_MATRIX.md）", () => {
   });
 });
 
+describe("首次启动默认值（产品定义，改这里等于改产品承诺）", () => {
+  it("默认开启：接受对局 / 查询队友 / 自动播报 / 自身标签 / 进对局唤醒", async () => {
+    const { DEFAULT_ACCOUNT_CONFIG } = await import("@/stores/slices/automationSlice");
+    const cfg = DEFAULT_ACCOUNT_CONFIG.prophetConfig;
+    expect(cfg.autoAccept).toBe(true);
+    expect(cfg.rankLookupEnabled).toBe(true);
+    expect(cfg.autoSendLobbyMsg).toBe(true);
+    expect(cfg.includeSelfHorse).toBe(true);
+    expect(cfg.autoOpenOverview).toBe(true);
+  });
+
+  it("会替玩家做选择的，必须默认关闭", async () => {
+    const { DEFAULT_ACCOUNT_CONFIG } = await import("@/stores/slices/automationSlice");
+    const cfg = DEFAULT_ACCOUNT_CONFIG.prophetConfig;
+    expect(cfg.autoPick).toBe(false);
+    expect(cfg.autoBan).toBe(false);
+    expect(cfg.aramAutoGrab).toBe(false);
+  });
+
+  it("注册表里的自动接受功能与默认配置口径一致", () => {
+    const accept = FEATURE_REGISTRY.find((f) => f.id === "auto.accept");
+    expect(accept?.defaultEnabled).toBe(true);
+    for (const id of ["auto.pickBan", "auto.aramGrab"]) {
+      expect(FEATURE_REGISTRY.find((f) => f.id === id)?.defaultEnabled).toBe(false);
+    }
+  });
+});
+
 describe("设计 Token（替代 DESIGN_SYSTEM.md）", () => {
   const css = readFileSync(join(ROOT, "src/design-system/tokens.css"), "utf8");
   const declared = new Set([...css.matchAll(/--sg-[a-z0-9-]+(?=:)/g)].map((m) => m[0]));

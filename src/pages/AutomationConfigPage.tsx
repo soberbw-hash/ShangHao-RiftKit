@@ -173,8 +173,8 @@ export const AutomationConfigPage = () => {
           <span className="text-[11px] text-[var(--sg-ink-2)]">每局进入选人后自动发送一次</span>
         </div>
         <div className="mt-1.5 space-y-0.5 text-[11px] leading-[16px] text-[var(--sg-ink-1)]">
-          <div className="truncate">[峡谷工具箱 · 我方战力速览]</div>
-          <div className="truncate">2楼｜打野｜▲ 上等马｜盲僧｜胜率 62%｜KDA 4.1/3.2/8.0｜评分 78.9</div>
+          <div className="break-all">[峡谷工具箱 · 我方战力速览｜近 10 场综合]</div>
+          <div className="break-all">2楼 打野 盲僧｜战力 79 ▲上等马｜胜率 62%｜KDA 5.6</div>
         </div>
       </div>
 

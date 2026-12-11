@@ -364,7 +364,10 @@ export function aggregatePlayerScore(
   avgScore: number;
   adjustedScore: number;
   winRate: number;
-  avgKda: string;
+  /** 综合 KDA 比值：(击杀 + 助攻) / 死亡，0 死亡按 1 计。展示只用一个数字 */
+  kdaRatio: number;
+  /** 战力值：调整后评分的整数形态（0-100），给用户看的口径 */
+  power: number;
   sampleCount: number;
   validCount: number;
   /** 被短局/重开保护排除的场次 */
@@ -380,7 +383,8 @@ export function aggregatePlayerScore(
       avgScore: 0,
       adjustedScore: 0,
       winRate: 0,
-      avgKda: "0.0 / 0.0 / 0.0",
+      kdaRatio: 0,
+      power: 0,
       sampleCount: 0,
       validCount: 0,
       excludedShortCount: 0,
@@ -405,7 +409,8 @@ export function aggregatePlayerScore(
       avgScore: 0,
       adjustedScore: 0,
       winRate: Number(((wins / matches.length) * 100).toFixed(1)),
-      avgKda: "— / — / —",
+      kdaRatio: 0,
+      power: 0,
       sampleCount: matches.length,
       validCount: 0,
       excludedShortCount,
@@ -448,7 +453,9 @@ export function aggregatePlayerScore(
     avgScore: Number(rawAvg.toFixed(1)),
     adjustedScore: adjusted,
     winRate,
-    avgKda: `${(sumK / target.length).toFixed(1)} / ${(sumD / target.length).toFixed(1)} / ${(sumA / target.length).toFixed(1)}`,
+    // 单值 KDA：(K + A) / D。0 死亡按 1 计，既避免除零也不会把 12/0/6 报成无穷大
+    kdaRatio: Number(((sumK + sumA) / Math.max(1, sumD)).toFixed(1)),
+    power: Math.round(adjusted),
     sampleCount: matches.length,
     validCount: valid.length,
     excludedShortCount,

@@ -7,7 +7,8 @@ export interface ComputedScoutSlot {
     avgScore: number;
     adjustedScore: number;
     winRate: number;
-    avgKda: string;
+    kdaRatio: number;
+    power: number;
     sampleCount: number;
     validCount: number;
     confidence: number;
@@ -41,9 +42,12 @@ export function buildTidyLobbyReport(
 
   if (filtered.length === 0) return [];
 
-  const header =
-    options.titlePrefix ??
-    `[RiftKit · ${scope === "red" ? "敌方情报" : "我方战力"}速览（近 ${filtered[0]?.agg.validCount ?? 0}+ 场）]`;
+  // 样本量取「有效场次」的中位数：各人场次不同，用中位数比用某一个人的更不容易误导
+  const counts = filtered.map((i) => i.agg.validCount).sort((a, b) => a - b);
+  const medianCount = counts[Math.floor(counts.length / 2)] ?? 0;
+  // 无论调用方给不给标题，都要说清口径：这是「近 N 场综合」，不是某个英雄的专属数据
+  const base = options.titlePrefix ?? `[RiftKit · ${scope === "red" ? "敌方情报" : "我方战力"}速览]`;
+  const header = `${base.replace(/\]$/, "")}｜近 ${medianCount} 场综合]`;
 
   const ROLE_LABEL: Record<string, string> = {
     TOP: "上单",
@@ -54,9 +58,8 @@ export function buildTidyLobbyReport(
   };
 
   const lines = filtered.map((item) => {
-    const kdaCompact = item.agg.avgKda.replace(/\s*\/\s*/g, "/");
     const role = ROLE_LABEL[item.slot.roleLabel] ?? item.slot.roleLabel;
-    const premade = item.slot.duoGroup ? ` · ${item.slot.duoGroup}` : "";
+    const premade = item.slot.duoGroup ? ` ${item.slot.duoGroup}` : "";
     const tagIcon =
       item.agg.tier.id === "tongtian"
         ? "★"
@@ -67,7 +70,9 @@ export function buildTidyLobbyReport(
             : item.agg.tier.id === "zhong"
               ? "●"
               : "▽";
-    return `${item.slot.floorIndex}楼｜${role}｜${tagIcon} ${item.agg.tier.label}｜${item.slot.championName}｜胜率 ${item.agg.winRate}%｜KDA ${kdaCompact}｜评分 ${item.agg.adjustedScore}${premade}`;
+    // 顺序：楼层 位置 英雄｜战力 档位｜胜率｜KDA（单值）
+    // 战绩是「近 N 场综合」，不是这个英雄的专属数据——英雄只是他这局要玩的
+    return `${item.slot.floorIndex}楼 ${role} ${item.slot.championName}｜战力 ${item.agg.power} ${tagIcon}${item.agg.tier.label}｜胜率 ${item.agg.winRate}%｜KDA ${item.agg.kdaRatio.toFixed(1)}${premade}`;
   });
 
   return [header, ...lines];

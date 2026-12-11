@@ -125,7 +125,7 @@ export const GrowthAnalysisPage = () => {
             { label: "胜率", value: `${agg.winRate}%` },
             { label: "综合评分", value: `${agg.adjustedScore}` },
             { label: "评级", value: agg.tier.label },
-            { label: "平均 KDA", value: agg.avgKda },
+            { label: "KDA", value: agg.kdaRatio.toFixed(1) },
           ].map((item) => (
             <div key={item.label}>
               <div className="text-[11px] text-[var(--sg-ink-2)]">{item.label}</div>

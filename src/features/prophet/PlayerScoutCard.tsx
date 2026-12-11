@@ -50,7 +50,6 @@ export const PlayerScoutCard = ({
   const hasAvoidNote = Boolean(note?.tags.includes("避坑"));
   const hasAceNote = Boolean(note?.tags.includes("大腿"));
 
-  const kdaCompact = agg.avgKda.replace(/\s*\/\s*/g, "/");
 
   return (
     <button
@@ -120,10 +119,10 @@ export const PlayerScoutCard = ({
           <div className="flex shrink-0 items-center gap-2.5">
             <div className="text-right">
               <div className="tabular-nums text-[12px] font-semibold text-[var(--sg-ink-0)]">
-                {agg.winRate}% <span className="font-normal text-[var(--sg-ink-2)]">· {kdaCompact}</span>
+                战力 {agg.power} <span className="font-normal text-[var(--sg-ink-2)]">· 胜率 {agg.winRate}%</span>
               </div>
               <div className="tabular-nums text-[11px] text-[var(--sg-ink-2)]">
-                评分 {agg.adjustedScore}
+                KDA {agg.kdaRatio.toFixed(1)} · 近 {agg.validCount} 场
               </div>
             </div>
             <span

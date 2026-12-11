@@ -148,7 +148,7 @@ export const PlayerLookupPage = () => {
                 <div>
                   <div className="text-[var(--sg-ink-2)]">均 KDA</div>
                   <div className="text-[16px] font-semibold tabular-nums text-[var(--sg-ink-0)]">
-                    {agg.avgKda}
+                    {agg.kdaRatio.toFixed(1)}
                   </div>
                 </div>
                 <div>

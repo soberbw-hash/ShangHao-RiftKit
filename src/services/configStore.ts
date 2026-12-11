@@ -33,7 +33,15 @@ export function isApplyingRemoteConfig(): boolean {
 }
 
 export async function loadConfig<T>(key: string): Promise<T | null> {
-  if (!isTauriRuntime()) return null;
+  if (!isTauriRuntime()) {
+    // 浏览器预览没有 Rust：用 localStorage 兜底，行为与桌面端保持一致
+    try {
+      const raw = localStorage.getItem(`cfg:${key}`);
+      return raw ? (JSON.parse(raw) as T) : null;
+    } catch {
+      return null;
+    }
+  }
   try {
     return await desktopBridge.loadAppConfig<T>(key);
   } catch {
@@ -42,8 +50,15 @@ export async function loadConfig<T>(key: string): Promise<T | null> {
 }
 
 export async function saveConfig(key: string, value: unknown): Promise<void> {
-  if (!isTauriRuntime()) return;
   if (applyingRemote) return;
+  if (!isTauriRuntime()) {
+    try {
+      localStorage.setItem(`cfg:${key}`, JSON.stringify(value));
+    } catch {
+      // 存储不可用时忽略
+    }
+    return;
+  }
   try {
     await desktopBridge.saveAppConfig(key, value);
   } catch {
