@@ -142,7 +142,6 @@ export const createUiSlice = (
         primary === "settings" &&
         (tab === "general" ||
           tab === "connection" ||
-          tab === "appearance" ||
           tab === "host" ||
           tab === "data" ||
           tab === "about")

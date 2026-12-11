@@ -33,7 +33,7 @@ const PAGE_TARGETS: Array<{ title: string; keywords: string; page: NavPageId }> 
 /** 直达具体设置分类（避免只落到「通用」） */
 const SETTING_TARGETS: Array<{ title: string; keywords: string; tab: string }> = [
   { title: "连接设置", keywords: "连接 客户端 路径 区域 lcu", tab: "connection" },
-  { title: "外观设置", keywords: "外观 主题 深浅色", tab: "appearance" },
+  { title: "主题与外观", keywords: "外观 主题 深浅色 关闭 托盘", tab: "general" },
   { title: "数据与 AI 模型", keywords: "数据 ai 模型 密钥 endpoint 游戏资料", tab: "data" },
   { title: "上号联动", keywords: "上号 宿主 联动 语音房 授权", tab: "host" },
   { title: "关于与更新", keywords: "关于 更新 版本", tab: "about" },

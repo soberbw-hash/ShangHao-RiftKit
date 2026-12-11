@@ -22,7 +22,7 @@ export type PrimaryNavId = "prophet" | "records" | "library" | "autoRules" | "se
 export type RecordsTabId = "matches" | "players" | "analysis" | "squad";
 /** 攻略：英雄 / 装备 / 符文 / 海克斯 */
 export type GuidesTabId = "heroes" | "items" | "runes" | "augments";
-export type SettingsTabId = "general" | "connection" | "appearance" | "host" | "data" | "about";
+export type SettingsTabId = "general" | "connection" | "host" | "data" | "about";
 
 export type AppState = UiSlice & LcuSlice & AutomationSlice & ScoutSlice & SquadSlice;
 

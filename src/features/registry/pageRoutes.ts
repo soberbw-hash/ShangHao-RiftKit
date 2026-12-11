@@ -31,7 +31,7 @@ export const PAGE_ROUTES: Record<NavPageId, PageRoute> = {
   collection: { primary: "library", guides: "heroes" },
   hostLink: { primary: "settings", settings: "host" },
   tools: { primary: "settings", settings: "data" },
-  personalization: { primary: "settings", settings: "appearance" },
+  personalization: { primary: "settings", settings: "general" },
   featureManager: { primary: "settings", settings: "general" },
   settings: { primary: "settings", settings: "general" },
   about: { primary: "settings", settings: "about" },
