@@ -17,6 +17,9 @@ let scoutInFlight = false;
 const contextKey = fingerprintOf;
 
 export interface ScoutSlice {
+  slotsSessionId: string | null;
+  slotsVersion: number;
+  restoreLobbySlots: () => Promise<void>;
   cachedMatches: MatchParticipantStats[];
   liveLobbySlots: LobbySlotAnalysis[];
   /** 战绩展示范围（本地库可能远超 30 场） */
@@ -35,6 +38,12 @@ export interface ScoutSlice {
 }
 
 export const createScoutSlice = (): StateCreator<AppState, [], [], ScoutSlice> => (set, get) => ({
+  slotsSessionId: null,
+  slotsVersion: -1,
+  restoreLobbySlots: async () => {
+    const data = await desktopBridge.getCachedLobbySlots();
+    if (data) get().applyLobbySlotsEvent(data);
+  },
   cachedMatches: [],
   liveLobbySlots: [],
   matchLimit: 30,
@@ -112,15 +121,10 @@ export const createScoutSlice = (): StateCreator<AppState, [], [], ScoutSlice> =
     }
   },
 
-  applyLobbySlotsEvent: ({ sessionId, slots }) => {
-    const phase = get().clientStatus.phase;
-    if (sessionId === null && slots.length === 0) {
-      // 已经离开选人：加载/对局中保留上一份双方数据，其余阶段清空
-      if (phase !== "loading" && phase !== "in-game" && phase !== "post-game") {
-        set({ liveLobbySlots: [] });
-      }
-      return;
-    }
-    set({ liveLobbySlots: slots });
+  applyLobbySlotsEvent: ({ sessionId, slots, version }) => {
+    const { clientStatus, slotsVersion } = get();
+    if (version <= slotsVersion) return;
+    if (slots.length && clientStatus.lobbySessionId && sessionId !== clientStatus.lobbySessionId) return;
+    set({ liveLobbySlots: slots, slotsSessionId: sessionId, slotsVersion: version });
   },
 });

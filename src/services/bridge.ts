@@ -186,22 +186,6 @@ export const desktopBridge = {
     return tauriInvoke("list_ai_reports", { accountPuuid, matchId });
   },
 
-  /** 读取外部游戏数据包；无包或校验失败时返回 null（继续用内置数据） */
-  async loadGameDataPackage(): Promise<{
-    manifest: Record<string, unknown>;
-    datasets: Record<string, unknown>;
-  } | null> {
-    if (!isTauriRuntime()) return null;
-    try {
-      return await tauriInvoke<{
-        manifest: Record<string, unknown>;
-        datasets: Record<string, unknown>;
-      } | null>("load_game_data_package");
-    } catch {
-      return null;
-    }
-  },
-
   async checkGameDataUpdate(): Promise<{
     version: string;
     patch: string;
@@ -223,6 +207,11 @@ export const desktopBridge = {
    * 把推荐出装写进客户端「配装方案」。
    * blocks 结构：[{ type: "核心出装", items: [{ id: "6655", count: 1 }] }]
    */
+  async applyRunes(championId: number, primary: number, secondary: number, perks: number[]): Promise<void> {
+    if (!isTauriRuntime()) throw new Error("请在桌面版选人阶段使用");
+    await tauriInvoke("apply_runes", { championId, primary, secondary, perks });
+  },
+
   async applyItemSet(
     title: string,
     championId: number | null,
@@ -333,7 +322,7 @@ export const desktopBridge = {
       sessionId: string | null;
       slots: LobbySlotAnalysis[];
     }>("riftkit://lobby-slots", (event) => {
-      handler(event.payload);
+      handler({ ...event.payload, slots: event.payload.slots.map(enrichSlot) });
     });
     return unlisten;
   },
@@ -364,9 +353,10 @@ export const desktopBridge = {
   },
 
   /** 读取 Rust 侧缓存的双方阵容（用于窗口打开时初始化） */
-  async getCachedLobbySlots(): Promise<LobbySlotAnalysis[]> {
-    if (!isTauriRuntime()) return [];
-    return tauriInvoke<LobbySlotAnalysis[]>("get_cached_lobby_slots");
+  async getCachedLobbySlots() {
+    if (!isTauriRuntime()) return null;
+    const data = await tauriInvoke<{version: number; sessionId: string | null; slots: LobbySlotAnalysis[]}>("get_cached_lobby_slots");
+    return { ...data, slots: data.slots.map(enrichSlot) };
   },
 
   async getClientStatus(customPath?: string | null): Promise<ClientStatusSnapshot> {
@@ -583,10 +573,10 @@ export const desktopBridge = {
     return { ok: false, message: "需要桌面客户端连接游戏后才能查询战绩" };
   },
   /** 把当前对局的战报行交给后台，进入选人后自动发到队伍聊天 */
-  async setAutoBroadcast(lines: string[]): Promise<void> {
+  async setAutoBroadcast(lines: string[], sessionId: string): Promise<void> {
     if (!isTauriRuntime()) return;
     try {
-      await tauriInvoke("set_auto_broadcast", { lines });
+      await tauriInvoke("set_auto_broadcast", { lines, sessionId });
     } catch {
       // 播报同步失败不影响主流程，下次对局刷新时会重试
     }
@@ -680,6 +670,7 @@ export const desktopBridge = {
     y: number,
     width: number,
     height: number,
+    game?: number[],
   ): Promise<OcrCapture> {
     const unavailable: OcrCapture = {
       available: false,
@@ -696,6 +687,7 @@ export const desktopBridge = {
           y: Math.round(y),
           width: Math.round(width),
           height: Math.round(height),
+          game,
         });
       } catch (err) {
         return { ...unavailable, message: String(err) };
@@ -719,6 +711,9 @@ export const desktopBridge = {
   async syncAutomationRules(config: {
     autoAccept: boolean;
     autoChatEnabled: boolean;
+    lobbyGreeting: string;
+    teamHud: boolean;
+    haidouHud: boolean;
     autoPick: boolean;
     autoBan: boolean;
     pickCandidates: number[];

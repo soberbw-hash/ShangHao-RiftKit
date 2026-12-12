@@ -1,3 +1,6 @@
+import snapshot from "@/data/generatedMayhem.json";
+import { CHAMPIONS_DB } from "@/data/knowledgeBase";
+import { cardInsight, mayhem, haidouHeroTier } from "@/data/haidouData";
 import { HAIDOU_AUGMENT_STATS } from "@/data/generatedHaidou";
 import {
   getHaidouAugmentStat,
@@ -14,6 +17,11 @@ interface AugmentOcrMatch {
   matched: boolean;
   grade?: "S" | "A" | "B" | "C";
   winRate?: number;
+  pick?: number;
+  trap?: boolean;
+  caution?: string;
+  route?: string;
+  tier?: string;
   description?: string;
   icon?: string;
   /** 匹配置信度 0–1，用于过滤明显错误的匹配 */
@@ -66,7 +74,7 @@ function allAugmentNames(): NameEntry[] {
   if (!cachedNames) {
     const seen = new Set<string>();
     cachedNames = [];
-    for (const key of Object.keys(HAIDOU_AUGMENT_STATS)) {
+    for (const key of [...Object.keys(snapshot.tiers), ...Object.keys(HAIDOU_AUGMENT_STATS)]) {
       const norm = normalizeOcrText(key);
       if (!norm || seen.has(norm)) continue;
       seen.add(norm);
@@ -117,7 +125,7 @@ export function matchAugmentName(raw: string): { name: string; confidence: numbe
 }
 
 /** 把一次 OCR 抓图结果转成可直接展示的评级列表。 */
-export function buildAugmentOcrResult(capture: OcrCapture): AugmentOcrResult {
+export function buildAugmentOcrResult(capture: OcrCapture, champion?: number): AugmentOcrResult {
   const matches: AugmentOcrMatch[] = capture.lines.map((line: OcrLine) => {
     const hit = matchAugmentName(line.text);
     if (!hit) {
@@ -129,13 +137,17 @@ export function buildAugmentOcrResult(capture: OcrCapture): AugmentOcrResult {
       };
     }
     const stat = getHaidouAugmentStat(hit.name);
+    const insight = champion ? cardInsight(champion, hit.name) : undefined;
     return {
       raw: line.text,
       name: hit.name,
       matched: true,
       confidence: hit.confidence,
-      grade: stat ? haidouAugmentGrade(stat.winRate) : undefined,
-      winRate: stat?.winRate,
+      grade: insight ? insight.grade : stat ? haidouAugmentGrade(stat.winRate) : undefined,
+      winRate: insight ? insight.win : stat?.winRate,
+      pick: insight?.pick,
+      trap: insight?.trap,
+      caution: insight?.caution,
       description: stat?.description,
       icon: stat?.icon,
     };
@@ -145,7 +157,7 @@ export function buildAugmentOcrResult(capture: OcrCapture): AugmentOcrResult {
   let recommendedIndex = -1;
   let bestRate = -Infinity;
   matches.forEach((m, i) => {
-    if (m.matched && typeof m.winRate === "number" && m.winRate > bestRate) {
+    if (m.matched && !m.trap && !m.caution && (!champion || (m.grade && m.grade !== "C")) && typeof m.winRate === "number" && m.winRate > bestRate) {
       bestRate = m.winRate;
       recommendedIndex = i;
     }
@@ -157,4 +169,41 @@ export function buildAugmentOcrResult(capture: OcrCapture): AugmentOcrResult {
     matches,
     recommendedIndex,
   };
+}
+
+/** 同一水平带至少两个可信、不同的卡名才亮起，避免普通游戏文字误触。 */
+export function cardLabels(capture: OcrCapture, champion?: number, draft = false) {
+  const result = buildAugmentOcrResult(capture, champion);
+  if (draft) {
+    result.matches = capture.lines.map(({ text }) => {
+      const key = normalizeOcrText(text);
+      const exact = CHAMPIONS_DB.find((c) => key === normalizeOcrText(c.title) || key === normalizeOcrText(c.name));
+      // 小号称号易漏一个字。只接受唯一近似项，并要求同排另一张有精确命中。
+      const near = !exact && key.length >= 3 && key.length <= 7
+        ? CHAMPIONS_DB.filter((c) => c.title.length >= 4 && editDistance(key, normalizeOcrText(c.title)) === 1)
+        : [];
+      const hero = exact ?? (near.length === 1 ? near[0] : undefined);
+      const sample = hero && mayhem(hero.id);
+      if (!hero || !sample) return { raw: text, matched: false, confidence: 0, name: "" };
+      return { raw: text, matched: true, confidence: exact ? 1 : 0.92, name: hero.name, tier: haidouHeroTier(sample.win),
+        route: sample.route, winRate: sample.win };
+    });
+  }
+  if (!result.available) return [];
+  const hits = result.matches.map((m, i) => ({ ...m, ...capture.lines[i] }))
+    .filter((m) => m.matched && m.confidence >= 0.9 && (draft || m.trap || m.caution || m.confidence === 1 || (m.grade && typeof m.winRate === "number"))
+      && (draft || normalizeOcrText(m.text).length <= normalizeOcrText(m.name).length + 2)
+      && m.centerX >= 0 && m.centerX <= 1 && m.centerY >= 0 && m.centerY <= 1);
+  let best: typeof hits = [];
+  for (const base of hits) {
+    const row: typeof hits = [];
+    for (const hit of hits.filter((m) => Math.abs(m.centerY - base.centerY) < 0.082)
+      .sort((a, b) => b.confidence - a.confidence)) {
+      if (row.some((r) => r.name === hit.name || Math.abs(r.centerX - hit.centerX) < 0.19)) continue;
+      row.push(hit);
+    }
+    if (row.length > best.length) best = row;
+  }
+  if (draft && !best.some((item) => item.confidence === 1)) return [];
+  return best.length >= 2 && best.length <= 3 ? best.sort((a, b) => a.centerX - b.centerX) : [];
 }

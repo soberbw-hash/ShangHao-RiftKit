@@ -154,6 +154,7 @@ export interface HostCapabilitySet {
 }
 
 export interface HostRoomContext {
+  detected?: boolean;
   connected: boolean;
   hostVersion: string;
   roomId: string;

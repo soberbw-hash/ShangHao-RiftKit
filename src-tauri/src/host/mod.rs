@@ -2,7 +2,7 @@ use rand::RngCore;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{LazyLock, Mutex};
 use std::time::Duration;
 
@@ -21,10 +21,17 @@ const MAX_CONNECTIONS: usize = 4;
 #[derive(Debug, Clone, Default)]
 pub struct HostSessionInfo {
     pub host_id: String,
+    pub pid: u32,
     pub host_version: String,
 }
 
-static HOST_CONNECTED: AtomicBool = AtomicBool::new(false);
+static AUTHENTICATED: AtomicUsize = AtomicUsize::new(0);
+struct AuthSession;
+impl Drop for AuthSession {
+    fn drop(&mut self) {
+        AUTHENTICATED.fetch_sub(1, Ordering::SeqCst);
+    }
+}
 static ACTIVE_CONNECTIONS: AtomicUsize = AtomicUsize::new(0);
 static HOST_INFO: LazyLock<Mutex<HostSessionInfo>> =
     LazyLock::new(|| Mutex::new(HostSessionInfo::default()));
@@ -253,35 +260,47 @@ pub fn spawn_event_forwarder(
 /// 退出前主动释放宿主状态：连接计数归零、上下文清空，
 /// 宿主侧看到断开后不会继续把事件发给一个不再响应的进程。
 pub fn shutdown() {
-    ACTIVE_CONNECTIONS.store(0, Ordering::SeqCst);
-    HOST_CONNECTED.store(false, Ordering::Relaxed);
     if let Ok(mut guard) = HOST_INFO.lock() {
         *guard = HostSessionInfo::default();
     }
 }
 
-pub fn mark_host_connected() {
-    HOST_CONNECTED.store(true, Ordering::Relaxed);
-}
-
-/// 连接计数归零才认为宿主真的断开，避免任一连接断开就改变全局状态
-pub fn mark_connection_opened() {
-    ACTIVE_CONNECTIONS.fetch_add(1, Ordering::SeqCst);
-}
-
-pub fn mark_connection_closed() {
-    let previous = ACTIVE_CONNECTIONS.fetch_sub(1, Ordering::SeqCst);
-    if previous <= 1 {
-        ACTIVE_CONNECTIONS.store(0, Ordering::SeqCst);
-        HOST_CONNECTED.store(false, Ordering::Relaxed);
-        if let Ok(mut guard) = HOST_INFO.lock() {
-            *guard = HostSessionInfo::default();
+fn pairing_status(
+    info: &HostSessionInfo,
+    processes: &[(u32, String)],
+    active: bool,
+) -> (bool, bool) {
+    let mut detected = false;
+    for (pid, name) in processes {
+        if name.eq_ignore_ascii_case("ShangHao.exe") || name.eq_ignore_ascii_case("上号.exe") {
+            detected = true;
+            if info.host_id == "com.shanghao.desktop" && info.pid == *pid {
+                return (true, true);
+            }
         }
     }
+    (active, detected)
+}
+#[test]
+fn short_lived_host_link_requires_same_authenticated_process() {
+    let h = HostSessionInfo {
+        host_id: "com.shanghao.desktop".into(),
+        pid: 8,
+        ..Default::default()
+    };
+    assert_eq!(
+        pairing_status(&h, &[(8, "ShangHao.exe".into())], false),
+        (true, true)
+    );
+    assert_eq!(
+        pairing_status(&h, &[(9, "ShangHao.exe".into())], false),
+        (false, true)
+    );
+    assert_eq!(pairing_status(&h, &[], false), (false, false));
 }
 
 /// 解析 hello 报文并记录宿主标识；仅在握手成功后才会被调用
-pub fn record_hello_if_any(raw: &str) {
+pub fn record_hello_if_any(raw: &str, pid: u32) {
     let Ok(parsed) = serde_json::from_str::<Value>(raw) else {
         return;
     };
@@ -300,6 +319,10 @@ pub fn record_hello_if_any(raw: &str) {
         .unwrap_or("")
         .to_string();
     if let Ok(mut guard) = HOST_INFO.lock() {
+        *guard = HostSessionInfo {
+            pid,
+            ..Default::default()
+        };
         if !host_id.is_empty() {
             guard.host_id = host_id;
         }
@@ -311,9 +334,15 @@ pub fn record_hello_if_any(raw: &str) {
 
 /// 读取真实宿主连接状态（此前恒返回未连接，界面上的「上号联动」因此永远是假的）
 pub fn current_host_context() -> HostRoomContext {
-    let connected = HOST_CONNECTED.load(Ordering::Relaxed);
     let info = HOST_INFO.lock().map(|g| g.clone()).unwrap_or_default();
+    // 上号每次请求都会重新握手，响应后马上断开。只在已认证的进程存活时保留配对提示。
+    let (connected, detected) = pairing_status(
+        &info,
+        &crate::game::probe_win32_processes(),
+        AUTHENTICATED.load(Ordering::SeqCst) > 0,
+    );
     HostRoomContext {
+        detected,
         connected,
         host_version: if connected && !info.host_version.is_empty() {
             info.host_version
@@ -354,6 +383,7 @@ pub struct HostCapabilitySet {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct HostRoomContext {
+    pub detected: bool,
     pub connected: bool,
     pub host_version: String,
     pub room_id: String,
@@ -365,6 +395,7 @@ pub struct HostRoomContext {
 impl Default for HostRoomContext {
     fn default() -> Self {
         Self {
+            detected: false,
             connected: false,
             host_version: "未连接".into(),
             room_id: String::new(),
@@ -481,7 +512,7 @@ pub fn dispatch_with_app(raw: &str, app: Option<&tauri::AppHandle>) -> Value {
                 "protocolVersion": PROTOCOL_VERSION,
                 "protocolRange": { "min": "1.0", "max": "1.0" },
                 "hostId": host_id,
-                "standalone": !HOST_CONNECTED.load(Ordering::Relaxed),
+                "standalone": AUTHENTICATED.load(Ordering::SeqCst)==0,
                 "capabilities": capabilities_list()
             }),
         );
@@ -750,12 +781,11 @@ pub fn spawn_named_pipe_server(app: tauri::AppHandle) {
                     continue;
                 }
 
-                pipe_log("宿主已连接");
-                mark_connection_opened();
+                ACTIVE_CONNECTIONS.fetch_add(1, Ordering::SeqCst);
                 let conn_app = app.clone();
                 tokio::spawn(async move {
                     handle_host_connection(server, conn_app).await;
-                    mark_connection_closed();
+                    ACTIVE_CONNECTIONS.fetch_sub(1, Ordering::SeqCst);
                 });
             }
         });
@@ -773,17 +803,25 @@ async fn handle_host_connection(
 ) {
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
+    use std::os::windows::io::AsRawHandle;
+    let mut pid = 0;
+    unsafe {
+        windows_sys::Win32::System::Pipes::GetNamedPipeClientProcessId(
+            server.as_raw_handle(),
+            &mut pid,
+        );
+    }
     let (mut reader, mut writer) = tokio::io::split(server);
     let mut buf: Vec<u8> = Vec::with_capacity(4096);
     let mut chunk = [0u8; 8192];
-    let mut authenticated = false;
+    let mut authenticated: Option<AuthSession> = None;
 
     // 订阅通道：只有显式 subscribeEvents 的连接才会收到推送
     let (event_tx, mut event_rx) = tokio::sync::mpsc::unbounded_channel::<String>();
     let mut subscribed = false;
 
     loop {
-        let deadline = if authenticated {
+        let deadline = if authenticated.is_some() {
             IDLE_TIMEOUT
         } else {
             AUTH_TIMEOUT
@@ -823,7 +861,7 @@ async fn handle_host_connection(
                         return;
                     }
 
-                    if !authenticated {
+                    if authenticated.is_none() {
                         let parsed: Value = serde_json::from_str(&line).unwrap_or(Value::Null);
                         let is_hello = parsed.get("method").and_then(|v| v.as_str()) == Some("hello");
                         let token_ok = parsed
@@ -831,7 +869,7 @@ async fn handle_host_connection(
                             .and_then(|v| v.as_str())
                             .map(|t| t == pairing_token())
                             .unwrap_or(false);
-                        if !is_hello || !token_ok {
+                        if !is_hello || !token_ok || parsed["protocolVersion"] != PROTOCOL_VERSION || parsed["type"]!="request" {
                             let resp = err_resp(
                                 "unknown",
                                 "UNAUTHORIZED",
@@ -840,11 +878,11 @@ async fn handle_host_connection(
                             let _ = writer.write_all(format!("{resp}\n").as_bytes()).await;
                             return;
                         }
-                        authenticated = true;
-                        mark_host_connected();
+                        AUTHENTICATED.fetch_add(1,Ordering::SeqCst);
+                        authenticated=Some(AuthSession);
+                        record_hello_if_any(&line,pid);
+                        pipe_log("上号协议握手已验证");
                     }
-
-                    record_hello_if_any(&line);
 
                     // 订阅类请求需要连接级的通道，不能由无上下文的 dispatch 处理
                     let parsed: Value = serde_json::from_str(&line).unwrap_or(Value::Null);

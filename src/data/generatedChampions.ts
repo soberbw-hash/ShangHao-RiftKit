@@ -1,4 +1,4 @@
-// Auto-generated from Riot Data Dragon zh_CN championFull.json (16.23.1)
+// Auto-generated from Riot Data Dragon zh_CN championFull.json (16.24.1)
 import type { ChampionMeta } from "@/types/domain";
 
 export const GENERATED_CHAMPION_ALIASES: Record<string, string> = {
@@ -1432,7 +1432,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "R",
         "name": "冰封陵墓",
-        "summary": "如果对敌方英雄施放，那么会冻结目标，对目标造成晕眩效果，如果对丽桑卓自己施放，那么她会暂时用暗黑之冰裹住自己，治疗自身并免疫任何伤害且不可被选取，但也无法进行任何动作。暗黑之冰可以..."
+        "summary": "如果对敌方英雄施放，那么会冻结目标，对目标造成晕眩效果，如果对丽桑卓自己施放，那么她会暂时用暗黑之冰裹住自己，治疗自身并免疫任何伤害且不可被选取，但也无法进行任何动作。暗黑之冰可以从目标处放射寒芒对敌人造成魔法伤害和减速效果。"
       }
     ],
     "recommendedRunes": {
@@ -1456,7 +1456,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -1475,7 +1475,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "127000",
@@ -1568,7 +1568,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "77000",
@@ -1603,7 +1603,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "Q",
         "name": "恶意魔印",
-        "summary": "乐芙兰朝目标投射一个魔印，造成魔法伤害并标记目标3.5秒。用一个技能对被标记的目标造成伤害时，会引爆魔印，造成附加伤害。如果这两部分伤害中有任一部分击杀了目标，那么乐芙兰就会返还此..."
+        "summary": "乐芙兰朝目标投射一个魔印，造成魔法伤害并标记目标3.5秒。用一个技能对被标记的目标造成伤害时，会引爆魔印，造成附加伤害。如果这两部分伤害中有任一部分击杀了目标，那么乐芙兰就会返还此技能的法力消耗和此技能的一部分剩余冷却时间。"
       },
       {
         "slot": "W",
@@ -1626,7 +1626,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "电刑",
       "subRunes": [
         "血之滋味",
-        "眼球收集器",
+        "可怖纪念品",
         "终极猎人"
       ],
       "secondaryTree": "精密",
@@ -1661,7 +1661,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "7000",
@@ -1754,7 +1754,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "904000",
@@ -1847,7 +1847,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "266000",
@@ -1882,7 +1882,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "Q",
         "name": "斩钢闪",
-        "summary": "向前出剑，呈直线造成伤害。 在命中时，斩钢闪会获得一层旋风烈斩效果，持续数秒。在积攒2层旋风烈斩效果后，斩钢闪会形成一阵能够击飞敌人的旋风。 斩钢闪被视为普通攻击，并且可以从所有作..."
+        "summary": "向前出剑，呈直线造成伤害。在命中时，斩钢闪会获得一层旋风烈斩效果，持续数秒。在积攒2层旋风烈斩效果后，斩钢闪会形成一阵能够击飞敌人的旋风。斩钢闪被视为普通攻击，并且可以从所有作用于普攻的东西上获得收益。"
       },
       {
         "slot": "W",
@@ -1892,12 +1892,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "E",
         "name": "踏前斩",
-        "summary": "向目标敌人突进，造成魔法伤害。每次施法都会提升你的后续突进的伤害，直到抵达上限。 在若干秒内无法对相同敌人重复施放。 如果在突进的过程中施放斩钢闪，那么斩钢闪就会呈环状出剑。"
+        "summary": "向目标敌人突进，造成魔法伤害。每次施法都会提升你的后续突进的伤害，直到抵达上限。在若干秒内无法对相同敌人重复施放。如果在突进的过程中施放斩钢闪，那么斩钢闪就会呈环状出剑。"
       },
       {
         "slot": "R",
         "name": "狂风绝息斩",
-        "summary": "闪烁到一个浮空的敌方英雄身边，造成物理伤害，并使范围内的所有浮空的敌人滞留在空中。获得满额的剑意值，但会重置旋风烈斩的层数。 在接下来的若干秒里，亚索的暴击会获得显著的额外护甲穿透..."
+        "summary": "闪烁到一个浮空的敌方英雄身边，造成物理伤害，并使范围内的所有浮空的敌人滞留在空中。获得满额的剑意值，但会重置旋风烈斩的层数。在接下来的若干秒里，亚索的暴击会获得显著的额外护甲穿透加成值。"
       }
     ],
     "recommendedRunes": {
@@ -1940,7 +1940,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "157000",
@@ -2032,7 +2032,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "81000",
@@ -2090,7 +2090,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "电刑",
       "subRunes": [
         "血之滋味",
-        "眼球收集器",
+        "可怖纪念品",
         "终极猎人"
       ],
       "secondaryTree": "精密",
@@ -2125,7 +2125,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "28000",
@@ -2155,22 +2155,22 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "蜘蛛女皇",
-        "summary": "人类形态：每当伊莉丝的技能命中一名敌人时，就会有一只小蜘蛛准备就绪。 蜘蛛形态：普攻造成额外魔法伤害并回复自身生命值。"
+        "summary": "人类形态：每当伊莉丝的技能命中一名敌人时，就会有一只小蜘蛛准备就绪。蜘蛛形态：普攻造成额外魔法伤害并回复自身生命值。"
       },
       {
         "slot": "Q",
         "name": "神经毒素 / 剧毒之蜇",
-        "summary": "人类形态：根据目标的当前生命值来造成伤害。 蜘蛛形态：戳刺目标，并根据目标已损失的生命值来造成伤害。"
+        "summary": "人类形态：根据目标的当前生命值来造成伤害。蜘蛛形态：戳刺目标，并根据目标已损失的生命值来造成伤害。"
       },
       {
         "slot": "W",
         "name": "自爆蜘蛛 / 掠行狂暴",
-        "summary": "人类形态：召唤一个注满毒液的小蜘蛛，并在靠近目标时爆炸。 蜘蛛形态：伊莉丝和她的小蜘蛛们获得攻击速度加成。"
+        "summary": "人类形态：召唤一个注满毒液的小蜘蛛，并在靠近目标时爆炸。蜘蛛形态：伊莉丝和她的小蜘蛛们获得攻击速度加成。"
       },
       {
         "slot": "E",
         "name": "结茧 / 盘丝",
-        "summary": "人类形态：将命中的第一个敌人晕眩，如敌方未处于潜行状态则将其暴露在己方视野中。 蜘蛛形态：伊莉丝和她的小蜘蛛们拉升至半空中，随后降落到目标敌人身上。在降落到目标敌方处时，伊莉丝的来..."
+        "summary": "人类形态：将命中的第一个敌人晕眩，如敌方未处于潜行状态则将其暴露在己方视野中。蜘蛛形态：伊莉丝和她的小蜘蛛们拉升至半空中，随后降落到目标敌人身上。在降落到目标敌方处时，伊莉丝的来自蜘蛛形态的额外伤害和治疗效果都会提升。"
       },
       {
         "slot": "R",
@@ -2183,7 +2183,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "电刑",
       "subRunes": [
         "血之滋味",
-        "眼球收集器",
+        "可怖纪念品",
         "终极猎人"
       ],
       "secondaryTree": "精密",
@@ -2218,7 +2218,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "60000",
@@ -2292,7 +2292,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -2311,7 +2311,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "142000",
@@ -2341,12 +2341,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "君命已决",
-        "summary": "倒在佛耶戈面前的敌方英雄们会变为幽魂。通过攻击一个幽魂，佛耶戈可以暂时夺取该英雄躯体的控制权，获得相当于他目标一部分最大生命值的治疗效果并获得该英雄的基础技能和装备的使用权。他会将..."
+        "summary": "倒在佛耶戈面前的敌方英雄们会变为幽魂。通过攻击一个幽魂，佛耶戈可以暂时夺取该英雄躯体的控制权，获得相当于他目标一部分最大生命值的治疗效果并获得该英雄的基础技能和装备的使用权。他会将其终极技能替换为他自己终极技能的一次免费施放。"
       },
       {
         "slot": "Q",
         "name": "破败王剑",
-        "summary": "佛耶戈的鬼魅之刃会在被动地在命中时造成额外的百分比当前生命值伤害攻击特效，并对近期被他用一个技能袭击过的敌人进行两次打击，同时窃取生命值。 佛耶戈可以激活这个技能来向前刺出他的双手..."
+        "summary": "佛耶戈的鬼魅之刃会在被动地在命中时造成额外的百分比当前生命值伤害攻击特效，并对近期被他用一个技能袭击过的敌人进行两次打击，同时窃取生命值。佛耶戈可以激活这个技能来向前刺出他的双手巨剑，穿刺他前方的所有敌人们。"
       },
       {
         "slot": "W",
@@ -2404,7 +2404,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "234000",
@@ -2497,7 +2497,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "420000",
@@ -2589,7 +2589,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "96000",
@@ -2619,12 +2619,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "怯战蜥蜴斯嘎尔",
-        "summary": "克烈的可靠坐骑——斯嘎尔——会为他承受伤害。当斯嘎尔的生命值耗尽时，会导致克烈进入非骑乘状态。额外生命值属性只会施加给斯嘎尔。 在非骑乘状态下时，克烈会更换若干技能并对英雄造成较少..."
+        "summary": "克烈的可靠坐骑——斯嘎尔——会为他承受伤害。当斯嘎尔的生命值耗尽时，会导致克烈进入非骑乘状态。额外生命值属性只会施加给斯嘎尔。在非骑乘状态下时，克烈会更换若干技能并对英雄造成较少伤害。克烈可通过与敌人作战来回复斯嘎尔的勇气。在勇气到达满值时，克烈会骑着拥有部分生命值的斯嘎尔重回骑乘状态。"
       },
       {
         "slot": "Q",
         "name": "飞索捕熊器",
-        "summary": "克烈投掷一个捕熊器，钩住一个敌人并造成伤害。如果短时间内牵引没有被打破，那么目标会受到额外物理伤害并被拽向克烈。 当处于非骑乘状态下时，这个技能会被替换为【随身手枪】——一个远程枪..."
+        "summary": "克烈投掷一个捕熊器，钩住一个敌人并造成伤害。如果短时间内牵引没有被打破，那么目标会受到额外物理伤害并被拽向克烈。当处于非骑乘状态下时，这个技能会被替换为【随身手枪】——一个远程枪击技能，可将克烈击退并回复勇气值。"
       },
       {
         "slot": "W",
@@ -2682,7 +2682,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "240000",
@@ -2712,7 +2712,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "机械重组",
-        "summary": "兰博的技能都能使其获得热量。当兰博的热量达到50%时，他会处于危险温度状态，所有基础技能都会获得额外效果。当热量达到100%时，他会进入过热状态，获得额外的攻击速度并让他的普通攻击..."
+        "summary": "兰博的技能都能使其获得热量。当兰博的热量达到50%时，他会处于危险温度状态，所有基础技能都会获得额外效果。当热量达到100%时，他会进入过热状态，获得额外的攻击速度并让他的普通攻击造成额外伤害，但也会让他在数秒内无法施放技能。"
       },
       {
         "slot": "Q",
@@ -2775,7 +2775,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "68000",
@@ -2868,7 +2868,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "75000",
@@ -2942,7 +2942,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -2961,7 +2961,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "85000",
@@ -3005,7 +3005,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "E",
         "name": "星火符刃",
-        "summary": "被动：凯尔的星界之剑，“美德”，会对她在攻击的敌人造成额外伤害。 主动：凯尔的下次攻击将用星火重击她的目标，基于敌人的已损失生命值造成额外伤害。"
+        "summary": "被动：凯尔的星界之剑，“美德”，会对她在攻击的敌人造成额外伤害。主动：凯尔的下次攻击将用星火重击她的目标，基于敌人的已损失生命值造成额外伤害。"
       },
       {
         "slot": "R",
@@ -3053,7 +3053,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "10000",
@@ -3082,7 +3082,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "爆头",
-        "summary": "每进行几次基础攻击，对中了她的陷阱或绳网的单位进行攻击时，凯特琳就会造成一次【爆头】效果，造成随暴击几率增长的额外伤害。在对中了陷阱或绳网的目标进行攻击时，凯特琳的【爆头】攻击距离..."
+        "summary": "每进行几次基础攻击，对中了她的陷阱或绳网的单位进行攻击时，凯特琳就会造成一次【爆头】效果，造成随暴击几率增长的额外伤害。在对中了陷阱或绳网的目标进行攻击时，凯特琳的【爆头】攻击距离翻倍。"
       },
       {
         "slot": "Q",
@@ -3145,7 +3145,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "51000",
@@ -3175,7 +3175,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "暗裔魔镰",
-        "summary": "凯隐使用的是一把上古神兵，并且一直都在与附在武器上的暗裔灵体拉亚斯特为了身体的控制权而战斗着。要么暗裔杀手将获胜，要么凯隐将统御拉亚斯特并变为影流刺客。 暗裔杀手：治疗自身，数额相..."
+        "summary": "凯隐使用的是一把上古神兵，并且一直都在与附在武器上的暗裔灵体拉亚斯特为了身体的控制权而战斗着。要么暗裔杀手将获胜，要么凯隐将统御拉亚斯特并变为影流刺客。暗裔杀手：治疗自身，数额相当于一部分对敌方英雄造成的技能伤害值。影流刺客：在与敌方英雄作战的最初几秒里，造成额外伤害。"
       },
       {
         "slot": "Q",
@@ -3238,7 +3238,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "141000",
@@ -3331,7 +3331,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "3000",
@@ -3424,7 +3424,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "20000",
@@ -3459,12 +3459,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "Q",
         "name": "影奥义！诸刃",
-        "summary": "劫和他的影分身一起将他们的手里剑向前方掷出。 每支手里剑都会对命中的每个敌人造成伤害。"
+        "summary": "劫和他的影分身一起将他们的手里剑向前方掷出。每支手里剑都会对命中的每个敌人造成伤害。"
       },
       {
         "slot": "W",
         "name": "影奥义！分身",
-        "summary": "被动：当劫和他的影分身用相同技能击中一名敌方英雄时，劫会回复能量。每次施放技能只会回复一次能量。 主动：劫的影分身向前突进，并在一个地方维持若干秒。再次激活此技能会让劫与这个影分身..."
+        "summary": "被动：当劫和他的影分身用相同技能击中一名敌方英雄时，劫会回复能量。每次施放技能只会回复一次能量。主动：劫的影分身向前突进，并在一个地方维持若干秒。再次激活此技能会让劫与这个影分身互换位置。"
       },
       {
         "slot": "E",
@@ -3474,7 +3474,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "R",
         "name": "禁奥义！瞬狱影杀阵",
-        "summary": "劫变为不可被选取状态并突进至一名敌方英雄，同时为目标施加死亡印记。在3秒后，印记将会爆炸，同时造成额外伤害，劫在印记激活期间造成的伤害越多，则此额外伤害越高。如果该英雄死于此技能期..."
+        "summary": "劫变为不可被选取状态并突进至一名敌方英雄，同时为目标施加死亡印记。在3秒后，印记将会爆炸，同时造成额外伤害，劫在印记激活期间造成的伤害越多，则此额外伤害越高。如果该英雄死于此技能期间，那么劫可以获得该英雄的一部分攻击力。"
       }
     ],
     "recommendedRunes": {
@@ -3482,7 +3482,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "电刑",
       "subRunes": [
         "血之滋味",
-        "眼球收集器",
+        "可怖纪念品",
         "终极猎人"
       ],
       "secondaryTree": "精密",
@@ -3517,7 +3517,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "238000",
@@ -3609,7 +3609,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "203000",
@@ -3702,7 +3702,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "200000",
@@ -3732,7 +3732,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "无形威胁",
-        "summary": "附近陷入孤立无援状态的敌人会被标记出来。卡兹克的技能会与孤立无援的目标产生交互作用。 当卡兹克没有被敌方队伍所看见时，他会获得无形威胁，使他的下次对敌方英雄发动的普通攻击造成额外魔..."
+        "summary": "附近陷入孤立无援状态的敌人会被标记出来。卡兹克的技能会与孤立无援的目标产生交互作用。当卡兹克没有被敌方队伍所看见时，他会获得无形威胁，使他的下次对敌方英雄发动的普通攻击造成额外魔法伤害，并使目标减速数秒。"
       },
       {
         "slot": "Q",
@@ -3742,7 +3742,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "W",
         "name": "虚空突刺",
-        "summary": "卡兹克发射爆炸性的尖刺，对命中的敌人造成物理伤害。卡兹克如果在爆炸范围内，则会回复生命值。如果他选择进化刺鞘的话，虚空突刺现在会呈锥形发射三个尖刺，减速被命中的敌人并使被命中的敌方..."
+        "summary": "卡兹克发射爆炸性的尖刺，对命中的敌人造成物理伤害。卡兹克如果在爆炸范围内，则会回复生命值。如果他选择进化刺鞘的话，虚空突刺现在会呈锥形发射三个尖刺，减速被命中的敌人并使被命中的敌方英雄显形2秒。孤立无援的目标会被减速额外的幅度。"
       },
       {
         "slot": "E",
@@ -3752,7 +3752,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "R",
         "name": "虚空来袭",
-        "summary": "每升一级此技能都会允许卡兹克进化他的一项技能，给予该技能独特的附加效果。在激活【虚空来袭】时，会使卡兹克变成隐形状态，触发无形威胁并提升移动速度。如果他选择进化动态遮蔽的话，【虚空..."
+        "summary": "每升一级此技能都会允许卡兹克进化他的一项技能，给予该技能独特的附加效果。在激活【虚空来袭】时，会使卡兹克变成隐形状态，触发无形威胁并提升移动速度。如果他选择进化动态遮蔽的话，【虚空来袭】获得已提升的隐形持续时间，以及一次额外的使用次数。"
       }
     ],
     "recommendedRunes": {
@@ -3760,7 +3760,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "电刑",
       "subRunes": [
         "血之滋味",
-        "眼球收集器",
+        "可怖纪念品",
         "终极猎人"
       ],
       "secondaryTree": "精密",
@@ -3795,7 +3795,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "121000",
@@ -3830,17 +3830,17 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "Q",
         "name": "心灵烈焰",
-        "summary": "卡尔玛向前方发射一枚灵能法球。这枚法球会在命中第一个敌人时爆炸，并造成伤害。 梵咒增效：除爆炸之外，梵咒还会提升她的心灵烈焰的破坏力，同时创造出一个火环，火环会在短暂的延时后造成伤..."
+        "summary": "卡尔玛向前方发射一枚灵能法球。这枚法球会在命中第一个敌人时爆炸，并造成伤害。梵咒增效：除爆炸之外，梵咒还会提升她的心灵烈焰的破坏力，同时创造出一个火环，火环会在短暂的延时后造成伤害。"
       },
       {
         "slot": "W",
         "name": "坚定不移",
-        "summary": "卡尔玛在她和目标敌人之间产生一条灵链，同时造成伤害，并使目标暴露。如果灵链在一段时间内没有被破坏，那么目标敌人就会被束缚在原地并再次受到伤害。 梵咒增效：卡尔玛强化灵链，治疗自身并..."
+        "summary": "卡尔玛在她和目标敌人之间产生一条灵链，同时造成伤害，并使目标暴露。如果灵链在一段时间内没有被破坏，那么目标敌人就会被束缚在原地并再次受到伤害。梵咒增效：卡尔玛强化灵链，治疗自身并延长禁锢时长。"
       },
       {
         "slot": "E",
         "name": "鼓舞",
-        "summary": "卡尔玛召唤一个防御性的护盾来吸收即将到来的伤害，并为目标友军提升移动速度。 梵咒增效：能量从目标处向外辐射，强化初始护盾，并对附近的友方英雄施加鼓舞效果。"
+        "summary": "卡尔玛召唤一个防御性的护盾来吸收即将到来的伤害，并为目标友军提升移动速度。梵咒增效：能量从目标处向外辐射，强化初始护盾，并对附近的友方英雄施加鼓舞效果。"
       },
       {
         "slot": "R",
@@ -3869,7 +3869,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -3888,7 +3888,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "43000",
@@ -3962,7 +3962,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -3981,7 +3981,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "30000",
@@ -4011,7 +4011,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "贪婪",
-        "summary": "每当一名在过去3秒被卡特琳娜所伤害的敌方英雄阵亡时，卡特琳娜的技能的冷却时间就会显著减少。 如果卡特琳娜拾起一把匕首，她会用它来斩击附近的所有敌人以造成魔法伤害。"
+        "summary": "每当一名在过去3秒被卡特琳娜所伤害的敌方英雄阵亡时，卡特琳娜的技能的冷却时间就会显著减少。如果卡特琳娜拾起一把匕首，她会用它来斩击附近的所有敌人以造成魔法伤害。"
       },
       {
         "slot": "Q",
@@ -4039,7 +4039,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "电刑",
       "subRunes": [
         "血之滋味",
-        "眼球收集器",
+        "可怖纪念品",
         "终极猎人"
       ],
       "secondaryTree": "精密",
@@ -4074,7 +4074,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "55000",
@@ -4113,7 +4113,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "W",
         "name": "哨兵",
-        "summary": "在卡莉丝塔与誓约者一起攻击相同目标时提供额外伤害。 激活此技能可以派出一个灵魂来侦查道路，将它面前的区域显示在玩家的视野内。"
+        "summary": "在卡莉丝塔与誓约者一起攻击相同目标时提供额外伤害。激活此技能可以派出一个灵魂来侦查道路，将它面前的区域显示在玩家的视野内。"
       },
       {
         "slot": "E",
@@ -4166,7 +4166,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "429000",
@@ -4224,7 +4224,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "电刑",
       "subRunes": [
         "血之滋味",
-        "眼球收集器",
+        "可怖纪念品",
         "终极猎人"
       ],
       "secondaryTree": "精密",
@@ -4259,7 +4259,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "38000",
@@ -4294,7 +4294,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "Q",
         "name": "精准礼仪",
-        "summary": "卡蜜尔的下一次普通攻击会斩击敌人，造成额外物理伤害，并为自身提供短暂的爆发性移动速度加成。这个技能可以在释放后的短时间内再次施放，并且如果两次释放之间存在一定的间隔，那么第二段攻击..."
+        "summary": "卡蜜尔的下一次普通攻击会斩击敌人，造成额外物理伤害，并为自身提供短暂的爆发性移动速度加成。这个技能可以在释放后的短时间内再次施放，并且如果两次释放之间存在一定的间隔，那么第二段攻击会造成显著的额外伤害。"
       },
       {
         "slot": "W",
@@ -4352,7 +4352,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "164000",
@@ -4426,7 +4426,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -4445,7 +4445,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "69000",
@@ -4537,7 +4537,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "236000",
@@ -4630,7 +4630,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "6000",
@@ -4659,12 +4659,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "传知者与真知者",
-        "summary": "厄斐琉斯拥有5件由他妹妹拉露恩所制的皎月武器。他同一时间可以使用2件：1件主手武器和1件副手武器。每件武器都有1种独特的普攻方式和1个独特的技能。攻击和技能都会消耗该武器的弹药。在..."
+        "summary": "厄斐琉斯拥有5件由他妹妹拉露恩所制的皎月武器。他同一时间可以使用2件：1件主手武器和1件副手武器。每件武器都有1种独特的普攻方式和1个独特的技能。攻击和技能都会消耗该武器的弹药。在弹药耗尽后，厄斐琉斯会弃掉该武器，并且拉露恩会召唤下一件武器给厄斐琉斯。"
       },
       {
         "slot": "Q",
         "name": "武器技能",
-        "summary": "厄斐琉斯拥有5个不同的主动技能，基于他的主手武器： 通碧(步枪)：长距离射击，能够标记目标来跟进一次长距离攻击。 断魄(短镰枪)：在快速奔跑的同时用两把武器攻击附近的敌人。 坠明(..."
+        "summary": "厄斐琉斯拥有5个不同的主动技能，基于他的主手武器：通碧(步枪)：长距离射击，能够标记目标来跟进一次长距离攻击。断魄(短镰枪)：在快速奔跑的同时用两把武器攻击附近的敌人。坠明(加农炮)：禁锢被这把武器减速的所有敌人。荧焰(喷火器)：引爆锥形范围内的敌人并用你的副手武器攻击他们。折镜(飞轮刃)：部署一个装备着你副手武器的驻灵。"
       },
       {
         "slot": "W",
@@ -4722,7 +4722,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "523000",
@@ -4814,7 +4814,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "21000",
@@ -4907,7 +4907,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "79000",
@@ -4947,7 +4947,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "W",
         "name": "定点爆破",
-        "summary": "吉格斯扔出一个炸药包，会在一段延迟后爆炸，或者在再次施放该技能后爆炸。爆炸会对敌人造成魔法伤害，并将他们击退。吉格斯也会被击退，但不会受到伤害。 吉格斯可以用这个技能来爆破敌方摇摇..."
+        "summary": "吉格斯扔出一个炸药包，会在一段延迟后爆炸，或者在再次施放该技能后爆炸。爆炸会对敌人造成魔法伤害，并将他们击退。吉格斯也会被击退，但不会受到伤害。吉格斯可以用这个技能来爆破敌方摇摇欲坠的防御塔。"
       },
       {
         "slot": "E",
@@ -4981,7 +4981,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -5000,7 +5000,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "115000",
@@ -5093,7 +5093,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "59000",
@@ -5127,7 +5127,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "Q",
         "name": "埋伏",
-        "summary": "图奇进入伪装状态，持续一段短暂的时间并且移动速度得到提升。当离开伪装状态后，图奇会暂时获得攻击速度加成。 当一名身上带有【死亡毒液】的敌方英雄死亡时，此技能的冷却时间会重置。"
+        "summary": "图奇进入伪装状态，持续一段短暂的时间并且移动速度得到提升。当离开伪装状态后，图奇会暂时获得攻击速度加成。当一名身上带有【死亡毒液】的敌方英雄死亡时，此技能的冷却时间会重置。"
       },
       {
         "slot": "W",
@@ -5185,7 +5185,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "29000",
@@ -5277,7 +5277,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "26000",
@@ -5307,12 +5307,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "培养品味",
-        "summary": "塔姆将他那庞大身躯的分量夹杂在他的攻击和技能中，从而使他能造成基于自身总生命值的额外伤害。对敌方英雄造成伤害时，塔姆可以在目标身上叠加培养品味的层数。当敌方英雄身上的层数到达3时，..."
+        "summary": "塔姆将他那庞大身躯的分量夹杂在他的攻击和技能中，从而使他能造成基于自身总生命值的额外伤害。对敌方英雄造成伤害时，塔姆可以在目标身上叠加培养品味的层数。当敌方英雄身上的层数到达3时，塔姆可以使用大快朵颐来吞噬这名敌方英雄。"
       },
       {
         "slot": "Q",
         "name": "巨舌鞭笞",
-        "summary": "塔姆用他的舌头进行猛击，对命中的第一个单位造成伤害和减速效果并在他命中一名敌方英雄时治疗自身。 对敌方英雄施加一层培养品味效果。如果目标英雄已经被叠加了3层培养品味，那么该英雄还会..."
+        "summary": "塔姆用他的舌头进行猛击，对命中的第一个单位造成伤害和减速效果并在他命中一名敌方英雄时治疗自身。对敌方英雄施加一层培养品味效果。如果目标英雄已经被叠加了3层培养品味，那么该英雄还会被晕眩，并且层数会被消耗掉。"
       },
       {
         "slot": "W",
@@ -5322,7 +5322,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "E",
         "name": "厚实表皮",
-        "summary": "被动：塔姆将他所受的一部分伤害储存起来，并在脱离战斗后基于已储存的伤害值来治疗自身。 主动：将所有已储存的伤害值转化为一个临时的护盾。"
+        "summary": "被动：塔姆将他所受的一部分伤害储存起来，并在脱离战斗后基于已储存的伤害值来治疗自身。主动：将所有已储存的伤害值转化为一个临时的护盾。"
       },
       {
         "slot": "R",
@@ -5370,7 +5370,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "223000",
@@ -5444,7 +5444,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -5463,7 +5463,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "163000",
@@ -5502,7 +5502,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "W",
         "name": "坚毅壁垒",
-        "summary": "被动提升塔里克和带有【坚毅壁垒】效果的友方英雄的护甲。 主动施放会为一名友方英雄提供护盾和【坚毅壁垒】效果，只要该英雄呆在塔里克身边，【坚毅壁垒】效果会一直持续。塔里克的技能也会从..."
+        "summary": "被动提升塔里克和带有【坚毅壁垒】效果的友方英雄的护甲。主动施放会为一名友方英雄提供护盾和【坚毅壁垒】效果，只要该英雄呆在塔里克身边，【坚毅壁垒】效果会一直持续。塔里克的技能也会从带有【坚毅壁垒】效果的友方英雄身上施放。"
       },
       {
         "slot": "E",
@@ -5555,7 +5555,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "44000",
@@ -5585,12 +5585,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "破敌禁法",
-        "summary": "在施放一次技能后，塞拉斯会储存一层【破敌禁法】效果。塞拉斯的普攻将消耗一层效果并环绕自身挥舞他的盈能锁链来对命中的敌人造成额外魔法伤害。当塞拉斯拥有一层【破敌禁法】效果时，他会获得..."
+        "summary": "在施放一次技能后，塞拉斯会储存一层【破敌禁法】效果。塞拉斯的普攻将消耗一层效果并环绕自身挥舞他的盈能锁链来对命中的敌人造成额外魔法伤害。当塞拉斯拥有一层【破敌禁法】效果时，他会获得攻击速度。"
       },
       {
         "slot": "Q",
         "name": "锁链鞭击",
-        "summary": "塞拉斯甩出他的锁链，锁链会在目标区域交叉，并对敌人造成伤害和减速效果。 在一段延迟后，魔法能量将从交叉点迸发，造成伤害。"
+        "summary": "塞拉斯甩出他的锁链，锁链会在目标区域交叉，并对敌人造成伤害和减速效果。在一段延迟后，魔法能量将从交叉点迸发，造成伤害。"
       },
       {
         "slot": "W",
@@ -5629,7 +5629,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -5648,7 +5648,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "517000",
@@ -5741,7 +5741,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "54000",
@@ -5799,7 +5799,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "电刑",
       "subRunes": [
         "血之滋味",
-        "眼球收集器",
+        "可怖纪念品",
         "终极猎人"
       ],
       "secondaryTree": "精密",
@@ -5834,7 +5834,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "246000",
@@ -5864,7 +5864,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "寻觅",
-        "summary": "在穿越草丛进行移动时，奈德丽的移动速度会提升10%，持续2秒，并在朝着1400码内的出现在己方视野内的敌方英雄进行移动时，移动速度加成会提升至30%。 在【Q标枪投掷】或【W丛林伏..."
+        "summary": "在穿越草丛进行移动时，奈德丽的移动速度会提升10%，持续2秒，并在朝着1400码内的出现在己方视野内的敌方英雄进行移动时，移动速度加成会提升至30%。在【Q标枪投掷】或【W丛林伏击】对敌方英雄或野怪造成伤害后，奈德丽会开始捕猎目标英雄，提供其真实视野，持续4秒。在此期间，奈德丽获得10%移动速度加成（在她朝着被捕猎的目标移动时，这个加成会提升至30%）并且她的【Q推倒】和【W猛扑】会对这些目标造成强化伤害。"
       },
       {
         "slot": "Q",
@@ -5892,7 +5892,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "电刑",
       "subRunes": [
         "血之滋味",
-        "眼球收集器",
+        "可怖纪念品",
         "终极猎人"
       ],
       "secondaryTree": "精密",
@@ -5927,7 +5927,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "76000",
@@ -6019,7 +6019,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "133000",
@@ -6049,22 +6049,22 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "血性本能",
-        "summary": "奎桑提的技能会标记目标来使他的下一次攻击对其造成更多伤害。 在全盛姿态下，奎桑提的所有攻击和技能造成更多伤害。"
+        "summary": "奎桑提的技能会标记目标来使他的下一次攻击对其造成更多伤害。在全盛姿态下，奎桑提的所有攻击和技能造成更多伤害。"
       },
       {
         "slot": "Q",
         "name": "无双陀斧",
-        "summary": "奎桑提进行打击，对一条较短直线内的所有敌人造成伤害和减速效果。 命中敌人时会提供一层【无双陀斧】。在2层时，奎桑提会发射一道可将敌人拉近的冲击波。 在全盛姿态下，冷却时间会缩短。"
+        "summary": "奎桑提进行打击，对一条较短直线内的所有敌人造成伤害和减速效果。命中敌人时会提供一层【无双陀斧】。在2层时，奎桑提会发射一道可将敌人拉近的冲击波。在全盛姿态下，冷却时间会缩短。"
       },
       {
         "slot": "W",
         "name": "辟路先锋",
-        "summary": "奎桑提进行蓄力，期间获得伤害减免，然后进行冲刺，对敌人造成击退和晕眩。 在全盛姿态下，造成提升过的伤害并且不再造成击退或晕眩。"
+        "summary": "奎桑提进行蓄力，期间获得伤害减免，然后进行冲刺，对敌人造成击退和晕眩。在全盛姿态下，造成提升过的伤害并且不再造成击退或晕眩。"
       },
       {
         "slot": "E",
         "name": "大步驰援",
-        "summary": "奎桑提进行冲刺并获得一个护盾。如果以一个友军为目标，则奎桑提的冲刺距离会提升并冲刺至该友军处，两人都会获得一个护盾。 在全盛姿态下，冷却时间会缩短，并且速度会提升。"
+        "summary": "奎桑提进行冲刺并获得一个护盾。如果以一个友军为目标，则奎桑提的冲刺距离会提升并冲刺至该友军处，两人都会获得一个护盾。在全盛姿态下，冷却时间会缩短，并且速度会提升。"
       },
       {
         "slot": "R",
@@ -6112,7 +6112,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "897000",
@@ -6142,7 +6142,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "活体锻炉",
-        "summary": "奥恩可使所有来源的护甲和魔抗加成获得额外提升。 奥恩可在地图的任意位置上花费金钱来锻造非消耗品的装备。 此外，他能为他自己和友方英雄打造杰作武器。"
+        "summary": "奥恩可使所有来源的护甲和魔抗加成获得额外提升。奥恩可在地图的任意位置上花费金钱来锻造非消耗品的装备。此外，他能为他自己和友方英雄打造杰作武器。"
       },
       {
         "slot": "Q",
@@ -6162,7 +6162,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "R",
         "name": "熔铸之神的召唤",
-        "summary": "奥恩在目标位置召唤一个巨大的岩浆元素，岩浆元素会以逐渐提升的速度跑向奥恩。被岩浆元素途经的敌人会受到伤害、减速效果并被施加易碎效果。奥恩可以再次施放这个技能，以冲向岩浆元素，并在命..."
+        "summary": "奥恩在目标位置召唤一个巨大的岩浆元素，岩浆元素会以逐渐提升的速度跑向奥恩。被岩浆元素途经的敌人会受到伤害、减速效果并被施加易碎效果。奥恩可以再次施放这个技能，以冲向岩浆元素，并在命中岩浆元素时重新导向岩浆元素，使岩浆元素可将途经的任何敌人击飞，造成等额的伤害并再次施加易碎效果。"
       }
     ],
     "recommendedRunes": {
@@ -6205,7 +6205,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "516000",
@@ -6298,7 +6298,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "2000",
@@ -6333,22 +6333,22 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "Q",
         "name": "星河冲荡",
-        "summary": "奥瑞利安·索尔引导他的龙息若干秒，伤害首个命中的敌人并对附近的敌人们造成削减过的溅射伤害。龙息在一个敌人身上每直接引导一秒就会造成额外伤害，这个伤害可通过已收集的【星尘】来提升。如..."
+        "summary": "奥瑞利安·索尔引导他的龙息若干秒，伤害首个命中的敌人并对附近的敌人们造成削减过的溅射伤害。龙息在一个敌人身上每直接引导一秒就会造成额外伤害，这个伤害可通过已收集的【星尘】来提升。如果目标是一名英雄，那么这个技能还会收集【星尘】。"
       },
       {
         "slot": "W",
         "name": "星穹流丽",
-        "summary": "奥瑞利安 · 索尔沿着目标方向飞越地形。在这个状态下，他可以施放其它技能。飞行期间，星河冲荡没有冷却时间，也没有最长蓄力时间，并且造成的伤害会提升。 如果有敌方英雄因为奥瑞利安 ·..."
+        "summary": "奥瑞利安 · 索尔沿着目标方向飞越地形。在这个状态下，他可以施放其它技能。飞行期间，星河冲荡没有冷却时间，也没有最长蓄力时间，并且造成的伤害会提升。如果有敌方英雄因为奥瑞利安 · 索尔近期造成的伤害阵亡，星穹流丽的冷却时间会缩短。星尘会提升星穹流丽的最大飞行距离。"
       },
       {
         "slot": "E",
         "name": "星芒凝汇",
-        "summary": "奥瑞利安·索尔召唤一个黑洞，对敌人们造成伤害并缓慢地将他们拉拽向黑洞的中心。每有一名敌人在黑洞中阵亡，以及一名敌方英雄在黑洞中每被困住一秒，这个技能都会提供【星尘】。黑洞的中心会处..."
+        "summary": "奥瑞利安·索尔召唤一个黑洞，对敌人们造成伤害并缓慢地将他们拉拽向黑洞的中心。每有一名敌人在黑洞中阵亡，以及一名敌方英雄在黑洞中每被困住一秒，这个技能都会提供【星尘】。黑洞的中心会处决低于一定百分比最大生命值的敌人。【星尘】会提升【星芒凝汇】的区域以及处决阈值。"
       },
       {
         "slot": "R",
         "name": "星天落瀑",
-        "summary": "星落：奥瑞利安 · 索尔召唤一颗星辰坠落地面。这次冲击造成魔法伤害并眩晕敌人，并且每命中一个敌方英雄还会提供星尘。收集足够的星尘后，奥瑞利安·索尔的下一次星落将会升级为天瀑。 天瀑..."
+        "summary": "星落：奥瑞利安 · 索尔召唤一颗星辰坠落地面。这次冲击造成魔法伤害并眩晕敌人，并且每命中一个敌方英雄还会提供星尘。收集足够的星尘后，奥瑞利安·索尔的下一次星落将会升级为天瀑。天瀑：奥瑞利安 · 索尔从诸天拽下一颗巨大的星辰撞击地面，拥有提升过的冲击范围和提升过的伤害，并且会对敌人们造成击飞而非晕眩。随后会有一道冲击波从冲击范围的边缘散播出去，对命中的敌人们造成伤害和减速。星尘会提升【星落】和【天瀑】的冲击范围。"
       }
     ],
     "recommendedRunes": {
@@ -6372,7 +6372,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -6391,7 +6391,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "136000",
@@ -6465,7 +6465,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -6484,7 +6484,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "61000",
@@ -6514,7 +6514,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "天生幻魅",
-        "summary": "妮蔻可以假扮成一名友方英雄或地图上的其它单位。承受定身类限制效果、施放伤害型的技能、以非英雄单位的状态对敌方防御塔造成伤害、或者你的假扮受到了相当于其生命条的伤害时，都会打破这个假..."
+        "summary": "妮蔻可以假扮成一名友方英雄或地图上的其它单位。承受定身类限制效果、施放伤害型的技能、以非英雄单位的状态对敌方防御塔造成伤害、或者你的假扮受到了相当于其生命条的伤害时，都会打破这个假扮状态。"
       },
       {
         "slot": "Q",
@@ -6558,7 +6558,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -6577,7 +6577,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "518000",
@@ -6606,7 +6606,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "能量和弦",
-        "summary": "渐入佳音：娑娜在出色地使用她的技能时，会获得非终极技能的技能急速，直到达到上限为止。在达到上限之后，后续的成功使用将转而缩短她终极技能的冷却时间。 能量和弦：每施放若干次技能，娑娜..."
+        "summary": "渐入佳音：娑娜在出色地使用她的技能时，会获得非终极技能的技能急速，直到达到上限为止。在达到上限之后，后续的成功使用将转而缩短她终极技能的冷却时间。能量和弦：每施放若干次技能，娑娜的下次攻击将造成额外魔法伤害并基于最新激活的基础技能施加一个额外效果。"
       },
       {
         "slot": "Q",
@@ -6669,7 +6669,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "37000",
@@ -6761,7 +6761,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "267000",
@@ -6801,12 +6801,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "W",
         "name": "狂野生长",
-        "summary": "婕拉播下一颗种子，最多持续60秒。在种子附近施放【Q致命棘刺】或【E缠绕之根】会让种子长成植物，与婕拉并肩作战。婕拉可以同时存有多个种子，并且击杀敌人会减少【W狂野生长】的充能时间..."
+        "summary": "婕拉播下一颗种子，最多持续60秒。在种子附近施放【Q致命棘刺】或【E缠绕之根】会让种子长成植物，与婕拉并肩作战。婕拉可以同时存有多个种子，并且击杀敌人会减少【W狂野生长】的充能时间。"
       },
       {
         "slot": "E",
         "name": "缠绕之根",
-        "summary": "婕拉朝前方放出贯穿地面的藤蔓来诱捕她的目标，藤蔓经过的敌人会受到伤害和束缚效果。如果在一颗种子附近施放，那么【E缠绕之根】就会让种子长成一株藤蔓鞭击者，可进行短程攻击并降低敌人的移..."
+        "summary": "婕拉朝前方放出贯穿地面的藤蔓来诱捕她的目标，藤蔓经过的敌人会受到伤害和束缚效果。如果在一颗种子附近施放，那么【E缠绕之根】就会让种子长成一株藤蔓鞭击者，可进行短程攻击并降低敌人的移动速度。"
       },
       {
         "slot": "R",
@@ -6835,7 +6835,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -6854,7 +6854,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "143000",
@@ -6904,7 +6904,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "R",
         "name": "大闹天宫",
-        "summary": "孙悟空伸展金箍棒不断旋转，并获得移动速度。 击中敌人时会造成伤害和击飞效果。"
+        "summary": "孙悟空伸展金箍棒不断旋转，并获得移动速度。击中敌人时会造成伤害和击飞效果。"
       }
     ],
     "recommendedRunes": {
@@ -6947,7 +6947,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "62000",
@@ -6977,7 +6977,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "嗜火",
-        "summary": "在施放4个技能后，安妮的下一次伤害类技能就会对目标造成短暂的晕眩效果。 安妮在游戏开始时和重生时，会带着满层的【嗜火】。"
+        "summary": "在施放4个技能后，安妮的下一次伤害类技能就会对目标造成短暂的晕眩效果。安妮在游戏开始时和重生时，会带着满层的【嗜火】。"
       },
       {
         "slot": "Q",
@@ -7021,7 +7021,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -7040,7 +7040,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "1000",
@@ -7075,7 +7075,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "Q",
         "name": "暗袭 / 裂斩",
-        "summary": "安蓓萨甩出链刃横扫她前方的半圆区域，对被链刃命中的敌人造成额外伤害。击中一个敌人后，该技能在短时间内的下一次施放会发生变化，使她向前方的一条直线猛砸链刃，对命中的首个敌人造成额外伤..."
+        "summary": "安蓓萨甩出链刃横扫她前方的半圆区域，对被链刃命中的敌人造成额外伤害。击中一个敌人后，该技能在短时间内的下一次施放会发生变化，使她向前方的一条直线猛砸链刃，对命中的首个敌人造成额外伤害。"
       },
       {
         "slot": "W",
@@ -7133,7 +7133,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "799000",
@@ -7226,7 +7226,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "895000",
@@ -7270,7 +7270,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "E",
         "name": "爆炸火花",
-        "summary": "当崔丝塔娜杀死一个单位，加农炮弹会炸裂伤害周围的敌人。可通过主动施放这个技能来将一颗炸弹放置在目标身上，炸弹会在短时间内或被崔丝塔娜攻击数次后爆炸，爆炸时对目标及其附近的敌人造成伤..."
+        "summary": "当崔丝塔娜杀死一个单位，加农炮弹会炸裂伤害周围的敌人。可通过主动施放这个技能来将一颗炸弹放置在目标身上，炸弹会在短时间内或被崔丝塔娜攻击数次后爆炸，爆炸时对目标及其附近的敌人造成伤害。"
       },
       {
         "slot": "R",
@@ -7318,7 +7318,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "18000",
@@ -7392,7 +7392,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -7411,7 +7411,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "4000",
@@ -7440,7 +7440,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "旅者的召唤",
-        "summary": "木灵：巴德吸引小型灵体来强化他的普攻以造成额外魔法伤害。当巴德收集到足够的调和之音时，这些木灵还会造成范围伤害并使命中的敌人减速。 调和之音：远古的调和之音会随机出现，用来让巴德收..."
+        "summary": "木灵：巴德吸引小型灵体来强化他的普攻以造成额外魔法伤害。当巴德收集到足够的调和之音时，这些木灵还会造成范围伤害并使命中的敌人减速。调和之音：远古的调和之音会随机出现，用来让巴德收集。这些调和之音会提供经验值，回复法力值，并提供脱战状态下的移动速度加成。"
       },
       {
         "slot": "Q",
@@ -7503,7 +7503,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "432000",
@@ -7533,7 +7533,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "炽热之焰",
-        "summary": "布兰德的技能会对他的目标施加【烈焰焚身】效果，在4秒里持续造成伤害，最多可叠加3次。如果布兰德击杀了身上带有【烈焰焚身】的敌人，那么他会回复法力值。当【炽热之焰】在一名英雄或大型野..."
+        "summary": "布兰德的技能会对他的目标施加【烈焰焚身】效果，在4秒里持续造成伤害，最多可叠加3次。如果布兰德击杀了身上带有【烈焰焚身】的敌人，那么他会回复法力值。当【炽热之焰】在一名英雄或大型野怪身上叠至满层时，它会变得不稳定。它会在2秒内爆炸，在目标附近的区域施加法术特效并造成大量伤害。"
       },
       {
         "slot": "Q",
@@ -7553,7 +7553,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "R",
         "name": "烈焰风暴",
-        "summary": "布兰德释放一颗破坏力极强的火焰之种，火焰之种会在布兰德和附近敌人之间弹跳至多5次，每次弹跳时对敌人造成魔法伤害。弹跳会优先以带有即将满层的【炽热之焰】效果的英雄为目标。如果目标带有..."
+        "summary": "布兰德释放一颗破坏力极强的火焰之种，火焰之种会在布兰德和附近敌人之间弹跳至多5次，每次弹跳时对敌人造成魔法伤害。弹跳会优先以带有即将满层的【炽热之焰】效果的英雄为目标。如果目标带有【烈焰焚身】效果，那么【R烈焰风暴】将使目标短暂减速。"
       }
     ],
     "recommendedRunes": {
@@ -7577,7 +7577,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -7596,7 +7596,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "63000",
@@ -7689,7 +7689,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "53000",
@@ -7719,12 +7719,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "震荡猛击",
-        "summary": "布隆的普通攻击会对目标施加震荡猛击效果。一旦施加了第一层震荡猛击，友军的普通攻击也会对目标叠加震荡猛击。 在效果到达4层后，目标会被击晕并受到魔法伤害。在接下来的数秒里，布隆和友军..."
+        "summary": "布隆的普通攻击会对目标施加震荡猛击效果。一旦施加了第一层震荡猛击，友军的普通攻击也会对目标叠加震荡猛击。在效果到达4层后，目标会被击晕并受到魔法伤害。在接下来的数秒里，布隆和友军无法再次对目标叠加震荡猛击的层数，但布隆的攻击会对目标造成额外魔法伤害。"
       },
       {
         "slot": "Q",
         "name": "寒冬之咬",
-        "summary": "布隆驱动盾牌中的冷冻冰块，对敌人造成魔法伤害和减速效果。 对目标施加一层震荡猛击。"
+        "summary": "布隆驱动盾牌中的冷冻冰块，对敌人造成魔法伤害和减速效果。对目标施加一层震荡猛击。"
       },
       {
         "slot": "W",
@@ -7734,7 +7734,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "E",
         "name": "坚不可摧",
-        "summary": "布隆朝一个方向举起盾牌，持续数秒，可以拦截所有敌方飞行道具，并将它们摧毁，但自身要承受这些飞行道具的伤害。在举盾后，布隆将使承受的第一次攻击变得完全无效，并降低来自这个方向的所有后..."
+        "summary": "布隆朝一个方向举起盾牌，持续数秒，可以拦截所有敌方飞行道具，并将它们摧毁，但自身要承受这些飞行道具的伤害。在举盾后，布隆将使承受的第一次攻击变得完全无效，并降低来自这个方向的所有后续攻击的伤害。"
       },
       {
         "slot": "R",
@@ -7782,7 +7782,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "201000",
@@ -7875,7 +7875,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "102000",
@@ -7967,7 +7967,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "15000",
@@ -8016,7 +8016,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "R",
         "name": "火箭轰击",
-        "summary": "库奇朝着他的目标地点发射一枚导弹。导弹会在命中第一个敌人后爆炸，并对目标周围单位造成伤害。库奇每隔一段时间就会挂载一枚导弹，最多挂载7枚。每发射2枚导弹后，下一次就会发射超级导弹，..."
+        "summary": "库奇朝着他的目标地点发射一枚导弹。导弹会在命中第一个敌人后爆炸，并对目标周围单位造成伤害。库奇每隔一段时间就会挂载一枚导弹，最多挂载7枚。每发射2枚导弹后，下一次就会发射超级导弹，造成额外伤害。"
       }
     ],
     "recommendedRunes": {
@@ -8059,7 +8059,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "42000",
@@ -8133,7 +8133,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -8152,7 +8152,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "8000",
@@ -8182,22 +8182,22 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "落款",
-        "summary": "彗准备在那些受到他的技能伤害的敌人们身上留下落款。 用另一个伤害型技能命中时，即可完成他的落款，将其留在敌人脚下。落款会在短暂延迟后引爆，对范围内的所有敌人造成魔法伤害。"
+        "summary": "彗准备在那些受到他的技能伤害的敌人们身上留下落款。用另一个伤害型技能命中时，即可完成他的落款，将其留在敌人脚下。落款会在短暂延迟后引爆，对范围内的所有敌人造成魔法伤害。"
       },
       {
         "slot": "Q",
         "name": "主题：灾",
-        "summary": "彗将眼中所见的灾难逐一描绘，造成可怕的破坏力。 这个技能会用这些伤害型技能替换掉彗的技能：没骨火、攒聚雷、连皴山。"
+        "summary": "彗将眼中所见的灾难逐一描绘，造成可怕的破坏力。这个技能会用这些伤害型技能替换掉彗的技能：没骨火、攒聚雷、连皴山。"
       },
       {
         "slot": "W",
         "name": "主题：靖",
-        "summary": "彗画下眼中所见到的宁静，抚慰并激励众人。 这个技能会用这些功能型技能替换掉彗的技能：飞染、渲浓、宿墨"
+        "summary": "彗画下眼中所见到的宁静，抚慰并激励众人。这个技能会用这些功能型技能替换掉彗的技能：飞染、渲浓、宿墨"
       },
       {
         "slot": "E",
         "name": "主题：悚",
-        "summary": "彗将眼中所见到的恐怖景象付诸笔端，带来震慑人心的画面。 这个技能会用这些控制型技能替换掉彗的技能：阴沉变意、滞涩幽瞳、双钩血喉。"
+        "summary": "彗将眼中所见到的恐怖景象付诸笔端，带来震慑人心的画面。这个技能会用这些控制型技能替换掉彗的技能：阴沉变意、滞涩幽瞳、双钩血喉。"
       },
       {
         "slot": "R",
@@ -8226,7 +8226,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -8245,7 +8245,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "910000",
@@ -8294,7 +8294,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "R",
         "name": "冷血追命",
-        "summary": "德莱文掷出两柄大斧，对命中的每个单位造成物理伤害。在命中一名敌方英雄后，大斧会缓慢地调转方向，并回到德莱文身边。在斧头正在向外飞的时候，德莱文可以激活该技能来让斧头早点飞回来。每命..."
+        "summary": "德莱文掷出两柄大斧，对命中的每个单位造成物理伤害。在命中一名敌方英雄后，大斧会缓慢地调转方向，并回到德莱文身边。在斧头正在向外飞的时候，德莱文可以激活该技能来让斧头早点飞回来。每命中一个单位，伤害值就会减少。在斧头调转方向时，伤害值会重置。会处决那些生命值低于德莱文崇拜层数的敌人们。"
       }
     ],
     "recommendedRunes": {
@@ -8337,7 +8337,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "119000",
@@ -8366,12 +8366,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "猫的博爱",
-        "summary": "周期性地，当悠米用一个攻击或技能击中一个英雄时，她会为自身和她要附身的下一个友方英雄回复生命值。 在附身于友方英雄时，悠米会与她的友方英雄们生成一个特殊羁绊。在附身于拥有最强羁绊的..."
+        "summary": "周期性地，当悠米用一个攻击或技能击中一个英雄时，她会为自身和她要附身的下一个友方英雄回复生命值。在附身于友方英雄时，悠米会与她的友方英雄们生成一个特殊羁绊。在附身于拥有最强羁绊的那名友方英雄时，悠米的各个技能会获得强化。"
       },
       {
         "slot": "Q",
         "name": "摸鱼飞弹",
-        "summary": "悠米发射一道飞弹，对命中的首个单位造成伤害和减速效果。如果它在到达目标之前至少飞行了1.35秒，那么还会造成额外伤害和强化减速效果。在附身于她的挚友身上时，将总造成强化减速效果并且..."
+        "summary": "悠米发射一道飞弹，对命中的首个单位造成伤害和减速效果。如果它在到达目标之前至少飞行了1.35秒，那么还会造成额外伤害和强化减速效果。在附身于她的挚友身上时，将总造成强化减速效果并且为她的挚友提供额外附加伤害。在附身状态时，飞弹可以通过你的指针来控制。"
       },
       {
         "slot": "W",
@@ -8429,7 +8429,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "350000",
@@ -8464,7 +8464,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "Q",
         "name": "奥义！暮临",
-        "summary": "慎召回他的魂刃并用它进行攻击，造成基于目标最大生命值的额外伤害。如果魂刃在召回途中与一个敌方英雄产生了碰撞，那么慎的魂刃攻击会获得极大强化，并且所有被碰撞的敌人在逃离慎的时候都会被..."
+        "summary": "慎召回他的魂刃并用它进行攻击，造成基于目标最大生命值的额外伤害。如果魂刃在召回途中与一个敌方英雄产生了碰撞，那么慎的魂刃攻击会获得极大强化，并且所有被碰撞的敌人在逃离慎的时候都会被减速。"
       },
       {
         "slot": "W",
@@ -8522,7 +8522,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "98000",
@@ -8552,7 +8552,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "细胞分裂",
-        "summary": "扎克每用技能命中一次敌人，自己的一小块粘液就会飞溅出去。扎克可以重新吸收这些粘液，来为自己回复生命值。在承受致命伤害时，扎克会分裂成四块细胞组织，并试图重新结合。如果在短时间后，仍..."
+        "summary": "扎克每用技能命中一次敌人，自己的一小块粘液就会飞溅出去。扎克可以重新吸收这些粘液，来为自己回复生命值。在承受致命伤害时，扎克会分裂成四块细胞组织，并试图重新结合。如果在短时间后，仍然有细胞组织存活，那么他就会重生，重生时的生命值取决于存活的细胞组织数量。细胞组织会继承一部分扎克的最大生命值、护甲和魔法抗性。这个技能的冷却时间为5分钟。"
       },
       {
         "slot": "Q",
@@ -8615,7 +8615,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "154000",
@@ -8689,7 +8689,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -8708,7 +8708,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "99000",
@@ -8801,7 +8801,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "33000",
@@ -8830,7 +8830,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "游击队军备",
-        "summary": "如果提莫在短时间内静止站立且不受任何伤害，就会进入无定期的隐形状态。如果提莫在草丛中，他就能在移动的同时进入并保持隐形状态。离开隐形状态后，提莫会获得“出奇制胜”的增益效果，提升攻..."
+        "summary": "如果提莫在短时间内静止站立且不受任何伤害，就会进入无定期的隐形状态。如果提莫在草丛中，他就能在移动的同时进入并保持隐形状态。离开隐形状态后，提莫会获得“出奇制胜”的增益效果，提升攻击速度，持续3秒。"
       },
       {
         "slot": "Q",
@@ -8850,7 +8850,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "R",
         "name": "种蘑菇",
-        "summary": "提莫投掷一个可爆炸的毒性陷阱，需要消耗提莫背包里的一个蘑菇。陷阱会在被敌方踩中时爆炸，释放出一团毒云，对附近的敌人造成减速效果和持续伤害。如果提莫把一个蘑菇扔到另一个蘑菇上，那么这..."
+        "summary": "提莫投掷一个可爆炸的毒性陷阱，需要消耗提莫背包里的一个蘑菇。陷阱会在被敌方踩中时爆炸，释放出一团毒云，对附近的敌人造成减速效果和持续伤害。如果提莫把一个蘑菇扔到另一个蘑菇上，那么这个蘑菇会进行弹跳，获得额外的距离。"
       }
     ],
     "recommendedRunes": {
@@ -8893,7 +8893,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "17000",
@@ -8986,7 +8986,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "72000",
@@ -9031,7 +9031,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "E",
         "name": "永不复行",
-        "summary": "斯维因释放一道恶魔之手向前击出。手臂随后会返回至斯维因处，并禁锢它命中的敌人。斯维因之后可以选择将所有被禁锢的英雄们拉拽得更靠近他。这个技能在【恶魔升华】期间会有一个更短的冷却时间..."
+        "summary": "斯维因释放一道恶魔之手向前击出。手臂随后会返回至斯维因处，并禁锢它命中的敌人。斯维因之后可以选择将所有被禁锢的英雄们拉拽得更靠近他。这个技能在【恶魔升华】期间会有一个更短的冷却时间。"
       },
       {
         "slot": "R",
@@ -9060,7 +9060,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -9079,7 +9079,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "50000",
@@ -9171,7 +9171,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "901000",
@@ -9221,7 +9221,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "R",
         "name": "高原血统",
-        "summary": "易以超乎想象的身法进行移动，短时间内提升移动速度和攻击速度，并免疫减速效果。该技能激活期间，易在参与击杀一名敌方英雄的同时，会延长该技能的持续时间。在击杀和助攻后，也会被动地减少易..."
+        "summary": "易以超乎想象的身法进行移动，短时间内提升移动速度和攻击速度，并免疫减速效果。该技能激活期间，易在参与击杀一名敌方英雄的同时，会延长该技能的持续时间。在击杀和助攻后，也会被动地减少易其它技能的冷却时间。"
       }
     ],
     "recommendedRunes": {
@@ -9264,7 +9264,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "11000",
@@ -9357,7 +9357,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "41000",
@@ -9397,17 +9397,17 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "W",
         "name": "闪电领域 / 超能电荷",
-        "summary": "锤形态：被动：每次攻击回复法力。主动：创造一个闪电领域，在数秒内对附近的敌人造成伤害。 炮形态：杰斯的活力暴涨，将攻击速度提升至最大值，此效果在若干次攻击后消失。"
+        "summary": "锤形态：被动：每次攻击回复法力。主动：创造一个闪电领域，在数秒内对附近的敌人造成伤害。炮形态：杰斯的活力暴涨，将攻击速度提升至最大值，此效果在若干次攻击后消失。"
       },
       {
         "slot": "E",
         "name": "雷霆一击 / 加速之门",
-        "summary": "锤形态：对一个敌人造成魔法伤害，并将目标击退一小段距离。 炮形态：展开一个加速之门，所有穿过它的友军英雄都会得到移动速度加成。如果电能震荡穿过这个门发射，那么它的弹道速度和射程都会..."
+        "summary": "锤形态：对一个敌人造成魔法伤害，并将目标击退一小段距离。炮形态：展开一个加速之门，所有穿过它的友军英雄都会得到移动速度加成。如果电能震荡穿过这个门发射，那么它的弹道速度和射程都会得到提高，并且伤害会提升。"
       },
       {
         "slot": "R",
         "name": "墨丘利之炮 / 墨丘利之锤",
-        "summary": "锤形态：将墨丘利之锤变成墨丘利之炮，获得新的技能和远程攻击能力。切换至这个形态后的第一下攻击将会减少目标的护甲和魔法抗性。 炮形态：将墨丘利之炮变成墨丘利之锤，获得新的技能和护甲与..."
+        "summary": "锤形态：将墨丘利之锤变成墨丘利之炮，获得新的技能和远程攻击能力。切换至这个形态后的第一下攻击将会减少目标的护甲和魔法抗性。炮形态：将墨丘利之炮变成墨丘利之锤，获得新的技能和护甲与魔法抗性加成，切换至这个形态后的第一下攻击将会造成额外的魔法伤害。"
       }
     ],
     "recommendedRunes": {
@@ -9450,7 +9450,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "126000",
@@ -9500,7 +9500,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "R",
         "name": "引针簇射",
-        "summary": "格温掷出一根针来对命中的敌人们造成减速、魔法伤害，并对命中的英雄们施加【千穿百孔】。 这个技能至多可进行2段再次施放，每一段再次施放都会投掷更多的针，并造成更多伤害。"
+        "summary": "格温掷出一根针来对命中的敌人们造成减速、魔法伤害，并对命中的英雄们施加【千穿百孔】。这个技能至多可进行2段再次施放，每一段再次施放都会投掷更多的针，并造成更多伤害。"
       }
     ],
     "recommendedRunes": {
@@ -9543,7 +9543,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "887000",
@@ -9587,7 +9587,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "E",
         "name": "快速拔枪",
-        "summary": "格雷福斯向前冲刺，获得一层持续数秒的护甲和魔法抗性加成。如果格雷福斯朝着一名敌方英雄冲刺，则会获得两层纯爷们效果。格雷福斯的每次未被闪避的普通攻击，都会减少这个技能的冷却时间并刷新..."
+        "summary": "格雷福斯向前冲刺，获得一层持续数秒的护甲和魔法抗性加成。如果格雷福斯朝着一名敌方英雄冲刺，则会获得两层纯爷们效果。格雷福斯的每次未被闪避的普通攻击，都会减少这个技能的冷却时间并刷新该防御属性加成。"
       },
       {
         "slot": "R",
@@ -9635,7 +9635,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "104000",
@@ -9665,7 +9665,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "灼灼之光",
-        "summary": "每当梅尔使用技能，她的下一次攻击将额外附带3枚弹体（最多9枚）。 当梅尔通过一次技能或攻击造成伤害时，她会施加【夺命残影】——一种可以无限叠加的效果。如果目标身上叠加了足够的夺命残..."
+        "summary": "每当梅尔使用技能，她的下一次攻击将额外附带3枚弹体（最多9枚）。当梅尔通过一次技能或攻击造成伤害时，她会施加【夺命残影】——一种可以无限叠加的效果。如果目标身上叠加了足够的夺命残影伤害量，则会在下一次被梅尔命中时被直接处决，同时消耗效果层数。"
       },
       {
         "slot": "Q",
@@ -9675,7 +9675,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "W",
         "name": "灵魂折镜",
-        "summary": "梅尔发射一颗折射新星，摧毁碰到的敌方投射物，并射出魔法飞弹进行反击。 新星还会为梅尔及其队友提供护盾并提升移动速度。"
+        "summary": "梅尔发射一颗折射新星，摧毁碰到的敌方投射物，并射出魔法飞弹进行反击。新星还会为梅尔及其队友提供护盾并提升移动速度。"
       },
       {
         "slot": "E",
@@ -9685,7 +9685,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "R",
         "name": "鎏金蚀日",
-        "summary": "梅尔无视距离，对所有带有【夺命残影】层数的敌人进行打击，造成基于【夺命残影】层数的额外伤害。 【鎏金蚀日】的技能等级会提升【夺命残影】的伤害。"
+        "summary": "梅尔无视距离，对所有带有【夺命残影】层数的敌人进行打击，造成基于【夺命残影】层数的额外伤害。【鎏金蚀日】的技能等级会提升【夺命残影】的伤害。"
       }
     ],
     "recommendedRunes": {
@@ -9709,7 +9709,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -9728,7 +9728,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "800000",
@@ -9821,7 +9821,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "106000",
@@ -9914,7 +9914,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "19000",
@@ -10007,7 +10007,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "78000",
@@ -10100,7 +10100,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "23000",
@@ -10135,7 +10135,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "Q",
         "name": "诺克萨斯式外交",
-        "summary": "泰隆戳刺目标单位。如果目标在近战距离之内，那么这次攻击会造成致命伤害。如果目标在近战距离之外，那么泰隆将会跃向他的目标然后戳刺目标。如果这个技能击杀了泰隆的目标，那么就会返还给泰隆..."
+        "summary": "泰隆戳刺目标单位。如果目标在近战距离之内，那么这次攻击会造成致命伤害。如果目标在近战距离之外，那么泰隆将会跃向他的目标然后戳刺目标。如果这个技能击杀了泰隆的目标，那么就会返还给泰隆一些生命值和冷却时间。"
       },
       {
         "slot": "W",
@@ -10158,7 +10158,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "电刑",
       "subRunes": [
         "血之滋味",
-        "眼球收集器",
+        "可怖纪念品",
         "终极猎人"
       ],
       "secondaryTree": "精密",
@@ -10193,7 +10193,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "91000",
@@ -10242,7 +10242,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "R",
         "name": "超限爆闪",
-        "summary": "泽丽放出一道电能新星，并且自身进入超负荷状态，来获得伤害提升和可叠加的移动速度，并且这个状态可在她每次命中敌方英雄时刷新持续时间并变得更强。在超负荷状态下。【枪火迸射】会变成一个快..."
+        "summary": "泽丽放出一道电能新星，并且自身进入超负荷状态，来获得伤害提升和可叠加的移动速度，并且这个状态可在她每次命中敌方英雄时刷新持续时间并变得更强。在超负荷状态下。【枪火迸射】会变成一个快速的3连发，并在敌人之间引发连锁闪电。"
       }
     ],
     "recommendedRunes": {
@@ -10285,7 +10285,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "221000",
@@ -10359,7 +10359,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -10378,7 +10378,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "101000",
@@ -10470,7 +10470,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "497000",
@@ -10528,7 +10528,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "电刑",
       "subRunes": [
         "血之滋味",
-        "眼球收集器",
+        "可怖纪念品",
         "终极猎人"
       ],
       "secondaryTree": "精密",
@@ -10563,7 +10563,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "805000",
@@ -10655,7 +10655,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "555000",
@@ -10748,7 +10748,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "80000",
@@ -10840,7 +10840,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "888000",
@@ -10869,7 +10869,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "低语",
-        "summary": "烬的手枪，“低语”，是一台精密的设备，用来造成出色的伤害。它会以一个固定的频率发射子弹，并且只能装四颗子弹。烬会将黑暗魔法注入最后一颗子弹，来让它产生暴击并造成额外斩杀伤害。当“低..."
+        "summary": "烬的手枪，“低语”，是一台精密的设备，用来造成出色的伤害。它会以一个固定的频率发射子弹，并且只能装四颗子弹。烬会将黑暗魔法注入最后一颗子弹，来让它产生暴击并造成额外斩杀伤害。当“低语”暴击时，它会为烬提供一个爆发性的移动速度加成。"
       },
       {
         "slot": "Q",
@@ -10884,12 +10884,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "E",
         "name": "万众倾倒",
-        "summary": "烬放置一个隐形的莲花陷阱，陷阱会在敌人经过时绽放。它会减速附近的敌人，然后爆炸为一阵飘零的花瓣并对敌人造成伤害。 绚葬之华 - 当烬击杀掉一名敌方英雄时，一个莲花陷阱将在该英雄的尸..."
+        "summary": "烬放置一个隐形的莲花陷阱，陷阱会在敌人经过时绽放。它会减速附近的敌人，然后爆炸为一阵飘零的花瓣并对敌人造成伤害。绚葬之华 - 当烬击杀掉一名敌方英雄时，一个莲花陷阱将在该英雄的尸体附近爆炸。"
       },
       {
         "slot": "R",
         "name": "完美谢幕",
-        "summary": "烬开始引导，将“低语”切换成一个肩扛式重炮。它能够进行四次超级射击，超级射击的射程极远，可穿透小兵和野怪，但会在命中第一个敌方英雄后停下。“低语”会让命中的敌方单位怯场，也就是对它..."
+        "summary": "烬开始引导，将“低语”切换成一个肩扛式重炮。它能够进行四次超级射击，超级射击的射程极远，可穿透小兵和野怪，但会在命中第一个敌方英雄后停下。“低语”会让命中的敌方单位怯场，也就是对它们造成减速效果和斩杀伤害。第四次射击是经过精心调制的，所以威力特别大，并且必定会造成暴击。"
       }
     ],
     "recommendedRunes": {
@@ -10932,7 +10932,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "202000",
@@ -11025,7 +11025,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "48000",
@@ -11070,7 +11070,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "E",
         "name": "煞星幻象",
-        "summary": "玛尔扎哈将目标的惨死幻象侵入目标的意识中，造成持续伤害。玛尔扎哈对目标使用其它技能时会刷新幻象的持续时间。 如果目标在感染幻象期间死亡，那么幻象会传到附近的一个敌人身上，并且玛尔扎..."
+        "summary": "玛尔扎哈将目标的惨死幻象侵入目标的意识中，造成持续伤害。玛尔扎哈对目标使用其它技能时会刷新幻象的持续时间。如果目标在感染幻象期间死亡，那么幻象会传到附近的一个敌人身上，并且玛尔扎哈会回复法力值。玛尔扎哈的虚灵会优先攻击感染了幻象的单位。"
       },
       {
         "slot": "R",
@@ -11099,7 +11099,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -11118,7 +11118,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "90000",
@@ -11153,7 +11153,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "Q",
         "name": "超负荷",
-        "summary": "被动部分：瑞兹的其它基础技能会重置【超负荷】的冷却时间并且充能一层符文。当瑞兹带着2层符文施放【超负荷】时，他会获得短暂的爆发性移动速度加成。 施放时，瑞兹会沿直线扔出一团纯粹能量..."
+        "summary": "被动部分：瑞兹的其它基础技能会重置【超负荷】的冷却时间并且充能一层符文。当瑞兹带着2层符文施放【超负荷】时，他会获得短暂的爆发性移动速度加成。施放时，瑞兹会沿直线扔出一团纯粹能量，来对命中的第一个敌人造成伤害。如果目标身上有【涌动】效果，那么【超负荷】会造成额外伤害并弹射至附近带有【涌动】效果的敌人身上。"
       },
       {
         "slot": "W",
@@ -11168,7 +11168,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "R",
         "name": "曲境折跃",
-        "summary": "被动部分：【超负荷】对带有【涌动】效果的目标造成更多伤害。 施放时，瑞兹会创造一个传送门来通向一个附近的位置。在若干秒后，站在传送门附近的友军会被传送至目标位置。"
+        "summary": "被动部分：【超负荷】对带有【涌动】效果的目标造成更多伤害。施放时，瑞兹会创造一个传送门来通向一个附近的位置。在若干秒后，站在传送门附近的友军会被传送至目标位置。"
       }
     ],
     "recommendedRunes": {
@@ -11192,7 +11192,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -11211,7 +11211,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "13000",
@@ -11241,7 +11241,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "北地之怒",
-        "summary": "在脱离战斗后，瑟庄妮会获得冰霜护甲，冰川护甲可提供护甲、魔法抗性和免疫减速。当瑟庄妮受到伤害后，冰霜护甲会存留一小段时间。瑟庄妮可以伤害一名被晕眩的敌人来击碎它，从而造成巨量魔法伤..."
+        "summary": "在脱离战斗后，瑟庄妮会获得冰霜护甲，冰川护甲可提供护甲、魔法抗性和免疫减速。当瑟庄妮受到伤害后，冰霜护甲会存留一小段时间。瑟庄妮可以伤害一名被晕眩的敌人来击碎它，从而造成巨量魔法伤害。"
       },
       {
         "slot": "Q",
@@ -11304,7 +11304,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "113000",
@@ -11397,7 +11397,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "875000",
@@ -11490,7 +11490,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "86000",
@@ -11583,7 +11583,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "31000",
@@ -11675,7 +11675,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "902000",
@@ -11767,7 +11767,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "16000",
@@ -11860,7 +11860,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "83000",
@@ -11895,7 +11895,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "Q",
         "name": "暗裔犬牙",
-        "summary": "纳亚菲利猛投出两根犬牙，每根都会施加流血效果，或在目标已经流血时施加额外伤害。 狗群伙伴们会跃向并攻击被这个技能命中的英雄或野怪。"
+        "summary": "纳亚菲利猛投出两根犬牙，每根都会施加流血效果，或在目标已经流血时施加额外伤害。狗群伙伴们会跃向并攻击被这个技能命中的英雄或野怪。"
       },
       {
         "slot": "W",
@@ -11918,7 +11918,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "电刑",
       "subRunes": [
         "血之滋味",
-        "眼球收集器",
+        "可怖纪念品",
         "终极猎人"
       ],
       "secondaryTree": "精密",
@@ -11953,7 +11953,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "950000",
@@ -11988,17 +11988,17 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "Q",
         "name": "投掷回力标 / 投掷顽石",
-        "summary": "纳尔扔出一个回力标，对敌人造成伤害和减速效果，直到开始折返为止。如果纳尔接住了折返的回力标，那么这个技能的冷却时间就会减少。 巨型纳尔扔出一颗石头，石头会在命中第一个敌人后停下，对..."
+        "summary": "纳尔扔出一个回力标，对敌人造成伤害和减速效果，直到开始折返为止。如果纳尔接住了折返的回力标，那么这个技能的冷却时间就会减少。巨型纳尔扔出一颗石头，石头会在命中第一个敌人后停下，对这个敌人附近的所有敌方单位造成伤害和减速效果。巨型纳尔可以通过拾取这颗石头来减少这个技能的冷却时间。"
       },
       {
         "slot": "W",
         "name": "亢奋 /  痛殴",
-        "summary": "纳尔的攻击和施法会让他亢奋起来，造成额外伤害并为他提供移动速度加成。 巨型纳尔已经过于暴怒，所以用不着亢奋了，因此他会用后脚暴跳，并猛击他面前的区域，使区域内的所有敌人晕眩。"
+        "summary": "纳尔的攻击和施法会让他亢奋起来，造成额外伤害并为他提供移动速度加成。巨型纳尔已经过于暴怒，所以用不着亢奋了，因此他会用后脚暴跳，并猛击他面前的区域，使区域内的所有敌人晕眩。"
       },
       {
         "slot": "E",
         "name": "轻跳 / 猛踏",
-        "summary": "纳尔跳到一个区域，并在落到任何单位上后，弹跳到更远的区域。 巨型纳尔体积太大，无法弹跳，但落地后会使地面震颤，对区域内的敌人造成伤害。"
+        "summary": "纳尔跳到一个区域，并在落到任何单位上后，弹跳到更远的区域。巨型纳尔体积太大，无法弹跳，但落地后会使地面震颤，对区域内的敌人造成伤害。"
       },
       {
         "slot": "R",
@@ -12046,7 +12046,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "150000",
@@ -12120,7 +12120,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -12139,7 +12139,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "161000",
@@ -12174,22 +12174,22 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "Q",
         "name": "虹吸能量",
-        "summary": "维克托引爆一个敌方单位，造成魔法伤害，同时获得一道护盾，并强化自己的下次普通攻击。 增强：虹吸能量的护盾提升60%，并且维克托在施放这个技能后获得额外移动速度加成。"
+        "summary": "维克托引爆一个敌方单位，造成魔法伤害，同时获得一道护盾，并强化自己的下次普通攻击。增强：虹吸能量的护盾提升60%，并且维克托在施放这个技能后获得额外移动速度加成。"
       },
       {
         "slot": "W",
         "name": "重力场",
-        "summary": "维克托放出一个重型引力场装置，使半径范围内的敌人减速。在力场中驻留时间过长的敌人会遭到晕眩。 增强：维克托的技能会对命中的敌人施加一个减速效果。"
+        "summary": "维克托放出一个重型引力场装置，使半径范围内的敌人减速。在力场中驻留时间过长的敌人会遭到晕眩。增强：维克托的技能会对命中的敌人施加一个减速效果。"
       },
       {
         "slot": "E",
         "name": "海克斯射线",
-        "summary": "维克托用自己的生物机械臂发射一束海克斯射线，沿一条直线在战场上切割，对沿途敌人造成伤害。 增强：一道爆炸会跟随海克斯射线的轨迹，造成魔法伤害。"
+        "summary": "维克托用自己的生物机械臂发射一束海克斯射线，沿一条直线在战场上切割，对沿途敌人造成伤害。增强：一道爆炸会跟随海克斯射线的轨迹，造成魔法伤害。"
       },
       {
         "slot": "R",
         "name": "奥术风暴",
-        "summary": "维克托在场上召唤一道奥术风暴，对敌人造成魔法伤害并打断敌人的引导。之后风暴会周期性对附近所有敌人造成魔法伤害，且可以被维克托重新导向。 增强：奥术风暴的移动速度提升25%，每有英雄..."
+        "summary": "维克托在场上召唤一道奥术风暴，对敌人造成魔法伤害并打断敌人的引导。之后风暴会周期性对附近所有敌人造成魔法伤害，且可以被维克托重新导向。增强：奥术风暴的移动速度提升25%，每有英雄在受到风暴伤害后阵亡，风暴就会扩大，持续时间也会延长。"
       }
     ],
     "recommendedRunes": {
@@ -12213,7 +12213,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -12232,7 +12232,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "112000",
@@ -12306,7 +12306,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -12325,7 +12325,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "45000",
@@ -12360,12 +12360,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "Q",
         "name": "时间卷曲器",
-        "summary": "艾克扔出一个时光手雷，这个手雷会在命中一个敌方英雄后扩展为一个时间扭曲的力场，对场内的所有敌方单位造成伤害和减速效果。然后它会在短暂的延迟后返回到艾克手上，返回途中会对沿途的敌人造..."
+        "summary": "艾克扔出一个时光手雷，这个手雷会在命中一个敌方英雄后扩展为一个时间扭曲的力场，对场内的所有敌方单位造成伤害和减速效果。然后它会在短暂的延迟后返回到艾克手上，返回途中会对沿途的敌人造成伤害。"
       },
       {
         "slot": "W",
         "name": "时光交错",
-        "summary": "艾克的普攻对低生命值的敌人造成额外魔法伤害。他可以施放【时光交错】来分离这条时间线，制造一个不稳定的异常时间点，这个时间点会在数秒后对范围内的敌人造成减速效果。如果艾克进入了这个异..."
+        "summary": "艾克的普攻对低生命值的敌人造成额外魔法伤害。他可以施放【时光交错】来分离这条时间线，制造一个不稳定的异常时间点，这个时间点会在数秒后对范围内的敌人造成减速效果。如果艾克进入了这个异常时间点，那么他会获得护盾并让范围内的敌人因悬浮在时间中而陷入晕眩状态。"
       },
       {
         "slot": "E",
@@ -12383,7 +12383,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "电刑",
       "subRunes": [
         "血之滋味",
-        "眼球收集器",
+        "可怖纪念品",
         "终极猎人"
       ],
       "secondaryTree": "精密",
@@ -12418,7 +12418,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "245000",
@@ -12492,7 +12492,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -12511,7 +12511,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "34000",
@@ -12540,12 +12540,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "冰霜射击",
-        "summary": "艾希的攻击会让目标减速，并使艾希对这些目标造成更高伤害。 艾希的暴击不会造成额外伤害，但会对目标施加一个强化版减速效果。"
+        "summary": "艾希的攻击会让目标减速，并使艾希对这些目标造成更高伤害。艾希的暴击不会造成额外伤害，但会对目标施加一个强化版减速效果。"
       },
       {
         "slot": "Q",
         "name": "射手的专注",
-        "summary": "艾希会在攻击时聚集【全神贯注】效果。在【全神贯注】到达最大值时，艾希就能施放【射手的专注】来消耗掉所有【全神贯注】效果，以临时提升她的攻击速度，并在持续期间将她的普攻转变为一阵强力..."
+        "summary": "艾希会在攻击时聚集【全神贯注】效果。在【全神贯注】到达最大值时，艾希就能施放【射手的专注】来消耗掉所有【全神贯注】效果，以临时提升她的攻击速度，并在持续期间将她的普攻转变为一阵强力的飓风箭阵。"
       },
       {
         "slot": "W",
@@ -12560,7 +12560,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "R",
         "name": "魔法水晶箭",
-        "summary": "艾希射出一支沿直线飞行的魔法水晶箭。如果水晶箭命中了一名敌方英雄，那么它会对该英雄造成伤害和晕眩效果，晕眩时长取决于水晶箭的飞行距离。此外，该英雄附近的敌方单位会受到伤害和减速效果..."
+        "summary": "艾希射出一支沿直线飞行的魔法水晶箭。如果水晶箭命中了一名敌方英雄，那么它会对该英雄造成伤害和晕眩效果，晕眩时长取决于水晶箭的飞行距离。此外，该英雄附近的敌方单位会受到伤害和减速效果。"
       }
     ],
     "recommendedRunes": {
@@ -12603,7 +12603,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "22000",
@@ -12696,7 +12696,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "39000",
@@ -12788,7 +12788,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "427000",
@@ -12828,12 +12828,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "W",
         "name": "驭铁术：轰落",
-        "summary": "骑乘状态：芮尔化马为甲，以披甲状态向下轰落，击飞敌人们并获得高额护盾值。在披甲状态下，她获得护甲、魔法抗性、攻击速度和攻击距离，但移动速度缓慢。 披甲状态：芮尔化甲为马，提供爆发性..."
+        "summary": "骑乘状态：芮尔化马为甲，以披甲状态向下轰落，击飞敌人们并获得高额护盾值。在披甲状态下，她获得护甲、魔法抗性、攻击速度和攻击距离，但移动速度缓慢。披甲状态：芮尔化甲为马，提供爆发性的移动速度并且她的下一次攻击会对敌人造成击飞效果。"
       },
       {
         "slot": "E",
         "name": "全速冲锋",
-        "summary": "被动：芮尔获得非战斗状态下的移动速度。 主动：芮尔和一名友军获得不断升温的移动速度，这个加成会在朝着敌人们和彼此移动时提升至双倍。她的下次攻击会爆炸，造成魔法伤害。"
+        "summary": "被动：芮尔获得非战斗状态下的移动速度。主动：芮尔和一名友军获得不断升温的移动速度，这个加成会在朝着敌人们和彼此移动时提升至双倍。她的下次攻击会爆炸，造成魔法伤害。"
       },
       {
         "slot": "R",
@@ -12881,7 +12881,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "526000",
@@ -12973,7 +12973,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "804000",
@@ -13066,7 +13066,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "57000",
@@ -13159,7 +13159,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "876000",
@@ -13188,7 +13188,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "悍勇本色",
-        "summary": "莎弥拉可通过用不同的技能或攻击命中敌人来构建一次连招。莎弥拉在近战距离的攻击会造成额外的魔法伤害。莎弥拉在对被定身的敌人进行攻击时，将冲刺到她的最大攻击距离处。如果该敌人已被击飞，..."
+        "summary": "莎弥拉可通过用不同的技能或攻击命中敌人来构建一次连招。莎弥拉在近战距离的攻击会造成额外的魔法伤害。莎弥拉在对被定身的敌人进行攻击时，将冲刺到她的最大攻击距离处。如果该敌人已被击飞，她还会使其短暂保持击飞状态。"
       },
       {
         "slot": "Q",
@@ -13251,7 +13251,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "360000",
@@ -13344,7 +13344,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "82000",
@@ -13393,7 +13393,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "R",
         "name": "灵魂镣铐",
-        "summary": "莫甘娜全力释放她的星界能量，与此同时，她的羽翼会解除束缚并且会悬浮在地面上。她将黑暗痛苦组成的锁链抽击到附近的敌方英雄身上，获得移动速度。锁链会减速并造成初段伤害，并在一段延迟后，..."
+        "summary": "莫甘娜全力释放她的星界能量，与此同时，她的羽翼会解除束缚并且会悬浮在地面上。她将黑暗痛苦组成的锁链抽击到附近的敌方英雄身上，获得移动速度。锁链会减速并造成初段伤害，并在一段延迟后，晕眩那些未能挣脱的敌方英雄。"
       }
     ],
     "recommendedRunes": {
@@ -13436,7 +13436,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "25000",
@@ -13486,7 +13486,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "R",
         "name": "巨鲨强袭",
-        "summary": "菲兹朝一个方向放出一条小鱼，小鱼会附身在第一个与它接触的敌方英雄身上，同时减速目标。在短暂的延迟之后，一条巨鲨就会破土而出，击飞目标并将目标附近的敌人震开。被命中的所有敌人都会受到..."
+        "summary": "菲兹朝一个方向放出一条小鱼，小鱼会附身在第一个与它接触的敌方英雄身上，同时减速目标。在短暂的延迟之后，一条巨鲨就会破土而出，击飞目标并将目标附近的敌人震开。被命中的所有敌人都会受到魔法伤害和减速效果。"
       }
     ],
     "recommendedRunes": {
@@ -13494,7 +13494,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "电刑",
       "subRunes": [
         "血之滋味",
-        "眼球收集器",
+        "可怖纪念品",
         "终极猎人"
       ],
       "secondaryTree": "精密",
@@ -13529,7 +13529,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "105000",
@@ -13569,7 +13569,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "W",
         "name": "劳伦特心眼刀",
-        "summary": "菲奥娜在短时间内对所有即将到来的伤害和限制效果进行招架，然后朝着一个方向进行刺击。这个刺击会减速命中的第一个敌方英雄，如果菲奥娜用这个技能格挡掉一个禁锢类效果，那么刺击会造成晕眩效..."
+        "summary": "菲奥娜在短时间内对所有即将到来的伤害和限制效果进行招架，然后朝着一个方向进行刺击。这个刺击会减速命中的第一个敌方英雄，如果菲奥娜用这个技能格挡掉一个禁锢类效果，那么刺击会造成晕眩效果而非减速效果。"
       },
       {
         "slot": "E",
@@ -13579,7 +13579,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "R",
         "name": "无双挑战",
-        "summary": "菲奥娜显示出一个敌方英雄身上的所有四处破绽，并在目标附近时获得移动速度加成。如果菲奥娜命中了所有四处破绽，或者目标在死前至少被命中了一处破绽，那么菲奥娜和范围内的友军就会在接下来的..."
+        "summary": "菲奥娜显示出一个敌方英雄身上的所有四处破绽，并在目标附近时获得移动速度加成。如果菲奥娜命中了所有四处破绽，或者目标在死前至少被命中了一处破绽，那么菲奥娜和范围内的友军就会在接下来的几秒里持续获得治疗效果。"
       }
     ],
     "recommendedRunes": {
@@ -13622,7 +13622,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "114000",
@@ -13714,7 +13714,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "147000",
@@ -13749,7 +13749,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "Q",
         "name": "欺诈魔术",
-        "summary": "萨科进入隐形状态并传送到目标位置。 他在隐形状态下的第一次普攻将获得增强，造成额外伤害并在目标背后攻击时必定会暴击。"
+        "summary": "萨科进入隐形状态并传送到目标位置。他在隐形状态下的第一次普攻将获得增强，造成额外伤害并在目标背后攻击时必定会暴击。"
       },
       {
         "slot": "W",
@@ -13772,7 +13772,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "电刑",
       "subRunes": [
         "血之滋味",
-        "眼球收集器",
+        "可怖纪念品",
         "终极猎人"
       ],
       "secondaryTree": "精密",
@@ -13807,7 +13807,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "35000",
@@ -13837,7 +13837,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "想去哪就去哪",
-        "summary": "蒙多医生抵抗他受到的第一个定身效果，但会失去生命值并在附近掉落一罐化学药剂。蒙多医生可移动到化学药剂上来拾取它，从而回复生命值并缩短这个技能的冷却时间。 蒙多医生也会显著提升生命回..."
+        "summary": "蒙多医生抵抗他受到的第一个定身效果，但会失去生命值并在附近掉落一罐化学药剂。蒙多医生可移动到化学药剂上来拾取它，从而回复生命值并缩短这个技能的冷却时间。蒙多医生也会显著提升生命回复。"
       },
       {
         "slot": "Q",
@@ -13847,12 +13847,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "W",
         "name": "电击疗法",
-        "summary": "蒙多医生电击他自己，对附近的敌人们造成持续伤害并储存他受到的一部分伤害。在持续时间结束时或再次施放时，蒙多医生会对附近的敌人们造成一次爆发伤害。如果这个效果命中了一名敌人，那么蒙多..."
+        "summary": "蒙多医生电击他自己，对附近的敌人们造成持续伤害并储存他受到的一部分伤害。在持续时间结束时或再次施放时，蒙多医生会对附近的敌人们造成一次爆发伤害。如果这个效果命中了一名敌人，那么蒙多医生会回复一部分已储存的伤害值。"
       },
       {
         "slot": "E",
         "name": "大力行医",
-        "summary": "被动 - 蒙多医生获得额外攻击力，数额会基于他的最大生命值而提升。 主动 - 蒙多医生用他的“医用”手提包猛砸一个敌人，造成基于他已损失生命值的额外伤害。如果这个敌人被击杀，那么还..."
+        "summary": "被动 - 蒙多医生获得额外攻击力，数额会基于他的最大生命值而提升。主动 - 蒙多医生用他的“医用”手提包猛砸一个敌人，造成基于他已损失生命值的额外伤害。如果这个敌人被击杀，那么还会被拍飞，对途经的所有敌人造成伤害。"
       },
       {
         "slot": "R",
@@ -13900,7 +13900,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "36000",
@@ -13993,7 +13993,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "254000",
@@ -14086,7 +14086,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "89000",
@@ -14160,7 +14160,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -14179,7 +14179,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "711000",
@@ -14271,7 +14271,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "67000",
@@ -14364,7 +14364,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "111000",
@@ -14404,17 +14404,17 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "W",
         "name": "血莽 / 噬击",
-        "summary": "贝蕾亚向前跳跃并击碎她的囚枷，进入一种【血莽】状态来使她无休止地追击相距最近的那个敌人（优先以英雄为目标）。在【血莽】状态下，她的攻击速度和移动速度获得提升，并且她的攻击会在她目标..."
+        "summary": "贝蕾亚向前跳跃并击碎她的囚枷，进入一种【血莽】状态来使她无休止地追击相距最近的那个敌人（优先以英雄为目标）。在【血莽】状态下，她的攻击速度和移动速度获得提升，并且她的攻击会在她目标四周的一个区域内造成伤害。贝蕾亚可以在【血莽】状态下再次激活这个技能，来让她的下一次攻击噬咬她的目标，造成基于目标已损失生命值的额外伤害，并且基于她造成的伤害来为她提供治疗效果。"
       },
       {
         "slot": "E",
         "name": "惊吼",
-        "summary": "贝蕾亚重新集中她的意志，移除【血莽】并将能量引导为一次强力吼叫，对敌人造成伤害和减速。在蓄力时，她获得伤害减免并回复一部分最大生命值。一次完全蓄力的吼叫会将敌人们击退，对那些与墙体..."
+        "summary": "贝蕾亚重新集中她的意志，移除【血莽】并将能量引导为一次强力吼叫，对敌人造成伤害和减速。在蓄力时，她获得伤害减免并回复一部分最大生命值。一次完全蓄力的吼叫会将敌人们击退，对那些与墙体碰撞的敌人造成额外伤害和晕眩。"
       },
       {
         "slot": "R",
         "name": "毙除",
-        "summary": "贝蕾亚踢出她的囚枷中的血石，让被它命中的第一个英雄成为她的猎物。她随后会径直走向该目标，在抵达目标处时恐惧周围的其它敌人们，并进入一个彻底血狂的状态。她将追击她的猎物直至阵亡才罢休..."
+        "summary": "贝蕾亚踢出她的囚枷中的血石，让被它命中的第一个英雄成为她的猎物。她随后会径直走向该目标，在抵达目标处时恐惧周围的其它敌人们，并进入一个彻底血狂的状态。她将追击她的猎物直至阵亡才罢休，获得【血莽】的助益以及额外的护甲、魔抗、生命偷取和移动速度。"
       }
     ],
     "recommendedRunes": {
@@ -14457,7 +14457,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "233000",
@@ -14531,7 +14531,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -14550,7 +14550,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "9000",
@@ -14643,7 +14643,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "24000",
@@ -14672,7 +14672,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "赦除",
-        "summary": "当赛娜附近有单位死亡时，这些单位的灵魂会周期性地被黑雾所捕获。赛娜可以攻击这些灵魂来解脱他们，并吸收使他们困在死界的黑雾。黑雾会为她的圣枪提供燃料，提升她的攻击力、攻击距离和暴击几..."
+        "summary": "当赛娜附近有单位死亡时，这些单位的灵魂会周期性地被黑雾所捕获。赛娜可以攻击这些灵魂来解脱他们，并吸收使他们困在死界的黑雾。黑雾会为她的圣枪提供燃料，提升她的攻击力、攻击距离和暴击几率。赛娜的圣物火炮需要更长的射击时间，造成额外伤害，并暂时为她提供她目标的一部分移动速度。"
       },
       {
         "slot": "Q",
@@ -14687,7 +14687,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "E",
         "name": "黑雾咒附",
-        "summary": "赛娜将她存在武器内的黑雾抽出，在她四周形成一团风暴，然后投身于黑暗并变成幽魂。进入黑雾区域的友军会变成伪装状态，并且在被黑雾笼罩时也会呈现出幽灵的外观。幽魂会获得移动速度提升，无法..."
+        "summary": "赛娜将她存在武器内的黑雾抽出，在她四周形成一团风暴，然后投身于黑暗并变成幽魂。进入黑雾区域的友军会变成伪装状态，并且在被黑雾笼罩时也会呈现出幽灵的外观。幽魂会获得移动速度提升，无法被选中，并且隐藏自身的身份。"
       },
       {
         "slot": "R",
@@ -14735,7 +14735,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "235000",
@@ -14780,7 +14780,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "E",
         "name": "杀手怒吼",
-        "summary": "赛恩发射一个短程冲击波，来对命中的第一个敌人造成伤害、减速效果和破甲效果。如果冲击波命中的是小兵或者野怪，那么目标敌方单位还会被击退，对沿途的所有敌方单位造成伤害、减速和护甲击碎效..."
+        "summary": "赛恩发射一个短程冲击波，来对命中的第一个敌人造成伤害、减速效果和破甲效果。如果冲击波命中的是小兵或者野怪，那么目标敌方单位还会被击退，对沿途的所有敌方单位造成伤害、减速和护甲击碎效果。"
       },
       {
         "slot": "R",
@@ -14828,7 +14828,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "14000",
@@ -14921,7 +14921,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "120000",
@@ -15014,7 +15014,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "5000",
@@ -15107,7 +15107,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "27000",
@@ -15137,7 +15137,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "卓尔不凡",
-        "summary": "辛德拉可通过提升等级和伤害敌人来收集【怒法碎晶】，用来使她的各技能获得强化。 暗黑法球：辛德拉可以持有额外一层充能。 驱使念力：额外真实伤害。 弱者退散：提升宽度并减速所有目标。 ..."
+        "summary": "辛德拉可通过提升等级和伤害敌人来收集【怒法碎晶】，用来使她的各技能获得强化。暗黑法球：辛德拉可以持有额外一层充能。驱使念力：额外真实伤害。弱者退散：提升宽度并减速所有目标。能量倾泻：处决低生命值的目标。"
       },
       {
         "slot": "Q",
@@ -15181,7 +15181,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -15200,7 +15200,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "134000",
@@ -15229,7 +15229,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "顺风而行",
-        "summary": "迦娜的友军在朝她移动时获得移动速度。 迦娜的普攻和【和风守护】会附带一部分额外移动速度的额外魔法伤害。"
+        "summary": "迦娜的友军在朝她移动时获得移动速度。迦娜的普攻和【和风守护】会附带一部分额外移动速度的额外魔法伤害。"
       },
       {
         "slot": "Q",
@@ -15292,7 +15292,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "40000",
@@ -15385,7 +15385,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "92000",
@@ -15414,7 +15414,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "无所不用",
-        "summary": "来自阿克尚攻击或技能的每第三次命中会造成额外伤害，并且如果目标是英雄还会为他提供一层护盾。 在阿克尚攻击时，他会进行一次额外的射击，来造成较少伤害。如果他取消掉了这次额外射击，那么..."
+        "summary": "来自阿克尚攻击或技能的每第三次命中会造成额外伤害，并且如果目标是英雄还会为他提供一层护盾。在阿克尚攻击时，他会进行一次额外的射击，来造成较少伤害。如果他取消掉了这次额外射击，那么他会转而获得移动速度。"
       },
       {
         "slot": "Q",
@@ -15424,7 +15424,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "W",
         "name": "赴险夺人",
-        "summary": "被动效果：敌方英雄在击杀了阿克尚的友方英雄时，会被标记为恶人。如果阿克尚击杀了一名恶人，那么他会复活被该恶人击杀的友方英雄，获得额外金币，并清除所有恶人标记。 主动施放时，阿克尚会..."
+        "summary": "被动效果：敌方英雄在击杀了阿克尚的友方英雄时，会被标记为恶人。如果阿克尚击杀了一名恶人，那么他会复活被该恶人击杀的友方英雄，获得额外金币，并清除所有恶人标记。主动施放时，阿克尚会进入伪装状态并在朝着恶人移动时获得移动速度和法力回复。在离开草丛或墙体附近后，阿克尚会失去伪装状态。"
       },
       {
         "slot": "E",
@@ -15477,7 +15477,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "166000",
@@ -15551,7 +15551,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -15570,7 +15570,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "268000",
@@ -15663,7 +15663,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "12000",
@@ -15721,7 +15721,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "电刑",
       "subRunes": [
         "血之滋味",
-        "眼球收集器",
+        "可怖纪念品",
         "终极猎人"
       ],
       "secondaryTree": "精密",
@@ -15756,7 +15756,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "84000",
@@ -15849,7 +15849,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "32000",
@@ -15923,7 +15923,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -15942,7 +15942,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "893000",
@@ -15977,17 +15977,17 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "Q",
         "name": "女王之怒 / 猎物搜寻",
-        "summary": "雷克塞的下3次普攻会对身边的敌人造成额外物理伤害。 在地底时，雷克塞发射一道充满虚空能量的冲击波，对命中的敌人造成伤害并使其显形。"
+        "summary": "雷克塞的下3次普攻会对身边的敌人造成额外物理伤害。在地底时，雷克塞发射一道充满虚空能量的冲击波，对命中的敌人造成伤害并使其显形。"
       },
       {
         "slot": "W",
         "name": "遁地 / 破土而出",
-        "summary": "雷克塞遁入地下，提供新的技能并提升移动速度。她的视野距离会被降低并且无法进行普攻。 在地底时，雷克塞可以施放破土而出，击飞并伤害身边的敌人。"
+        "summary": "雷克塞遁入地下，提供新的技能并提升移动速度。她的视野距离会被降低并且无法进行普攻。在地底时，雷克塞可以施放破土而出，击飞并伤害身边的敌人。"
       },
       {
         "slot": "E",
         "name": "狂野之噬 / 挖掘隧道",
-        "summary": "雷克塞噬咬她的目标，造成物理伤害，或是在满怒时造成额外真实伤害。 在地底时，雷克塞挖掘出一个可重复使用、长期存在的隧道。敌人踩在任一入口上即可摧毁整条隧道。"
+        "summary": "雷克塞噬咬她的目标，造成物理伤害，或是在满怒时造成额外真实伤害。在地底时，雷克塞挖掘出一个可重复使用、长期存在的隧道。敌人踩在任一入口上即可摧毁整条隧道。"
       },
       {
         "slot": "R",
@@ -16035,7 +16035,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "421000",
@@ -16128,7 +16128,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "58000",
@@ -16158,27 +16158,27 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "无形掠食者",
-        "summary": "在草丛时，雷恩加尔的普通攻击会让他跳跃至目标敌人身边。 雷恩加尔在每次施放技能时会生成残暴值。在满残暴值时，他的下一个技能会得到强化。 击杀敌方英雄会在雷恩加尔的骨齿项链上新增战利..."
+        "summary": "在草丛时，雷恩加尔的普通攻击会让他跳跃至目标敌人身边。雷恩加尔在每次施放技能时会生成残暴值。在满残暴值时，他的下一个技能会得到强化。击杀敌方英雄会在雷恩加尔的骨齿项链上新增战利品奖励，从而提供额外攻击力。"
       },
       {
         "slot": "Q",
         "name": "残忍无情",
-        "summary": "雷恩加尔的下次攻击会蛮横地戳刺他的目标来造成额外伤害。 残暴效果：造成更多伤害，并且他会获得攻击速度加成。"
+        "summary": "雷恩加尔的下次攻击会蛮横地戳刺他的目标来造成额外伤害。残暴效果：造成更多伤害，并且他会获得攻击速度加成。"
       },
       {
         "slot": "W",
         "name": "战争咆哮",
-        "summary": "雷恩加尔发出一声战争咆哮，对敌人造成伤害并基于近期受到的伤害回复生命值。 残暴效果：额外移除控制效果。"
+        "summary": "雷恩加尔发出一声战争咆哮，对敌人造成伤害并基于近期受到的伤害回复生命值。残暴效果：额外移除控制效果。"
       },
       {
         "slot": "E",
         "name": "套索打击",
-        "summary": "雷恩加尔扔出一个套索，套索在命中第一个敌人后，会暂时降低这名敌人的移动速度。 残暴效果：对目标造成禁锢效果。"
+        "summary": "雷恩加尔扔出一个套索，套索在命中第一个敌人后，会暂时降低这名敌人的移动速度。残暴效果：对目标造成禁锢效果。"
       },
       {
         "slot": "R",
         "name": "狩猎律动",
-        "summary": "雷恩加尔激活他的掠食者本能，伪装自身并感知附近极大范围内的距他最近的敌方英雄。在狩猎律动期间，他会获得移动速度加成，他的下次攻击将使他即使不在草丛内也可以进行跳跃，并且会减少目标的..."
+        "summary": "雷恩加尔激活他的掠食者本能，伪装自身并感知附近极大范围内的距他最近的敌方英雄。在狩猎律动期间，他会获得移动速度加成，他的下次攻击将使他即使不在草丛内也可以进行跳跃，并且会减少目标的护甲。"
       }
     ],
     "recommendedRunes": {
@@ -16186,7 +16186,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "电刑",
       "subRunes": [
         "血之滋味",
-        "眼球收集器",
+        "可怖纪念品",
         "终极猎人"
       ],
       "secondaryTree": "精密",
@@ -16221,7 +16221,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "107000",
@@ -16313,7 +16313,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "498000",
@@ -16405,7 +16405,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "110000",
@@ -16435,7 +16435,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "P",
         "name": "暗影之刃",
-        "summary": "每过数秒，魔腾的下次攻击就会对附近敌人造成额外物理伤害，并治疗自己。 魔腾的普通攻击会减少该技能的冷却时间。"
+        "summary": "每过数秒，魔腾的下次攻击就会对附近敌人造成额外物理伤害，并治疗自己。魔腾的普通攻击会减少该技能的冷却时间。"
       },
       {
         "slot": "Q",
@@ -16498,7 +16498,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "56000",
@@ -16572,7 +16572,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "卢登的伙伴",
+        "卢登的回声",
         "法师之靴",
         "影焰"
       ],
@@ -16591,7 +16591,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "74000",
@@ -16626,7 +16626,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "Q",
         "name": "新月打击",
-        "summary": "释放一道月能光束，对弧形范围内的敌人造成伤害。 会对命中的敌人施加月光效果，如果中了月光效果的敌人不在潜行状态下，就会暴露在己方视野中3秒。"
+        "summary": "释放一道月能光束，对弧形范围内的敌人造成伤害。会对命中的敌人施加月光效果，如果中了月光效果的敌人不在潜行状态下，就会暴露在己方视野中3秒。"
       },
       {
         "slot": "W",
@@ -16636,12 +16636,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       {
         "slot": "E",
         "name": "月神冲刺",
-        "summary": "成为复仇之月的活化身，冲向一名敌人并造成魔法伤害。 【月神冲刺】在冲达一名被施加了【月光】效果的敌人时，会没有冷却时间。所有其它的敌人都将移除掉身上的【月光】效果，无论他们是否是【..."
+        "summary": "成为复仇之月的活化身，冲向一名敌人并造成魔法伤害。【月神冲刺】在冲达一名被施加了【月光】效果的敌人时，会没有冷却时间。所有其它的敌人都将移除掉身上的【月光】效果，无论他们是否是【月神冲刺】的目标。"
       },
       {
         "slot": "R",
         "name": "月之降临",
-        "summary": "黛安娜将附近所有敌人显形并拉拽到身边，然后使他们减速。 如果黛安娜将1个或以上的敌方英雄拉拽到身边，那么月光会在短暂延迟后倾注在她身上，在她附近的一个区域内造成魔法伤害，每拉拽一个..."
+        "summary": "黛安娜将附近所有敌人显形并拉拽到身边，然后使他们减速。如果黛安娜将1个或以上的敌方英雄拉拽到身边，那么月光会在短暂延迟后倾注在她身上，在她附近的一个区域内造成魔法伤害，每拉拽一个额外目标就会使这个伤害提升。"
       }
     ],
     "recommendedRunes": {
@@ -16684,7 +16684,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "锤石"
     ],
-    "patchNotes": "来自 Data Dragon 16.23.1 国服中文全量英雄库，包含标准定位与通用出装/符文参考。",
+    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
     "skins": [
       {
         "id": "131000",

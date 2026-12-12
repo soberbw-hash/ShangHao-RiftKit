@@ -4,7 +4,7 @@ import { resolveItemId } from "@/data/lolAssets";
 
 describe("装备静态库完整性", () => {
   it("覆盖召唤师峡谷商店在售全部装备", () => {
-    // Data Dragon 16.23.1 item.json 中 map 11 且商店可购买的装备为 279 件
+    // Data Dragon 16.24.1 item.json 中 map 11 且商店可购买的装备为 279 件
     expect(ITEMS_DB.length).toBe(279);
   });
 

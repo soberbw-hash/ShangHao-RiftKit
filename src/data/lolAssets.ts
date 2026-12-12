@@ -5,7 +5,7 @@ import {
 import { ITEM_DISPLAY_OVERRIDES } from "@/data/itemOverrides";
 import { ITEMS_DB, RUNES_DB } from "@/data/knowledgeBase";
 
-const DDRAGON_VER = "16.23.1";
+const DDRAGON_VER = "16.24.1";
 
 const CHAMPION_ALIASES: Record<string, string> = {
   ...GENERATED_CHAMPION_ALIASES,
@@ -170,7 +170,8 @@ const CHAMPION_ALIASES: Record<string, string> = {
  * 正式装备名一律由 GENERATED_ITEMS_DB 派生，不再手工维护名称表。
  */
 const ITEM_ALIASES: Record<string, number> = {
-  // Data Dragon zh_CN 仍称 6655 为「卢登的回声」，国服客户端与英雄推荐用「卢登的伙伴」
+  // 兼容旧攻略的别名
+  毁坏仪式: 123430,
   卢登的伙伴: 6655,
   卢登的回声: 6655,
   "生命药水x2": 2003,
@@ -264,7 +265,7 @@ const RUNE_ID_TO_NAME: Record<number, string> = Object.entries(RUNE_ALIASES).red
   {},
 );
 
-export type RankTierKey =
+type RankTierKey =
   | "iron"
   | "bronze"
   | "silver"
@@ -276,7 +277,7 @@ export type RankTierKey =
   | "grandmaster"
   | "challenger";
 
-export function resolveChampionKey(ref: number | string): string | null {
+function resolveChampionKey(ref: number | string): string | null {
   const s = String(ref).trim();
   if (!s) return null;
   if (CHAMPION_ALIASES[s]) return CHAMPION_ALIASES[s];
@@ -323,7 +324,7 @@ export interface SelectableChampionOption {
 }
 
 /** 英雄常见外号 / 俗称 / 缩写索引（支持按外号快速检索） */
-export const CHAMPION_NICKNAMES: Record<string, string[]> = {
+const CHAMPION_NICKNAMES: Record<string, string[]> = {
   Aatrox: ["剑魔", "大剑魔", "jm"],
   Ahri: ["狐狸", "九尾", "al"],
   Akali: ["阿卡丽", "离群之刺", "akl"],
@@ -572,7 +573,7 @@ export function getSpellDisplayName(spellId: number): string {
   return SPELL_NAMES[spellId] ?? `技能 #${spellId}`;
 }
 
-export function resolveRuneId(ref: number | string): number | null {
+function resolveRuneId(ref: number | string): number | null {
   if (typeof ref === "number") return ref > 0 ? ref : null;
   const s = ref.trim();
   if (/^\d+$/.test(s)) return Number(s);
@@ -605,7 +606,7 @@ export function getRuneDisplayName(ref: number | string): string {
   return id ? RUNE_ID_TO_NAME[id] ?? `符文 #${id}` : "未知符文";
 }
 
-export function resolveRankTierKey(text?: string | null): RankTierKey {
+function resolveRankTierKey(text?: string | null): RankTierKey {
   const lower = (text ?? "").toLowerCase();
   if (lower.includes("challenger") || lower.includes("王者")) return "challenger";
   if (lower.includes("grandmaster") || lower.includes("宗师")) return "grandmaster";
@@ -642,6 +643,6 @@ export function getAugmentIconUrl(id: string): string {
 export function getAugmentCdnFallbackUrl(id: string): string | null {
   const file = AUGMENT_ICON_SLUGS[id];
   return file
-    ? `https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/${file}`
+    ? `https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/${file}`
     : null;
 }

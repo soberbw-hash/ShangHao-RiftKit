@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, InfoHint, Input, SectionCard, Select, Switch } from "@/design-system/components";
 import { ChampionPicker } from "@/components/ChampionPicker";
 import { PickBanQuickConfig } from "@/features/automation/PickBanQuickConfig";
@@ -16,6 +16,8 @@ export const AutomationConfigPage = () => {
   const pushToast = useAppStore((s) => s.pushToast);
 
   const cfg = account.prophetConfig;
+  const [greeting, setGreeting] = useState(cfg.lobbyGreeting ?? "");
+  useEffect(() => setGreeting(cfg.lobbyGreeting ?? ""), [account.accountKey, cfg.lobbyGreeting]);
   const [tierDrafts, setTierDrafts] = useState(account.horseTiers);
   const updateProphetCfg = (patch: Partial<typeof cfg>) => {
     updateActiveAccount((a) => ({
@@ -28,7 +30,8 @@ export const AutomationConfigPage = () => {
     key:
       | "autoAccept"
       | "includeSelfHorse"
-      | "includeSlotChampion"
+      | "teamHud"
+      | "haidouHud"
       | "rankLookupEnabled"
       | "autoOpenOverview"
       | "aramAutoGrab",
@@ -43,8 +46,8 @@ export const AutomationConfigPage = () => {
   };
 
   return (
-    <div className="grid min-h-0 flex-1 content-start items-start gap-3 lg:grid-cols-[1.35fr_1fr]">
-      <div className="flex min-h-0 flex-col gap-3">
+    <div className="automation-grid grid min-h-0 flex-1 content-start items-start gap-3">
+      <div className="automation-column flex min-w-0 flex-col gap-3">
       <SectionCard
         title="选禁与自动化"
         headerAction={
@@ -64,7 +67,7 @@ export const AutomationConfigPage = () => {
         }
       >
 
-        <div className="mt-3 grid gap-x-6 gap-y-3 rounded-[10px] bg-[var(--sg-glass-bg-soft)] p-4 text-[13px] md:grid-cols-2">
+        <div className="grid gap-x-4 gap-y-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] p-3 text-[13px] md:grid-cols-2">
           <div className="flex items-center justify-between gap-3">
             <span className="inline-flex items-center gap-1">
               自动接受对局
@@ -78,10 +81,10 @@ export const AutomationConfigPage = () => {
           </div>
 
           <div className="flex items-center justify-between gap-3">
-            <span>进对局自动唤醒面板</span>
+            <span>选人时展开队伍面板</span>
             <Switch
               checked={cfg.autoOpenOverview}
-              onChange={(v) => handleToggle("autoOpenOverview", v, "进对局自动唤醒面板")}
+              onChange={(v) => handleToggle("autoOpenOverview", v, "选人时展开队伍面板")}
               ariaLabel="进入对局自动唤醒面板"
             />
           </div>
@@ -109,39 +112,32 @@ export const AutomationConfigPage = () => {
 
         </div>
 
-        {/* 提示位固定存在：以前这条提示插在网格里，关掉播报时它会消失，
-            整块开关跟着从右列挤到左列，看起来像「一个开关把排版搞乱了」。
-            现在不管开还是关都占这一行高度，只有文字显隐。 */}
-        <p
-          className={`mt-2 min-h-[16px] text-[11px] ${
-            cfg.autoSendLobbyMsg && !cfg.rankLookupEnabled
-              ? "text-[var(--sg-warning)]"
-              : "invisible"
-          }`}
-          aria-hidden={!(cfg.autoSendLobbyMsg && !cfg.rankLookupEnabled)}
-        >
-          自动播报已开启，需要「查询队友段位」取队友数据
-        </p>
-
-
+        {cfg.autoSendLobbyMsg && !cfg.rankLookupEnabled && (
+          <p role="status" className="mt-1 text-[11px] text-[var(--sg-warning)]">
+            自动播报已开启，需要「查询队友段位」取队友数据
+          </p>
+        )}
         </SectionCard>
 
-      <div className="rounded-[12px] border border-[var(--sg-hairline)] bg-[var(--sg-content-surface)] px-4 py-3 shadow-[var(--sg-content-shadow)]">
-        <div className="flex items-center justify-between">
-          <span className="text-[12px] font-semibold text-[var(--sg-ink-0)]">播报内容示例</span>
-          <span className="text-[11px] text-[var(--sg-ink-2)]">每局进入选人后自动发送一次</span>
+      <SectionCard title="游戏内提示">
+        <div className="divide-y divide-[var(--sg-divider)]">
+          {([
+            ["teamHud", "队友状况", "段位、近期胜率与本局 K/D/A，切出游戏自动隐藏。"],
+            ["haidouHud", "海斗 · 选人和强化", "选人看强度和玩法，局内看选取率和评级。建议无边框模式。"],
+          ] as const).map(([key, label, hint]) => (
+            <div key={key} className="flex items-center justify-between gap-3 py-1.5">
+              <div><div className="text-[13px] font-medium">{label}</div><p className="mt-1 text-[11px] text-[var(--sg-ink-2)]">{hint}</p></div>
+              <Switch checked={cfg[key]} onChange={(v) => handleToggle(key, v, label)} ariaLabel={label} />
+            </div>
+          ))}
         </div>
-        <div className="mt-1.5 space-y-0.5 text-[11px] leading-[16px] text-[var(--sg-ink-1)]">
-          <div className="break-all">[峡谷工具箱 · 我方战力速览｜近 20 场综合]</div>
-          <div className="break-all">2楼 打野｜战力 79 ▲上等马｜胜率 62%｜KDA 5.6</div>
-        </div>
-      </div>
+      </SectionCard>
 
       <SectionCard
         title="选人与禁选预置"
       >
         <PickBanQuickConfig />
-        <div className="mt-3 border-t border-[var(--sg-divider)] pt-3">
+        <div className="mt-2 border-t border-[var(--sg-divider)] pt-2">
           <div className="flex items-center justify-between">
             <span className="font-semibold text-[var(--sg-ink-0)]">大乱斗替补秒抢</span>
             <Switch
@@ -150,11 +146,11 @@ export const AutomationConfigPage = () => {
               ariaLabel="是否开启大乱斗自动换人"
             />
           </div>
-          <div className="mt-2 flex items-center gap-2">
+          <div className="mt-1.5 flex items-center gap-2">
             <span className="shrink-0 text-[12px] text-[var(--sg-ink-1)]">候选英雄</span>
-            <div className="flex items-center gap-1.5">
+            <div className="grid min-w-0 flex-1 grid-cols-3 gap-1.5">
               {[0, 1, 2].map((idx) => (
-                <div key={idx} className="w-[112px]">
+                <div key={idx} className="min-w-0">
                   <ChampionPicker
                     ariaLabel={`大乱斗候选英雄 ${idx + 1}`}
                     value={cfg.aramWishlist[idx] ?? 0}
@@ -175,13 +171,13 @@ export const AutomationConfigPage = () => {
               ))}
             </div>
           </div>
-          <div className="mt-2 flex items-center gap-2">
+          <div className="mt-1.5 flex items-center gap-2">
             <span className="shrink-0 text-[12px] text-[var(--sg-ink-1)]">换人延迟</span>
             <Select
               aria-label="大乱斗换人延迟"
               value={String(cfg.aramSwapDelayMs)}
               onChange={(e) => updateProphetCfg({ aramSwapDelayMs: Number(e.target.value) })}
-              className="h-8 w-24 text-[12px]"
+              className="h-8 w-28 text-[12px]"
             >
               <option value="200">200 ms</option>
               <option value="350">350 ms</option>
@@ -195,11 +191,10 @@ export const AutomationConfigPage = () => {
 
       </div>
 
-      <div className="flex min-h-0 flex-col gap-3">
+      <div className="automation-column flex min-w-0 flex-col gap-3">
       <SectionCard
-        title="战力评价标签（6 档自定义）"
-      >
-        <div className="mb-2 flex justify-end gap-2">
+        title="战力评价标签"
+        headerAction={<div className="flex justify-end gap-2">
           <Button
             size="sm"
             variant="ghost"
@@ -221,7 +216,8 @@ export const AutomationConfigPage = () => {
           >
             保存
           </Button>
-        </div>
+        </div>}
+      >
         <div className="grid grid-cols-3 gap-2">
           {tierDrafts.map((tier, idx) => (
             <div key={tier.id} className="space-y-1">
@@ -242,7 +238,7 @@ export const AutomationConfigPage = () => {
           ))}
         </div>
 
-        <div className="mt-3 border-t border-[var(--sg-divider)] pt-3">
+        <div className="mt-2 border-t border-[var(--sg-divider)] pt-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[12px] font-semibold text-[var(--sg-ink-0)]">发送哪些评价标签</span>
             <span className="text-[11px] text-[var(--sg-ink-2)]">仅发送勾选档位的中性战绩摘要</span>
@@ -272,8 +268,21 @@ export const AutomationConfigPage = () => {
 
       </SectionCard>
 
+      <SectionCard title="选人消息">
+        <div className="mt-1.5 flex items-center gap-2">
+          <Input className="min-w-0 flex-1" aria-label="自定义选人消息" maxLength={100}
+            value={greeting} placeholder="留空自动生成队伍战报"
+            onChange={(e) => setGreeting(e.target.value)} />
+          <Button size="sm" disabled={greeting.trim() === (cfg.lobbyGreeting ?? "")}
+            onClick={() => updateProphetCfg({ lobbyGreeting: greeting.trim() })}>保存</Button>
+        </div>
+        <p className="mt-1.5 text-[11px] text-[var(--sg-ink-2)]">
+          {cfg.autoSendLobbyMsg ? "每局选人发送一次" : "自动播报已关闭"} · {cfg.lobbyGreeting?.trim() ? "仅发送自定义内容" : "队伍齐全后发送近期战报"}
+        </p>
+      </SectionCard>
+
       {/* 话术与 BP 预设：原先单独占「工具箱 → BP 与话术」一个入口，现并入本页 */}
-      <div className="flex min-h-0 flex-1 flex-col">
+      <div className="quick-templates min-w-0">
         <AutomationPage />
       </div>
       </div>

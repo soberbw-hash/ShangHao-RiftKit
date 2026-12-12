@@ -21,7 +21,78 @@ import {
   type HaidouHeroStat,
   type HaidouItemStat,
 } from "@/data/generatedHaidou";
-import { GENERATED_CHAMPION_ALIASES } from "@/data/generatedChampions";
+import { GENERATED_CHAMPION_SKINS } from "@/data/generatedSkins";
+import snapshot from "@/data/generatedMayhem.json";
+
+interface HeroSample {
+  win: number;
+  count: number;
+  route: string;
+  items: string[];
+  stats: Record<string, number[]>;
+}
+const samples: Record<string, HeroSample> = snapshot.heroes;
+const byKey = new Map(Object.values(GENERATED_CHAMPION_SKINS).flatMap((c) =>
+  [[c.key.toLowerCase(), c.title], [c.name, c.title]] as const));
+export function mayhem(champion: string | number): HeroSample | undefined {
+  return samples[resolveHaidouHeroName(champion) ?? ""];
+}
+
+// 同品质基线按该英雄各强化的样本数加权。分母是选择记录，不等同于独立对局。
+const tierCache = new WeakMap<HeroSample, Record<string, number>>();
+const tierByName: Record<string, string> = snapshot.tiers;
+function tierRate(sample: HeroSample, tier: string) {
+  let rates = tierCache.get(sample);
+  if (!rates) {
+    const totals = new Map<string, { weighted: number; n: number }>();
+    for (const [name, [wr, , n]] of Object.entries(sample.stats)) {
+      const key = tierByName[name];
+      const row = totals.get(key) ?? { weighted: 0, n: 0 };
+      row.weighted += wr * n;
+      row.n += n;
+      totals.set(key, row);
+    }
+    rates = Object.fromEntries([...totals].map(([key, row]) => [key, row.weighted / row.n]));
+    tierCache.set(sample, rates);
+  }
+  return rates[tier];
+}
+
+export function cardInsight(champion: number, name: string) {
+  const hero = getHaidouHeroStat(champion);
+  const warning = hero?.trapAugments.find((a) => a.name === name);
+  const sample = mayhem(champion);
+  const [win, pick, count] = sample?.stats[name] ?? [];
+  const reliable = count >= 100;
+  const delta = sample ? win - sample.win : NaN;
+  const sameTier = sample && tierRate(sample, tierByName[name]);
+  // 编辑规则，非因果推断。单独一条攻略意见不决定评级。
+  const trap = Boolean(warning && count >= 1000 && delta <= -4 &&
+    sameTier !== undefined && sameTier - win >= 3);
+  const caution = warning && !trap ? (reliable ? "按需" : "待核") : undefined;
+  const grade = !reliable || caution ? undefined :
+    delta >= 3 ? "S" : delta >= 1 ? "A" : delta >= -2 ? "B" : "C";
+  const note = warning?.reason ?? hero?.specialAugments.find((a) => a.name === name)?.reason;
+  const reason = champion === 145 && name === "老练狙神"
+    ? "虎牙提醒的是进化 W 的冷却返还可能重叠。未进化时仍可考虑。样本未区分 AP 和攻速流，不能据此断定不适合。"
+    : note ? "虎牙攻略观点 · " + note : undefined;
+  return { trap, caution, win, pick, count, grade, reason, reliable, sameTier } as const;
+}
+
+export function insightText(champion: number, name: string) {
+  const r = cardInsight(champion, name);
+  const sample = mayhem(champion);
+  if (!sample) return "";
+  const delta = r.win - sample.win;
+  const basis = r.count
+    ? "胜率 " + r.win + "% · 选取 " + r.pick + "% · " + r.count.toLocaleString("zh-CN") + " 场\n" +
+      "英雄 " + sample.win + "%（" + (delta >= 0 ? "+" : "") + delta.toFixed(2) + " 个百分点）" +
+      (r.sameTier !== undefined ? " · 同品质 " + r.sameTier.toFixed(2) + "%" : "")
+    : "暂无该英雄的强化样本";
+  return [basis, r.trap ? "攻略提示风险，且胜率同时低于英雄和同品质基准。" :
+    r.caution === "待核" ? "样本不足，攻略意见仅供参考。" : undefined,
+    r.reason, "阿伦海斗 " + snapshot.patch + " · " + snapshot.date].filter(Boolean).join("\n");
+}
 
 export { HAIDOU_DATA_META, HAIDOU_COMMON, HAIDOU_CHANGELOGS, HAIDOU_ARTICLES };
 
@@ -35,12 +106,8 @@ function resolveHaidouHeroName(input: string | number): string | null {
   const raw = String(input ?? "").trim();
   if (!raw) return null;
 
-  // 数字 id / 英文 key 先过别名表（generatedChampions 里是 name -> LolName）
-  const english = GENERATED_CHAMPION_ALIASES[raw];
-  if (english) {
-    const hit = heroNames.find((cn) => cn === english || GENERATED_CHAMPION_ALIASES[cn] === english);
-    if (hit) return hit;
-  }
+  const title = GENERATED_CHAMPION_SKINS[Number(raw)]?.title ?? byKey.get(raw.toLowerCase());
+  if (title && HAIDOU_HERO_STATS[title]) return title;
 
   // 直接命中中文名
   if (HAIDOU_HERO_STATS[raw]) return raw;
@@ -56,7 +123,11 @@ function resolveHaidouHeroName(input: string | number): string | null {
 /** 取某英雄的海斗数据（胜率、强度变化、专属/避坑海克斯） */
 export function getHaidouHeroStat(champion: string | number): HaidouHeroStat | null {
   const name = resolveHaidouHeroName(champion);
-  return name ? HAIDOU_HERO_STATS[name] ?? null : null;
+  if (!name) return null;
+  const stat = HAIDOU_HERO_STATS[name];
+  return samples[name] ? { ...stat, winRate: samples[name].win,
+    trapAugments: stat.trapAugments.filter((a) => Object.hasOwn(snapshot.tiers, a.name)),
+  } : stat;
 }
 
 /**
@@ -73,7 +144,7 @@ export function haidouHeroTier(winRate: number): "T1" | "T2" | "T3" | "T4" | "T5
 
 /** 按胜率全量排一次名，只算一次；选人卡片需要「第几名 / 共多少英雄」 */
 const HERO_RANKING = heroNames
-  .map((name) => ({ name, winRate: HAIDOU_HERO_STATS[name].winRate }))
+  .map((name) => ({ name, winRate: samples[name]?.win ?? HAIDOU_HERO_STATS[name].winRate }))
   .sort((a, b) => b.winRate - a.winRate)
   .map((item, index) => ({ ...item, rank: index + 1 }));
 
@@ -97,7 +168,7 @@ export function getHaidouHeroRank(champion: string | number): HaidouHeroRank | n
     rank: row.rank,
     total: HERO_RANKING.length,
     winRate: row.winRate,
-    rankChange: HAIDOU_HERO_STATS[name].winRateRankChange,
+    rankChange: samples[name] ? 0 : HAIDOU_HERO_STATS[name].winRateRankChange,
   };
 }
 
@@ -124,7 +195,7 @@ export function getHaidouItemStat(name: string): HaidouItemStat | null {
  *
  * 组合玩法是多人共用的，同一套组合里不同英雄对应不同分支（穿甲流 / 奶盾流 / 攻速流…）。
  * 只取「第一套带装备的分支」会把阿狸配成穿甲刺客流，所以这里要求分支的英雄名单
- * 明确包含当前英雄；只有当顶层 heroes 命中、又没有专属分支时，才退回主推分支。
+ * 明确包含当前英雄；不跨英雄套用其他分支。
  */
 interface HaidouComboPick {
   comboName: string;
@@ -148,8 +219,7 @@ export function getHaidouComboForHero(champion: string | number): HaidouComboPic
     const withItems = variants.filter((v) => (v.items?.length ?? 0) > 0);
 
     const own = withItems.find((v) => v.heros?.includes(name));
-    const fallback = combo.heroes?.includes(name) ? withItems[0] : undefined;
-    const pick = own ?? fallback;
+    const pick = own;
     if (!pick) continue;
 
     return {

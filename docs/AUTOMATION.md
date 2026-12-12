@@ -8,7 +8,7 @@
 |---|---|
 | 读选人状态 | `GET /lol-champ-select/v1/session` |
 | 提交选人/禁用 | `PATCH /lol-champ-select/v1/session/actions/{id}` |
-| 预选（悬停） | `PATCH /lol-champ-select/v1/session/my-selection` |
+| 手动预选（悬停） | `PATCH /lol-champ-select/v1/session/my-selection` |
 | 接受对局 | `POST /lol-matchmaking/v1/ready-check/accept` |
 | 队内聊天 | `POST /lol-chat/v1/conversations/{id}/messages` |
 
@@ -23,21 +23,21 @@
 
 ## 自动播报
 
-- 进选人后发一次：`楼层 位置｜战力 档位｜胜率｜KDA`（不含本局英雄）
+- 每局选人发送一次。自定义文本留空时，按勾选档位发送当前队伍的公开战绩。暂缺样本时等待下一轮查询，匿名玩家不发送。
+- 战报格式为`楼层 位置｜战力 档位｜胜率｜KDA`（不含本局英雄）
 - 战力 = 评分整数（0-100）；KDA 只显示 `(K+A)/D`
-- 表头标注「近 N 场综合」；行内不放本局英雄，避免被读成英雄数据
-- 样本取最近 20 场（对齐 hh-lol-prophet），并按时间衰减加权：6 小时内 1.0、24 小时 0.75、3 天 0.45、更早 0.25
-- 请求体带 `type: "chat"`；失败降级只发 `body`；发完回读最近消息确认入列，未出现则 6s 后重试
-- 需要队友数据，开启播报会自动打开「查询队友段位」，UI 有提示
-- 人没齐（<5）不推，避免发出半份战报
+- 表头标注「RiftKit｜近N场综合」，N 取有效场次的中位数
+- 样本取最近 20 场，并按时间衰减加权：6 小时内 1.0、24 小时 0.75、3 天 0.45、更早 0.25
+- 请求体带 `type: "chat"`；400/422 时降级只发 `body`。失败间隔 6 秒再试，成功后回读确认，已受理但未回显时不再重发
+- 播报联动队友段位查询
 
 ## 大乱斗替补
 
-读 `bench` 列表，按 1→2→3 依次尝试，间隔 `aramSwapDelayMs`；失败不重试同一英雄。
+读 `bench` 列表，按 1→2→3 依次尝试，间隔 `aramSwapDelayMs`。已拿到更高顺位时不再向下换人。
 
 ## 诊断
 
-日志：`logs\auto-broadcast.log`。先看是「没数据 / 没登录 / 接口拒绝」哪一类。
+日志：`logs\auto-broadcast.log`。选禁见同目录 `auto-pick.log`。
 
 ## 为什么进游戏后不发
 

@@ -58,8 +58,8 @@ describe("海斗选人助手", () => {
   it("候选卡按海斗胜率排序，并给出推荐首选", () => {
     const cards = [card(1), card(10), card(14)];
     const sorted = sortDraftCandidates(cards);
-    expect(sorted.map((c) => c.championId)).toEqual([14, 10, 1]);
-    expect(recommendDraftPick(cards)).toBe(14);
+    expect(sorted.map((c) => c.championId)).toEqual([10, 14, 1]);
+    expect(recommendDraftPick(cards)).toBe(10);
   });
 
   it("没有公开数据时推荐为空，不伪造首选", () => {
@@ -70,7 +70,7 @@ describe("海斗选人助手", () => {
   it("英雄排名来自全量胜率排序，不编造总数", () => {
     const rank = getHaidouHeroRank(14);
     expect(rank).not.toBeNull();
-    expect(rank?.winRate).toBe(57.85);
+    expect(rank?.winRate).toBe(49.92);
     expect(rank?.rank).toBeGreaterThan(0);
     expect(rank?.total).toBe(173);
   });

@@ -122,7 +122,7 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
                 hostContext.connected ? "bg-[var(--sg-success)]" : "bg-[var(--sg-ink-2)]",
               )}
             />
-            <span>{hostContext.connected ? hostContext.roomName : "上号未联机"}</span>
+            <span>{hostContext.connected ? "上号已联机" : hostContext.detected ? "上号待配对" : "上号未启动"}</span>
           </button>
 
           <div

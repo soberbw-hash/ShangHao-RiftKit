@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { automationRules } from "@/stores/slices/automationSlice";
+import { useEffect, useRef, useState } from "react";
 import { applyThemeToDocument } from "@/design-system/tokens";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { FirstRunGuide } from "@/features/onboarding/FirstRunGuide";
@@ -27,6 +28,10 @@ export const App = () => {
   const activeAccount = useAppStore(getActiveAccount);
   const prophetConfig = activeAccount.prophetConfig;
   const autoOpenOverview = prophetConfig.autoOpenOverview;
+  const [configured, setConfigured] = useState(false);
+  const waitingSince = useRef({ lobbyId: "", time: 0 });
+  const lobbyId = useAppStore((s) => s.clientStatus.lobbySessionId);
+  const slotsId = useAppStore((s) => s.slotsSessionId);
   const refreshClientStatus = useAppStore((s) => s.refreshClientStatus);
   const refreshMatches = useAppStore((s) => s.refreshMatches);
   const syncSelfMatches = useAppStore((s) => s.syncSelfMatches);
@@ -34,6 +39,25 @@ export const App = () => {
   const loadPlayerNotes = useAppStore((s) => s.loadPlayerNotes);
   const setPrimaryAndTab = useAppStore((s) => s.setPrimaryAndTab);
 
+  useEffect(() => {
+    if (!isTauriRuntime()) return;
+    let disposed = false;
+    let pending = false;
+    const probeHost = async () => {
+      if (disposed || pending) return;
+      pending = true;
+      try {
+        const ctx = await desktopBridge.getHostRoomContext();
+        const store = useAppStore.getState();
+        if (!disposed && JSON.stringify(store.hostContext) !== JSON.stringify(ctx)) store.setHostContext(ctx);
+      } catch { /* 下一轮重试 */ }
+      finally { pending = false; }
+    };
+    void probeHost();
+    const id = window.setInterval(probeHost, 3500);
+    window.addEventListener("focus", probeHost);
+    return () => { disposed = true; window.clearInterval(id); window.removeEventListener("focus", probeHost); };
+  }, []);
   const hostTheme = useAppStore((s) => s.hostContext?.theme);
 
   useEffect(() => {
@@ -49,48 +73,31 @@ export const App = () => {
 
   useEffect(() => {
     if (!isTauriRuntime()) return;
-    // 候选列表历史上分两套字段：新的 autoPickPriorityIds 数组，和旧的单个
-    // autoPickChampionId。只认数组的话，老配置里设过英雄也会被当成「没选人」，
-    // 后台拿到空数组就静默不动作——表现为「开关开了但不选人」。
-    const pickList = (isBan: boolean): number[] => {
-      const arr = isBan ? prophetConfig.autoBanPriorityIds : prophetConfig.autoPickPriorityIds;
-      const single = isBan ? prophetConfig.autoBanChampionId : prophetConfig.autoPickChampionId;
-      const merged = [...(arr ?? []), single ?? 0].filter((id) => Number.isFinite(id) && id > 0);
-      return Array.from(new Set(merged));
-    };
-    void desktopBridge.syncAutomationRules({
-      autoAccept: prophetConfig.autoAccept,
-      autoChatEnabled: prophetConfig.autoSendLobbyMsg,
-      autoPick: prophetConfig.autoPick,
-      autoBan: prophetConfig.autoBan,
-      pickCandidates: pickList(false),
-      banCandidates: pickList(true),
-      aramWishlist: prophetConfig.aramWishlist,
-      aramAutoGrab: prophetConfig.aramAutoGrab,
-      aramSwapDelayMs: prophetConfig.aramSwapDelayMs,
-      // 播报需要队友数据；只要其中一个开关打开就拉取，交由 Rust 统一判断
-      scoutRankLookup: Boolean(
-        prophetConfig.rankLookupEnabled || prophetConfig.autoSendLobbyMsg,
-      ),
+    if (!configured) return;
+    void desktopBridge.syncAutomationRules(automationRules(prophetConfig)).catch(() => {
+      useAppStore.getState().pushToast({ tone: "warning", title: "自动化配置未同步，请检查客户端连接" });
     });
-  }, [prophetConfig]);
+  }, [prophetConfig, configured]);
 
   useEffect(() => {
-    if (!isTauriRuntime()) return;
-    // 选人阶段把当前战报交给 Rust：后台只在进入选人时发一次，前端不直接发聊天
-    const selfTeam = liveLobbySlots.find((s) => s.isSelf)?.team ?? "blue";
-    const teamSize = liveLobbySlots.filter((s) => s.team === selfTeam).length;
-    // 人没齐时先不推：否则会把「只有两个人」的半份战报发出去，且本局不会再补发
-    if (teamSize < 5) {
-      void desktopBridge.setAutoBroadcast([]);
-      return;
-    }
+    if (!configured || clientPhase !== "champ-select" || !lobbyId || slotsId !== lobbyId) return;
+    const self = liveLobbySlots.find((s) => s.isSelf);
+    if (!self) return;
+    const allies = liveLobbySlots.filter((s) => s.team === self.team);
+    const waiting = allies.some((s) => !s.isAnonymous && !s.matches.length);
+    // 一次快照包含整队。不同队列的实际人数不同，缺战绩时给下一次查询留时间。
     const lines = buildAutoBroadcastLines(liveLobbySlots, {
       horseTiers: activeAccount.horseTiers,
-      includeSelf: prophetConfig.includeSelfHorse,
+      includeSelf: prophetConfig.includeSelfHorse, sendTierIds: prophetConfig.sendTierIds,
     });
-    void desktopBridge.setAutoBroadcast(lines);
-  }, [liveLobbySlots, activeAccount.horseTiers, prophetConfig.includeSelfHorse]);
+    if (waitingSince.current.lobbyId !== lobbyId) waitingSince.current = { lobbyId, time: Date.now() };
+    const remaining = 4600 - (Date.now() - waitingSince.current.time);
+    if (waiting && remaining > 0 && lines.length) {
+      const timer = window.setTimeout(() => void desktopBridge.setAutoBroadcast(lines, lobbyId), remaining);
+      return () => window.clearTimeout(timer);
+    }
+    void desktopBridge.setAutoBroadcast(lines, lobbyId);
+  }, [liveLobbySlots, activeAccount.horseTiers, prophetConfig.includeSelfHorse, prophetConfig.sendTierIds, configured, clientPhase, lobbyId, slotsId]);
 
   // 初始化：先订阅状态事件，再拉一次快照。版本号会丢弃初始化期间乱序到达的事件。
   useEffect(() => {
@@ -112,6 +119,8 @@ export const App = () => {
       });
       // 先从 Rust 真源载入主题与账号配置，再订阅其它窗口的变更
       await useAppStore.getState().hydrateSharedConfig();
+      if (disposed) return;
+      setConfigured(true);
       configUnlisten = await onConfigChange((key, value) => {
         useAppStore.getState().applySharedConfig(key, value);
       });
@@ -122,6 +131,7 @@ export const App = () => {
       // 首屏必须强制探测一次：状态服务的事件可能在前端订阅之前就发完了，
       // 之后状态不变不会再推，只读内存快照会一直停在初始「待机」。
       await useAppStore.getState().requestClientRefresh();
+      await useAppStore.getState().restoreLobbySlots();
       void refreshMatches();
       void loadPlayerNotes();
       void refreshFriendsLive();
@@ -161,11 +171,14 @@ export const App = () => {
 
   useEffect(() => {
     if (!isTauriRuntime()) return;
-    if (autoOpenOverview && clientPhase === "champ-select") {
+    if (!configured) return;
+    if (clientPhase === "in-game" || clientPhase === "loading") {
+      void desktopBridge.toggleOverlayWindow(false);
+    } else if (autoOpenOverview && clientPhase === "champ-select") {
       setPrimaryAndTab("prophet");
       void desktopBridge.toggleOverlayWindow(true);
     }
-  }, [autoOpenOverview, clientPhase, setPrimaryAndTab]);
+  }, [autoOpenOverview, clientPhase, setPrimaryAndTab, configured]);
 
   useEffect(() => {
     const root = document.documentElement;

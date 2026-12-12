@@ -2,7 +2,6 @@ import type { StateCreator } from "zustand";
 import { setFeatureEnabled, setFeaturesEnabled } from "@/features/registry/featureState";
 import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
 import { DEFAULT_HORSE_TIERS } from "@/features/scoring/engine";
-import { desktopBridge } from "@/services/bridge";
 import { CONFIG_KEYS, isApplyingRemoteConfig, saveConfig } from "@/services/configStore";
 import type { HorseTierRule } from "@/types/domain";
 import type { AppState } from "@/stores/appStore";
@@ -26,6 +25,9 @@ export interface ProphetOptionsConfig {
   autoBanChampionId: number;
   autoBanPriorityIds: number[];
   autoSendLobbyMsg: boolean;
+  lobbyGreeting: string;
+  teamHud: boolean;
+  haidouHud: boolean;
   includeSelfHorse: boolean;
   autoOpenOverview: boolean;
   sendTierIds: string[];
@@ -70,6 +72,9 @@ const DEFAULT_PROPHET_CONFIG: ProphetOptionsConfig = {
   autoBanChampionId: 777,
   autoBanPriorityIds: [777, 157, 238],
   autoSendLobbyMsg: true,
+  lobbyGreeting: "",
+  teamHud: true,
+  haidouHud: true,
   includeSelfHorse: true,
   autoOpenOverview: true,
   sendTierIds: ["tongtian", "xiaodai", "shang", "zhong"],
@@ -116,13 +121,20 @@ const DEFAULT_AI_REVIEW: AiReviewConfig = {
 };
 
 export function normalizeAccount(raw: Partial<AccountProfileConfig> | undefined, key: string): AccountProfileConfig {
+  const old = raw?.prophetConfig;
+  const cfg = { ...DEFAULT_PROPHET_CONFIG, ...old };
+  if (old) {
+    // 老版本只有单个英雄。不能把默认的三人名单插在该英雄前面。
+    cfg.autoPickPriorityIds = priorityIds(old.autoPickPriorityIds, old.autoPickChampionId);
+    cfg.autoBanPriorityIds = priorityIds(old.autoBanPriorityIds, old.autoBanChampionId);
+  }
   return {
     ...DEFAULT_ACCOUNT_CONFIG,
     ...(raw ?? {}),
     accountKey: key,
     featureToggles: { ...DEFAULT_FEATURE_TOGGLES, ...(raw?.featureToggles ?? {}) },
     horseTiers: raw?.horseTiers?.length === 6 ? raw.horseTiers : DEFAULT_HORSE_TIERS,
-    prophetConfig: { ...DEFAULT_PROPHET_CONFIG, ...(raw?.prophetConfig ?? {}) },
+    prophetConfig: cfg,
     // 老配置没有 aiReview，补默认值而不是留 undefined
     aiReview: { ...DEFAULT_AI_REVIEW, ...(raw?.aiReview ?? {}) },
   };
@@ -142,22 +154,28 @@ export interface AutomationSlice {
   switchAccount: (accountKey: string) => void;
 }
 
-/** 把账号里的自动化配置推给 Rust。任何改动开关的路径都必须经过它，否则 UI 与后端会脱节 */
-function syncRules(account: AccountProfileConfig) {
-  void desktopBridge.syncAutomationRules({
-    autoAccept: account.prophetConfig.autoAccept,
-    autoChatEnabled: account.prophetConfig.autoSendLobbyMsg,
-    autoPick: account.prophetConfig.autoPick,
-    autoBan: account.prophetConfig.autoBan,
-    pickCandidates: account.prophetConfig.autoPickPriorityIds,
-    banCandidates: account.prophetConfig.autoBanPriorityIds,
-    aramWishlist: account.prophetConfig.aramWishlist,
-    aramAutoGrab: account.prophetConfig.aramAutoGrab,
-    aramSwapDelayMs: account.prophetConfig.aramSwapDelayMs,
-    scoutRankLookup: Boolean(
-      account.prophetConfig.rankLookupEnabled || account.prophetConfig.autoSendLobbyMsg,
-    ),
-  });
+function priorityIds(ids: number[] | undefined, legacy: number | undefined) {
+  const valid = Array.isArray(ids) ? ids.filter((id) => Number.isSafeInteger(id) && id > 0) : [];
+  if (valid.length) return [...new Set(valid)];
+  return legacy && Number.isSafeInteger(legacy) && legacy > 0 ? [legacy] : [];
+}
+
+export function automationRules(cfg: ProphetOptionsConfig) {
+  return {
+    autoAccept: cfg.autoAccept,
+    autoChatEnabled: cfg.autoSendLobbyMsg,
+    lobbyGreeting: cfg.lobbyGreeting?.trim().slice(0, 100) ?? "",
+    teamHud: cfg.teamHud,
+    haidouHud: cfg.haidouHud,
+    autoPick: cfg.autoPick,
+    autoBan: cfg.autoBan,
+    pickCandidates: priorityIds(cfg.autoPickPriorityIds, cfg.autoPickChampionId),
+    banCandidates: priorityIds(cfg.autoBanPriorityIds, cfg.autoBanChampionId),
+    aramWishlist: cfg.aramWishlist,
+    aramAutoGrab: cfg.aramAutoGrab,
+    aramSwapDelayMs: cfg.aramSwapDelayMs,
+    scoutRankLookup: Boolean(cfg.rankLookupEnabled || cfg.autoSendLobbyMsg),
+  };
 }
 
 export const createAutomationSlice = (
@@ -190,7 +208,9 @@ export const createAutomationSlice = (
         accounts: { ...s.accounts, [s.activeAccountKey]: updated },
       };
       persist(next);
-      syncRules(updated);
+      if (!isApplyingRemoteConfig()) {
+        void saveConfig(CONFIG_KEYS.accounts, { activeAccountKey: next.activeAccountKey, accounts: next.accounts });
+      }
       return next;
     }),
 
@@ -216,7 +236,9 @@ export const createAutomationSlice = (
         accounts: { ...s.accounts, [s.activeAccountKey]: updated },
       };
       persist(next);
-      syncRules(updated);
+      if (!isApplyingRemoteConfig()) {
+        void saveConfig(CONFIG_KEYS.accounts, { activeAccountKey: next.activeAccountKey, accounts: next.accounts });
+      }
       return next;
     }),
 
@@ -226,13 +248,16 @@ export const createAutomationSlice = (
       // 「全部关闭」必须让后端真正停下来：自动化项会被写成 false 并推给 Rust
       const toggles = Object.fromEntries(FEATURE_REGISTRY.map((f) => [f.id, false]));
       const updated = setFeaturesEnabled(acc, toggles);
+      updated.prophetConfig = { ...updated.prophetConfig, teamHud: false, haidouHud: false, autoOpenOverview: false };
       const next: AppState = {
         ...s,
         profilePreset: "custom",
         accounts: { ...s.accounts, [s.activeAccountKey]: updated },
       };
       persist(next);
-      syncRules(updated);
+      if (!isApplyingRemoteConfig()) {
+        void saveConfig(CONFIG_KEYS.accounts, { activeAccountKey: next.activeAccountKey, accounts: next.accounts });
+      }
       return next;
     }),
 
@@ -249,7 +274,9 @@ export const createAutomationSlice = (
         accounts: { ...s.accounts, [s.activeAccountKey]: updated },
       };
       persist(next);
-      syncRules(updated);
+      if (!isApplyingRemoteConfig()) {
+        void saveConfig(CONFIG_KEYS.accounts, { activeAccountKey: next.activeAccountKey, accounts: next.accounts });
+      }
       return next;
     }),
 
@@ -273,20 +300,6 @@ export const createAutomationSlice = (
         accounts: { ...s.accounts, [s.activeAccountKey]: updated },
       };
       persist(next);
-      void desktopBridge.syncAutomationRules({
-        autoAccept: updated.prophetConfig.autoAccept,
-        autoChatEnabled: updated.prophetConfig.autoSendLobbyMsg,
-        autoPick: updated.prophetConfig.autoPick,
-        autoBan: updated.prophetConfig.autoBan,
-        pickCandidates: updated.prophetConfig.autoPickPriorityIds,
-        banCandidates: updated.prophetConfig.autoBanPriorityIds,
-        aramWishlist: updated.prophetConfig.aramWishlist,
-        aramAutoGrab: updated.prophetConfig.aramAutoGrab,
-        aramSwapDelayMs: updated.prophetConfig.aramSwapDelayMs,
-        scoutRankLookup: Boolean(
-          updated.prophetConfig.rankLookupEnabled || updated.prophetConfig.autoSendLobbyMsg,
-        ),
-      });
       // 业务配置进 Rust 真源：悬浮窗与主窗口不会再各用一份
       if (!isApplyingRemoteConfig()) {
         void saveConfig(CONFIG_KEYS.accounts, {

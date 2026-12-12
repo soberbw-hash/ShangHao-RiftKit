@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link2, Mic, Palette, RefreshCw, ShieldCheck, Unlink, Users } from "lucide-react";
+import { Link2, Mic, Palette, RefreshCw, ShieldCheck, Users } from "lucide-react";
 import {
   Button,
   InfoHint,
@@ -91,8 +91,8 @@ export const HostLinkPage = () => {
     setProbing(true);
     try {
       const ctx = await desktopBridge.getHostRoomContext();
+      setHostContext(ctx);
       if (ctx.connected) {
-        setHostContext(ctx);
         pushToast({
           tone: "success",
           title: `已连接 ShangHao (${ctx.hostVersion})`,
@@ -101,32 +101,13 @@ export const HostLinkPage = () => {
       } else {
         pushToast({
           tone: "warning",
-          title: "未检测到运行中的 ShangHao",
-          detail: "请先打开上号客户端，再回到这里重新探测。",
+          title: ctx.detected ? "已检测到上号，等待配对" : "未检测到运行中的上号",
+          detail: ctx.detected ? "在上号工具箱打开峡谷工具箱即可配对。" : "上号启动后会自动检测。",
         });
       }
     } finally {
       setProbing(false);
     }
-  };
-
-  const disconnectHost = () => {
-    setHostContext({
-      connected: false,
-      hostVersion: "未连接",
-      roomId: "",
-      roomName: "独立运行模式",
-      members: [],
-      authorizedCapabilities: {
-        roomContext: false,
-        friendsStatus: false,
-        recordingMetadata: false,
-        transcriptAlignment: false,
-        themeSync: false,
-        audioPresetSync: false,
-      },
-    });
-    pushToast({ tone: "info", title: "已断开 ShangHao 联动" });
   };
 
   const caps = [
@@ -146,18 +127,12 @@ export const HostLinkPage = () => {
         headerAction={
           <div className="flex flex-wrap items-center gap-2">
             <StatusPill tone={hostContext.connected ? "success" : "neutral"} dot>
-              {hostContext.connected ? `已连接 · ${hostContext.hostVersion}` : "未连接 ShangHao"}
+              {hostContext.connected ? `已连接 · ${hostContext.hostVersion}` : hostContext.detected ? "已检测 · 待配对" : "上号未启动"}
             </StatusPill>
-            {hostContext.connected ? (
-              <Button size="sm" variant="secondary" onClick={disconnectHost}>
-                <Unlink className="h-3.5 w-3.5" /> 断开连接
-              </Button>
-            ) : (
-              <Button size="sm" variant="primary" onClick={() => void connectRealHost()} disabled={probing}>
-                {probing ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Link2 className="h-3.5 w-3.5" />}
-                连接 ShangHao
-              </Button>
-            )}
+            <Button size="sm" variant="secondary" onClick={() => void connectRealHost()} disabled={probing}>
+              {probing ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Link2 className="h-3.5 w-3.5" />}
+              重新检测
+            </Button>
           </div>
         }
       >
@@ -174,7 +149,7 @@ export const HostLinkPage = () => {
           </StatusPill>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
           {Array.from({ length: TEAM_SIZE }, (_, index) => (
             <MemberSlot key={index} index={index} member={members[index]} />
           ))}
@@ -182,7 +157,7 @@ export const HostLinkPage = () => {
 
         {!hostContext.connected ? (
           <div className="mt-2.5 rounded-[10px] border border-[var(--sg-divider)] bg-[var(--sg-glass-bg-soft)] px-3 py-2 text-[12px] text-[var(--sg-ink-2)]">
-            
+            {hostContext.detected ? "已检测到上号，在上号工具箱打开峡谷工具箱即可完成配对。" : "上号启动后自动检测，房间信息需另行授权。"}
           </div>
         ) : members.length === 0 ? (
           <div className="mt-2.5 rounded-[10px] border border-[var(--sg-divider)] bg-[var(--sg-glass-bg-soft)] px-3 py-2 text-[12px] text-[var(--sg-ink-2)]">
@@ -192,7 +167,7 @@ export const HostLinkPage = () => {
       </SectionCard>
 
       <SectionCard title="能力授权状态" description="上号按最小权限逐项授权，未授予的能力不会读取任何数据。">
-        <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-1.5 sm:grid-cols-2 md:grid-cols-3">
           {caps.map((c) => (
             <div
               key={c.key}

@@ -1,3 +1,4 @@
+import { AutoReportToggle } from "./AutoReportToggle";
 import { Copy, PanelLeft, RefreshCw, Send } from "lucide-react";
 import { Button, IconButton, SegmentedControl, StatusPill } from "@/design-system/components";
 import { SCORING_RULE_VERSION } from "@/features/scoring/engine";
@@ -60,6 +61,7 @@ export const MatchHeaderBar = ({
       >
         <PanelLeft className="h-3.5 w-3.5 text-[var(--sg-blue)]" /> 悬浮窗
       </Button>
+      <div className="flex flex-col items-center gap-1">
       <Button
         size="sm"
         variant="primary"
@@ -68,6 +70,8 @@ export const MatchHeaderBar = ({
       >
         <Send className="h-3.5 w-3.5" /> 发送队内
       </Button>
+      <AutoReportToggle compact />
+      </div>
       <IconButton size="sm" onClick={onRefresh} title="刷新快照" aria-label="刷新快照">
         <RefreshCw className="h-3.5 w-3.5" />
       </IconButton>

@@ -11,6 +11,10 @@ impl LcuService {
         body: Option<Value>,
     ) -> Result<Value, String> {
         let url = build_lcu_loopback_url(cred.port, path)?;
+        #[cfg(test)]
+        if let Some(handler) = &self.fixture {
+            return handler(method, path, body);
+        }
         let mut req = self
             .http_local
             .request(method, &url)
@@ -42,7 +46,7 @@ impl LcuService {
 /// 那只是把显示截短，内存早就吃满了。这里改成边读边计数，超过上限立刻停止。
 const MAX_LCU_BODY_BYTES: usize = 8 * 1024 * 1024;
 
-async fn read_limited(mut resp: reqwest::Response, limit: usize) -> String {
+pub(super) async fn read_limited(mut resp: reqwest::Response, limit: usize) -> String {
     let mut buf: Vec<u8> = Vec::new();
     loop {
         match resp.chunk().await {

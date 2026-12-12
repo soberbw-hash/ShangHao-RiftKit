@@ -43,9 +43,9 @@ fn main() {
         .filter(|(_, name)| {
             let n = name.to_ascii_lowercase();
             // 大厅窗口其实属于 LeagueClientUxRender.exe，只认 LeagueClientUx.exe 会一个窗口都找不到
-                n.contains("leagueclientux")
-                    || n.contains("league of legends")
-                    || n.contains("riotclient")
+            n.contains("leagueclientux")
+                || n.contains("league of legends")
+                || n.contains("riotclient")
         })
         .collect();
     println!("命中进程: {:?}", wanted);

@@ -40,6 +40,14 @@ pub struct GameStateSnapshot {
     pub status: ClientStatusSnapshot,
 }
 
+#[derive(Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Lobby {
+    slots: Vec<serde_json::Value>,
+    session_id: Option<String>,
+    version: u64,
+}
+
 pub struct GameStateService {
     lcu: Arc<LcuService>,
     /// 用户自定义客户端路径（设置里配置，持久化在前端配置里）
@@ -56,10 +64,7 @@ pub struct GameStateService {
     /// 用户点「重新探测」时 bypass 最小间隔
     force_next: AtomicBool,
     /// 双方阵容快照：主窗口与悬浮窗都从这里取，避免各自查一遍
-    lobby_slots: RwLock<Vec<serde_json::Value>>,
-    lobby_fingerprint: RwLock<String>,
-    lobby_session_id: RwLock<Option<String>>,
-    lobby_version: AtomicU64,
+    lobby: RwLock<Lobby>,
     started: AtomicBool,
     /// 退出流程会先置位：后台循环在下一轮醒来时干净退出，而不是被强杀
     stopped: AtomicBool,
@@ -114,7 +119,11 @@ fn fingerprint(status: &ClientStatusSnapshot) -> String {
         status.current_queue_id.unwrap_or(0),
         status.patch,
         status.availability,
-        status.last_error.as_deref().unwrap_or(""),
+        format!(
+            "{}|{:?}",
+            status.last_error.as_deref().unwrap_or(""),
+            status.lobby_session_id
+        ),
     )
 }
 
@@ -144,10 +153,7 @@ impl GameStateService {
             covered_seq: AtomicU64::new(0),
             last_probe_at: RwLock::new(None),
             force_next: AtomicBool::new(false),
-            lobby_slots: RwLock::new(Vec::new()),
-            lobby_fingerprint: RwLock::new(String::new()),
-            lobby_session_id: RwLock::new(None),
-            lobby_version: AtomicU64::new(0),
+            lobby: RwLock::new(Lobby::default()),
             started: AtomicBool::new(false),
             stopped: AtomicBool::new(false),
             broadcaster: std::sync::OnceLock::new(),
@@ -172,7 +178,7 @@ impl GameStateService {
         }
     }
 
-    fn custom_path(&self) -> Option<String> {
+    pub(crate) fn custom_path(&self) -> Option<String> {
         self.custom_path.read().ok().and_then(|g| g.clone())
     }
 
@@ -263,82 +269,35 @@ impl GameStateService {
     }
 
     /// 当前缓存的双方阵容（不触发 IO）
-    pub fn lobby_slots(&self) -> Vec<serde_json::Value> {
-        self.lobby_slots
+    pub fn lobby_payload(&self) -> serde_json::Value {
+        self.lobby
             .read()
-            .map(|s| s.clone())
+            .map(|g| serde_json::json!(&*g))
             .unwrap_or_default()
     }
 
     pub fn lobby_session_id(&self) -> Option<String> {
-        self.lobby_session_id.read().ok().and_then(|g| g.clone())
+        self.lobby.read().ok().and_then(|g| g.session_id.clone())
     }
 
-    /// 写入新阵容；内容确实变化才广播，避免同一份数据反复触发渲染。
     fn update_lobby_slots(
         &self,
         slots: Vec<serde_json::Value>,
         session_id: Option<String>,
-        app: Option<&AppHandle>,
+        app: &AppHandle,
     ) {
-        let mut keys: Vec<String> = slots
-            .iter()
-            .map(|s| {
-                format!(
-                    "{}|{}|{}|{}",
-                    s.get("team").and_then(|v| v.as_str()).unwrap_or(""),
-                    s.get("puuid").and_then(|v| v.as_str()).unwrap_or(""),
-                    s.get("championId").and_then(|v| v.as_i64()).unwrap_or(0),
-                    s.get("displayName").and_then(|v| v.as_str()).unwrap_or(""),
-                )
-            })
-            .collect();
-        keys.sort();
-        let fingerprint = format!(
-            "{}::{}",
-            session_id.clone().unwrap_or_default(),
-            keys.join(",")
-        );
-
-        let unchanged = self
-            .lobby_fingerprint
-            .read()
-            .map(|f| *f == fingerprint)
-            .unwrap_or(false);
-        if unchanged {
+        let Ok(mut lobby) = self.lobby.write() else {
+            return;
+        };
+        if lobby.session_id == session_id && lobby.slots == slots {
             return;
         }
-        if let Ok(mut guard) = self.lobby_fingerprint.write() {
-            *guard = fingerprint;
-        }
-        if let Ok(mut guard) = self.lobby_slots.write() {
-            *guard = slots.clone();
-        }
-        if let Ok(mut guard) = self.lobby_session_id.write() {
-            *guard = session_id.clone();
-        }
-        let version = self.lobby_version.fetch_add(1, Ordering::SeqCst) + 1;
-        if let Some(app) = app {
-            let _ = app.emit(
-                EVENT_LOBBY_SLOTS,
-                serde_json::json!({
-                    "version": version,
-                    "sessionId": session_id,
-                    "slots": slots,
-                }),
-            );
-        }
-    }
-
-    /// 清空阵容（离开选人且不在对局中）
-    pub fn clear_lobby_slots(&self, app: Option<&AppHandle>) {
-        let already_empty = self
-            .lobby_slots
-            .read()
-            .map(|s| s.is_empty())
-            .unwrap_or(true);
-        self.update_lobby_slots(Vec::new(), None, app);
-        let _ = already_empty;
+        lobby.version += 1;
+        lobby.slots = slots;
+        lobby.session_id = session_id;
+        let payload = serde_json::json!(&*lobby);
+        drop(lobby);
+        let _ = app.emit(EVENT_LOBBY_SLOTS, payload);
     }
 
     fn probe_is_fresh(&self) -> bool {
@@ -356,25 +315,51 @@ impl GameStateService {
         self: Arc<Self>,
         app: AppHandle,
         rules: Arc<tokio::sync::RwLock<AutomationRulesConfig>>,
-        broadcast: Arc<tokio::sync::RwLock<Vec<String>>>,
+        broadcast: Arc<tokio::sync::RwLock<(String, Vec<String>)>>,
     ) {
         if self.started.swap(true, Ordering::SeqCst) {
             return;
         }
         tauri::async_runtime::spawn(async move {
-            let mut last_lobby_scout = Instant::now() - LOBBY_SCOUT_INTERVAL;
+            let mut last_lobby_scout: Option<Instant> = None;
+            let mut previous = None;
+            let mut pending = None;
+            let mut roster = Vec::new();
             loop {
                 // 已请求退出：不再发起新的 LCU 请求
                 if self.stopped.load(Ordering::SeqCst) {
                     break;
                 }
                 let snap = self.refresh_once(Some(&app)).await;
-                let phase = snap.status.phase.clone();
-
-                if !matches!(
+                let phase = snap.status.phase;
+                let lobby_id = snap.status.lobby_session_id.clone();
+                let context = (phase, snap.session_id, lobby_id.clone());
+                let playing = matches!(
                     phase,
-                    ClientPhase::NotInstalled | ClientPhase::Stopped | ClientPhase::Login
-                ) && !snap.status.need_admin
+                    ClientPhase::Loading | ClientPhase::InGame | ClientPhase::Reconnecting
+                );
+                if previous.as_ref() != Some(&context) {
+                    pending = None;
+                    last_lobby_scout = None;
+                    let changed = previous.as_ref().is_some_and(
+                        |(_, generation, id): &(ClientPhase, u64, Option<String>)| {
+                            *generation != snap.session_id
+                                || (id.is_some() && lobby_id.is_some() && *id != lobby_id)
+                        },
+                    );
+                    if changed
+                        || phase == ClientPhase::ChampSelect
+                        || (!playing && phase != ClientPhase::PostGame)
+                    {
+                        roster.clear();
+                        self.update_lobby_slots(Vec::new(), None, &app);
+                        *broadcast.write().await = Default::default();
+                    }
+                    previous = Some(context);
+                }
+
+                if matches!(phase, ClientPhase::ReadyCheck | ClientPhase::ChampSelect)
+                    && !snap.status.need_admin
                 {
                     let cfg = rules.read().await.clone();
                     if cfg.auto_accept
@@ -383,16 +368,27 @@ impl GameStateService {
                         || cfg.aram_auto_grab
                         || cfg.auto_chat_enabled
                     {
-                        let (cred_opt, _, _) = self.lcu.discover_credentials_with_diag(None).await;
+                        let path = self.custom_path();
+                        let (cred_opt, _, _) = self
+                            .lcu
+                            .discover_credentials_with_diag(path.as_deref())
+                            .await;
                         if let Some((_dir, cred)) = cred_opt {
                             match phase {
                                 ClientPhase::ReadyCheck if cfg.auto_accept => {
                                     let _ = features::accept_ready_check(&self.lcu, &cred).await;
                                 }
                                 ClientPhase::ChampSelect => {
-                                    let lines = broadcast.read().await.clone();
+                                    let (report_id, mut lines) = broadcast.read().await.clone();
+                                    if Some(&report_id) != lobby_id.as_ref() {
+                                        lines.clear();
+                                    }
                                     let _ = features::tick_champ_select_automation(
-                                        &self.lcu, &cred, &cfg, &lines,
+                                        &self.lcu,
+                                        &cred,
+                                        &cfg,
+                                        &lines,
+                                        lobby_id.as_deref().unwrap_or(""),
                                     )
                                     .await;
                                 }
@@ -402,29 +398,53 @@ impl GameStateService {
                     }
                 }
 
-                // 选人阶段集中探测双方阵容：阶段不变但队友会换英雄，
-                // 只在 Rust 这一处查，主窗口与悬浮窗共享同一份结果
-                if phase == ClientPhase::ChampSelect {
-                    if last_lobby_scout.elapsed() >= LOBBY_SCOUT_INTERVAL {
-                        last_lobby_scout = Instant::now();
-                        let scout_rank = rules.read().await.scout_rank_lookup;
-                        let slots = self.lcu.fetch_live_lobby_scout(None, scout_rank).await;
-                        if !slots.is_empty() {
-                            self.update_lobby_slots(
-                                slots,
-                                snap.status.lobby_session_id.clone(),
-                                Some(&app),
-                            );
+                // 战绩查询与选禁倒计时解耦。换局时丢弃旧接收端，迟到的结果不会串局。
+                if phase == ClientPhase::ChampSelect || playing {
+                    if let Some(rx) = pending.as_mut() {
+                        match tokio::sync::oneshot::Receiver::<Vec<serde_json::Value>>::try_recv(rx)
+                        {
+                            Ok(slots) => {
+                                if !slots.is_empty() {
+                                    roster = slots;
+                                    if phase != ClientPhase::InGame {
+                                        self.update_lobby_slots(
+                                            roster.clone(),
+                                            lobby_id.clone(),
+                                            &app,
+                                        );
+                                    }
+                                }
+                                pending = None;
+                            }
+                            Err(tokio::sync::oneshot::error::TryRecvError::Closed) => {
+                                pending = None
+                            }
+                            Err(_) => {}
                         }
                     }
-                } else if matches!(
-                    phase,
-                    ClientPhase::Lobby
-                        | ClientPhase::Stopped
-                        | ClientPhase::Login
-                        | ClientPhase::NotInstalled
-                ) {
-                    self.clear_lobby_slots(Some(&app));
+                    let interval = if playing && !roster.is_empty() {
+                        Duration::from_secs(30)
+                    } else {
+                        LOBBY_SCOUT_INTERVAL
+                    };
+                    if pending.is_none() && last_lobby_scout.is_none_or(|t| t.elapsed() >= interval)
+                    {
+                        last_lobby_scout = Some(Instant::now());
+                        let rank = rules.read().await.scout_rank_lookup;
+                        let (tx, rx) = tokio::sync::oneshot::channel();
+                        pending = Some(rx);
+                        let svc = self.lcu.clone();
+                        let path = self.custom_path();
+                        tauri::async_runtime::spawn(async move {
+                            let slots = svc.fetch_live_lobby_scout(path.as_deref(), rank).await;
+                            let _ = tx.send(slots);
+                        });
+                    }
+                    if phase == ClientPhase::InGame && !roster.is_empty() {
+                        let mut slots = roster.clone();
+                        self.lcu.attach_live_stats(&mut slots).await;
+                        self.update_lobby_slots(slots, lobby_id.clone(), &app);
+                    }
                 }
 
                 tokio::time::sleep(poll_interval(&snap.status)).await;

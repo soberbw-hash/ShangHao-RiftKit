@@ -1,8 +1,7 @@
 import { AUGMENTS_DB, CHAMPIONS_DB } from "@/data/knowledgeBase";
 import {
-  getHaidouAugmentStat,
+  cardInsight,
   getHaidouHeroStat,
-  haidouAugmentGrade,
 } from "@/data/haidouData";
 import type { AugmentMeta, ChampionMeta } from "@/types/domain";
 
@@ -10,7 +9,9 @@ import type { AugmentMeta, ChampionMeta } from "@/types/domain";
 interface AugmentRecommendation extends AugmentMeta {
   haidouWinRate?: number;
   haidouGrade?: "S" | "A" | "B" | "C";
-  haidouReason?: string;
+  caution?: "按需" | "待核";
+  pickRate?: number;
+  count?: number;
 }
 
 interface ChampionAugmentRecommendation {
@@ -18,6 +19,8 @@ interface ChampionAugmentRecommendation {
   prismatic: AugmentRecommendation[];
   gold: AugmentRecommendation[];
   silver: AugmentRecommendation[];
+  traps: AugmentRecommendation[];
+  cautions: AugmentRecommendation[];
   reason: string;
   /** 虎牙数据是否命中（未命中时退回关键词评分） */
   haidouBacked: boolean;
@@ -64,14 +67,7 @@ function scoreAugmentFit(aug: AugmentMeta, champ: ChampionMeta): number {
   return score;
 }
 
-/** 为任意英雄生成当前模式专属的 棱彩 / 金色 / 银色 海克斯强化推荐。
- *
- * 排序优先级（海克斯大乱斗）：
- *   1. 虎牙数据里该英雄的「专属海克斯」——真实对局统计，最高优先
- *   2. 虎牙海克斯胜率 + S/A/B/C 评级——用真实数据重排
- *   3. 关键词/羁绊评分——虎牙数据未收录时的兜底
- * 斗魂竞技场仍走原关键词逻辑（虎牙数据只覆盖海斗）。
- */
+/** 海斗只使用匹配该英雄的有效样本，斗魂使用定位与技能相性。 */
 export function recommendAugmentsForChampion(
   championId: number,
   mode: "海克斯大乱斗" | "斗魂竞技场" = "海克斯大乱斗",
@@ -81,46 +77,39 @@ export function recommendAugmentsForChampion(
 
   // 虎牙海斗数据（仅海斗模式）
   const heroStat = mode === "海克斯大乱斗" ? getHaidouHeroStat(champ.id) : null;
-  const special = new Map<string, string>();
-  const trap = new Set<string>();
-  if (heroStat) {
-    for (const ref of heroStat.specialAugments ?? []) special.set(ref.name, ref.reason ?? "");
-    for (const ref of heroStat.trapAugments ?? []) trap.add(ref.name);
-  }
-
-  const enriched = pool.map((aug) => {
-    const stat = mode === "海克斯大乱斗" ? getHaidouAugmentStat(aug.name) : null;
-    const item: AugmentRecommendation = { ...aug };
-    if (stat) {
-      item.haidouWinRate = stat.winRate;
-      item.haidouGrade = haidouAugmentGrade(stat.winRate);
+  const traps: AugmentRecommendation[] = [];
+  const cautions: AugmentRecommendation[] = [];
+  const scored: { aug: AugmentRecommendation; score: number }[] = [];
+  for (const a of pool) {
+    if (!heroStat) {
+      scored.push({ aug: a, score: scoreAugmentFit(a, champ) });
+      continue;
     }
-    if (special.has(aug.name)) item.haidouReason = special.get(aug.name);
-    return item;
-  });
-
-  const score = (item: AugmentRecommendation) => {
-    let s = scoreAugmentFit(item, champ);
-    if (special.has(item.name)) s += 200; // 英雄专属：压倒性优先
-    if (trap.has(item.name)) s -= 150; // 避坑：强降权
-    if (typeof item.haidouWinRate === "number") s += item.haidouWinRate; // 胜率作为排序权重
-    return s;
-  };
-
-  const scored = enriched
-    .map((aug) => ({ aug, score: score(aug) }))
-    .sort((a, b) => b.score - a.score);
-
+    const r = cardInsight(champ.id, a.name);
+    const aug = { ...a, haidouWinRate: r.win, haidouGrade: r.grade, caution: r.caution,
+      pickRate: r.pick, count: r.count };
+    if (r.trap || r.caution) {
+      (r.trap ? traps : cautions).push(aug);
+      continue;
+    }
+    if (!r.reliable || r.grade === "C") continue;
+    // 小样本向英雄平均胜率收缩，避免低频极值占据首位。
+    const score = (r.win * r.count + heroStat.winRate * 500) / (r.count + 500);
+    scored.push({ aug, score });
+  }
+  scored.sort((a, b) => b.score - a.score);
   const pickByTier = (tier: AugmentMeta["tier"], count: number) =>
     scored.filter((x) => x.aug.tier === tier).slice(0, count).map((x) => x.aug);
 
   return {
     champion: champ,
+    traps,
+    cautions,
     prismatic: pickByTier("棱彩", 4),
     gold: pickByTier("金色", 4),
     silver: pickByTier("银色", 4),
     reason: heroStat
-      ? `虎牙海斗数据：胜率 ${heroStat.winRate?.toFixed(2) ?? "--"}%，优先专属强化并避开坑选项。`
+      ? `海斗胜率 ${heroStat.winRate?.toFixed(2) ?? "--"}%，按英雄实测胜率与样本量排序。`
       : ARCHETYPE_REASON[champ.archetype],
     haidouBacked: Boolean(heroStat),
     haidouWinRate: heroStat?.winRate,

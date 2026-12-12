@@ -1,6 +1,6 @@
 [package]
 name = "shanghao-lol"
-version = "0.8.5"
+version = "0.8.6"
 description = "上号 · 峡谷工具箱 (ShangHao RiftKit)"
 authors = ["ShangHao Team"]
 edition = "2021"
@@ -39,6 +39,7 @@ windows-sys = { version = "0.59", features = [
   "Win32_Security_Cryptography",
   "Win32_Graphics_Gdi",
   "Win32_System_Memory",
+  "Win32_System_Pipes",
   "Win32_System_Registry",
   "Win32_System_Threading",
   "Win32_System_Diagnostics_Debug",

@@ -2,7 +2,8 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import "@/design-system/tokens.css";
 import { setGameDataSeed } from "@/data/gameDataPackage";
-import { desktopBridge } from "@/services/bridge";
+import { loadGameDataPackage } from "@/services/loadData";
+import { comparePatch } from "@/features/gamedata/patchStatus";
 
 const isOverlayMode =
   typeof window !== "undefined" &&
@@ -48,11 +49,12 @@ async function bootstrap() {
     // 资料包只是增强项：读不到就用内置数据。这里加超时，
     // 避免 IPC 异常时永远停在启动占位（以前表现为整窗纯白）。
     const pkg = await Promise.race([
-      desktopBridge.loadGameDataPackage(),
+      loadGameDataPackage(),
       new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 5000)),
     ]);
     if (pkg) {
       const manifest = pkg.manifest as Record<string, unknown>;
+      if (comparePatch("16.24", String(manifest.patch)) === "behind") throw new Error("忽略较旧的外部资料包");
       setGameDataSeed({
         version: typeof manifest.version === "string" ? manifest.version : undefined,
         patch: typeof manifest.patch === "string" ? manifest.patch : undefined,
@@ -104,7 +106,7 @@ async function bootstrap() {
     </React.StrictMode>,
   );
   // 首屏已经渲染出来 → 告知后端 WebView2 正常，清掉沙箱自愈的启动探针
-  void desktopBridge.markWebviewReady();
+  void import("@/services/bridge").then(({ desktopBridge }) => desktopBridge.markWebviewReady());
 }
 
 bootstrap().catch((err: unknown) => {

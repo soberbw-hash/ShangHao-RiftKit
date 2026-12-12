@@ -11,7 +11,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/eureka_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/eureka_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/eureka_large.png"
   },
   {
     "id": "aug-1004",
@@ -22,7 +22,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得提升过的技能伤害、治疗效果、护盾和技能急速，但你不能使用你的终极技能。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/backtobasics_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/backtobasics_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/backtobasics_large.png"
   },
   {
     "id": "aug-1006",
@@ -33,7 +33,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得召唤师技能利刃华尔兹。 利刃华尔兹会让你进入不可被选取状态，在此期间对敌人进行反复突进并造成6次伤害。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/bladewaltz_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bladewaltz_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bladewaltz_large.png"
   },
   {
     "id": "aug-1011",
@@ -44,7 +44,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "施放你的终极技能会使你进入短时间的免疫伤害状态。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/canttouchthis_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/canttouchthis_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/canttouchthis_large.png"
   },
   {
     "id": "aug-1397",
@@ -55,7 +55,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得丛刃和强攻基石符文。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/cerberus_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/cerberus_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/cerberus_large.png"
   },
   {
     "id": "aug-1015",
@@ -66,7 +66,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你造成的治疗效果和生命回复效果会对相距最近的那个敌方英雄造成一部分治疗数额的魔法伤害。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/circleofdeath_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/circleofdeath_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/circleofdeath_large.png"
   },
   {
     "id": "aug-1310",
@@ -77,7 +77,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得召唤师技能欺诈魔术。 欺诈魔术：你传送并变为隐形。你在隐形状态下的下一次攻击造成额外物理伤害。 在你阵亡时，生成一个爆炸盒子来对附近的敌人们造成大量魔法伤害和恐惧。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/clowncollege_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/clowncollege_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/clowncollege_large.png"
   },
   {
     "id": "aug-1018",
@@ -88,7 +88,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "定身或缚地一个敌方英雄后获得若干护盾值。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/courageofthecolossus_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/courageofthecolossus_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/courageofthecolossus_large.png"
   },
   {
     "id": "aug-1323",
@@ -99,7 +99,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/cruelty_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/cruelty_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/cruelty_large.png"
   },
   {
     "id": "aug-1019",
@@ -110,7 +110,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的冲刺、跳跃、闪烁或传送类技能获得75技能急速。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/dashing_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dashing_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dashing_large.png"
   },
   {
     "id": "aug-2099",
@@ -121,7 +121,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（输出伤害 / 功能冷却），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/glasscannon_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/glasscannon_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/glasscannon_large.png"
   },
   {
     "id": "aug-2010",
@@ -132,7 +132,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/dualwield_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dualwield_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dualwield_large.png"
   },
   {
     "id": "aug-1134",
@@ -143,7 +143,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你现在是近战。 获得攻击力、生命值、攻击速度、生命偷取和移动速度 (基于你舍弃的攻击距离)。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/drawyoursword_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/drawyoursword_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/drawyoursword_large.png"
   },
   {
     "id": "aug-2031",
@@ -154,7 +154,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/drop_bear.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/drop_bear.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/drop_bear.png"
   },
   {
     "id": "aug-2006",
@@ -165,7 +165,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/dropkick_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/dropkick_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/dropkick_large.png"
   },
   {
     "id": "aug-1225",
@@ -176,7 +176,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在你攻击时，发射一个弩箭，它造成40%伤害并以40%效能施加你的{{ Item_Keyword_OnHit }}。 获得15% 总攻击速度。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/dualwield_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dualwield_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dualwield_large.png"
   },
   {
     "id": "aug-1027",
@@ -187,7 +187,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的冲刺、闪烁或传送类技能会留下一条在1秒后爆炸的轨迹。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/earthwake_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/earthwake_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/earthwake_large.png"
   },
   {
     "id": "aug-2004",
@@ -198,7 +198,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/empoweredbythefaithful_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/empoweredbythefaithful_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/empoweredbythefaithful_large.png"
   },
   {
     "id": "aug-2098",
@@ -209,7 +209,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/dashing_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dashing_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dashing_large.png"
   },
   {
     "id": "aug-1030",
@@ -220,7 +220,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得相当于20%法术强度的技能急速。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/eureka_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/eureka_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/eureka_large.png"
   },
   {
     "id": "aug-1220",
@@ -231,7 +231,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在你攻击时，发射5个箭矢，每个造成物理伤害并施加你的{{ Item_Keyword_OnHit }}。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/fanthehammer_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/fanthehammer_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/fanthehammer_large.png"
   },
   {
     "id": "aug-1035",
@@ -242,7 +242,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得召唤师技能感受灼烧。 感受灼烧会对所有附近的敌人们施放引燃和虚弱。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/feeltheburn_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/feeltheburn_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/feeltheburn_large.png"
   },
   {
     "id": "aug-1194",
@@ -253,7 +253,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的终极技能的伤害会对敌人造成持续若干秒的变形效果。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/feymagic_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/feymagic_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/feymagic_large.png"
   },
   {
     "id": "aug-goliath",
@@ -264,7 +264,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "体型变小，获得移动速度，并基于敌方英雄体型大于你的程度造成额外伤害。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/aug-goliath.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/giantslayer_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/giantslayer_large.png"
   },
   {
     "id": "aug-1041",
@@ -275,7 +275,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "体型变大，获得15%生命值和10%适应之力。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/goliath_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/goliath_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/goliath_large.png"
   },
   {
     "id": "aug-2107",
@@ -286,7 +286,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（输出伤害 / 防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/hellbent_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/hellbent_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/hellbent_large.png"
   },
   {
     "id": "aug-2095",
@@ -297,7 +297,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（经济发育），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/highroller_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/highroller_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/highroller_large.png"
   },
   {
     "id": "aug-1001",
@@ -308,7 +308,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（防御坦度 / 输出伤害），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/iamthejuggernaut_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/iamthejuggernaut_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/iamthejuggernaut_large.png"
   },
   {
     "id": "aug-1045",
@@ -319,7 +319,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的技能会施加一层可无限叠加的灼烧，持续造成魔法伤害。 你的灼烧效果会降低你各基础技能的冷却时间。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/infernalconduit_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/infernalconduit_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/infernalconduit_large.png"
   },
   {
     "id": "aug-2005",
@@ -330,7 +330,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/madscientist_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/madscientist_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/madscientist_large.png"
   },
   {
     "id": "aug-jeweled-gauntlet",
@@ -341,7 +341,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的技能可以造成暴击。 获得若干%暴击几率。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/aug-jeweled-gauntlet.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/jeweledgauntlet_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/jeweledgauntlet_large.png"
   },
   {
     "id": "aug-2007",
@@ -352,7 +352,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/littledevil_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/littledevil_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/littledevil_large.png"
   },
   {
     "id": "aug-1053",
@@ -363,7 +363,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "每回合，你要么变大(适应之力和生命值)要么变小(技能急速和移动速度)。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/madscientist_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/madscientist_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/madscientist_large.png"
   },
   {
     "id": "aug-1054",
@@ -374,7 +374,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的每次攻击为你提供法术强度{{ Item_Keyword_OnHit }}，并且你的每次技能为你提供攻击力，持续到战斗结束。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/masterofduality_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/masterofduality_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/masterofduality_large.png"
   },
   {
     "id": "aug-1424",
@@ -385,7 +385,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/missingping_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/missingping_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/missingping_large.png"
   },
   {
     "id": "aug-2055",
@@ -396,7 +396,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（输出伤害 / 系列任务），对局内提供对应强化增益。",
     "fitRoles": "适合特定机制或成长流英雄",
     "iconUrl": "/lol-assets/augments/genericabilityaugmenticon_prismatic.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_prismatic.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_prismatic.png"
   },
   {
     "id": "aug-mystic-punch",
@@ -407,7 +407,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "{{ Item_Keyword_OnHit }}使你的各个技能的冷却时间缩减1.3秒。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/aug-mystic-punch.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/mysticpunch_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/mysticpunch_large.png"
   },
   {
     "id": "aug-1062",
@@ -418,7 +418,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得2个随机龙魂。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/omnisoul_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/omnisoul_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/omnisoul_large.png"
   },
   {
     "id": "aug-1208",
@@ -429,7 +429,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/orbitallaser_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/orbitallaser_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/orbitallaser_large.png"
   },
   {
     "id": "aug-12317",
@@ -440,7 +440,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "将你的所有强化符文变为随机的棱彩阶强化符文。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/pandoras_box_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/pandoras_box_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/pandoras_box_large.png"
   },
   {
     "id": "aug-2003",
@@ -451,7 +451,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/poroking_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/poroking_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/poroking_large.png"
   },
   {
     "id": "aug-1324",
@@ -462,7 +462,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（功能冷却 / 防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/proteinshake_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/proteinshake_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/proteinshake_large.png"
   },
   {
     "id": "aug-1066",
@@ -473,7 +473,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "周期性地在你周围自动施放一次巨型斩击，造成物理伤害。 被外沿命中的敌人会被减速、受到额外伤害、并治疗你。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/quantumcomputing_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/quantumcomputing_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/quantumcomputing_large.png"
   },
   {
     "id": "aug-1154",
@@ -484,7 +484,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "需求：参与击杀10次。 奖励：金铲铲",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/quest_urfschampion_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/quest_urfschampion_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/quest_urfschampion_large.png"
   },
   {
     "id": "aug-1361",
@@ -495,7 +495,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（输出伤害 / 防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/quest_voidimmolation_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/quest_voidimmolation_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/quest_voidimmolation_large.png"
   },
   {
     "id": "aug-1156",
@@ -506,7 +506,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "立刻：获得无用大棒。 需求：持有灭世者的死亡之帽和中娅沙漏。 奖励:获得沃格勒特的巫师帽。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/quest_woogletswitchcap_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/quest_woogletswitchcap_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/quest_woogletswitchcap_large.png"
   },
   {
     "id": "aug-1115",
@@ -517,7 +517,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得若干攻击距离。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/scopiestweapons_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/scopiestweapons_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/scopiestweapons_large.png"
   },
   {
     "id": "aug-1075",
@@ -528,7 +528,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "每一秒，对附近的敌方英雄们施加一层可无限叠加的灼烧，这个效果受益于你的最大生命值。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/slowcooker_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/slowcooker_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/slowcooker_large.png"
   },
   {
     "id": "aug-2104",
@@ -539,7 +539,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（团队辅助 / 防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/spiritbomb_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/spiritbomb_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/spiritbomb_large.png"
   },
   {
     "id": "aug-1402",
@@ -550,7 +550,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得4个【属性锻造器】！",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/statsonstatsonstats_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/statsonstatsonstats_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/statsonstatsonstats_large.png"
   },
   {
     "id": "aug-1413",
@@ -561,7 +561,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/stuckinherewithme_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/stuckinherewithme_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/stuckinherewithme_large.png"
   },
   {
     "id": "aug-1079",
@@ -572,7 +572,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得致命节奏和征服者基石符文。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/symphonyofwar_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/symphonyofwar_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/symphonyofwar_large.png"
   },
   {
     "id": "aug-1081",
@@ -583,7 +583,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的攻击会为你提供6移动速度 {{ Item_Keyword_OnHit }}。 获得等同于你移动速度0%的攻击速度。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/tapdancer_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/tapdancer_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/tapdancer_large.png"
   },
   {
     "id": "aug-1243",
@@ -594,7 +594,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得2个随机强化符文。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/transmutechaos_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/transmutechaos_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/transmutechaos_large.png"
   },
   {
     "id": "aug-1086",
@@ -605,7 +605,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在你从远处对一名敌人造成伤害时，对其发射一道精准弹幕。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/trueshotprodigy_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/trueshotprodigy_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/trueshotprodigy_large.png"
   },
   {
     "id": "aug-1088",
@@ -616,7 +616,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "每回合一次，在你施放终极技能后将其刷新。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/ultimaterevolution_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/ultimaterevolution_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/ultimaterevolution_large.png"
   },
   {
     "id": "aug-2002",
@@ -627,7 +627,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/voidrift_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/voidrift_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/voidrift_large.png"
   },
   {
     "id": "aug-2001",
@@ -638,7 +638,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/watchoutgrapefruit_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/watchoutgrapefruit_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/watchoutgrapefruit_large.png"
   },
   {
     "id": "aug-1095",
@@ -649,7 +649,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（功能冷却 / 防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/windspeakersblessing_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/windspeakersblessing_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/windspeakersblessing_large.png"
   },
   {
     "id": "aug-1141",
@@ -660,7 +660,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的治疗和护盾在用在一个友军身上时会变强。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/allforyou_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/allforyou_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/allforyou_large.png"
   },
   {
     "id": "aug-1002",
@@ -671,7 +671,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得100装备急速(相当于50%装备冷却缩减)。 装备急速可缩减所有装备技能的冷却时间。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/apexinventor_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/apexinventor_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/apexinventor_large.png"
   },
   {
     "id": "aug-2103",
@@ -682,7 +682,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（输出伤害 / 任务觉醒），对局内提供对应强化增益。",
     "fitRoles": "适合特定机制或成长流英雄",
     "iconUrl": "/lol-assets/augments/questbangbang_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/questbangbang_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/questbangbang_large.png"
   },
   {
     "id": "aug-1180",
@@ -693,7 +693,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在每个回合开始时，每拥有 1法术强度就会获得 1护盾值。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/bigbrain_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bigbrain_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bigbrain_large.png"
   },
   {
     "id": "aug-1103",
@@ -704,7 +704,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的若干获得100技能急速。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/genericabilityaugmenticon_gold.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
   },
   {
     "id": "aug-1151",
@@ -715,7 +715,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的若干获得100技能急速。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/genericabilityaugmenticon_gold.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
   },
   {
     "id": "aug-1150",
@@ -726,7 +726,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的若干获得100技能急速。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/genericabilityaugmenticon_gold.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
   },
   {
     "id": "aug-1013",
@@ -737,7 +737,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得1000生命值，但你造成的伤害降低10%。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/celestialbody_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/celestialbody_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/celestialbody_large.png"
   },
   {
     "id": "aug-1118",
@@ -748,7 +748,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的治疗和护盾可以暴击，造成额外的若干。 获得 25%暴击几率。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/criticalhealing_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/criticalhealing_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/criticalhealing_large.png"
   },
   {
     "id": "aug-1020",
@@ -759,7 +759,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在跌到60%生命值以下时，在3秒内持续治疗若干。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/dawnbringersresolve_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dawnbringersresolve_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dawnbringersresolve_large.png"
   },
   {
     "id": "aug-1023",
@@ -770,7 +770,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得迅捷步法和不灭之握基石符文。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/demonsdance_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/demonsdance_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/demonsdance_large.png"
   },
   {
     "id": "aug-1301",
@@ -781,7 +781,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "战斗开始后的短时间内，召唤一颗护体星星。在它着陆时，你和附近的友军们进入持续若干秒的免疫伤害状态。 随后每25秒自动施放这个效果。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/slowactingpainkillers_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/slowactingpainkillers_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/slowactingpainkillers_large.png"
   },
   {
     "id": "aug-1029",
@@ -792,7 +792,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的技能可施加{{ Item_Keyword_OnHit }}。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/etherealweapon_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/etherealweapon_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/etherealweapon_large.png"
   },
   {
     "id": "aug-1032",
@@ -803,7 +803,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "对生命值低于40%的敌人们多造成10%伤害。在参与击杀后重置你的基础技能。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/spiritualpurification_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/spiritualpurification_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/spiritualpurification_large.png"
   },
   {
     "id": "aug-1036",
@@ -814,7 +814,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的攻击会施加一个可无限叠加的灼烧{{ Item_Keyword_OnHit }}，持续造成伤害。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/firebrand_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/firebrand_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/firebrand_large.png"
   },
   {
     "id": "aug-1116",
@@ -825,7 +825,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的闪现有2层充能，并且冷却时间为2秒。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/flashy_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/flashy_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/flashy_large.png"
   },
   {
     "id": "aug-1038",
@@ -836,7 +836,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得先攻和黑暗收割基石符文。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/frombeginningtoend_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/frombeginningtoend_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/frombeginningtoend_large.png"
   },
   {
     "id": "aug-1322",
@@ -847,7 +847,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/getexcited_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/getexcited_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/getexcited_large.png"
   },
   {
     "id": "aug-1198",
@@ -858,7 +858,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的治疗或护盾会对一个附近的敌人施加一层无限叠加的灼烧，在若干秒内持续造成百分比最大生命值的魔法伤害。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/holyfire_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/holyfire_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/holyfire_large.png"
   },
   {
     "id": "aug-1149",
@@ -869,7 +869,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得余震和冰川增幅基石符文。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/impassable_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/impassable_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/impassable_large.png"
   },
   {
     "id": "aug-1047",
@@ -880,7 +880,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得50%暴击几率。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/itscritical_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/itscritical_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/itscritical_large.png"
   },
   {
     "id": "aug-1211",
@@ -891,7 +891,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在施放你的终极技能后，将所有敌人打上死亡标记。 对带标记的敌人造成伤害时，会将一部分已造成伤害储存起来，然后在标记结束时将已储存的伤害引爆。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/itskillingtime_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/itskillingtime_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/itskillingtime_large.png"
   },
   {
     "id": "aug-1050",
@@ -902,7 +902,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得召唤：艾黎和奥术彗星基石符文。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/keystoneconjurer_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/keystoneconjurer_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/keystoneconjurer_large.png"
   },
   {
     "id": "aug-1052",
@@ -913,7 +913,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得20%总攻击速度。 在3.5攻击次数/秒时，造成额外的魔法伤害 {{ Item_Keyword_OnHit }}。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/lightningstrikes_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/lightningstrikes_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/lightningstrikes_large.png"
   },
   {
     "id": "aug-1133",
@@ -924,7 +924,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "用一个技能造成伤害时，会发射3个魔法飞弹，每个造成百分比最大生命值的真实伤害。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/magicmissile_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/maps/particles/kiwi/magicmissile_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/maps/particles/kiwi/magicmissile_large.png"
   },
   {
     "id": "aug-1129",
@@ -935,7 +935,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的攻击造成相当于你75%法术强度的额外物理伤害。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/marksmage_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/marksmage_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/marksmage_large.png"
   },
   {
     "id": "aug-1104",
@@ -946,7 +946,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的召唤物获得40%体型提升、生命值和伤害。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/minionmancer_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/minionmancer_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/minionmancer_large.png"
   },
   {
     "id": "aug-1061",
@@ -957,7 +957,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "每7秒朝着一个附近的敌人自动施放投掷一个回力镖。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/okboomerang_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/okboomerang_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/okboomerang_large.png"
   },
   {
     "id": "aug-1063",
@@ -968,7 +968,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在使用一次冲刺、闪烁或传送之后，你获得护甲和魔法抗性。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/outlawsgrit_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/outlawsgrit_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/outlawsgrit_large.png"
   },
   {
     "id": "aug-1311",
@@ -979,7 +979,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的法力消耗翻倍。 你的技能的治疗效果、护盾效果和伤害获得提升，提升幅度基于你的最大法力值。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/overflow_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/overflow_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/overflow_large.png"
   },
   {
     "id": "aug-1064",
@@ -990,7 +990,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得巨幅提升的生命回复，这个数额会在低生命值时进一步提升。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/perseverance_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/perseverance_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/perseverance_large.png"
   },
   {
     "id": "aug-1390",
@@ -1001,7 +1001,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在你用一个技能命中敌人时永久提供1法术强度。 如果在4回合之后拿取，则获得40法术强度。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/aram_phenomenalevil_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/aram_phenomenalevil_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/aram_phenomenalevil_large.png"
   },
   {
     "id": "aug-1409",
@@ -1012,7 +1012,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/poroblast_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/poroblast_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/poroblast_large.png"
   },
   {
     "id": "aug-1152",
@@ -1023,7 +1023,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "需求：持有【心之钢】且层数在400层或以上。 奖励：将你的心之钢层数乘以3。使你的生命回复提升13%x你的【心之钢】层数。",
     "fitRoles": "适合特定机制或成长流英雄",
     "iconUrl": "/lol-assets/augments/quest_steelyourheart_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/quest_steelyourheart_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/quest_steelyourheart_large.png"
   },
   {
     "id": "aug-2064",
@@ -1034,7 +1034,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/genericabilityaugmenticon_gold.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
   },
   {
     "id": "aug-1067",
@@ -1045,7 +1045,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "使用一个技能时会回复若干生命值。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/rabblerousing_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/rabblerousing_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/rabblerousing_large.png"
   },
   {
     "id": "aug-1313",
@@ -1056,7 +1056,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/cheating_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/cheating_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/cheating_large.png"
   },
   {
     "id": "aug-1068",
@@ -1067,7 +1067,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得40技能急速。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/recursion_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/recursion_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/recursion_large.png"
   },
   {
     "id": "aug-1070",
@@ -1078,7 +1078,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你在移动时持续获得治疗。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/restlessrestoration_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/restlessrestoration_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/restlessrestoration_large.png"
   },
   {
     "id": "aug-1071",
@@ -1089,7 +1089,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/scopierweapons_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/scopierweapons_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/scopierweapons_large.png"
   },
   {
     "id": "aug-1072",
@@ -1100,7 +1100,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的技能会标记敌人，使其在被你的友军的下一个攻击或技能命中时会受到额外魔法伤害。",
     "fitRoles": "软辅 / 保护型英雄",
     "iconUrl": "/lol-assets/augments/searingdawn_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/searingdawn_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/searingdawn_large.png"
   },
   {
     "id": "aug-1074",
@@ -1111,7 +1111,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的攻击会将目标的伤害与体型削减10%{{ Item_Keyword_OnHit }}。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/shrinkray_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/shrinkray_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/shrinkray_large.png"
   },
   {
     "id": "aug-1113",
@@ -1122,7 +1122,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "用一个非终极技能命中一个远处的敌人时，将这个技能的冷却时间巨幅缩短。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/skilledsniper_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/skilledsniper_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/skilledsniper_large.png"
   },
   {
     "id": "aug-1250",
@@ -1133,7 +1133,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/slowandsteady_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/slowandsteady_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/slowandsteady_large.png"
   },
   {
     "id": "aug-1077",
@@ -1144,7 +1144,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "暴击造成伤害的10%会等额治疗你自身。 获得 25%暴击几率。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/soulsiphon_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/soulsiphon_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/soulsiphon_large.png"
   },
   {
     "id": "aug-2100",
@@ -1155,7 +1155,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（功能冷却 / 系列任务），对局内提供对应强化增益。",
     "fitRoles": "适合特定机制或成长流英雄",
     "iconUrl": "/lol-assets/augments/genericabilityaugmenticon_gold.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
   },
   {
     "id": "aug-1345",
@@ -1166,7 +1166,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（输出伤害 / 功能冷却），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/spiritualpurification_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/spiritualpurification_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/spiritualpurification_large.png"
   },
   {
     "id": "aug-1403",
@@ -1177,7 +1177,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得3个【属性锻造器】！",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/statsonstats_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/statsonstats_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/statsonstats_large.png"
   },
   {
     "id": "aug-1353",
@@ -1188,7 +1188,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在参与击杀时，获得体型提升和百分比额外生命值。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/tank_engine_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/tank_engine_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/tank_engine_large.png"
   },
   {
     "id": "aug-2065",
@@ -1199,7 +1199,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/desecrator_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/desecrator_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/desecrator_large.png"
   },
   {
     "id": "aug-1084",
@@ -1210,7 +1210,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得15%护甲穿透和法术穿透。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/threadtheneedle_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/threadtheneedle_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/threadtheneedle_large.png"
   },
   {
     "id": "aug-1238",
@@ -1221,7 +1221,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得1个随机棱彩阶强化符文。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/transmuteprismatic_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/transmuteprismatic_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/transmuteprismatic_large.png"
   },
   {
     "id": "aug-1107",
@@ -1232,7 +1232,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "每3次攻击，你的{{ Item_Keyword_OnHit }}效果会触发第二次。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/twicethrice_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/twicethrice_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/twicethrice_large.png"
   },
   {
     "id": "aug-1338",
@@ -1243,7 +1243,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/upgradehubris_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgradehubris_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgradehubris_large.png"
   },
   {
     "id": "aug-1336",
@@ -1254,7 +1254,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/upgradeie_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgradeie_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgradeie_large.png"
   },
   {
     "id": "aug-1996",
@@ -1265,7 +1265,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/upgradesheen_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgradesheen_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgradesheen_large.png"
   },
   {
     "id": "aug-1092",
@@ -1276,7 +1276,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的装备效果和持续伤害效果可以暴击。 获得 25%暴击几率。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/vulnerability_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/vulnerability_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/vulnerability_large.png"
   },
   {
     "id": "aug-1005",
@@ -1287,7 +1287,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（团队辅助），对局内提供对应强化增益。",
     "fitRoles": "软辅 / 保护型英雄",
     "iconUrl": "/lol-assets/augments/weewooweewoo_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/weewooweewoo_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/weewooweewoo_large.png"
   },
   {
     "id": "aug-1098",
@@ -1298,7 +1298,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得移动速度，相当于你的120%技能急速。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/withhaste_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/withhaste_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/withhaste_large.png"
   },
   {
     "id": "aug-2089",
@@ -1309,7 +1309,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（经济发育），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/youchmycoins_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/youchmycoins_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/youchmycoins_large.png"
   },
   {
     "id": "aug-1205",
@@ -1320,7 +1320,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "将额外攻击力转化为法术强度。获得15%法术强度。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/adapt_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/adapt_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/adapt_large.png"
   },
   {
     "id": "aug-1007",
@@ -1331,7 +1331,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得10%攻击力。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/bluntforce_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bluntforce_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bluntforce_large.png"
   },
   {
     "id": "aug-1009",
@@ -1342,7 +1342,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你获得余烬之冠和洞悉之冠。 为你自己提供技能急速和施法资源回复并使你的攻击对敌方英雄造成灼烧和减速。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/buffbuddies_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/buffbuddies_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/buffbuddies_large.png"
   },
   {
     "id": "aug-1418",
@@ -1353,7 +1353,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/crackopenthategg_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/crackopenthategg_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/crackopenthategg_large.png"
   },
   {
     "id": "aug-deft",
@@ -1364,7 +1364,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得 60%攻击速度。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/aug-deft.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/deft_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/deft_large.png"
   },
   {
     "id": "aug-1025",
@@ -1375,7 +1375,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的队伍在每回合的第一次阵亡会爆炸，造成巨额真实伤害。",
     "fitRoles": "软辅 / 保护型英雄",
     "iconUrl": "/lol-assets/augments/divebomber_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/divebomber_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/divebomber_large.png"
   },
   {
     "id": "aug-1026",
@@ -1386,7 +1386,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你每比目标多10移动速度，则对其多造成0%额外伤害。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/dontblink_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dontblink_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dontblink_large.png"
   },
   {
     "id": "aug-1028",
@@ -1397,7 +1397,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "对敌人造成伤害时会施加一层持续4秒且可叠加的护甲和魔法抗性击碎效果。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/erosion_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/erosion_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/erosion_large.png"
   },
   {
     "id": "aug-1308",
@@ -1408,7 +1408,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "自动施放 获得移动速度并召唤3道烈焰环绕于你，瞄准距离内相距最近的那个可见英雄并造成魔法伤害。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/firfox_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/firfox_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/firfox_large.png"
   },
   {
     "id": "aug-1037",
@@ -1419,7 +1419,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得20%治疗和护盾强度。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/firstaidkit_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/firstaidkit_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/firstaidkit_large.png"
   },
   {
     "id": "aug-1187",
@@ -1430,7 +1430,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（机动移速 / 输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/flashbang_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/flashbang_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/flashbang_large.png"
   },
   {
     "id": "aug-1039",
@@ -1441,7 +1441,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "每6.5秒，自动施放1.3秒禁锢给附近的敌人们。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/frostwraith_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/frostwraith_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/frostwraith_large.png"
   },
   {
     "id": "aug-1138",
@@ -1452,7 +1452,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得15%全能吸血。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/goredrink_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/goredrink_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/goredrink_large.png"
   },
   {
     "id": "aug-1042",
@@ -1463,7 +1463,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "定身或缚地敌方英雄时对你进行治疗。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/guiltypleasure_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/guiltypleasure_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/guiltypleasure_large.png"
   },
   {
     "id": "aug-1181",
@@ -1474,7 +1474,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的攻击造成相当于你4%最大生命值的额外物理伤害。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/heavyhitter_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/heavyhitter_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/heavyhitter_large.png"
   },
   {
     "id": "aug-1105",
@@ -1485,7 +1485,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得@spell.Augment_Homeguard:MovementSpeed*100@%移动速度，在受到伤害后失效@spell.Augment_Homeguard:DisableCooldown@秒。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/homeguard_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/homeguard_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/homeguard_large.png"
   },
   {
     "id": "aug-1044",
@@ -1496,7 +1496,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的减速效果可使移动速度降低额外的0。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/icecold_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/icecold_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/icecold_large.png"
   },
   {
     "id": "aug-1046",
@@ -1507,7 +1507,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你获得炼狱龙魂，使用技能或攻击命中敌人时造成额外伤害。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/infernalsoul_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/infernalsoul_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/infernalsoul_large.png"
   },
   {
     "id": "aug-2016",
@@ -1518,7 +1518,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/juiced_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/juiced_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/juiced_large.png"
   },
   {
     "id": "aug-1305",
@@ -1529,7 +1529,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得10移动速度和15%减速抗性。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/legday_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/legday_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/legday_large.png"
   },
   {
     "id": "aug-1051",
@@ -1540,7 +1540,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "每第4次攻击造成额外魔法伤害{{ Item_Keyword_OnHit }}。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/lightemup_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/lightemup_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/lightemup_large.png"
   },
   {
     "id": "aug-1056",
@@ -1551,7 +1551,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "使你的最大生命值提升，数额相当于你一半的法力值。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/mindtomatter_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/mindtomatter_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/mindtomatter_large.png"
   },
   {
     "id": "aug-1057",
@@ -1562,7 +1562,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你获得山脉龙魂，在脱离战斗之后获得一个持续一小段时间的护盾。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/mountainsoul_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/mountainsoul_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/mountainsoul_large.png"
   },
   {
     "id": "aug-ocean-soul",
@@ -1573,7 +1573,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得【海洋龙魂】，在对敌方英雄造成伤害后提供高额的生命和法力回复。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/aug-ocean-soul.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/oceansoul_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/oceansoul_large.png"
   },
   {
     "id": "aug-2018",
@@ -1584,7 +1584,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/puristcaster_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/puristcaster_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/puristcaster_large.png"
   },
   {
     "id": "aug-1069",
@@ -1595,7 +1595,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在你跌下60%或30%生命值时，附近的敌人们会被击退。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/repulsor_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/repulsor_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/repulsor_large.png"
   },
   {
     "id": "aug-1170",
@@ -1606,7 +1606,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/scopedweapons_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/scopedweapons_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/scopedweapons_large.png"
   },
   {
     "id": "aug-1108",
@@ -1617,7 +1617,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "每13秒自动施放，在你的身上黏附一个炸弹，在爆炸时，对附近的敌人们造成巨额真实伤害和击飞效果。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/selfdestruct_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/maps/particles/kiwi/selfdestruct_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/maps/particles/kiwi/selfdestruct_large.png"
   },
   {
     "id": "aug-1073",
@@ -1628,7 +1628,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在使用一个冲刺、跳跃、闪烁或传送类技能或离开潜行状态之后，获得持续@spell.Augment_ShadowRunner:BuffDuration@秒的@spell.Augment_ShadowRunner:MSAmount@移动速度。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/shadowrunner_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/shadowrunner_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/shadowrunner_large.png"
   },
   {
     "id": "aug-1136",
@@ -1639,7 +1639,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "每当你定身或缚地一个敌人时，获得持续到回合结束的15适应之力。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/slaparound_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/slaparound_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/slaparound_large.png"
   },
   {
     "id": "aug-3262",
@@ -1650,7 +1650,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "每几秒，自动施放来自你身体的一团粘液，对附近的敌人们造成魔法伤害。 如果你命中了一个英雄，则会分泌出一个液团，走到液团上会治疗你。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/slimetime_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/slimetime_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/slimetime_large.png"
   },
   {
     "id": "aug-2088",
@@ -1661,7 +1661,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/snowday_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/snowday_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/snowday_large.png"
   },
   {
     "id": "aug-1076",
@@ -1672,7 +1672,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在为你的友军提供增益效果、治疗效果或护盾效果时，会对其附近的敌人们造成伤害和减速。",
     "fitRoles": "软辅 / 保护型英雄",
     "iconUrl": "/lol-assets/augments/sonicboom_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/sonicboom_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/sonicboom_large.png"
   },
   {
     "id": "aug-1405",
@@ -1683,7 +1683,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（机动移速），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/speeddemon_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/speeddemon_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/speeddemon_large.png"
   },
   {
     "id": "aug-1214",
@@ -1694,7 +1694,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的旋转类技能获得15技能急速并且多造成25%伤害！",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/spintowin_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/spintowin_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/spintowin_large.png"
   },
   {
     "id": "aug-1204",
@@ -1705,7 +1705,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在你获得一个技能的永久层数时，多获得75%！",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/stackosaurusrex_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/stackosaurusrex_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/stackosaurusrex_large.png"
   },
   {
     "id": "aug-1404",
@@ -1716,7 +1716,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得2个【属性锻造器】！",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/stats_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/stats_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/stats_large.png"
   },
   {
     "id": "aug-2073",
@@ -1727,7 +1727,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/genericabilityaugmenticon_silver.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_silver.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_silver.png"
   },
   {
     "id": "aug-1080",
@@ -1738,7 +1738,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你可以使用你的暴击几率(最大50%几率)来进行会心防御，使你有一定几率来使所受伤害降低。 获得25%暴击几率。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/tankitorleaveit_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/tankitorleaveit_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/tankitorleaveit_large.png"
   },
   {
     "id": "aug-1082",
@@ -1749,7 +1749,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得20攻击力、10技能急速和10穿甲。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/thebrutalizer_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/thebrutalizer_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/thebrutalizer_large.png"
   },
   {
     "id": "aug-1085",
@@ -1760,7 +1760,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "定身或缚地敌方英雄时提供一层灼烧，这个效果会持续造成伤害并可无限叠加。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/tormentor_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/tormentor_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/tormentor_large.png"
   },
   {
     "id": "aug-1237",
@@ -1771,7 +1771,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得1个随机黄金阶强化符文。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/transmutegold_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/transmutegold_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/transmutegold_large.png"
   },
   {
     "id": "aug-1087",
@@ -1782,7 +1782,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的攻击会对一个额外目标发射一根弩箭，这个弩箭会造成削减过的伤害并施加{{ Item_Keyword_OnHit }}。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/typhoon_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/typhoon_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/typhoon_large.png"
   },
   {
     "id": "aug-1112",
@@ -1793,7 +1793,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在你使用你的终极技能后，你获得持续2秒的控制免疫。 (8秒冷却时间)。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/ultimateunstoppable_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/ultimateunstoppable_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/ultimateunstoppable_large.png"
   },
   {
     "id": "aug-1320",
@@ -1804,7 +1804,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/upgradecollector_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgradecollector_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgradecollector_large.png"
   },
   {
     "id": "aug-1317",
@@ -1815,7 +1815,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/upgradecutlass_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgradecutlass_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgradecutlass_large.png"
   },
   {
     "id": "aug-1319",
@@ -1826,7 +1826,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/upgradeimmolate_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgradeimmolate_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgradeimmolate_large.png"
   },
   {
     "id": "aug-1318",
@@ -1837,7 +1837,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/upgradezh_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgradezh_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgradezh_large.png"
   },
   {
     "id": "aug-2008",
@@ -1848,7 +1848,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/weightedpopoffs_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/weightedpopoffs_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/weightedpopoffs_large.png"
   },
   {
     "id": "aug-1097",
@@ -1859,7 +1859,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得60法术强度。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/witchfulthinking_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/witchfulthinking_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/witchfulthinking_large.png"
   },
   {
     "id": "aug-2009",
@@ -1870,7 +1870,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "海克斯大乱斗海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/zealot_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/zealot_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/zealot_large.png"
   },
   {
     "id": "aug-1206",
@@ -1881,18 +1881,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "将法术强度转化为额外攻击力。获得15%攻击力。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/escapade_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/escapade_large.png"
-  },
-  {
-    "id": "aug-2062",
-    "name": "回响施放",
-    "tier": "棱彩",
-    "mode": "斗魂竞技场",
-    "category": "输出伤害",
-    "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
-    "fitRoles": "输出法师 / 射手 / 刺客",
-    "iconUrl": "/lol-assets/augments/genericabilityaugmenticon_prismatic.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_prismatic.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/escapade_large.png"
   },
   {
     "id": "aug-1372",
@@ -1903,7 +1892,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/babykitty_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/babykitty_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/babykitty_large.png"
   },
   {
     "id": "aug-3018",
@@ -1914,7 +1903,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/bigshot_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/bigshot_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/bigshot_large.png"
   },
   {
     "id": "aug-1329",
@@ -1925,7 +1914,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/biggestsnowballever_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/biggestsnowballever_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/biggestsnowballever_large.png"
   },
   {
     "id": "aug-3048",
@@ -1936,7 +1925,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/kingme_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/kingme_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/kingme_large.png"
   },
   {
     "id": "aug-377",
@@ -1947,7 +1936,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/combination_fried_rice.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/combination_fried_rice.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/combination_fried_rice.png"
   },
   {
     "id": "aug-396",
@@ -1958,7 +1947,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/death_dealer.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/death_dealer.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/death_dealer.png"
   },
   {
     "id": "aug-2063",
@@ -1969,7 +1958,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/whenthedarknesscomes_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/whenthedarknesscomes_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/whenthedarknesscomes_large.png"
   },
   {
     "id": "aug-7003",
@@ -1980,7 +1969,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/do_or_die.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/do_or_die.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/do_or_die.png"
   },
   {
     "id": "aug-7008",
@@ -1991,7 +1980,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（综合强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/dorans_fan.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/dorans_fan.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/dorans_fan.png"
   },
   {
     "id": "aug-1414",
@@ -2002,7 +1991,18 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/orbitallaser_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/orbitallaser_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/orbitallaser_large.png"
+  },
+  {
+    "id": "aug-2062",
+    "name": "回响施放",
+    "tier": "棱彩",
+    "mode": "斗魂竞技场",
+    "category": "输出伤害",
+    "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
+    "fitRoles": "输出法师 / 射手 / 刺客",
+    "iconUrl": "/lol-assets/augments/genericabilityaugmenticon_prismatic.png",
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_prismatic.png"
   },
   {
     "id": "aug-1331",
@@ -2013,7 +2013,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（防御坦度 / 功能冷却），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/empyreampromise_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/empyreampromise_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/empyreampromise_large.png"
   },
   {
     "id": "aug-1344",
@@ -2024,7 +2024,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（防御坦度 / 输出伤害），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/finalform_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/finalform_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/finalform_large.png"
   },
   {
     "id": "aug-1321",
@@ -2035,7 +2035,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害 / 防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/darksteeltalons_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/darksteeltalons_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/darksteeltalons_large.png"
   },
   {
     "id": "aug-1325",
@@ -2046,7 +2046,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/glasscannon_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/glasscannon_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/glasscannon_large.png"
   },
   {
     "id": "aug-1392",
@@ -2057,7 +2057,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/goldensnowball_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/goldensnowball_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/goldensnowball_large.png"
   },
   {
     "id": "aug-1335",
@@ -2068,7 +2068,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/goldrend_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/goldrend_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/goldrend_large.png"
   },
   {
     "id": "aug-397",
@@ -2079,7 +2079,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害 / 团队辅助），对局内提供对应强化增益。",
     "fitRoles": "软辅 / 保护型英雄",
     "iconUrl": "/lol-assets/augments/got_that_dog.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/got_that_dog.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/got_that_dog.png"
   },
   {
     "id": "aug-3149",
@@ -2090,7 +2090,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（团队辅助），对局内提供对应强化增益。",
     "fitRoles": "软辅 / 保护型英雄",
     "iconUrl": "/lol-assets/augments/empyreampromise_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/empyreampromise_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/empyreampromise_large.png"
   },
   {
     "id": "aug-1389",
@@ -2101,7 +2101,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/handofbaron_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/handofbaron_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/handofbaron_large.png"
   },
   {
     "id": "aug-7005",
@@ -2112,7 +2112,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（综合强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/haste_makes_waste.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/haste_makes_waste.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/haste_makes_waste.png"
   },
   {
     "id": "aug-7012",
@@ -2123,7 +2123,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（综合强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/do_or_die.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/do_or_die.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/do_or_die.png"
   },
   {
     "id": "aug-1388",
@@ -2134,7 +2134,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/infiniterecursion_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/infiniterecursion_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/infiniterecursion_large.png"
   },
   {
     "id": "aug-1337",
@@ -2145,7 +2145,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/kingme_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/kingme_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/kingme_large.png"
   },
   {
     "id": "aug-1339",
@@ -2156,7 +2156,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害 / 防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/laseheal_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/laseheal_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/laseheal_large.png"
   },
   {
     "id": "aug-2072",
@@ -2167,7 +2167,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/genericabilityaugmenticon_prismatic.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_prismatic.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_prismatic.png"
   },
   {
     "id": "aug-3053",
@@ -2178,7 +2178,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（防御坦度 / 功能冷却），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/genericabilityaugmenticon_prismatic.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_prismatic.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_prismatic.png"
   },
   {
     "id": "aug-1332",
@@ -2189,7 +2189,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/wisdomofages_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/wisdomofages_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/wisdomofages_large.png"
   },
   {
     "id": "aug-2135",
@@ -2200,7 +2200,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害 / 机动移速），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/symphonyofwar_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/symphonyofwar_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/symphonyofwar_large.png"
   },
   {
     "id": "aug-2123",
@@ -2211,7 +2211,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/genericabilityaugmenticon_prismatic.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_prismatic.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_prismatic.png"
   },
   {
     "id": "aug-2046",
@@ -2222,7 +2222,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害 / 系列任务），对局内提供对应强化增益。",
     "fitRoles": "适合特定机制或成长流英雄",
     "iconUrl": "/lol-assets/augments/questporocharge_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/questporocharge_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/questporocharge_large.png"
   },
   {
     "id": "aug-1421",
@@ -2233,7 +2233,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/promqueen_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/promqueen_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/promqueen_large.png"
   },
   {
     "id": "aug-1343",
@@ -2244,7 +2244,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（机动移速），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/sneakerhead_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/sneakerhead_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/sneakerhead_large.png"
   },
   {
     "id": "aug-2141",
@@ -2255,7 +2255,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（任务觉醒 / 输出伤害），对局内提供对应强化增益。",
     "fitRoles": "适合特定机制或成长流英雄",
     "iconUrl": "/lol-assets/augments/ultrahydra_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/ultrahydra_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/ultrahydra_large.png"
   },
   {
     "id": "aug-393",
@@ -2266,7 +2266,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害 / 防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/quest_voidimmolation_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/quest_voidimmolation_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/quest_voidimmolation_large.png"
   },
   {
     "id": "aug-3159",
@@ -2277,7 +2277,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（综合强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/zerohour_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/zerohour_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/zerohour_large.png"
   },
   {
     "id": "aug-2118",
@@ -2288,7 +2288,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/skipthebasic_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/skipthebasic_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/skipthebasic_large.png"
   },
   {
     "id": "aug-2054",
@@ -2299,7 +2299,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/genericabilityaugmenticon_prismatic.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_prismatic.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_prismatic.png"
   },
   {
     "id": "aug-384",
@@ -2310,7 +2310,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却 / 输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/spell_craft.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/spell_craft.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/spell_craft.png"
   },
   {
     "id": "aug-2115",
@@ -2321,7 +2321,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（综合强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/squishyslappygrab_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/squishyslappygrab_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/squishyslappygrab_large.png"
   },
   {
     "id": "aug-2134",
@@ -2332,7 +2332,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（综合强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/surgefield_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/surgefield_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/surgefield_large.png"
   },
   {
     "id": "aug-3016",
@@ -2343,7 +2343,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/silverbeats_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/silverbeats_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/silverbeats_large.png"
   },
   {
     "id": "aug-3079",
@@ -2354,7 +2354,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/totentanz_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/totentanz_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/totentanz_large.png"
   },
   {
     "id": "aug-378",
@@ -2365,7 +2365,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/transmute_silver.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/transmute_silver.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/transmute_silver.png"
   },
   {
     "id": "aug-7011",
@@ -2376,7 +2376,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（综合强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/do_or_die.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/do_or_die.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/do_or_die.png"
   },
   {
     "id": "aug-1349",
@@ -2387,7 +2387,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/zerohour_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/zerohour_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/zerohour_large.png"
   },
   {
     "id": "aug-1340",
@@ -2398,7 +2398,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/upgrademikaelsblessing_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgrademikaelsblessing_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgrademikaelsblessing_large.png"
   },
   {
     "id": "aug-1379",
@@ -2409,7 +2409,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/upgrademikaelsblessing_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgrademikaelsblessing_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgrademikaelsblessing_large.png"
   },
   {
     "id": "aug-379",
@@ -2420,7 +2420,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/wild_fire.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/wild_fire.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/wild_fire.png"
   },
   {
     "id": "aug-1",
@@ -2431,7 +2431,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "使用技能时会为你提供可叠加的技能急速。. 这个效果会在每回合重置。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/acceleratingsorcery_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/acceleratingsorcery_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/acceleratingsorcery_large.png"
   },
   {
     "id": "aug-405",
@@ -2442,7 +2442,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你每穿戴一顶帽子，就会获得5%伤害。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/augment405_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/augment405_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/augment405_large.png"
   },
   {
     "id": "aug-4",
@@ -2453,7 +2453,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得提升过的技能伤害、治疗效果、护盾和技能急速，但你不能使用你的终极技能。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/backtobasics_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/backtobasics_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/backtobasics_large.png"
   },
   {
     "id": "aug-6",
@@ -2464,7 +2464,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得召唤师技能利刃华尔兹。 利刃华尔兹会让你进入不可被选取状态，在此期间对敌人进行反复突进并造成6次伤害。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/bladewaltz_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bladewaltz_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bladewaltz_large.png"
   },
   {
     "id": "aug-332",
@@ -2475,7 +2475,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/centeroftheuniverse_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/centeroftheuniverse_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/centeroftheuniverse_large.png"
   },
   {
     "id": "aug-346",
@@ -2486,7 +2486,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得200技能急速。 施放一个技能持续会提供持续2秒的40%移动速度。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/bread_sandwhich.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bread_sandwhich.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bread_sandwhich.png"
   },
   {
     "id": "aug-230",
@@ -2497,7 +2497,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/bulletheaven_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bulletheaven_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bulletheaven_large.png"
   },
   {
     "id": "aug-11",
@@ -2508,7 +2508,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "施放你的终极技能会使你进入短时间的免疫伤害状态。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/canttouchthis_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/canttouchthis_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/canttouchthis_large.png"
   },
   {
     "id": "aug-193",
@@ -2519,7 +2519,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "多个卫星环绕于你，对途经的敌人们造成魔法伤害。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/centeroftheuniverse_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/centeroftheuniverse_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/centeroftheuniverse_large.png"
   },
   {
     "id": "aug-323",
@@ -2530,7 +2530,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得丛刃和强攻基石符文。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/cerberus_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/cerberus_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/cerberus_large.png"
   },
   {
     "id": "aug-166",
@@ -2541,7 +2541,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/chainlightning_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/chainlightning_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/chainlightning_large.png"
   },
   {
     "id": "aug-14",
@@ -2552,7 +2552,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你附身于你的友军，并且无法自行移动。 你的额外移动速度还会提供给你的友军，并且你获得技能急速和攻击速度。",
     "fitRoles": "软辅 / 保护型英雄",
     "iconUrl": "/lol-assets/augments/chauffeur_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/chauffeur_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/chauffeur_large.png"
   },
   {
     "id": "aug-15",
@@ -2563,7 +2563,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你造成的治疗效果和生命回复效果会对相距最近的那个敌方英雄造成一部分治疗数额的魔法伤害。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/circleofdeath_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/circleofdeath_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/circleofdeath_large.png"
   },
   {
     "id": "aug-310",
@@ -2574,7 +2574,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得召唤师技能欺诈魔术。 欺诈魔术：你传送并变为隐形。你在隐形状态下的下一次攻击造成额外物理伤害。 在你阵亡时，生成一个爆炸盒子来对附近的敌人们造成大量魔法伤害和恐惧。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/clowncollege_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/clowncollege_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/clowncollege_large.png"
   },
   {
     "id": "aug-18",
@@ -2585,7 +2585,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "定身或缚地一个敌方英雄后获得若干护盾值。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/courageofthecolossus_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/courageofthecolossus_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/courageofthecolossus_large.png"
   },
   {
     "id": "aug-19",
@@ -2596,7 +2596,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的冲刺、跳跃、闪烁或传送类技能获得75技能急速。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/dashing_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dashing_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dashing_large.png"
   },
   {
     "id": "aug-219",
@@ -2607,7 +2607,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "用一个技能命中一个英雄，可为你提供永久的诅咒能量。获得适应之力，基于你的诅咒能量。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/doomsayer_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/doomsayer_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/doomsayer_large.png"
   },
   {
     "id": "aug-134",
@@ -2618,7 +2618,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你现在是近战。 获得攻击力、生命值、攻击速度、生命偷取和移动速度 (基于你舍弃的攻击距离)。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/drawyoursword_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/drawyoursword_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/drawyoursword_large.png"
   },
   {
     "id": "aug-216",
@@ -2629,7 +2629,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得一个光环，从其中每个的敌方英雄处持续收割永久的诅咒能量。获得最大生命值，基于你的诅咒能量。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/plaguebearer_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/plaguebearer_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/plaguebearer_large.png"
   },
   {
     "id": "aug-225",
@@ -2640,7 +2640,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在你攻击时，发射一个弩箭，它造成40%伤害并以40%效能施加你的{{ Item_Keyword_OnHit }}。 获得15% 总攻击速度。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/dualwield_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dualwield_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dualwield_large.png"
   },
   {
     "id": "aug-27",
@@ -2651,7 +2651,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的冲刺、闪烁或传送类技能会留下一条在1秒后爆炸的轨迹。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/earthwake_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/earthwake_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/earthwake_large.png"
   },
   {
     "id": "aug-328",
@@ -2662,7 +2662,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害 / 功能冷却），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/quantumcomputing_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/quantumcomputing_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/quantumcomputing_large.png"
   },
   {
     "id": "aug-30",
@@ -2673,7 +2673,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得相当于20%法术强度的技能急速。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/eureka_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/eureka_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/eureka_large.png"
   },
   {
     "id": "aug-220",
@@ -2684,7 +2684,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在你攻击时，发射5个箭矢，每个造成物理伤害并施加你的{{ Item_Keyword_OnHit }}。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/fanthehammer_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/fanthehammer_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/fanthehammer_large.png"
   },
   {
     "id": "aug-35",
@@ -2695,7 +2695,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得召唤师技能感受灼烧。 感受灼烧会对所有附近的敌人们施放引燃和虚弱。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/feeltheburn_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/feeltheburn_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/feeltheburn_large.png"
   },
   {
     "id": "aug-194",
@@ -2706,7 +2706,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的终极技能的伤害会对敌人造成持续若干秒的变形效果。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/feymagic_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/feymagic_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/feymagic_large.png"
   },
   {
     "id": "aug-234",
@@ -2717,7 +2717,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得1000金币并降低所有锻造器的价格。 棱彩锻造器：-1500金币 传说锻造器：-750金币 属性锻造器：-250金币 从锻造器中获得的装备的售价降低500金币。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/thiefsgloves_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/thiefsgloves_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/thiefsgloves_large.png"
   },
   {
     "id": "aug-goliath",
@@ -2728,7 +2728,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "体型变小，获得移动速度，并基于敌方英雄体型大于你的程度造成额外伤害。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/aug-goliath.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/giantslayer_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/giantslayer_large.png"
   },
   {
     "id": "aug-304",
@@ -2739,7 +2739,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "献祭你的50%当前生命值。 在7回合后，获得一个额外的棱彩阶强化符文并回复你的生命值。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/gohsacrificeforprismatic_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/gohsacrificeforprismatic_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/gohsacrificeforprismatic_large.png"
   },
   {
     "id": "aug-41",
@@ -2750,7 +2750,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "体型变大，获得15%生命值和10%适应之力。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/goliath_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/goliath_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/goliath_large.png"
   },
   {
     "id": "aug-334",
@@ -2761,7 +2761,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害 / 团队辅助），对局内提供对应强化增益。",
     "fitRoles": "软辅 / 保护型英雄",
     "iconUrl": "/lol-assets/augments/bulletheaven_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bulletheaven_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bulletheaven_large.png"
   },
   {
     "id": "aug-338",
@@ -2772,7 +2772,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "每回合开始时有0只【小蜜蜂】。通过收集花朵来获得额外的【小蜜蜂】。伤害一个敌方英雄时，将派出一只【小蜜蜂】，它在抵达后的2秒里持续造成若干魔法伤害，然后会折返。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/hive_mind_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/hive_mind_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/hive_mind_large.png"
   },
   {
     "id": "aug-45",
@@ -2783,7 +2783,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的技能会施加一层可无限叠加的灼烧，持续造成魔法伤害。 你的灼烧效果会降低你各基础技能的冷却时间。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/infernalconduit_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/infernalconduit_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/infernalconduit_large.png"
   },
   {
     "id": "aug-jeweled-gauntlet",
@@ -2794,7 +2794,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的技能可以造成暴击。 获得若干%暴击几率。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/aug-jeweled-gauntlet.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/jeweledgauntlet_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/jeweledgauntlet_large.png"
   },
   {
     "id": "aug-174",
@@ -2805,7 +2805,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你正在面对的方向会出现一道镭射光束，可造成持续的魔法伤害。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/lasereyes_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/lasereyes_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/lasereyes_large.png"
   },
   {
     "id": "aug-53",
@@ -2816,7 +2816,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "每回合，你要么变大(适应之力和生命值)要么变小(技能急速和移动速度)。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/madscientist_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/madscientist_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/madscientist_large.png"
   },
   {
     "id": "aug-345",
@@ -2827,7 +2827,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "每回合会有一颗星星坠落，拾取它即可使你变身为一个强大的魔法少女。 作为一个魔法少女，星星会如雨般落在你和你敌人们的周围，造成魔法伤害。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/magic_girl.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/magic_girl.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/magic_girl.png"
   },
   {
     "id": "aug-54",
@@ -2838,7 +2838,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的每次攻击为你提供法术强度{{ Item_Keyword_OnHit }}，并且你的每次技能为你提供攻击力，持续到战斗结束。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/masterofduality_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/masterofduality_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/masterofduality_large.png"
   },
   {
     "id": "aug-mystic-punch",
@@ -2849,7 +2849,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "{{ Item_Keyword_OnHit }}使你的各个技能的冷却时间缩减1.3秒。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/aug-mystic-punch.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/mysticpunch_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/mysticpunch_large.png"
   },
   {
     "id": "aug-329",
@@ -2860,7 +2860,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/windspeakersblessing_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/windspeakersblessing_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/windspeakersblessing_large.png"
   },
   {
     "id": "aug-177",
@@ -2871,7 +2871,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得0额外复活次数，并且在你阵亡之后开始复活你自己。 在你复活时，击退你周围的敌人们，并且变得更小并且具有降低过的最大生命值。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/nesting_doll.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/nesting_doll.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/nesting_doll.png"
   },
   {
     "id": "aug-62",
@@ -2882,7 +2882,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得2个随机龙魂。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/omnisoul_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/omnisoul_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/omnisoul_large.png"
   },
   {
     "id": "aug-208",
@@ -2893,7 +2893,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "将召唤师技能【闪人】替换为轨道镭射。 在一阵延迟后，召唤一道轨道镭射光束落下，在3秒里持续造成30%最大生命值的真实伤害外加若干魔法伤害。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/orbitallaser_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/orbitallaser_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/orbitallaser_large.png"
   },
   {
     "id": "aug-317",
@@ -2904,7 +2904,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "将你的所有强化符文变为随机的棱彩阶强化符文。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/pandoras_box_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/pandoras_box_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/pandoras_box_large.png"
   },
   {
     "id": "aug-224",
@@ -2915,7 +2915,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "参与击杀时获得1层，每回合每个英雄仅触发一次此效果。 在5层之后，这会孵化成一个棱彩装备锻造器、棱彩阶强化符文、以及一个棱彩阶属性锻造器。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/quest_prismaticegg_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/quest_prismaticegg_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/quest_prismaticegg_large.png"
   },
   {
     "id": "aug-66",
@@ -2926,7 +2926,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "周期性地在你周围自动施放一次巨型斩击，造成物理伤害。 被外沿命中的敌人会被减速、受到额外伤害、并治疗你。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/quantumcomputing_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/quantumcomputing_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/quantumcomputing_large.png"
   },
   {
     "id": "aug-333",
@@ -2937,7 +2937,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "需求：购买2个装备锻造器。 奖励：你的所有装备升级为杰作装备，提高其60%属性。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/quest_rite_of_the_forge_god_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/quest_rite_of_the_forge_god_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/quest_rite_of_the_forge_god_large.png"
   },
   {
     "id": "aug-156",
@@ -2948,7 +2948,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "立刻：获得无用大棒。 需求：持有灭世者的死亡之帽和中娅沙漏。 奖励:获得沃格勒特的巫师帽。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/quest_woogletswitchcap_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/quest_woogletswitchcap_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/quest_woogletswitchcap_large.png"
   },
   {
     "id": "aug-125",
@@ -2959,7 +2959,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你每个回合开始时被封印。在被封印的状态下，你拥有巨额伤害减免并持续积攒体型和力量。 当你解除封印时，击退敌人们并获得护盾。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/raidboss_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/raidboss_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/raidboss_large.png"
   },
   {
     "id": "aug-343",
@@ -2970,7 +2970,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "治疗或护盾会提高你2%技能伤害，回合内可无限叠加层数。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/righteous_fury_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/righteous_fury_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/righteous_fury_large.png"
   },
   {
     "id": "aug-115",
@@ -2981,7 +2981,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得若干攻击距离。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/scopiestweapons_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/scopiestweapons_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/scopiestweapons_large.png"
   },
   {
     "id": "aug-75",
@@ -2992,7 +2992,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "每一秒，对附近的敌方英雄们施加一层可无限叠加的灼烧，这个效果受益于你的最大生命值。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/slowcooker_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/slowcooker_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/slowcooker_large.png"
   },
   {
     "id": "aug-135",
@@ -3003,7 +3003,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "用技能命中敌人时会从你的位置生成一道通向命中敌人位置的震波，来造成魔法伤害。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/spellwake_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/spellwake_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/spellwake_large.png"
   },
   {
     "id": "aug-78",
@@ -3014,7 +3014,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "{{Cherry_SpiritLink若干_Summary}}",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/spiritlink_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/spiritlink_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/spiritlink_large.png"
   },
   {
     "id": "aug-228",
@@ -3025,7 +3025,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得4个【属性锻造器】！",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/statsonstatsonstats_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/statsonstatsonstats_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/statsonstatsonstats_large.png"
   },
   {
     "id": "aug-123",
@@ -3036,7 +3036,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "将你的召唤师技能用随机召唤师技能替换。 当你施放了一个召唤师技能后，将其替换为另一个随机召唤师技能并拥有6秒冷却时间。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/summonersroulette_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/summonersroulette_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/summonersroulette_large.png"
   },
   {
     "id": "aug-79",
@@ -3047,7 +3047,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得致命节奏和征服者基石符文。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/symphonyofwar_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/symphonyofwar_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/symphonyofwar_large.png"
   },
   {
     "id": "aug-81",
@@ -3058,7 +3058,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的攻击会为你提供6移动速度 {{ Item_Keyword_OnHit }}。 获得等同于你移动速度0%的攻击速度。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/tapdancer_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/tapdancer_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/tapdancer_large.png"
   },
   {
     "id": "aug-83",
@@ -3069,7 +3069,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/thiefsgloves_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/thiefsgloves_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/thiefsgloves_large.png"
   },
   {
     "id": "aug-243",
@@ -3080,7 +3080,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得2个随机强化符文。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/transmutechaos_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/transmutechaos_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/transmutechaos_large.png"
   },
   {
     "id": "aug-86",
@@ -3091,7 +3091,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在你从远处对一名敌人造成伤害时，对其发射一道精准弹幕。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/trueshotprodigy_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/trueshotprodigy_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/trueshotprodigy_large.png"
   },
   {
     "id": "aug-88",
@@ -3102,7 +3102,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "每回合一次，在你施放终极技能后将其刷新。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/ultimaterevolution_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/ultimaterevolution_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/ultimaterevolution_large.png"
   },
   {
     "id": "aug-233",
@@ -3113,7 +3113,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "将闪人替换成一个随机英雄的终极技能。 在施放这个终极技能后，会将它随机替换为另一个终极技能。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/ultimaterevolution_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/ultimaterevolution_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/ultimaterevolution_large.png"
   },
   {
     "id": "aug-95",
@@ -3124,7 +3124,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却 / 防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/windspeakersblessing_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/windspeakersblessing_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/windspeakersblessing_large.png"
   },
   {
     "id": "aug-96",
@@ -3135,7 +3135,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "立刻提升1级，并且每隔1回合额外提升1级。 你的等级上限已被移除。 如果在4回合后选取，获得2额外等级。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/wisdomofages_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/wisdomofages_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/wisdomofages_large.png"
   },
   {
     "id": "aug-99",
@@ -3146,7 +3146,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（防御坦度 / 机动移速），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/zhonyasepiphany_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/zhonyasepiphany_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/zhonyasepiphany_large.png"
   },
   {
     "id": "aug-3118",
@@ -3157,7 +3157,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/arcaneaxiom_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/arcaneaxiom_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/arcaneaxiom_large.png"
   },
   {
     "id": "aug-3049",
@@ -3168,7 +3168,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害 / 防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/armoredimpact_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/armoredimpact_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/armoredimpact_large.png"
   },
   {
     "id": "aug-3086",
@@ -3179,7 +3179,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却 / 输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/bees_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/bees_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/bees_large.png"
   },
   {
     "id": "aug-387",
@@ -3190,7 +3190,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/frombeginningtoend_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/frombeginningtoend_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/frombeginningtoend_large.png"
   },
   {
     "id": "aug-2128",
@@ -3201,7 +3201,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（经济发育），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/bloodmoney2_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/bloodmoney2_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/bloodmoney2_large.png"
   },
   {
     "id": "aug-2111",
@@ -3212,7 +3212,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/bonk_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/bonk_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/bonk_large.png"
   },
   {
     "id": "aug-3071",
@@ -3223,7 +3223,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却 / 输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/camo_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/camo_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/camo_large.png"
   },
   {
     "id": "aug-2042",
@@ -3234,7 +3234,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/brushpower_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/brushpower_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/brushpower_large.png"
   },
   {
     "id": "aug-2083",
@@ -3245,7 +3245,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/questburstingteeth_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/questburstingteeth_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/questburstingteeth_large.png"
   },
   {
     "id": "aug-2078",
@@ -3256,7 +3256,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/genericabilityaugmenticon_gold.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
   },
   {
     "id": "aug-388",
@@ -3267,7 +3267,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/chroma_flux.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/chroma_flux.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/chroma_flux.png"
   },
   {
     "id": "aug-3088",
@@ -3278,7 +3278,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/genericabilityaugmenticon_gold.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
   },
   {
     "id": "aug-1356",
@@ -3289,7 +3289,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/criticalmissile_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/criticalmissile_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/criticalmissile_large.png"
   },
   {
     "id": "aug-1328",
@@ -3300,7 +3300,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/criticalrhythm_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/criticalrhythm_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/criticalrhythm_large.png"
   },
   {
     "id": "aug-2077",
@@ -3311,7 +3311,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/upgradehubris_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgradehubris_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgradehubris_large.png"
   },
   {
     "id": "aug-383",
@@ -3322,7 +3322,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/demonic_clasp.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/demonic_clasp.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/demonic_clasp.png"
   },
   {
     "id": "aug-1384",
@@ -3333,7 +3333,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/donation_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/donation_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/donation_large.png"
   },
   {
     "id": "aug-7002",
@@ -3344,7 +3344,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（综合强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/dont_stop_cleaving.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/dont_stop_cleaving.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/dont_stop_cleaving.png"
   },
   {
     "id": "aug-3036",
@@ -3355,7 +3355,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/aram_phenomenalevil_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/aram_phenomenalevil_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/aram_phenomenalevil_large.png"
   },
   {
     "id": "aug-3163",
@@ -3366,7 +3366,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/enchantedbuttery_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/enchantedbuttery_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/enchantedbuttery_large.png"
   },
   {
     "id": "aug-2091",
@@ -3377,7 +3377,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/endlessdecimate_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/endlessdecimate_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/endlessdecimate_large.png"
   },
   {
     "id": "aug-2082",
@@ -3388,7 +3388,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/equillibrium_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/equillibrium_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/equillibrium_large.png"
   },
   {
     "id": "aug-2032",
@@ -3399,7 +3399,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/fishbait_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/fishbait_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/fishbait_large.png"
   },
   {
     "id": "aug-7010",
@@ -3410,7 +3410,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/fs_heart_steal.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/fs_heart_steal.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/fs_heart_steal.png"
   },
   {
     "id": "aug-3004",
@@ -3421,7 +3421,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/overextender_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/overextender_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/overextender_large.png"
   },
   {
     "id": "aug-1406",
@@ -3432,7 +3432,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害 / 功能冷却），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/grandmaschilioil_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/grandmaschilioil_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/grandmaschilioil_large.png"
   },
   {
     "id": "aug-1401",
@@ -3443,7 +3443,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/growthspurt_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/growthspurt_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/growthspurt_large.png"
   },
   {
     "id": "aug-3172",
@@ -3454,7 +3454,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（综合强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/pentakill_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/pentakill_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/pentakill_large.png"
   },
   {
     "id": "aug-3170",
@@ -3465,7 +3465,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（综合强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/pentakill_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/pentakill_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/pentakill_large.png"
   },
   {
     "id": "aug-3173",
@@ -3476,7 +3476,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（综合强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/pentakill_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/pentakill_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/pentakill_large.png"
   },
   {
     "id": "aug-3171",
@@ -3487,7 +3487,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（综合强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/pentakill_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/pentakill_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/pentakill_large.png"
   },
   {
     "id": "aug-3132",
@@ -3498,7 +3498,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/heavyisthecrown_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/heavyisthecrown_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/heavyisthecrown_large.png"
   },
   {
     "id": "aug-3123",
@@ -3509,7 +3509,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/genericabilityaugmenticon_gold.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
   },
   {
     "id": "aug-2126",
@@ -3520,7 +3520,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/lightningstrikes_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/lightningstrikes_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/lightningstrikes_large.png"
   },
   {
     "id": "aug-2096",
@@ -3531,7 +3531,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/genericabilityaugmenticon_gold.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
   },
   {
     "id": "aug-380",
@@ -3542,7 +3542,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害 / 防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/mercy.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/mercy.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/mercy.png"
   },
   {
     "id": "aug-2133",
@@ -3553,7 +3553,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/genericabilityaugmenticon_gold.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
   },
   {
     "id": "aug-2043",
@@ -3564,7 +3564,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/natureishealing_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/natureishealing_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/natureishealing_large.png"
   },
   {
     "id": "aug-1326",
@@ -3575,7 +3575,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/nightstalking_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/nightstalking_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/nightstalking_large.png"
   },
   {
     "id": "aug-3060",
@@ -3586,7 +3586,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（综合强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/genericabilityaugmenticon_gold.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
   },
   {
     "id": "aug-2119",
@@ -3597,7 +3597,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/overextender_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/overextender_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/overextender_large.png"
   },
   {
     "id": "aug-2137",
@@ -3608,7 +3608,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（综合强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/patontheback_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/patontheback_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/patontheback_large.png"
   },
   {
     "id": "aug-2139",
@@ -3619,7 +3619,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（防御坦度 / 输出伤害），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/pincushion_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/pincushion_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/pincushion_large.png"
   },
   {
     "id": "aug-1358",
@@ -3630,7 +3630,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/pinballsnowball_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/pinballsnowball_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/pinballsnowball_large.png"
   },
   {
     "id": "aug-2102",
@@ -3641,7 +3641,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害 / 系列任务），对局内提供对应强化增益。",
     "fitRoles": "适合特定机制或成长流英雄",
     "iconUrl": "/lol-assets/augments/questpressurecooker_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/questpressurecooker_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/questpressurecooker_large.png"
   },
   {
     "id": "aug-3075",
@@ -3652,7 +3652,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害 / 功能冷却），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/genericabilityaugmenticon_gold.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
   },
   {
     "id": "aug-1391",
@@ -3663,7 +3663,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（经济发育），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/redenvelopes_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/redenvelopes_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/redenvelopes_large.png"
   },
   {
     "id": "aug-374",
@@ -3674,7 +3674,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/rice_and_chicken.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/rice_and_chicken.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/rice_and_chicken.png"
   },
   {
     "id": "aug-375",
@@ -3685,7 +3685,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/rice_and_fish.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/rice_and_fish.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/rice_and_fish.png"
   },
   {
     "id": "aug-376",
@@ -3696,7 +3696,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/rice_and_pork.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/rice_and_pork.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/rice_and_pork.png"
   },
   {
     "id": "aug-3039",
@@ -3707,7 +3707,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/salvation_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/salvation_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/salvation_large.png"
   },
   {
     "id": "aug-3129",
@@ -3718,7 +3718,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害 / 防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/mercysstrike_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/mercysstrike_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/mercysstrike_large.png"
   },
   {
     "id": "aug-381",
@@ -3729,7 +3729,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却 / 经济发育），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/scavenger.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/scavenger.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/scavenger.png"
   },
   {
     "id": "aug-2034",
@@ -3740,7 +3740,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/sharktempest_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/sharktempest_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/sharktempest_large.png"
   },
   {
     "id": "aug-1373",
@@ -3751,7 +3751,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却 / 机动移速），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/shrinkengine_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/shrinkengine_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/shrinkengine_large.png"
   },
   {
     "id": "aug-2109",
@@ -3762,7 +3762,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害 / 功能冷却），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/genericabilityaugmenticon_gold.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
   },
   {
     "id": "aug-1342",
@@ -3773,7 +3773,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/snowballupgrade_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/snowballupgrade_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/snowballupgrade_large.png"
   },
   {
     "id": "aug-1334",
@@ -3784,7 +3784,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/snowballupgrade_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/snowballupgrade_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/snowballupgrade_large.png"
   },
   {
     "id": "aug-2080",
@@ -3795,7 +3795,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/snowbomb_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/snowbomb_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/snowbomb_large.png"
   },
   {
     "id": "aug-1420",
@@ -3806,7 +3806,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却 / 防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/sonata_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/sonata_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/sonata_large.png"
   },
   {
     "id": "aug-1375",
@@ -3817,7 +3817,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/souleater_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/souleater_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/souleater_large.png"
   },
   {
     "id": "aug-2116",
@@ -3828,7 +3828,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害 / 任务觉醒），对局内提供对应强化增益。",
     "fitRoles": "适合特定机制或成长流英雄",
     "iconUrl": "/lol-assets/augments/marksmage_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/marksmage_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/marksmage_large.png"
   },
   {
     "id": "aug-7013",
@@ -3839,7 +3839,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（综合强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/spiritualpurification_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/spiritualpurification_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/spiritualpurification_large.png"
   },
   {
     "id": "aug-3263",
@@ -3850,7 +3850,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（综合强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/steadfastpresence_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/steadfastpresence_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/steadfastpresence_large.png"
   },
   {
     "id": "aug-3131",
@@ -3861,7 +3861,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/stillhere_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/stillhere_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/stillhere_large.png"
   },
   {
     "id": "aug-3116",
@@ -3872,7 +3872,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/takeemdowndowndown_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/takeemdowndowndown_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/takeemdowndowndown_large.png"
   },
   {
     "id": "aug-2129",
@@ -3883,7 +3883,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（综合强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/lightningstrikes_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/lightningstrikes_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/lightningstrikes_large.png"
   },
   {
     "id": "aug-3078",
@@ -3894,7 +3894,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害 / 功能冷却），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/theboomandthebass_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/theboomandthebass_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/theboomandthebass_large.png"
   },
   {
     "id": "aug-3058",
@@ -3905,7 +3905,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（机动移速），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/ticklemonster_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/ticklemonster_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/ticklemonster_large.png"
   },
   {
     "id": "aug-1400",
@@ -3916,7 +3916,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/nightstalking_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/nightstalking_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/nightstalking_large.png"
   },
   {
     "id": "aug-390",
@@ -3927,7 +3927,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/unstabletransmutation_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/unstabletransmutation_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/unstabletransmutation_large.png"
   },
   {
     "id": "aug-7007",
@@ -3938,7 +3938,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/upgrade_deathfire.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgrade_deathfire.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgrade_deathfire.png"
   },
   {
     "id": "aug-7009",
@@ -3949,7 +3949,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/upgrade_innervating.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgrade_innervating.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgrade_innervating.png"
   },
   {
     "id": "aug-2140",
@@ -3960,7 +3960,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/upgradesheen_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgradesheen_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgradesheen_large.png"
   },
   {
     "id": "aug-3150",
@@ -3971,7 +3971,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/upgradehubris_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgradehubris_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgradehubris_large.png"
   },
   {
     "id": "aug-2143",
@@ -3982,7 +3982,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/upgradeie_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgradeie_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgradeie_large.png"
   },
   {
     "id": "aug-1346",
@@ -3993,7 +3993,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（防御坦度 / 功能冷却），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/vampired_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/vampired_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/vampired_large.png"
   },
   {
     "id": "aug-2097",
@@ -4004,7 +4004,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/genericabilityaugmenticon_gold.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
   },
   {
     "id": "aug-2132",
@@ -4015,7 +4015,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/warlockjuicebox_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/warlockjuicebox_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/warlockjuicebox_large.png"
   },
   {
     "id": "aug-3081",
@@ -4026,7 +4026,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/protagonistssignatureweapon_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/protagonistssignatureweapon_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/protagonistssignatureweapon_large.png"
   },
   {
     "id": "aug-336",
@@ -4037,7 +4037,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的暴击几率封顶值为50%。将50%之上的40%暴击几率的转化为暴击伤害。 获得25%暴击几率和25%暴击伤害。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/aim_for_the_head_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/aim_for_the_head_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/aim_for_the_head_large.png"
   },
   {
     "id": "aug-141",
@@ -4048,7 +4048,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的治疗和护盾在用在一个友军身上时会变强。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/allforyou_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/allforyou_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/allforyou_large.png"
   },
   {
     "id": "aug-309",
@@ -4059,7 +4059,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "自动施放： 周期性地朝相距最近的那个对手投掷一柄斧头，从而造成物理伤害、减速、并且击碎护甲和魔抗。拾取这柄斧头会降低其冷却时间。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/andmyaxe_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/andmyaxe_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/andmyaxe_large.png"
   },
   {
     "id": "aug-2",
@@ -4070,7 +4070,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得100装备急速(相当于50%装备冷却缩减)。 装备急速可缩减所有装备技能的冷却时间。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/apexinventor_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/apexinventor_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/apexinventor_large.png"
   },
   {
     "id": "aug-5",
@@ -4081,7 +4081,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得召唤师技能号令之旗。 号令之旗可短暂增强你的友军。",
     "fitRoles": "软辅 / 保护型英雄",
     "iconUrl": "/lol-assets/augments/bannerofcommand_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bannerofcommand_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bannerofcommand_large.png"
   },
   {
     "id": "aug-180",
@@ -4092,7 +4092,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在每个回合开始时，每拥有 1法术强度就会获得 1护盾值。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/bigbrain_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bigbrain_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bigbrain_large.png"
   },
   {
     "id": "aug-200",
@@ -4103,7 +4103,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得德莱厄斯的出血被动。 攻击和伤害型技能会使目标出血，在5秒里持续造成共若干物理伤害，至多可叠加5层。 德莱文在出血达到5层时会获得若干攻击力。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/bloodbrother_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bloodbrother_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bloodbrother_large.png"
   },
   {
     "id": "aug-321",
@@ -4114,7 +4114,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "使用一次冲刺、闪烁或传送时可为你自己和你途经的任何友方英雄提供一个护盾。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/bodyguard_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bodyguard_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bodyguard_large.png"
   },
   {
     "id": "aug-103",
@@ -4125,7 +4125,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的若干获得100技能急速。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/breadandbutter_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/breadandbutter_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/breadandbutter_large.png"
   },
   {
     "id": "aug-151",
@@ -4136,7 +4136,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的若干获得100技能急速。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/breadandcheese_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/breadandcheese_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/breadandcheese_large.png"
   },
   {
     "id": "aug-150",
@@ -4147,7 +4147,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的若干获得100技能急速。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/breadandjam_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/breadandjam_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/breadandjam_large.png"
   },
   {
     "id": "aug-13",
@@ -4158,7 +4158,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得1000生命值，但你造成的伤害降低10%。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/celestialbody_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/celestialbody_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/celestialbody_large.png"
   },
   {
     "id": "aug-16",
@@ -4169,7 +4169,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得电刑和相位猛冲基石符文。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/combomaster_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/combomaster_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/combomaster_large.png"
   },
   {
     "id": "aug-118",
@@ -4180,7 +4180,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的治疗和护盾可以暴击，造成额外的若干。 获得 25%暴击几率。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/criticalhealing_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/criticalhealing_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/criticalhealing_large.png"
   },
   {
     "id": "aug-215",
@@ -4191,7 +4191,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "为一个友军提供治疗或护盾，会为你提供永久的诅咒能量。获得技能急速，基于你的诅咒能量。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/darkblessing_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/darkblessing_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/darkblessing_large.png"
   },
   {
     "id": "aug-20",
@@ -4202,7 +4202,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在跌到60%生命值以下时，在3秒内持续治疗若干。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/dawnbringersresolve_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dawnbringersresolve_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dawnbringersresolve_large.png"
   },
   {
     "id": "aug-217",
@@ -4213,7 +4213,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "攻击敌方英雄时提供永久的诅咒能量并造成基于你诅咒能量的额外魔法伤害。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/deathtouch_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/deathtouch_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/deathtouch_large.png"
   },
   {
     "id": "aug-21",
@@ -4224,7 +4224,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得召唤师技能防御计略。 防御计略会对你的战队施放屏障和治疗术。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/defensivemaneuvers_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/defensivemaneuvers_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/defensivemaneuvers_large.png"
   },
   {
     "id": "aug-23",
@@ -4235,7 +4235,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得迅捷步法和不灭之握基石符文。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/demonsdance_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/demonsdance_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/demonsdance_large.png"
   },
   {
     "id": "aug-24",
@@ -4246,7 +4246,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得召唤师技能择日赴死。 择日赴死会生成一个持续4秒的地带，期间内其中的单位都不会阵亡。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/dieanotherday_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dieanotherday_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dieanotherday_large.png"
   },
   {
     "id": "aug-301",
@@ -4257,7 +4257,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "战斗开始后的短时间内，召唤一颗护体星星。在它着陆时，你和附近的友军们进入持续若干秒的免疫伤害状态。 随后每25秒自动施放这个效果。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/slowactingpainkillers_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/slowactingpainkillers_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/slowactingpainkillers_large.png"
   },
   {
     "id": "aug-315",
@@ -4268,7 +4268,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却 / 输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/etherealweapon_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/etherealweapon_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/etherealweapon_large.png"
   },
   {
     "id": "aug-29",
@@ -4279,7 +4279,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的技能可施加{{ Item_Keyword_OnHit }}。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/etherealweapon_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/etherealweapon_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/etherealweapon_large.png"
   },
   {
     "id": "aug-33",
@@ -4290,7 +4290,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "自动施放每12秒朝一个附近的敌方英雄发射一个布里茨的飞爪。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/extendoarm_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/extendoarm_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/extendoarm_large.png"
   },
   {
     "id": "aug-36",
@@ -4301,7 +4301,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的攻击会施加一个可无限叠加的灼烧{{ Item_Keyword_OnHit }}，持续造成伤害。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/firebrand_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/firebrand_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/firebrand_large.png"
   },
   {
     "id": "aug-116",
@@ -4312,7 +4312,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的闪现有2层充能，并且冷却时间为2秒。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/flashy_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/flashy_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/flashy_large.png"
   },
   {
     "id": "aug-38",
@@ -4323,7 +4323,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得先攻和黑暗收割基石符文。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/frombeginningtoend_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/frombeginningtoend_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/frombeginningtoend_large.png"
   },
   {
     "id": "aug-303",
@@ -4334,7 +4334,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "献祭你的25%当前生命值。 在4回合后，获得一个额外的黄金阶强化符文并回复你的生命值。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/gohsacrificeforgold_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/gohsacrificeforgold_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/gohsacrificeforgold_large.png"
   },
   {
     "id": "aug-241",
@@ -4345,7 +4345,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "即刻获得3顶帽子，并且帽子饮品的价格降低350。 在受到将使你的生命值跌入30%以下的伤害时，获得移动速度和护盾值，但失去一顶帽子。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/hattrick_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/hattrick_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/hattrick_large.png"
   },
   {
     "id": "aug-198",
@@ -4356,7 +4356,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的治疗或护盾会对一个附近的敌人施加一层无限叠加的灼烧，在若干秒内持续造成百分比最大生命值的魔法伤害。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/holyfire_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/holyfire_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/holyfire_large.png"
   },
   {
     "id": "aug-357",
@@ -4367,7 +4367,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "当你用一次攻击造成伤害时，你的下一个技能造成的伤害提升10%。 当你用一个技能造成伤害时，你的下一次攻击造成的伤害提升10%。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/hybrid_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/hybrid_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/hybrid_large.png"
   },
   {
     "id": "aug-149",
@@ -4378,7 +4378,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得余震和冰川增幅基石符文。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/impassable_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/impassable_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/impassable_large.png"
   },
   {
     "id": "aug-47",
@@ -4389,7 +4389,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得50%暴击几率。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/itscritical_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/itscritical_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/itscritical_large.png"
   },
   {
     "id": "aug-211",
@@ -4400,7 +4400,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在施放你的终极技能后，将所有敌人打上死亡标记。 对带标记的敌人造成伤害时，会将一部分已造成伤害储存起来，然后在标记结束时将已储存的伤害引爆。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/itskillingtime_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/itskillingtime_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/itskillingtime_large.png"
   },
   {
     "id": "aug-50",
@@ -4411,7 +4411,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得召唤：艾黎和奥术彗星基石符文。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/keystoneconjurer_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/keystoneconjurer_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/keystoneconjurer_large.png"
   },
   {
     "id": "aug-231",
@@ -4422,7 +4422,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "每几秒，朝你的友军自动施放一道防护之光，为你自身及其途经的友军提供护盾，然后折返并重复该效果。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/lightwarden_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/lightwarden_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/lightwarden_large.png"
   },
   {
     "id": "aug-52",
@@ -4433,7 +4433,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得20%总攻击速度。 在3.5攻击次数/秒时，造成额外的魔法伤害 {{ Item_Keyword_OnHit }}。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/lightningstrikes_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/lightningstrikes_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/lightningstrikes_large.png"
   },
   {
     "id": "aug-133",
@@ -4444,7 +4444,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "用一个技能造成伤害时，会发射3个魔法飞弹，每个造成百分比最大生命值的真实伤害。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/magicmissile_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/magicmissile_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/magicmissile_large.png"
   },
   {
     "id": "aug-129",
@@ -4455,7 +4455,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的攻击造成相当于你75%法术强度的额外物理伤害。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/marksmage_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/marksmage_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/marksmage_large.png"
   },
   {
     "id": "aug-104",
@@ -4466,7 +4466,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的召唤物获得40%体型提升、生命值和伤害。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/minionmancer_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/minionmancer_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/minionmancer_large.png"
   },
   {
     "id": "aug-331",
@@ -4477,7 +4477,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（通用强化 / 经济发育），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/multitool_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/multitool_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/multitool_large.png"
   },
   {
     "id": "aug-59",
@@ -4488,7 +4488,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/mythical_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/mythical_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/mythical_large.png"
   },
   {
     "id": "aug-109",
@@ -4499,7 +4499,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "将闪人替换为命运的召唤。 命运的召唤会将你的友军变为不可被选取状态，持续至多4秒。你的友军可以自行脱身，从而击退敌人们。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/oathsworn_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/oathsworn_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/oathsworn_large.png"
   },
   {
     "id": "aug-61",
@@ -4510,7 +4510,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "每7秒朝着一个附近的敌人自动施放投掷一个回力镖。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/okboomerang_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/okboomerang_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/okboomerang_large.png"
   },
   {
     "id": "aug-63",
@@ -4521,7 +4521,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在使用一次冲刺、闪烁或传送之后，你获得护甲和魔法抗性。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/outlawsgrit_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/outlawsgrit_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/outlawsgrit_large.png"
   },
   {
     "id": "aug-311",
@@ -4532,7 +4532,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的法力消耗翻倍。 你的技能的治疗效果、护盾效果和伤害获得提升，提升幅度基于你的最大法力值。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/overflow_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/overflow_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/overflow_large.png"
   },
   {
     "id": "aug-175",
@@ -4543,7 +4543,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "{{ Cherry_ParasiticRelationship若干_Summary }}",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/parasiticrelationship_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/parasiticrelationship_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/parasiticrelationship_large.png"
   },
   {
     "id": "aug-64",
@@ -4554,7 +4554,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得巨幅提升的生命回复，这个数额会在低生命值时进一步提升。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/perseverance_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/perseverance_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/perseverance_large.png"
   },
   {
     "id": "aug-65",
@@ -4565,7 +4565,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在你用一个技能命中敌人时永久提供1法术强度。 如果在4回合之后拿取，则获得40法术强度。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/phenomenalevil_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/phenomenalevil_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/phenomenalevil_large.png"
   },
   {
     "id": "aug-192",
@@ -4576,7 +4576,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "需求：给友军治疗或预防2500伤害。 奖励：获得100%攻击速度，并且你的攻击造成相当于450%治疗/护盾强度的额外魔法伤害。",
     "fitRoles": "软辅 / 保护型英雄",
     "iconUrl": "/lol-assets/augments/quest_angelofretribution_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/quest_angelofretribution_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/quest_angelofretribution_large.png"
   },
   {
     "id": "aug-318",
@@ -4587,7 +4587,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "需求：在战斗结束时戴着10顶帽子。 奖励：从每顶帽子获得适应之力、护甲、魔法抗性、韧性，以及移动速度。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/mad_hatter_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/mad_hatter_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/mad_hatter_large.png"
   },
   {
     "id": "aug-152",
@@ -4598,7 +4598,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "需求：持有【心之钢】且层数在400层或以上。 奖励：将你的心之钢层数乘以3。使你的生命回复提升13%x你的【心之钢】层数。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/quest_steelyourheart_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/quest_steelyourheart_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/quest_steelyourheart_large.png"
   },
   {
     "id": "aug-319",
@@ -4609,7 +4609,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "需求：持有【无尽之刃】、【困惑】和【海克斯科技枪刃】。 奖励：芸阿娜的攻击被替换为造成混合伤害的激光。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/threesacredtreasures_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/threesacredtreasures_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/threesacredtreasures_large.png"
   },
   {
     "id": "aug-154",
@@ -4620,7 +4620,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "需求：参与击杀10次。 奖励：金铲铲",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/quest_urfschampion_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/quest_urfschampion_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/quest_urfschampion_large.png"
   },
   {
     "id": "aug-67",
@@ -4631,7 +4631,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "使用一个技能时会回复若干生命值。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/rabblerousing_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/rabblerousing_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/rabblerousing_large.png"
   },
   {
     "id": "aug-68",
@@ -4642,7 +4642,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得40技能急速。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/recursion_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/recursion_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/recursion_large.png"
   },
   {
     "id": "aug-165",
@@ -4653,7 +4653,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的非终极技能每12秒自动刷新一次。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/restart_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/restart_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/restart_large.png"
   },
   {
     "id": "aug-70",
@@ -4664,7 +4664,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你在移动时持续获得治疗。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/restlessrestoration_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/restlessrestoration_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/restlessrestoration_large.png"
   },
   {
     "id": "aug-71",
@@ -4675,7 +4675,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/scopierweapons_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/scopierweapons_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/scopierweapons_large.png"
   },
   {
     "id": "aug-72",
@@ -4686,7 +4686,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的技能会标记敌人，使其在被你的友军的下一个攻击或技能命中时会受到额外魔法伤害。",
     "fitRoles": "软辅 / 保护型英雄",
     "iconUrl": "/lol-assets/augments/searingdawn_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/searingdawn_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/searingdawn_large.png"
   },
   {
     "id": "aug-74",
@@ -4697,7 +4697,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的攻击会将目标的伤害与体型削减10%{{ Item_Keyword_OnHit }}。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/shrinkray_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/shrinkray_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/shrinkray_large.png"
   },
   {
     "id": "aug-113",
@@ -4708,7 +4708,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "用一个非终极技能命中一个远处的敌人时，将这个技能的冷却时间巨幅缩短。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/skilledsniper_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/skilledsniper_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/skilledsniper_large.png"
   },
   {
     "id": "aug-307",
@@ -4719,7 +4719,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/combomaster_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/combomaster_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/combomaster_large.png"
   },
   {
     "id": "aug-250",
@@ -4730,7 +4730,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/slowandsteady_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/slowandsteady_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/slowandsteady_large.png"
   },
   {
     "id": "aug-77",
@@ -4741,7 +4741,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "暴击造成伤害的10%会等额治疗你自身。 获得 25%暴击几率。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/soulsiphon_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/soulsiphon_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/soulsiphon_large.png"
   },
   {
     "id": "aug-227",
@@ -4752,7 +4752,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得3个【属性锻造器】！",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/statsonstats_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/statsonstats_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/statsonstats_large.png"
   },
   {
     "id": "aug-223",
@@ -4763,7 +4763,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的召唤师技能获得1层额外的充能。 闪现每回合都会重置。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/summonerrevolution_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/summonerrevolution_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/summonerrevolution_large.png"
   },
   {
     "id": "aug-239",
@@ -4774,7 +4774,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "每回合，这个会转变为你友军的强化符文之一。 仅会突变为你能够刷新到的强化符文。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/symbioticmutation_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/symbioticmutation_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/symbioticmutation_large.png"
   },
   {
     "id": "aug-313",
@@ -4785,7 +4785,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在参与击杀时，获得体型提升和百分比额外生命值。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/tank_engine_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/tank_engine_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/tank_engine_large.png"
   },
   {
     "id": "aug-84",
@@ -4796,7 +4796,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得15%护甲穿透和法术穿透。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/threadtheneedle_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/threadtheneedle_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/threadtheneedle_large.png"
   },
   {
     "id": "aug-238",
@@ -4807,7 +4807,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得1个随机棱彩阶强化符文。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/transmuteprismatic_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/transmuteprismatic_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/transmuteprismatic_large.png"
   },
   {
     "id": "aug-236",
@@ -4818,7 +4818,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "当你离开潜行状态时会引发爆炸，造成若干魔法伤害，你的复制体和陷阱将在阵亡时造成相同效果。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/tricksterdemon_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/tricksterdemon_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/tricksterdemon_large.png"
   },
   {
     "id": "aug-107",
@@ -4829,7 +4829,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "每3次攻击，你的{{ Item_Keyword_OnHit }}效果会触发第二次。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/twicethrice_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/twicethrice_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/twicethrice_large.png"
   },
   {
     "id": "aug-327",
@@ -4840,7 +4840,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在通过【不落之志】复活时，亚恒对附近的敌人造成基于目标当前生命值的伤害，并击退所有目标，同时自身不会受到来自生成圆环之外的敌人所造成的伤害并且获得短暂的爆发性移动速度。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/dawnbringersresolve_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dawnbringersresolve_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dawnbringersresolve_large.png"
   },
   {
     "id": "aug-314",
@@ -4851,7 +4851,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你现在可以对你的友军施放其人之道，窃取其终极技能。 参与击杀时，减少20%其人之道对每个英雄的窃取锁定时间和冷却时间。 获得60终极技能急速。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/unshackled_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/unshackled_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/unshackled_large.png"
   },
   {
     "id": "aug-89",
@@ -4862,7 +4862,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得召唤师技能遁入暗影。 遁入暗影会使你进入潜行状态。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/vanish_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/vanish_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/vanish_large.png"
   },
   {
     "id": "aug-90",
@@ -4873,7 +4873,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "{{ Cherry_Vengeance若干_Summary }}",
     "fitRoles": "软辅 / 保护型英雄",
     "iconUrl": "/lol-assets/augments/vengeance_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/vengeance_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/vengeance_large.png"
   },
   {
     "id": "aug-92",
@@ -4884,7 +4884,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的装备效果和持续伤害效果可以暴击。 获得 25%暴击几率。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/vulnerability_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/vulnerability_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/vulnerability_large.png"
   },
   {
     "id": "aug-312",
@@ -4895,7 +4895,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得召唤师技能时间停止。 时间停止：所有附近的英雄都被置入凝滞状态。你离开凝滞状态的时间加快，并且在此效果期间，基于你的已损失生命值为你提供治疗。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/wellberightback_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/wellberightback_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/wellberightback_large.png"
   },
   {
     "id": "aug-94",
@@ -4906,7 +4906,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "当一名友方英雄跌到30%生命值以下时，将你的一些生命值换成护盾值来提供给你的友军。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/willingsacrifice_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/willingsacrifice_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/willingsacrifice_large.png"
   },
   {
     "id": "aug-98",
@@ -4917,7 +4917,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得移动速度，相当于你的120%技能急速。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/withhaste_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/withhaste_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/withhaste_large.png"
   },
   {
     "id": "aug-1327",
@@ -4928,7 +4928,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/adamant_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/adamant_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/adamant_large.png"
   },
   {
     "id": "aug-3051",
@@ -4939,7 +4939,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/bluenote_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/bluenote_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/bluenote_large.png"
   },
   {
     "id": "aug-2024",
@@ -4950,7 +4950,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/critncast_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/critncast_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/critncast_large.png"
   },
   {
     "id": "aug-7014",
@@ -4961,7 +4961,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（综合强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/stabby_stabby.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/stabby_stabby.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/stabby_stabby.png"
   },
   {
     "id": "aug-2131",
@@ -4972,7 +4972,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/dontchangethechannel_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/dontchangethechannel_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/dontchangethechannel_large.png"
   },
   {
     "id": "aug-2144",
@@ -4983,7 +4983,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/genericabilityaugmenticon_silver.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_silver.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_silver.png"
   },
   {
     "id": "aug-2148",
@@ -4994,7 +4994,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/adamant_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/adamant_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/adamant_large.png"
   },
   {
     "id": "aug-7004",
@@ -5005,7 +5005,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（综合强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/drink_up.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/drink_up.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/drink_up.png"
   },
   {
     "id": "aug-394",
@@ -5016,7 +5016,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（综合强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/dust_to_diamonds.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dust_to_diamonds.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dust_to_diamonds.png"
   },
   {
     "id": "aug-1333",
@@ -5027,7 +5027,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（机动移速 / 防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/escapeplan_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/escapeplan_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/escapeplan_large.png"
   },
   {
     "id": "aug-1348",
@@ -5038,7 +5038,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/flash2_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/flash2_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/flash2_large.png"
   },
   {
     "id": "aug-3085",
@@ -5049,7 +5049,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/genericabilityaugmenticon_gold.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png"
   },
   {
     "id": "aug-2127",
@@ -5060,7 +5060,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/forgedbythemaster_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/forgedbythemaster_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/forgedbythemaster_large.png"
   },
   {
     "id": "aug-3265",
@@ -5071,7 +5071,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（综合强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/fortified_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/fortified_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/fortified_large.png"
   },
   {
     "id": "aug-3121",
@@ -5082,7 +5082,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/fruitseason_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/fruitseason_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/fruitseason_large.png"
   },
   {
     "id": "aug-3063",
@@ -5093,7 +5093,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/giftofthedrowned_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/giftofthedrowned_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/giftofthedrowned_large.png"
   },
   {
     "id": "aug-3052",
@@ -5104,7 +5104,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/bonk_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/bonk_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/bonk_large.png"
   },
   {
     "id": "aug-1341",
@@ -5115,7 +5115,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/hatonahat_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/hatonahat_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/hatonahat_large.png"
   },
   {
     "id": "aug-1416",
@@ -5126,7 +5126,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/infernalsoul_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/infernalsoul_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/infernalsoul_large.png"
   },
   {
     "id": "aug-2125",
@@ -5137,7 +5137,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（机动移速），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/genericabilityaugmenticon_silver.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_silver.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_silver.png"
   },
   {
     "id": "aug-2026",
@@ -5148,7 +5148,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（机动移速），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/killsecure_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/killsecure_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/killsecure_large.png"
   },
   {
     "id": "aug-3094",
@@ -5159,7 +5159,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/lichbrain_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/lichbrain_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/lichbrain_large.png"
   },
   {
     "id": "aug-3134",
@@ -5170,7 +5170,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/adamant_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/adamant_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/adamant_large.png"
   },
   {
     "id": "aug-1314",
@@ -5181,7 +5181,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/mightyshield_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/mightyshield_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/mightyshield_large.png"
   },
   {
     "id": "aug-3264",
@@ -5192,7 +5192,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（综合强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/mysticguard_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/mysticguard_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/mysticguard_large.png"
   },
   {
     "id": "aug-3059",
@@ -5203,7 +5203,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/nomananoproblem_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/nomananoproblem_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/nomananoproblem_large.png"
   },
   {
     "id": "aug-1347",
@@ -5214,7 +5214,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/poltergeist_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/poltergeist_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/poltergeist_large.png"
   },
   {
     "id": "aug-391",
@@ -5225,7 +5225,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（经济发育），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/rags_to_riches.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/rags_to_riches.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/rags_to_riches.png"
   },
   {
     "id": "aug-1330",
@@ -5236,7 +5236,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/mobiuscoil_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/mobiuscoil_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/mobiuscoil_large.png"
   },
   {
     "id": "aug-3025",
@@ -5247,7 +5247,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（机动移速 / 团队辅助），对局内提供对应强化增益。",
     "fitRoles": "软辅 / 保护型英雄",
     "iconUrl": "/lol-assets/augments/swiftandsafe_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/swiftandsafe_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/swiftandsafe_large.png"
   },
   {
     "id": "aug-7006",
@@ -5258,7 +5258,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（综合强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/stabby_stabby.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/stabby_stabby.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/stabby_stabby.png"
   },
   {
     "id": "aug-7015",
@@ -5269,7 +5269,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（综合强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/stabby_stabby.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/stabby_stabby.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/stabby_stabby.png"
   },
   {
     "id": "aug-2108",
@@ -5280,7 +5280,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（团队辅助 / 任务觉醒），对局内提供对应强化增益。",
     "fitRoles": "适合特定机制或成长流英雄",
     "iconUrl": "/lol-assets/augments/questsupportmain_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/questsupportmain_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/questsupportmain_large.png"
   },
   {
     "id": "aug-1315",
@@ -5291,7 +5291,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/swiftandsafe_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/swiftandsafe_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/swiftandsafe_large.png"
   },
   {
     "id": "aug-2076",
@@ -5302,7 +5302,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/genericabilityaugmenticon_silver.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_silver.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_silver.png"
   },
   {
     "id": "aug-2136",
@@ -5313,7 +5313,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/genericabilityaugmenticon_silver.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_silver.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_silver.png"
   },
   {
     "id": "aug-1415",
@@ -5324,7 +5324,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/twinfire_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/twinfire_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/twinfire_large.png"
   },
   {
     "id": "aug-3055",
@@ -5335,7 +5335,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/zealot_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/zealot_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/zealot_large.png"
   },
   {
     "id": "aug-2157",
@@ -5346,7 +5346,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/upgradedeathdance_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgradedeathdance_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgradedeathdance_large.png"
   },
   {
     "id": "aug-1411",
@@ -5357,7 +5357,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/upgradecollector_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgradecollector_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgradecollector_large.png"
   },
   {
     "id": "aug-7001",
@@ -5368,7 +5368,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（综合强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/upgrade_zzrotportal.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgrade_zzrotportal.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/upgrade_zzrotportal.png"
   },
   {
     "id": "aug-1034",
@@ -5379,7 +5379,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/poltergeist_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/poltergeist_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/poltergeist_large.png"
   },
   {
     "id": "aug-2138",
@@ -5390,7 +5390,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/genericabilityaugmenticon_silver.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_silver.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/genericabilityaugmenticon_silver.png"
   },
   {
     "id": "aug-1316",
@@ -5401,7 +5401,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（机动移速），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/windbeneathblade_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/windbeneathblade_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/windbeneathblade_large.png"
   },
   {
     "id": "aug-1386",
@@ -5412,7 +5412,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/youspinmerightround_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/youspinmerightround_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/kiwi/augments/icons/youspinmerightround_large.png"
   },
   {
     "id": "aug-205",
@@ -5423,7 +5423,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "将额外攻击力转化为法术强度。获得15%法术强度。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/adapt_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/adapt_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/adapt_large.png"
   },
   {
     "id": "aug-404",
@@ -5434,7 +5434,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你怎么找到这个的？！？！？ 获得3顶帽子。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/augment404_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/augment404_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/augment404_large.png"
   },
   {
     "id": "aug-322",
@@ -5445,7 +5445,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "使你的强化符文和装备的伤害提升若干。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/augmented_power_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/augmented_power_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/augmented_power_large.png"
   },
   {
     "id": "aug-7",
@@ -5456,7 +5456,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得10%攻击力。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/bluntforce_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bluntforce_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bluntforce_large.png"
   },
   {
     "id": "aug-324",
@@ -5467,7 +5467,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "将未来的强化符文供应提升1阶。如果强化符文已经是棱彩阶，则获得额外的750金币。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/bravestofthebrave_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bravestofthebrave_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/bravestofthebrave_large.png"
   },
   {
     "id": "aug-8",
@@ -5478,7 +5478,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（机动移速 / 功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/buckleup_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/buckleup_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/buckleup_large.png"
   },
   {
     "id": "aug-9",
@@ -5489,7 +5489,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你获得余烬之冠和洞悉之冠。 为你自己提供技能急速和施法资源回复并使你的攻击对敌方英雄造成灼烧和减速。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/buffbuddies_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/buffbuddies_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/buffbuddies_large.png"
   },
   {
     "id": "aug-320",
@@ -5500,7 +5500,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却 / 经济发育），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/calculated_risk_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/calculated_risk_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/calculated_risk_large.png"
   },
   {
     "id": "aug-10",
@@ -5511,7 +5511,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你会被一门大炮给发射进战斗中。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/cannonfodder_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/cannonfodder_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/cannonfodder_large.png"
   },
   {
     "id": "aug-12",
@@ -5522,7 +5522,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得召唤师技能王车易位。 王车易位：与你的友军交换位置，并获得移动速度和一个护盾。",
     "fitRoles": "软辅 / 保护型英雄",
     "iconUrl": "/lol-assets/augments/castle_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/castle_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/castle_large.png"
   },
   {
     "id": "aug-110",
@@ -5533,7 +5533,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "有一条灵链连接着你的战队，不断地对它触碰到的敌人们造成魔法伤害。",
     "fitRoles": "软辅 / 保护型英雄",
     "iconUrl": "/lol-assets/augments/clothesline_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/clothesline_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/clothesline_large.png"
   },
   {
     "id": "aug-17",
@@ -5544,7 +5544,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "每一回合，标记一个对方英雄。 该英雄承受15%额外伤害并且在被击杀时提供+150金币。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/contractkiller_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/contractkiller_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/contractkiller_large.png"
   },
   {
     "id": "aug-deft",
@@ -5555,7 +5555,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得 60%攻击速度。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/aug-deft.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/deft_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/deft_large.png"
   },
   {
     "id": "aug-171",
@@ -5566,7 +5566,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "参与击杀后获得 10适应之力，每回合每个英雄1次。 在4回合之后获得这个强化符文，会获得 30适应之力。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/dematerialize_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dematerialize_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dematerialize_large.png"
   },
   {
     "id": "aug-218",
@@ -5577,7 +5577,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "定身敌方英雄时为你提供永久的诅咒能量。获得护甲和魔抗，基于你的诅咒能量。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/desecrator_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/desecrator_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/desecrator_large.png"
   },
   {
     "id": "aug-330",
@@ -5588,7 +5588,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "冲刺或传送会为你提供诅咒能量，前提是有一个敌人在附近。获得受益于你的诅咒能量的移动速度。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/desecrator_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/desecrator_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/desecrator_large.png"
   },
   {
     "id": "aug-25",
@@ -5599,7 +5599,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的队伍在每回合的第一次阵亡会爆炸，造成巨额真实伤害。",
     "fitRoles": "软辅 / 保护型英雄",
     "iconUrl": "/lol-assets/augments/divebomber_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/divebomber_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/divebomber_large.png"
   },
   {
     "id": "aug-26",
@@ -5610,7 +5610,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你每比目标多10移动速度，则对其多造成0%额外伤害。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/dontblink_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dontblink_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dontblink_large.png"
   },
   {
     "id": "aug-102",
@@ -5621,7 +5621,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你无视单位的碰撞体积并在身后留下一条剧毒踪迹，对其中的敌人造成魔法伤害。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/dontchase_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dontchase_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dontchase_large.png"
   },
   {
     "id": "aug-344",
@@ -5632,7 +5632,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "盈能的获取加快200%。触发盈能时会发射一个魔法飞弹，基于飞行距离至多造成0%最大生命值的真实伤害。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/energetic_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/energetic_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/energetic_large.png"
   },
   {
     "id": "aug-28",
@@ -5643,7 +5643,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "对敌人造成伤害时会施加一层持续4秒且可叠加的护甲和魔法抗性击碎效果。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/erosion_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/erosion_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/erosion_large.png"
   },
   {
     "id": "aug-31",
@@ -5654,7 +5654,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却 / 防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/evocation_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/evocation_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/evocation_large.png"
   },
   {
     "id": "aug-32",
@@ -5665,7 +5665,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "对生命值低于40%的敌人们多造成10%伤害。在参与击杀后重置你的基础技能。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/executioner_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/executioner_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/executioner_large.png"
   },
   {
     "id": "aug-34",
@@ -5676,7 +5676,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "带着一个持续8秒的黑暗之盾开始战斗。 黑暗之盾会格挡魔法伤害和定身效果。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/fallenaegis_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/fallenaegis_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/fallenaegis_large.png"
   },
   {
     "id": "aug-229",
@@ -5687,7 +5687,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "立刻售出你的所有非任务装备，换取它们的100%直购价格。 对那些打折购买的锻造器来说非常不错。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/firesale_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/firesale_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/firesale_large.png"
   },
   {
     "id": "aug-308",
@@ -5698,7 +5698,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "自动施放 获得移动速度并召唤3道烈焰环绕于你，瞄准距离内相距最近的那个可见英雄并造成魔法伤害。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/firfox_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/firfox_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/firfox_large.png"
   },
   {
     "id": "aug-37",
@@ -5709,7 +5709,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得20%治疗和护盾强度。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/firstaidkit_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/firstaidkit_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/firstaidkit_large.png"
   },
   {
     "id": "aug-187",
@@ -5720,7 +5720,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（机动移速 / 输出伤害），对局内提供对应强化增益。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/flashbang_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/flashbang_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/flashbang_large.png"
   },
   {
     "id": "aug-39",
@@ -5731,7 +5731,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "每6.5秒，自动施放1.3秒禁锢给附近的敌人们。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/frostwraith_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/frostwraith_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/frostwraith_large.png"
   },
   {
     "id": "aug-40",
@@ -5742,7 +5742,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/frozenfoundations_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/frozenfoundations_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/frozenfoundations_large.png"
   },
   {
     "id": "aug-222",
@@ -5753,7 +5753,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "能量花卉在你身上的效能提升20%，并且还会分享给你的友军。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/fruitarian_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/fruitarian_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/fruitarian_large.png"
   },
   {
     "id": "aug-213",
@@ -5764,7 +5764,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/fullyautomated_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/fullyautomated_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/fullyautomated_large.png"
   },
   {
     "id": "aug-302",
@@ -5775,7 +5775,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在2回合后，获得一个额外的白银阶强化符文。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/gohsacrificefor_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/gohsacrificefor_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/gohsacrificefor_large.png"
   },
   {
     "id": "aug-138",
@@ -5786,7 +5786,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得15%全能吸血。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/goredrink_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/goredrink_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/goredrink_large.png"
   },
   {
     "id": "aug-316",
@@ -5797,7 +5797,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "对一名敌方英雄造成伤害时，会使其获得的任何护盾降低，并施加重伤，从而降低其受到的任何治疗效果。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/grevious_venmon.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/grevious_venmon.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/grevious_venmon.png"
   },
   {
     "id": "aug-42",
@@ -5808,7 +5808,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "定身或缚地敌方英雄时对你进行治疗。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/guiltypleasure_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/guiltypleasure_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/guiltypleasure_large.png"
   },
   {
     "id": "aug-181",
@@ -5819,7 +5819,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的攻击造成相当于你4%最大生命值的额外物理伤害。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/heavyhitter_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/heavyhitter_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/heavyhitter_large.png"
   },
   {
     "id": "aug-207",
@@ -5830,7 +5830,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得游击队军备 原地不动会使你变为隐形，持续到你移动为止。离开这个隐形状态时，会使你的下一次攻击造成额外魔法伤害。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/holdverystill_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/holdverystill_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/holdverystill_large.png"
   },
   {
     "id": "aug-105",
@@ -5841,7 +5841,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得@spell.Augment_Homeguard:MovementSpeed*100@%移动速度，在受到伤害后失效@spell.Augment_Homeguard:DisableCooldown@秒。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/homeguard_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/homeguard_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/homeguard_large.png"
   },
   {
     "id": "aug-44",
@@ -5852,7 +5852,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的减速效果可使移动速度降低额外的0。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/icecold_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/icecold_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/icecold_large.png"
   },
   {
     "id": "aug-46",
@@ -5863,7 +5863,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你获得炼狱龙魂，使用技能或攻击命中敌人时造成额外伤害。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/infernalsoul_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/infernalsoul_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/infernalsoul_large.png"
   },
   {
     "id": "aug-49",
@@ -5874,7 +5874,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "每回合，你的战队中的每个人都获得1饮品。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/juicebox_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/juicebox_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/juicebox_large.png"
   },
   {
     "id": "aug-242",
@@ -5885,7 +5885,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（通用强化 / 经济发育），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/juicepress_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/juicepress_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/juicepress_large.png"
   },
   {
     "id": "aug-305",
@@ -5896,7 +5896,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得10移动速度和15%减速抗性。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/legday_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/legday_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/legday_large.png"
   },
   {
     "id": "aug-51",
@@ -5907,7 +5907,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "每第4次攻击造成额外魔法伤害{{ Item_Keyword_OnHit }}。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/lightemup_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/lightemup_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/lightemup_large.png"
   },
   {
     "id": "aug-55",
@@ -5918,7 +5918,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（团队辅助 / 功能冷却），对局内提供对应强化增益。",
     "fitRoles": "软辅 / 保护型英雄",
     "iconUrl": "/lol-assets/augments/midnightexpress_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/midnightexpress_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/midnightexpress_large.png"
   },
   {
     "id": "aug-56",
@@ -5929,7 +5929,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "使你的最大生命值提升，数额相当于你一半的法力值。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/mindtomatter_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/mindtomatter_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/mindtomatter_large.png"
   },
   {
     "id": "aug-172",
@@ -5940,7 +5940,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "当你跌下30%生命值时，暂时隐形并生成你自己的4个复制体。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/mirrorimage_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/mirrorimage_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/mirrorimage_large.png"
   },
   {
     "id": "aug-57",
@@ -5951,7 +5951,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你获得山脉龙魂，在脱离战斗之后获得一个持续一小段时间的护盾。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/mountainsoul_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/mountainsoul_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/mountainsoul_large.png"
   },
   {
     "id": "aug-43",
@@ -5962,7 +5962,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得召唤师技能位移魔术。 位移魔术可将你传送回你最后一个移动技能的初始位置。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/nowyouseeme_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/nowyouseeme_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/nowyouseeme_large.png"
   },
   {
     "id": "aug-3",
@@ -5973,7 +5973,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "虚无",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/canttouchthis_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/canttouchthis_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/canttouchthis_large.png"
   },
   {
     "id": "aug-251",
@@ -5984,7 +5984,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你所受的25%伤害会转而在6秒里持续发生(远程英雄为10%)。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/numbtopain_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/numbtopain_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/numbtopain_large.png"
   },
   {
     "id": "aug-ocean-soul",
@@ -5995,7 +5995,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得【海洋龙魂】，在对敌方英雄造成伤害后提供高额的生命和法力回复。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/aug-ocean-soul.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/oceansoul_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/oceansoul_large.png"
   },
   {
     "id": "aug-335",
@@ -6006,7 +6006,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "每场战斗仅触发一次，当你即将阵亡时，转而化为一个精魂，将你自身设置为20%生命值，并传送到竞技场内的一个随机地点。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/panic_room_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/panic_room_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/panic_room_large.png"
   },
   {
     "id": "aug-240",
@@ -6017,7 +6017,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "每回合，这个会突变为你对手们的强化符文之一。 仅会突变为你能够刷新到的强化符文。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/parasiticmutation_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/parasiticmutation_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/parasiticmutation_large.png"
   },
   {
     "id": "aug-306",
@@ -6028,7 +6028,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（防御坦度 / 功能冷却），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/dontblink_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dontblink_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/dontblink_large.png"
   },
   {
     "id": "aug-69",
@@ -6039,7 +6039,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在你跌下60%或30%生命值时，附近的敌人们会被击退。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/repulsor_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/repulsor_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/repulsor_large.png"
   },
   {
     "id": "aug-170",
@@ -6050,7 +6050,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/scopedweapons_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/scopedweapons_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/scopedweapons_large.png"
   },
   {
     "id": "aug-108",
@@ -6061,7 +6061,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "每13秒自动施放，在你的身上黏附一个炸弹，在爆炸时，对附近的敌人们造成巨额真实伤害和击飞效果。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/selfdestruct_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/selfdestruct_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/selfdestruct_large.png"
   },
   {
     "id": "aug-120",
@@ -6072,7 +6072,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在你每回合第一次即将阵亡时，转而回满生命值并持续衰减。 在你的生命值正在衰减的状态下，参与击杀一名敌方英雄后，会使衰减停止。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/servebeyonddeath_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/servebeyonddeath_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/servebeyonddeath_large.png"
   },
   {
     "id": "aug-73",
@@ -6083,7 +6083,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在使用一个冲刺、跳跃、闪烁或传送类技能或离开潜行状态之后，获得持续@spell.Augment_ShadowRunner:BuffDuration@秒的@spell.Augment_ShadowRunner:MSAmount@移动速度。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/shadowrunner_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/shadowrunner_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/shadowrunner_large.png"
   },
   {
     "id": "aug-356",
@@ -6094,7 +6094,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你每有1个白银阶强化符文，就会获得伤害提升。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/silver_spoon.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/silver_spoon.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/silver_spoon.png"
   },
   {
     "id": "aug-136",
@@ -6105,7 +6105,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "每当你定身或缚地一个敌人时，获得持续到回合结束的15适应之力。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/slaparound_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/slaparound_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/slaparound_large.png"
   },
   {
     "id": "aug-232",
@@ -6116,7 +6116,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "每几秒，自动施放来自你身体的一团粘液，对附近的敌人们造成魔法伤害。 如果你命中了一个英雄，则会分泌出一个液团，走到液团上会治疗你。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/slimetime_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/slimetime_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/slimetime_large.png"
   },
   {
     "id": "aug-176",
@@ -6127,7 +6127,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（通用强化），对局内提供对应强化增益。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/snowballfight_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/snowballfight_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/snowballfight_large.png"
   },
   {
     "id": "aug-76",
@@ -6138,7 +6138,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在为你的友军提供增益效果、治疗效果或护盾效果时，会对其附近的敌人们造成伤害和减速。",
     "fitRoles": "软辅 / 保护型英雄",
     "iconUrl": "/lol-assets/augments/sonicboom_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/sonicboom_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/sonicboom_large.png"
   },
   {
     "id": "aug-214",
@@ -6149,7 +6149,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的旋转类技能获得15技能急速并且多造成25%伤害！",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/spintowin_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/spintowin_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/spintowin_large.png"
   },
   {
     "id": "aug-326",
@@ -6160,7 +6160,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/spirit_infusion_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/spirit_infusion_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/spirit_infusion_large.png"
   },
   {
     "id": "aug-204",
@@ -6171,7 +6171,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在你获得一个技能的永久层数时，多获得75%！",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/stackosaurusrex_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/stackosaurusrex_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/stackosaurusrex_large.png"
   },
   {
     "id": "aug-226",
@@ -6182,7 +6182,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得2个【属性锻造器】！",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/stats_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/stats_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/stats_large.png"
   },
   {
     "id": "aug-80",
@@ -6193,7 +6193,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你可以使用你的暴击几率(最大50%几率)来进行会心防御，使你有一定几率来使所受伤害降低。 获得25%暴击几率。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/tankitorleaveit_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/tankitorleaveit_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/tankitorleaveit_large.png"
   },
   {
     "id": "aug-82",
@@ -6204,7 +6204,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得20攻击力、10技能急速和10穿甲。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/thebrutalizer_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/thebrutalizer_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/thebrutalizer_large.png"
   },
   {
     "id": "aug-85",
@@ -6215,7 +6215,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "定身或缚地敌方英雄时提供一层灼烧，这个效果会持续造成伤害并可无限叠加。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/tormentor_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/tormentor_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/tormentor_large.png"
   },
   {
     "id": "aug-221",
@@ -6226,7 +6226,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "冲刺或闪烁会对一名附近的敌方英雄时施加一层灼烧，这个效果会持续造成伤害并可无限叠加。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/trailblazer_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/trailblazer_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/trailblazer_large.png"
   },
   {
     "id": "aug-237",
@@ -6237,7 +6237,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得1个随机黄金阶强化符文。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/transmutegold_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/transmutegold_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/transmutegold_large.png"
   },
   {
     "id": "aug-87",
@@ -6248,7 +6248,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "你的攻击会对一个额外目标发射一根弩箭，这个弩箭会造成削减过的伤害并施加{{ Item_Keyword_OnHit }}。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/typhoon_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/typhoon_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/typhoon_large.png"
   },
   {
     "id": "aug-112",
@@ -6259,7 +6259,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "在你使用你的终极技能后，你获得持续2秒的控制免疫。 (8秒冷却时间)。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/ultimateunstoppable_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/ultimateunstoppable_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/ultimateunstoppable_large.png"
   },
   {
     "id": "aug-91",
@@ -6270,7 +6270,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "斗魂竞技场海克斯强化（功能冷却 / 防御坦度），对局内提供对应强化增益。",
     "fitRoles": "坦克 / 重装战士",
     "iconUrl": "/lol-assets/augments/virtuouscycle_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/virtuouscycle_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/virtuouscycle_large.png"
   },
   {
     "id": "aug-93",
@@ -6281,7 +6281,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得召唤师技能热身动作。 引导你的内在之舞，每秒使你的伤害提升2%，至多至20%。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/warmuproutine_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/warmuproutine_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/warmuproutine_large.png"
   },
   {
     "id": "aug-97",
@@ -6292,7 +6292,7 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "获得60法术强度。",
     "fitRoles": "输出法师 / 射手 / 刺客",
     "iconUrl": "/lol-assets/augments/witchfulthinking_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/witchfulthinking_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/witchfulthinking_large.png"
   },
   {
     "id": "aug-206",
@@ -6303,6 +6303,6 @@ export const GENERATED_AUGMENTS_DB: AugmentMeta[] = [
     "description": "将法术强度转化为额外攻击力。获得15%攻击力。",
     "fitRoles": "海克斯模式通用适配",
     "iconUrl": "/lol-assets/augments/escapade_large.png",
-    "cdnFallbackUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/escapade_large.png"
+    "cdnFallbackUrl": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/escapade_large.png"
   }
 ];

@@ -5,7 +5,10 @@ pub mod features;
 pub mod game;
 pub mod game_data;
 pub mod host;
+#[cfg(windows)]
+mod hud;
 pub mod install;
+mod loadout;
 pub mod ocr;
 pub mod performance;
 pub mod security;
@@ -31,7 +34,7 @@ use std::sync::Arc;
 use tauri::{
     menu::{Menu, MenuItem},
     tray::{MouseButton, TrayIconBuilder, TrayIconEvent},
-    Emitter, LogicalSize, Manager, State, WindowEvent,
+    Emitter, Manager, State, WindowEvent,
 };
 
 /// 构造不弹出黑色控制台窗口的子进程（Windows 11 下防止触发 WindowsTerminal/conhost 弹窗）
@@ -95,7 +98,7 @@ struct AppRuntime {
     lcu: Arc<LcuService>,
     automation_rules: Arc<tokio::sync::RwLock<AutomationRulesConfig>>,
     /// 前端生成的战力速览行，选人阶段由后台直接发到队伍聊天
-    auto_broadcast: Arc<tokio::sync::RwLock<Vec<String>>>,
+    auto_broadcast: Arc<tokio::sync::RwLock<(String, Vec<String>)>>,
     exit_on_close: Arc<AtomicBool>,
 }
 
@@ -211,8 +214,8 @@ fn load_app_config(state: State<'_, AppRuntime>, key: String) -> Option<Value> {
 
 /// 读取状态中心缓存的双方阵容（窗口打开时先渲染，再等事件增量）
 #[tauri::command]
-fn get_cached_lobby_slots(state: State<'_, AppRuntime>) -> Vec<Value> {
-    state.state.lobby_slots()
+fn get_cached_lobby_slots(state: State<'_, AppRuntime>) -> Value {
+    state.state.lobby_payload()
 }
 
 /// 设置自定义客户端路径（状态中心据此探测）
@@ -391,7 +394,11 @@ async fn send_lcu_lobby_chat(
     state: State<'_, AppRuntime>,
     lines: Vec<String>,
 ) -> Result<ActionResult, String> {
-    match state.lcu.send_champ_select_chat(None, lines).await {
+    match state
+        .lcu
+        .send_champ_select_chat(state.state.custom_path().as_deref(), lines)
+        .await
+    {
         Ok(msg) => Ok(ActionResult {
             ok: true,
             message: msg,
@@ -408,7 +415,10 @@ async fn grab_aram_bench_champion(
     state: State<'_, AppRuntime>,
     champion_id: i64,
 ) -> Result<ActionResult, String> {
-    let (cred_opt, _, need_admin) = state.lcu.discover_credentials_with_diag(None).await;
+    let (cred_opt, _, need_admin) = state
+        .lcu
+        .discover_credentials_with_diag(state.state.custom_path().as_deref())
+        .await;
     let Some((_dir, cred)) = cred_opt else {
         return Ok(ActionResult {
             ok: false,
@@ -435,8 +445,51 @@ async fn grab_aram_bench_champion(
 /// 只读屏幕像素，不读游戏内存、不模拟键鼠、不改游戏文件。
 /// 供海克斯三选一浮层识别当前三个选项使用。
 #[tauri::command]
-fn ocr_capture_region(x: i32, y: i32, width: i32, height: i32) -> crate::ocr::OcrCapture {
-    crate::ocr::capture_and_recognize(x, y, width, height)
+async fn ocr_capture_region(
+    state: State<'_, AppRuntime>,
+    x: i32,
+    y: i32,
+    width: i32,
+    height: i32,
+    game: Option<[i32; 4]>,
+) -> Result<crate::ocr::OcrCapture, String> {
+    let draft = state.state.snapshot().status.phase == game::ClientPhase::ChampSelect;
+    tauri::async_runtime::spawn_blocking(move || {
+        #[cfg(windows)]
+        if let Some(bounds) = game {
+            if hud::foreground(draft) != Some(bounds) {
+                return Err("游戏已切出".to_string());
+            }
+        }
+        let threshold = game.map(|_| if draft { 170 } else { 130 });
+        Ok(crate::ocr::capture_and_recognize(
+            x, y, width, height, threshold,
+        ))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+fn present_hud(
+    window: tauri::WebviewWindow,
+    state: State<'_, AppRuntime>,
+    bounds: [i32; 4],
+    boxes: Vec<[i32; 4]>,
+) -> Result<(), String> {
+    #[cfg(windows)]
+    if matches!(
+        state.state.snapshot().status.phase,
+        game::ClientPhase::ChampSelect | game::ClientPhase::InGame
+    ) {
+        return hud::present(
+            &window,
+            state.state.snapshot().status.phase == game::ClientPhase::ChampSelect,
+            bounds,
+            boxes,
+        );
+    }
+    Ok(())
 }
 
 /// 选人阶段快照：候选英雄卡 / 双方队伍 / 备战席 / 是否轮到自己。
@@ -461,7 +514,10 @@ async fn lock_in_champion(
             message: "英雄无效".into(),
         });
     }
-    let (cred_opt, _, need_admin) = state.lcu.discover_credentials_with_diag(None).await;
+    let (cred_opt, _, need_admin) = state
+        .lcu
+        .discover_credentials_with_diag(state.state.custom_path().as_deref())
+        .await;
     let Some((_dir, cred)) = cred_opt else {
         return Ok(ActionResult {
             ok: false,
@@ -511,10 +567,7 @@ async fn lock_in_champion(
                     has_self_pick_action = true;
                 }
 
-                let in_progress = action
-                    .get("isInProgress")
-                    .and_then(|v| v.as_bool())
-                    .unwrap_or(false);
+                let in_progress = features::action_live(action);
                 let completed = action
                     .get("completed")
                     .and_then(|v| v.as_bool())
@@ -883,7 +936,10 @@ async fn client_diagnostics(state: State<'_, AppRuntime>) -> Result<serde_json::
     let mut conversation: Option<String> = None;
     let mut https_error: Option<String> = None;
 
-    let (cred_opt, _, _) = state.lcu.discover_credentials_with_diag(None).await;
+    let (cred_opt, _, _) = state
+        .lcu
+        .discover_credentials_with_diag(state.state.custom_path().as_deref())
+        .await;
     if let Some((_dir, cred)) = cred_opt {
         match state
             .lcu
@@ -946,7 +1002,10 @@ async fn apply_item_set(
     champion_id: Option<i64>,
     blocks: Vec<serde_json::Value>,
 ) -> Result<serde_json::Value, String> {
-    let (cred_opt, _, _) = state.lcu.discover_credentials_with_diag(None).await;
+    let (cred_opt, _, _) = state
+        .lcu
+        .discover_credentials_with_diag(state.state.custom_path().as_deref())
+        .await;
     let Some((_dir, cred)) = cred_opt else {
         return Err("还没连上客户端，无法写入配装方案".into());
     };
@@ -966,23 +1025,24 @@ async fn apply_item_set(
         .ok_or("客户端还没登录，拿不到 summonerId")?;
 
     let path = format!("/lol-item-sets/v1/item-sets/{summoner_id}/sets");
-    let current = state
+    static SHOP_WRITE: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+    let _guard = SHOP_WRITE.lock().await;
+    let mut current = state
         .lcu
         .lcu_request(&cred, reqwest::Method::GET, &path, None)
-        .await
-        .unwrap_or_else(|_| serde_json::json!({ "itemSets": [], "timestamp": 0 }));
-
-    let mut sets = current
-        .get("itemSets")
-        .and_then(|v| v.as_array())
-        .cloned()
-        .unwrap_or_default();
-
+        .await?;
+    let sets = current
+        .get_mut("itemSets")
+        .and_then(|v| v.as_array_mut())
+        .ok_or("无法读取已有配装，已停止写入")?;
     let title_trimmed: String = title.chars().take(40).collect();
-    // 同名方案先删掉，避免每导入一次就多一条
-    sets.retain(|s| s.get("title").and_then(|t| t.as_str()) != Some(title_trimmed.as_str()));
-
+    let uid = format!(
+        "7a9309da-12a4-4fa1-a527-{:012x}",
+        champion_id.unwrap_or_default()
+    );
+    sets.retain(|s| s["uid"].as_str() != Some(uid.as_str()));
     let set = serde_json::json!({
+        "uid": uid,
         "title": title_trimmed,
         "type": "custom",
         "map": "any",
@@ -997,17 +1057,29 @@ async fn apply_item_set(
     });
     sets.insert(0, set);
 
-    let body = serde_json::json!({
-        "accountId": current.get("accountId").cloned().unwrap_or(serde_json::json!(0)),
-        "itemSets": sets,
-        "timestamp": chrono::Utc::now().timestamp_millis(),
-    });
-
+    current["timestamp"] = serde_json::json!(chrono::Utc::now().timestamp_millis());
     state
         .lcu
-        .lcu_request(&cred, reqwest::Method::PUT, &path, Some(body))
+        .lcu_request(&cred, reqwest::Method::PUT, &path, Some(current))
         .await?;
-
+    let check = state
+        .lcu
+        .lcu_request(&cred, reqwest::Method::GET, &path, None)
+        .await?;
+    let sets = check["itemSets"].as_array().ok_or("配装回读失败")?;
+    if !sets.iter().any(|s| {
+        s["uid"] == uid
+            && s["title"] == title_trimmed
+            && s["blocks"].as_array().is_some_and(|read| {
+                read.len() == blocks.len()
+                    && read
+                        .iter()
+                        .zip(&blocks)
+                        .all(|(a, b)| a["type"] == b["type"] && a["items"] == b["items"])
+            })
+    }) {
+        return Err("客户端未确认配装方案，请在商店核对".into());
+    }
     Ok(serde_json::json!({ "title": title_trimmed, "count": sets.len() }))
 }
 
@@ -1107,6 +1179,7 @@ fn runtime_info() -> serde_json::Value {
 #[tauri::command]
 async fn set_auto_broadcast(
     state: State<'_, AppRuntime>,
+    session_id: String,
     lines: Vec<String>,
 ) -> Result<(), String> {
     let cleaned: Vec<String> = lines
@@ -1115,7 +1188,9 @@ async fn set_auto_broadcast(
         .filter(|l| !l.is_empty())
         .take(8)
         .collect();
-    *state.auto_broadcast.write().await = cleaned;
+    if state.state.lobby_session_id().as_deref() == Some(&session_id) {
+        *state.auto_broadcast.write().await = (session_id, cleaned);
+    }
     Ok(())
 }
 
@@ -1220,7 +1295,7 @@ fn client_window_rect(pid: u32) -> Option<(i32, i32, i32, i32)> {
     use windows::core::BOOL;
     use windows::Win32::Foundation::{HWND, LPARAM, RECT};
     use windows::Win32::UI::WindowsAndMessaging::{
-        EnumWindows, GetWindowRect, GetWindowThreadProcessId, IsWindowVisible,
+        EnumWindows, GetWindowRect, GetWindowThreadProcessId, IsIconic, IsWindowVisible,
     };
 
     struct Ctx {
@@ -1231,7 +1306,7 @@ fn client_window_rect(pid: u32) -> Option<(i32, i32, i32, i32)> {
 
     unsafe extern "system" fn cb(hwnd: HWND, lparam: LPARAM) -> BOOL {
         let ctx = &mut *(lparam.0 as *mut Ctx);
-        if !IsWindowVisible(hwnd).as_bool() {
+        if !IsWindowVisible(hwnd).as_bool() || IsIconic(hwnd).as_bool() {
             return BOOL(1);
         }
         let mut wpid = 0u32;
@@ -1314,27 +1389,26 @@ fn anchor_overlay_to_client(win: &tauri::WebviewWindow) {
             return;
         };
 
-        let right = cx as f64 + cw as f64 + gap;
-        let left = cx as f64 - ow - gap;
-        let mut x = if right + ow <= screen_w - 4.0 {
-            right
-        } else if left >= 4.0 {
-            left
-        } else {
-            (screen_w - ow - gap).max(4.0)
+        let Ok(Some(m)) = win.monitor_from_point((cx + cw / 2) as f64, (cy + _ch / 2) as f64)
+        else {
+            return;
         };
-        if x < 4.0 {
-            x = 4.0;
+        let area = m.work_area();
+        let min_x = area.position.x as f64 + 4.0;
+        let min_y = area.position.y as f64 + 4.0;
+        let max_x = (min_x + area.size.width as f64 - ow - 8.0).max(min_x);
+        let max_y = (min_y + area.size.height as f64 - oh - 8.0).max(min_y);
+        // 右侧留给 WeGame，左侧空间有限时优先收窄至 300 逻辑像素。
+        let available = cx as f64 - min_x - gap;
+        let width = ow.min(available.max(300.0 * m.scale_factor()));
+        if width < ow {
+            let _ = win.set_size(tauri::PhysicalSize::new(width as u32, size.height));
         }
-        let mut y = cy as f64;
-        if y + oh > screen_h - 4.0 {
-            y = (screen_h - oh - 4.0).max(0.0);
-        }
-        if y < 0.0 {
-            y = 0.0;
-        }
-
-        let _ = win.set_position(tauri::LogicalPosition::new(x / scale, y / scale));
+        let x = cx as f64 - width - gap;
+        let _ = win.set_position(tauri::PhysicalPosition::new(
+            x.clamp(min_x, max_x) as i32,
+            (cy as f64).clamp(min_y, max_y) as i32,
+        ));
     }
     #[cfg(not(windows))]
     let _ = win;
@@ -1359,8 +1433,8 @@ fn ensure_overlay_window(
         tauri::WebviewUrl::App("index.html?mode=overlay".into()),
     )
     .title("上号 · 对局悬浮窗")
-    // 一屏放下 10 名玩家的队伍信息，避免在小窗里翻页
-    .inner_size(430.0, 720.0)
+    // 首帧按待机内容估算，后续由面板实际高度驱动。
+    .inner_size(414.0, 208.0)
     .min_inner_size(300.0, 44.0)
     .position(18.0, 110.0)
     .transparent(false)
@@ -1391,16 +1465,10 @@ fn toggle_overlay_window(
         let currently_visible = win.is_visible().unwrap_or(false);
         let should_open = open.unwrap_or(!currently_visible);
         if should_open {
-            if let Ok(size) = win.inner_size() {
-                let scale = win.scale_factor().unwrap_or(1.0);
-                let logical_height = size.height as f64 / scale;
-                if logical_height < 100.0 {
-                    let _ = win.set_size(LogicalSize::new(370.0, 620.0));
-                }
-            }
-            let _ = win.show();
+            anchor_overlay_to_client(&win);
+            let _ = win.emit_to("overlay", "riftkit://panel-open", ());
+            win.show().map_err(|e| e.to_string())?;
             let _ = win.set_always_on_top(true);
-            let _ = win.set_focus();
             return Ok(ActionResult {
                 ok: true,
                 message: "已显示游戏悬浮洞察窗".into(),
@@ -1418,15 +1486,29 @@ fn toggle_overlay_window(
             message: "悬浮窗当前已隐藏".into(),
         });
     }
-    ensure_overlay_window(&app, true)?;
+    // 启动时已有创建计划，避免在主线程同步创建第二个 WebView。
+    let handle = app.clone();
+    tauri::async_runtime::spawn(async move {
+        for _ in 0..30 {
+            tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+            if let Some(win) = handle.get_webview_window("overlay") {
+                if open.is_none()
+                    || handle.state::<AppRuntime>().state.snapshot().status.phase
+                        == game::ClientPhase::ChampSelect
+                {
+                    anchor_overlay_to_client(&win);
+                    let _ = win.show();
+                }
+                break;
+            }
+        }
+    });
     Ok(ActionResult {
         ok: true,
-        message: "已开启独立游戏悬浮洞察窗（可拖拽顶部或收起贴边）".into(),
+        message: "悬浮窗初始化中".into(),
     })
 }
 
-/// 海克斯三选一评级浮层：创建/显示/隐藏独立透明窗口。
-/// 窗口置顶、跳过任务栏、默认鼠标穿透（不挡游戏操作），需要调整时再临时关闭穿透。
 /// 海克斯三选一评级浮层：创建/显示/隐藏独立窗口。
 /// 窗口置顶、跳过任务栏；为了避免「运行时新建 WebView2 卡住主线程」，
 /// 这个窗口在启动阶段就预创建好（隐藏），这里只负责显示/隐藏。
@@ -1447,15 +1529,14 @@ fn ensure_augment_overlay_window(
         tauri::WebviewUrl::App("index.html?mode=augment-overlay".into()),
     )
     .title("海克斯评级浮层")
-    .inner_size(430.0, 320.0)
-    .min_inner_size(300.0, 160.0)
+    .inner_size(380.0, 210.0)
     .position(20.0, 160.0)
     // 不做透明合成：透明 WebView2 在部分显卡驱动上会白屏/卡死
     .transparent(false)
-    .shadow(true)
+    .shadow(false)
     .decorations(false)
     .always_on_top(true)
-    .resizable(true)
+    .resizable(false)
     .visible(visible)
     .skip_taskbar(true)
     .focused(false);
@@ -1469,12 +1550,28 @@ fn toggle_augment_overlay(
     app: tauri::AppHandle,
     open: Option<bool>,
 ) -> Result<ActionResult, String> {
-    let win = ensure_augment_overlay_window(&app, true)?;
+    let state = app.state::<AppRuntime>();
+    if matches!(
+        state.state.snapshot().status.phase,
+        game::ClientPhase::ChampSelect
+            | game::ClientPhase::Loading
+            | game::ClientPhase::InGame
+            | game::ClientPhase::Reconnecting
+    ) {
+        return Ok(ActionResult {
+            ok: true,
+            message: "对局中请在「选禁与自动化」调整局内提示".into(),
+        });
+    }
+    let win = app
+        .get_webview_window("augment-overlay")
+        .ok_or("浮层正在初始化，请稍后再试")?;
 
     let should_open = open.unwrap_or(!win.is_visible().unwrap_or(false));
     if should_open {
         let _ = win.show();
         let _ = win.set_always_on_top(true);
+        let _ = win.emit_to("augment-overlay", "riftkit://manual-ocr", true);
         // 默认可点击：让用户能先点「立即识别」并校准区域。
         // 调好后点浮层标题栏的眼睛图标切到鼠标穿透，点击即落到游戏窗口。
         let _ = win.set_ignore_cursor_events(false);
@@ -1484,6 +1581,7 @@ fn toggle_augment_overlay(
         });
     }
     let _ = win.hide();
+    let _ = win.emit_to("augment-overlay", "riftkit://manual-ocr", false);
     Ok(ActionResult {
         ok: true,
         message: "已隐藏海克斯评级浮层".into(),
@@ -1737,7 +1835,10 @@ pub fn run() {
 
     let lcu = Arc::new(LcuService::new());
     let automation_rules = Arc::new(tokio::sync::RwLock::new(AutomationRulesConfig::default()));
-    let auto_broadcast = Arc::new(tokio::sync::RwLock::new(Vec::<String>::new()));
+    let auto_broadcast = Arc::new(tokio::sync::RwLock::new((
+        String::new(),
+        Vec::<String>::new(),
+    )));
     // 从 SQLite 恢复关闭行为；没有历史记录时按「直接退出」处理，与前端默认保持一致
     let persisted_close = db
         .get_app_setting("close_behavior")
@@ -1828,6 +1929,7 @@ pub fn run() {
             get_draft_snapshot,
             lock_in_champion,
             ocr_capture_region,
+            present_hud,
             toggle_augment_overlay,
             set_augment_overlay_passthrough,
             sync_automation_rules,
@@ -1850,6 +1952,7 @@ pub fn run() {
             apply_game_data_update,
             client_diagnostics,
             apply_item_set,
+            loadout::apply_runes,
             game_data_dir,
             update_status,
             update_check,
@@ -1899,6 +2002,8 @@ pub fn run() {
                 });
             }
 
+            #[cfg(windows)]
+            hud::track(app.handle().clone(), state_bg.clone(), rules_bg.clone());
             // 唯一的客户端状态轮询与自动化调度入口
             state_bg
                 .clone()

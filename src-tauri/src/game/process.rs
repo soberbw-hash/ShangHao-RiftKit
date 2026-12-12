@@ -240,7 +240,7 @@ pub fn probe_client_status(custom_path: Option<&str>, generation: u64) -> Client
         summoner_tag: None,
         puuid: None,
         region: "CN · 国服自动识别".into(),
-        patch: "16.23".into(),
+        patch: String::new(),
         ranked_tier: None,
         ranked_lp: None,
         current_champion_id: None,

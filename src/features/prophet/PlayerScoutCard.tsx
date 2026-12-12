@@ -113,7 +113,7 @@ export const PlayerScoutCard = ({
         {/* 右侧：醒目综合战力 + 等宽胜率与 KDA */}
         {slot.isAnonymous || agg.sampleCount === 0 ? (
           <span className="inline-flex shrink-0 items-center gap-1 rounded px-2 py-0.5 text-[11px] text-[var(--sg-ink-2)]">
-            <ShieldCheck className="h-3.5 w-3.5" /> 匿名保护
+            <ShieldCheck className="h-3.5 w-3.5" /> {slot.isAnonymous ? "匿名保护" : "暂无战绩"}
           </span>
         ) : (
           <div className="flex shrink-0 items-center gap-2.5">
@@ -139,6 +139,11 @@ export const PlayerScoutCard = ({
       {slot.isAnonymous ? (
         <div className="h-[18px] truncate text-[11px] leading-[18px] text-[var(--sg-ink-2)]">
           {slot.noDataReason ?? "排位选人匿名机制保护中"}
+        </div>
+      ) : slot.live ? (
+        <div className="h-[18px] truncate text-[11px] tabular-nums text-[var(--sg-ink-1)]">
+          <span className={slot.live.dead ? "text-[var(--sg-warning)]" : "text-[var(--sg-success)]"}>{slot.live.dead ? "复活中" : "存活"}</span>
+          {" · "}{slot.live.level} 级 · 本局 {slot.live.kills}/{slot.live.deaths}/{slot.live.assists}
         </div>
       ) : shortTags.length > 0 ? (
         <div className="flex h-[18px] flex-nowrap items-center gap-1.5 overflow-hidden pl-0.5">

@@ -45,7 +45,7 @@ export const createLcuSlice = (
     summonerTag: null,
     puuid: null,
     region: "HN1 · 艾欧尼亚",
-    patch: "16.23",
+    patch: "16.24",
     rankedTier: null,
     rankedLp: null,
     availability: null,
@@ -70,6 +70,10 @@ export const createLcuSlice = (
       if (snapshot.version < s.stateVersion) return {};
       const status = snapshot.status;
       return {
+        ...((snapshot.sessionId !== s.sessionId ||
+          (status.lobbySessionId && s.slotsSessionId && status.lobbySessionId !== s.slotsSessionId) ||
+          !["champ-select", "loading", "in-game", "reconnecting", "post-game"].includes(status.phase))
+          ? { liveLobbySlots: [], slotsSessionId: null } : {}),
         clientStatus: status,
         stateVersion: snapshot.version,
         sessionId: snapshot.sessionId,

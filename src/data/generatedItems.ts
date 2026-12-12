@@ -1,7 +1,7 @@
-// Auto-generated from Riot Data Dragon 16.23.1 zh_CN item.json
-// 数据源：https://ddragon.leagueoflegends.com/cdn/16.23.1/data/zh_CN/item.json
+// Auto-generated from Riot Data Dragon 16.24.1 zh_CN item.json
+// 数据源：https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json
 // 收录范围：召唤师峡谷（map 11）且商店可购买的全部装备
-interface GeneratedItemMeta {
+export interface GeneratedItemMeta {
   id: number;
   name: string;
   tier: "基础" | "进阶" | "传说" | "鞋类" | "消耗品" | "打野" | "对线";
@@ -1344,7 +1344,7 @@ export const GENERATED_ITEMS_DB: GeneratedItemMeta[] = [
       "攻击特效",
       "技能急速"
     ],
-    "stats": "300生命值 · 50护甲 · 15技能急速",
+    "stats": "300生命值 · 50护甲 · 20技能急速",
     "from": [
       3057,
       1028,

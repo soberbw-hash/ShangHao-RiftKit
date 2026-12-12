@@ -58,7 +58,7 @@ function slot(index: number, role: string, isSelf = false): LobbySlotAnalysis {
 }
 
 describe("自动播报内容", () => {
-  it("每行包含楼层、位置、英雄、战力、档位、胜率与单值 KDA", () => {
+  it("每行包含楼层、位置、战力、档位、胜率与单值 KDA", () => {
     const slots = [
       slot(0, "TOP", true),
       slot(1, "JUNGLE"),
@@ -71,9 +71,9 @@ describe("自动播报内容", () => {
       includeSelf: true,
     });
 
-    expect(lines[0]).toContain("战力速览");
+    expect(lines[0].length).toBeLessThanOrEqual(15);
     // 表头必须说明口径：战绩是最近若干场的综合，不是这个英雄的专属数据
-    expect(lines[0]).toMatch(/近 \d+ 场综合/);
+    expect(lines[0]).toMatch(/^RiftKit｜近\d+场综合$/);
     expect(lines).toHaveLength(6);
     expect(lines[0 + 1]).toContain("上单");
     expect(lines[1 + 1]).toContain("打野");

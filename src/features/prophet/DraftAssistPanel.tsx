@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Crosshair, RotateCw, Sparkles } from "lucide-react";
 import { ChampionAvatar } from "@/components/LoLAssets";
 import { CHAMPIONS_DB } from "@/data/knowledgeBase";
-import { getHaidouHeroRank } from "@/data/haidouData";
+import { getHaidouHeroRank, haidouHeroTier, mayhem } from "@/data/haidouData";
 import { Button, IconButton, StatusPill, Switch } from "@/design-system/components";
 import {
   formatBalanceAdjustment,
@@ -127,14 +127,14 @@ export const DraftAssistPanel = ({ compact = false }: { compact?: boolean }) => 
     }
   };
 
-  const lockChampion = async (championId: number) => {
+  const lockChampion = async (championId: number, bench = false) => {
     if (busyChampionId !== null || championId <= 0) return;
     setBusyChampionId(championId);
     try {
-      const res = await desktopBridge.lockInChampion(championId);
+      const res = bench ? await desktopBridge.grabAramBenchChampion(championId) : await desktopBridge.lockInChampion(championId);
       pushToast({
         tone: res.ok ? "success" : "warning",
-        title: res.ok ? `已锁定 ${championName(championId)}` : "锁定失败",
+        title: res.ok ? `${bench ? "已换入" : "已锁定"} ${championName(championId)}` : bench ? "换人失败" : "锁定失败",
         detail: res.message,
       });
       await refreshDraft();
@@ -161,6 +161,48 @@ export const DraftAssistPanel = ({ compact = false }: { compact?: boolean }) => 
       </>
     );
   };
+
+  const [section, setSection] = useState<"候选" | "我方" | "备战">("候选");
+  const [page, setPage] = useState(0);
+  if (compact) {
+    const list = section === "候选" ? candidates : section === "我方" ? draft.alliedTeam : draft.bench;
+    const pages = Math.max(1, Math.ceil(list.length / 8));
+    const start = (page % pages) * 8;
+    return <div className="flex flex-col gap-2 text-xs">
+      <div className="rift-stat">
+        <span>{draft.active ? modeLabel : "等待进入选人"}</span>
+        <button onClick={() => toggleQuickGrab(!quickGrab)} aria-pressed={quickGrab}>快速抢选 · {quickGrab ? "开" : "关"}</button>
+      </div>
+      <div className="flex gap-1">
+        {(["候选","我方","备战"] as const).map((s,i) =>
+          <button key={s} className="rift-filter" aria-pressed={s === section} onClick={() => { setSection(s); setPage(0); }}>{s} {[candidates,draft.alliedTeam,draft.bench][i].length}</button>)}
+        <button aria-label="刷新选人" onClick={() => void refreshDraft()}><RotateCw size={14} /></button>
+      </div>
+      {list.length === 0 && <div className="rounded-lg bg-[var(--sg-fill-1)] p-4 text-center text-[var(--sg-ink-1)]">
+        {draft.active ? "暂无" + section + "英雄" : "选人时自动显示英雄胜率、强度和推荐玩法"}
+      </div>}
+      <div className="rift-grid">
+        {list.slice(start, start + 8).map((card) => {
+          const id = card.championId;
+          const sample = mayhem(id);
+          const action = section === "候选" ? "锁定" : section === "备战" && quickGrab ? "抢选" : "";
+          return <button key={id+"-"+card.cellId} className="rift-chip" data-best={id === recommendedId}
+            disabled={!action || busyChampionId !== null || id <= 0 || (section === "候选" && card.locked)}
+            onClick={() => void lockChampion(id, section === "备战")}
+            title={[action + championName(id),card.displayName,sample?.route,rankText(id),formatBalanceAdjustment(id)].filter(Boolean).join(" · ")}>
+            <ChampionAvatar champRef={id} name={championName(id)} size="xs" />
+            <span className="min-w-0">
+              <b className="block truncate">{championName(id)}</b>
+              {sample && <span className="block text-[11px]">{haidouHeroTier(sample.win)} · {sample.win}%</span>}
+              <span className="block truncate text-[10px] text-[var(--sg-ink-2)]">{sample?.route}</span>
+            </span>
+          </button>;
+        })}
+      </div>
+      {pages > 1 && <button onClick={() => setPage((page + 1) % pages)}>{page % pages + 1} / {pages} · 下一页</button>}
+      {list.length > 0 && <div className="text-center text-[var(--sg-ink-2)]">{section === "候选" ? "点击卡片锁定英雄" : section === "备战" ? quickGrab ? "点击卡片抢选" : "开启快速抢选后可点击抢选" : "我方阵容 · 海斗胜率"}</div>}
+    </div>;
+  }
 
   return (
     <div
@@ -332,7 +374,7 @@ export const DraftAssistPanel = ({ compact = false }: { compact?: boolean }) => 
                         <button
                           type="button"
                           disabled={busyChampionId !== null || card.championId <= 0}
-                          onClick={() => void lockChampion(card.championId)}
+                          onClick={() => void lockChampion(card.championId, true)}
                           title={`抢选 ${championName(card.championId)}`}
                           className="shrink-0 rounded-full ring-1 ring-[var(--sg-blue)] transition hover:ring-2 disabled:opacity-50"
                         >
@@ -352,7 +394,7 @@ export const DraftAssistPanel = ({ compact = false }: { compact?: boolean }) => 
                           size="sm"
                           variant="secondary"
                           disabled={busyChampionId !== null || card.championId <= 0}
-                          onClick={() => void lockChampion(card.championId)}
+                          onClick={() => void lockChampion(card.championId, true)}
                         >
                           抢选
                         </Button>

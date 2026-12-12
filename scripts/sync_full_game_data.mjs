@@ -4,9 +4,13 @@ import path from "node:path";
 const ROOT = path.resolve(import.meta.dirname, "..");
 const ASSET_OUT = path.join(ROOT, "public", "lol-assets");
 const DATA_OUT = path.join(ROOT, "src", "data");
-const DDRAGON_VER = "16.23.1";
+const DDRAGON_VER = "16.24.1";
 
 async function fetchJson(url) {
+  if (process.env.RIFTKIT_DATA_CACHE) {
+    const key = path.basename(new URL(url).pathname, ".json");
+    return JSON.parse(fs.readFileSync(path.join(process.env.RIFTKIT_DATA_CACHE, key === "zh_cn" ? "arena" : key), "utf8"));
+  }
   for (let i = 0; i < 3; i++) {
     try {
       const res = await fetch(url);
@@ -88,7 +92,7 @@ function mapTagLabel(tags = []) {
 function cdragonAssetUrl(rawPath) {
   if (!rawPath) return null;
   const rel = String(rawPath).replace(/^\/lol-game-data\/assets\//i, "").replace(/^assets\//i, "").toLowerCase();
-  return `https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/${rel}`;
+  return `https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/${rel}`;
 }
 
 async function main() {
@@ -96,8 +100,8 @@ async function main() {
   const [runesTrees, champFull, cherryAugs, arenaData] = await Promise.all([
     fetchJson(`https://ddragon.leagueoflegends.com/cdn/${DDRAGON_VER}/data/zh_CN/runesReforged.json`),
     fetchJson(`https://ddragon.leagueoflegends.com/cdn/${DDRAGON_VER}/data/zh_CN/championFull.json`),
-    fetchJson("https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/zh_cn/v1/cherry-augments.json"),
-    fetchJson("https://raw.communitydragon.org/latest/cdragon/arena/zh_cn.json"),
+    fetchJson("https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/zh_cn/v1/cherry-augments.json"),
+    fetchJson("https://raw.communitydragon.org/16.24/cdragon/arena/zh_cn.json"),
   ]);
 
   // 1. 全量 62 符文

@@ -51,6 +51,8 @@ try {
   });
 
   const navClick = async (label) => {
+    const start = page.getByRole("button", { name: "开始使用", exact: true });
+    if (await start.isVisible()) await start.click();
     await page.locator('aside[aria-label="助手主导航"]').getByRole("button", { name: label, exact: true }).click();
     await page.waitForTimeout(220);
   };
@@ -60,9 +62,20 @@ try {
   await page.waitForTimeout(320);
   await page.screenshot({ path: path.join(outDir, "v2-01-prophet-dark.png") });
 
+  await page.getByRole("button", { name: "开始使用", exact: true }).click();
   // 2. 选禁自动化（独立主入口：自动接受 / 预置 / 战力档位 / 大乱斗秒抢）
   await navClick("自动化");
   await page.screenshot({ path: path.join(outDir, "v2-02-autorules-dark.png") });
+
+  // 不隐藏主区滚动条来掩盖挤出边界的控件，同时检查模板区。
+  for (const [width, height] of [[980, 680], [1080, 720], [1366, 768], [1220, 820]]) {
+    await page.setViewportSize({ width, height });
+    const overflow = await page.locator("main").evaluate((main) =>
+      [main, ...main.querySelectorAll(".quick-templates *")].some((el) =>
+        el.clientHeight && /auto|scroll/.test(getComputedStyle(el).overflowY) &&
+        el.scrollHeight > el.clientHeight + 1));
+    if (overflow) throw new Error("默认自动化选项超出面板 " + width);
+  }
 
   // 3. 战绩与车队（个人战绩 / 避坑名单）
   await navClick("战绩");
@@ -79,7 +92,9 @@ try {
   await page.getByRole("button", { name: "符文", exact: true }).click();
   await page.waitForTimeout(220);
   await page.screenshot({ path: path.join(outDir, "v2-05r-runes-dark.png") });
-  await page.getByRole("button", { name: "海克斯", exact: true }).click();
+  await page.keyboard.press("Control+k");
+  await page.getByPlaceholder("搜索英雄、装备、符文、海克斯或页面…").fill("珠光护手");
+  await page.getByRole("button", { name: /珠光护手.*海克斯大乱斗/ }).first().click();
   await page.waitForTimeout(260);
   await page.screenshot({ path: path.join(outDir, "v2-05b-aram-dark.png") });
   await page.locator("[data-augment-card]").first().hover();
@@ -96,7 +111,7 @@ try {
   await page.waitForTimeout(240);
   await page.screenshot({ path: path.join(outDir, "v2-06d-tools-dark.png") });
 
-  await page.getByRole("button", { name: "外观", exact: true }).click();
+  await page.getByRole("button", { name: "通用", exact: true }).click();
   await page.waitForLoadState("networkidle").catch(() => {});
   await page.waitForTimeout(400);
   await page.getByRole("button", { name: "浅色", exact: true }).click();
@@ -143,10 +158,31 @@ try {
   await page.setViewportSize({ width: 370, height: 620 });
   await page.goto(`${url}?mode=overlay`, { waitUntil: "networkidle" });
   await page.waitForTimeout(240);
+  const panel = page.locator(".rift-panel");
+  const fitPanel = async () => {
+    const { height, overflow } = await panel.evaluate((el) => ({ height: el.offsetHeight, overflow: el.scrollWidth - el.clientWidth }));
+    if (overflow > 1) throw new Error("悬浮窗内容横向溢出");
+    await page.setViewportSize({width: 370, height: Math.min(height, 720)});
+  };
+  await fitPanel();
   await page.screenshot({ path: path.join(outDir, "v2-09-overlay-team.png") });
   await page.getByRole("button", { name: "海克斯", exact: true }).click();
   await page.waitForTimeout(240);
+  await fitPanel();
   await page.screenshot({ path: path.join(outDir, "v2-09b-overlay-augments.png") });
+
+  // 模拟系统尚未调整窗口大小的一帧，检查旧高度下不会生成滚动条。
+  await page.setViewportSize({ width: 370, height: 210 });
+  for (const name of ["攻略", "海克斯", "选人", "队伍"]) {
+    await page.getByRole("button", { name, exact: true }).click();
+    const stable = await page.locator(".rift-scroll").evaluate((el) => {
+      const style = getComputedStyle(el);
+      return style.overflowY === "clip" || style.scrollbarWidth === "none";
+    });
+    if (!stable) throw new Error(name + " 切换时可能出现滚动条");
+    await fitPanel();
+    if (await panel.evaluate((el) => el.offsetHeight > innerHeight + 1)) throw new Error(name + " 未完整显示");
+  }
 
   // 8. 宽屏适配：1440 / 1920 / 2560，逐页检查横向溢出
   const wideShots = [

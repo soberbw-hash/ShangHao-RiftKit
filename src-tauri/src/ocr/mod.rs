@@ -76,14 +76,49 @@ pub fn bgra_bottom_up_to_gray(bgra: &[u8], width: usize, height: usize, stride: 
     gray
 }
 
+/// 低分辨率的小字容易漏检。双线性放大只用于识别，窗口位置仍使用原始坐标。
+#[cfg(windows)]
+fn enlarge_gray(gray: &[u8], w: usize, h: usize) -> Vec<u8> {
+    let mut out = vec![0; 4 * w * h];
+    for y in 0..h {
+        let dy = if y + 1 < h { w } else { 0 };
+        for x in 0..w {
+            let i = y * w + x;
+            let next = if x + 1 < w { i + 1 } else { i };
+            let j = 4 * y * w + 2 * x;
+            let a = u16::from(gray[i]);
+            let b = u16::from(gray[next]);
+            let c = u16::from(gray[i + dy]);
+            let d = u16::from(gray[next + dy]);
+            out[j] = gray[i];
+            out[j + 1] = ((a + b) / 2) as u8;
+            out[j + 2 * w] = ((a + c) / 2) as u8;
+            out[j + 2 * w + 1] = ((a + b + c + d) / 4) as u8;
+        }
+    }
+    out
+}
+
 #[cfg(not(windows))]
-pub fn capture_and_recognize(_x: i32, _y: i32, width: i32, height: i32) -> OcrCapture {
+pub fn capture_and_recognize(
+    _x: i32,
+    _y: i32,
+    width: i32,
+    height: i32,
+    _threshold: Option<u8>,
+) -> OcrCapture {
     let _ = (width, height);
     OcrCapture::unavailable("OCR 仅支持 Windows 平台")
 }
 
 #[cfg(windows)]
-pub fn capture_and_recognize(x: i32, y: i32, width: i32, height: i32) -> OcrCapture {
+pub fn capture_and_recognize(
+    x: i32,
+    y: i32,
+    width: i32,
+    height: i32,
+    threshold: Option<u8>,
+) -> OcrCapture {
     use std::future::IntoFuture;
     use windows::Graphics::Imaging::{BitmapPixelFormat, SoftwareBitmap};
     use windows::Media::Ocr::OcrEngine;
@@ -149,6 +184,8 @@ pub fn capture_and_recognize(x: i32, y: i32, width: i32, height: i32) -> OcrCapt
             },
             bmiColors: [Default::default()],
         };
+        // GetDIBits 要求先从设备上下文中解除位图选择。
+        let _ = SelectObject(mem_dc, old);
         let read = GetDIBits(
             mem_dc,
             bitmap,
@@ -160,7 +197,6 @@ pub fn capture_and_recognize(x: i32, y: i32, width: i32, height: i32) -> OcrCapt
         );
 
         // 清理 GDI 资源
-        let _ = SelectObject(mem_dc, old);
         let _ = DeleteObject(bitmap.into());
         let _ = DeleteDC(mem_dc);
         let _ = ReleaseDC(None, screen_dc);
@@ -169,7 +205,24 @@ pub fn capture_and_recognize(x: i32, y: i32, width: i32, height: i32) -> OcrCapt
             return OcrCapture::unavailable("读取截图像素失败");
         }
 
-        let gray = bgra_bottom_up_to_gray(&pixels, width as usize, height as usize, stride);
+        let mut gray = bgra_bottom_up_to_gray(&pixels, width as usize, height as usize, stride);
+        // 选人和海克斯卡均是深色底浅色字。抑制背景和卡框对 Windows 行检测的影响。
+        if let Some(level) = threshold {
+            for pixel in &mut gray {
+                *pixel = if *pixel >= level { 0 } else { 255 };
+            }
+        }
+
+        let (original_width, original_height) = (width, height);
+        let (gray, width, height) = if width < 1200 && height <= 600 {
+            (
+                enlarge_gray(&gray, width as usize, height as usize),
+                width * 2,
+                height * 2,
+            )
+        } else {
+            (gray, width, height)
+        };
 
         // 把灰度字节装进 WinRT IBuffer
         let writer = match DataWriter::new() {
@@ -204,37 +257,59 @@ pub fn capture_and_recognize(x: i32, y: i32, width: i32, height: i32) -> OcrCapt
             Err(e) => return OcrCapture::unavailable(format!("OCR 识别失败：{e}")),
         };
 
-        // OcrLine 本身不带包围盒（只有 OcrWord 有）。三选一通常是横排三张卡，
-        // 这里按行序号估算相对位置，供 UI 大致判断左右顺序；文字内容才是匹配关键。
-        let raw_lines: Vec<String> = match result.Lines() {
-            Ok(list) => (0..list.Size().unwrap_or(0))
-                .filter_map(|i| list.GetAt(i).ok())
-                .filter_map(|line| line.Text().ok())
-                .map(|t| t.to_string_lossy())
-                .filter(|s| !s.trim().is_empty())
-                .collect(),
-            Err(_) => Vec::new(),
-        };
-        let n = raw_lines.len().max(1);
+        // 按 OCR 单词的真实边界定位。Windows 有时将三张卡的同一行合成一行。
         let mut lines = Vec::new();
-        let mut text_parts = Vec::new();
-        for (i, s) in raw_lines.into_iter().enumerate() {
-            let cx = ((i as f64 + 0.5) / n as f64).clamp(0.0, 1.0);
-            text_parts.push(s.clone());
-            lines.push(OcrLine {
-                text: s,
-                center_x: cx,
-                center_y: 0.5,
-            });
+        if let Ok(list) = result.Lines() {
+            for i in 0..list.Size().unwrap_or(0) {
+                let Ok(words) = list.GetAt(i).and_then(|l| l.Words()) else {
+                    continue;
+                };
+                let mut parts: Vec<Vec<(String, f64, f64, f64, f64)>> = Vec::new();
+                for j in 0..words.Size().unwrap_or(0) {
+                    let Ok(word) = words.GetAt(j) else { continue };
+                    let (Ok(r), Ok(text)) = (word.BoundingRect(), word.Text()) else {
+                        continue;
+                    };
+                    // 以文字间的空隙分卡，避免把双选卡的英雄名按三等分切断。
+                    if parts.last().and_then(|p| p.last()).map_or(true, |last| {
+                        r.X as f64 - last.3 > (width as f64 * 0.035).max(r.Height as f64)
+                    }) {
+                        parts.push(Vec::new());
+                    }
+                    parts.last_mut().unwrap().push((
+                        text.to_string_lossy(),
+                        r.X as f64,
+                        r.Y as f64,
+                        (r.X + r.Width) as f64,
+                        (r.Y + r.Height) as f64,
+                    ));
+                }
+                for part in parts.iter().filter(|p| !p.is_empty()) {
+                    let mut bounds = (width as f64, height as f64, 0.0_f64, 0.0_f64);
+                    let mut text = String::new();
+                    for (word, left, top, right, bottom) in part {
+                        text.push_str(word);
+                        bounds.0 = bounds.0.min(*left);
+                        bounds.1 = bounds.1.min(*top);
+                        bounds.2 = bounds.2.max(*right);
+                        bounds.3 = bounds.3.max(*bottom);
+                    }
+                    lines.push(OcrLine {
+                        text,
+                        center_x: (bounds.0 + bounds.2) / (2.0 * width as f64),
+                        center_y: (bounds.1 + bounds.3) / (2.0 * height as f64),
+                    });
+                }
+            }
         }
-
+        let text_parts: Vec<_> = lines.iter().map(|line| line.text.clone()).collect();
         OcrCapture {
             available: true,
             text: text_parts.join("\n"),
             lines,
             message: String::new(),
-            width,
-            height,
+            width: original_width,
+            height: original_height,
         }
     }
 }
@@ -267,6 +342,14 @@ fn futures_executor_block_on<F: std::future::Future>(future: F) -> F::Output {
 #[cfg(all(test, windows))]
 mod tests {
     use super::*;
+
+    #[test]
+    fn interpolates_gray_without_crossing_rows() {
+        assert_eq!(
+            enlarge_gray(&[0, 100, 80, 220], 2, 2),
+            vec![0, 50, 100, 100, 40, 100, 160, 160, 80, 150, 220, 220, 80, 150, 220, 220]
+        );
+    }
 
     #[test]
     fn gray_conversion_is_brightness_ordered() {

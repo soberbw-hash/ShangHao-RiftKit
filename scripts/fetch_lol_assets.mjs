@@ -3,7 +3,7 @@ import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const OUT = path.join(ROOT, "public", "lol-assets");
-const VERSION = "16.23.1";
+const VERSION = "16.24.1";
 
 async function fetchJson(url, retries = 3) {
   for (let i = 0; i < retries; i++) {
@@ -122,7 +122,7 @@ async function main() {
   const wantedItemNames = new Set([
     "多兰之戒", "多兰之刃", "多兰之盾", "生命药水", "控制守卫", "监视图腾", "云游图鉴", "焰爪猫幼崽",
     "法师之靴", "铁板靴", "水银之靴", "狂战士胫甲", "明朗之靴", "轻灵之靴",
-    "卢登的伙伴", "影焰", "中娅沙漏", "灭世者的死亡之帽", "虚空之杖",
+    "卢登的回声", "影焰", "中娅沙漏", "灭世者的死亡之帽", "虚空之杖",
     "三相之力", "星蚀", "焚天", "黑色切割者", "斯特拉克的挑战护手", "守护天使",
     "海妖杀手", "鬼索的狂暴之刃", "纳什之牙", "界弓", "育恩塔尔荒野箭", "卢安娜的飓风", "无尽之刃",
     "多米尼克领主的致意", "饮血剑", "破败王者之刃", "不朽盾弓", "死亡之舞", "智慧末刃",
@@ -195,7 +195,7 @@ async function main() {
   let rankOk = 0;
   for (const tier of ["iron", "bronze", "silver", "gold", "platinum", "emerald", "diamond", "master", "grandmaster", "challenger"]) {
     tasks.push(async () => {
-      if (await downloadFile(`https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-mini-crests/${tier}.svg`, path.join(OUT, "ranks", `${tier}.svg`))) rankOk++;
+      if (await downloadFile(`https://raw.communitydragon.org/16.24/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-mini-crests/${tier}.svg`, path.join(OUT, "ranks", `${tier}.svg`))) rankOk++;
     });
   }
 

@@ -258,10 +258,7 @@ fn parse_draft_snapshot(session: &Value) -> DraftSnapshot {
                         locked_cells.insert(cell);
                     }
                 }
-                let is_in_progress = action
-                    .get("isInProgress")
-                    .and_then(|v| v.as_bool())
-                    .unwrap_or(false);
+                let is_in_progress = crate::features::action_live(action);
                 if is_self && is_in_progress && !completed {
                     let id = action.get("id").and_then(|v| v.as_i64());
                     match action.get("type").and_then(|v| v.as_str()).unwrap_or("") {
@@ -341,7 +338,12 @@ fn parse_draft_snapshot(session: &Value) -> DraftSnapshot {
 }
 
 /// 专用于本地 127.0.0.1 LCU 的 HTTPS 与并发限流客户端
+#[cfg(test)]
+pub(crate) type Fixture =
+    Box<dyn Fn(reqwest::Method, &str, Option<Value>) -> Result<Value, String> + Send + Sync>;
 pub struct LcuService {
+    #[cfg(test)]
+    pub(crate) fixture: Option<Fixture>,
     http_local: reqwest::Client,
     scout_semaphore: Arc<Semaphore>,
     match_ttl_cache: Mutex<HashMap<String, (Instant, Vec<Value>)>>,
@@ -350,16 +352,62 @@ pub struct LcuService {
     last_cim_probe: Mutex<Option<Instant>>,
 }
 
+fn merge_live_stats(slots: &mut [Value], players: &[Value]) {
+    for slot in slots {
+        if slot["isAnonymous"] == true || slot["team"] != "blue" {
+            continue;
+        }
+        let Some(name) = slot["displayName"].as_str().filter(|s| !s.is_empty()) else {
+            continue;
+        };
+        let mut hits = players.iter().filter(|p| {
+            ["riotId", "summonerName", "riotIdGameName"]
+                .iter()
+                .any(|key| p[*key].as_str() == Some(name))
+        });
+        let Some(p) = hits.next() else {
+            continue;
+        };
+        if hits.next().is_some() || !p["scores"]["kills"].is_number() {
+            continue;
+        }
+        slot["live"] = json!({
+            "level":p["level"], "dead":p["isDead"], "respawn":p["respawnTimer"].as_f64().unwrap_or_default().ceil(),
+            "kills":p["scores"]["kills"], "deaths":p["scores"]["deaths"], "assists":p["scores"]["assists"]
+        });
+    }
+}
+
+#[test]
+fn live_stats_respect_hidden_and_ambiguous_players() {
+    let mut slots = vec![
+        json!({"displayName":"A#1","team":"blue"}),
+        json!({"displayName":"A","team":"blue"}),
+        json!({"displayName":"A#1","team":"blue","isAnonymous":true}),
+    ];
+    let players = vec![
+        json!({"riotId":"A#1","riotIdGameName":"A","scores":{"kills":0},"isDead":true,"respawnTimer":4.2}),
+        json!({"riotId":"A#2","riotIdGameName":"A","scores":{"kills":3}}),
+    ];
+    merge_live_stats(&mut slots, &players);
+    assert_eq!(slots[0]["live"]["respawn"], 5.0);
+    assert!(slots[1]["live"].is_null() && slots[2]["live"].is_null());
+}
+
 impl LcuService {
     pub fn new() -> Self {
         // 仅允许本机 127.0.0.1 LCU 端点使用自签名证书（通过 build_lcu_loopback_url 严格守卫）
         let http_local = reqwest::Client::builder()
             .danger_accept_invalid_certs(true)
+            .no_proxy()
+            .redirect(reqwest::redirect::Policy::none())
             .timeout(Duration::from_secs(4))
             .build()
             .expect("构建本地 LCU 客户端失败");
 
         Self {
+            #[cfg(test)]
+            fixture: None,
             http_local,
             scout_semaphore: Arc::new(Semaphore::new(4)),
             match_ttl_cache: Mutex::new(HashMap::new()),
@@ -597,7 +645,7 @@ impl LcuService {
             .and_then(|v| v.as_str())
             .map(|s| s.split('.').take(2).collect::<Vec<_>>().join("."))
             .filter(|s| !s.is_empty())
-            .unwrap_or_else(|| "16.23".into());
+            .unwrap_or_default();
 
         let mut current_champion_id: Option<i64> = None;
         let mut current_queue_id: Option<i64> = None;
@@ -624,6 +672,22 @@ impl LcuService {
                 current_queue_id = gf_session
                     .pointer("/gameData/queue/id")
                     .and_then(|v| v.as_i64());
+                if gf_session
+                    .pointer("/gameData/queue/gameMode")
+                    .and_then(Value::as_str)
+                    == Some("KIWI")
+                {
+                    current_queue_id = Some(2400);
+                }
+                if let Some(id) = puuid.as_deref() {
+                    current_champion_id = ["teamOne", "teamTwo"]
+                        .iter()
+                        .filter_map(|team| gf_session["gameData"][*team].as_array())
+                        .flatten()
+                        .find(|player| player["puuid"].as_str() == Some(id))
+                        .and_then(|player| player["championId"].as_i64())
+                        .filter(|id| *id > 0);
+                }
                 // gameId 是唯一可靠的「这一场」标识：选人时给出选人会话，
                 // 进入加载/对局后同一个值就是比赛会话
                 game_id = gf_session
@@ -643,6 +707,10 @@ impl LcuService {
                 )
                 .await
             {
+                game_id = cs_session["gameId"]
+                    .as_i64()
+                    .filter(|id| *id > 0)
+                    .or(game_id);
                 let self_cell = cs_session
                     .get("localPlayerCellId")
                     .and_then(|v| v.as_i64())
@@ -906,7 +974,8 @@ impl LcuService {
             .and_then(|v| v.as_str())
             .map(|s| s == "HIDDEN")
             .unwrap_or(false)
-            || puuid.is_empty();
+            || puuid.is_empty()
+            || puuid == "00000000-0000-0000-0000-000000000000";
         let picked_id = member
             .get("championId")
             .and_then(|v| v.as_i64())
@@ -939,7 +1008,7 @@ impl LcuService {
             false
         } else {
             match self_cell {
-                Some(cell) if cell >= 0 => cell_id.map(|c| c == cell).unwrap_or(false),
+                Some(cell) if cell >= 0 && self_puuid.is_empty() => cell_id == Some(cell),
                 _ => !self_puuid.is_empty() && puuid == self_puuid,
             }
         };
@@ -977,18 +1046,24 @@ impl LcuService {
             self.fetch_recent_matches_by_puuid(cred, &puuid, SCOUT_MATCH_SAMPLE)
                 .await
                 .unwrap_or_else(|e| {
-                    eprintln!("[scout] 拉取战绩失败 puuid={puuid}: {e}");
+                    eprintln!("[scout] 拉取战绩失败: {e}");
                     Vec::new()
                 })
         };
-        let parsed_matches =
-            Self::parse_lcu_match_list(&raw_games, &puuid, &display_name, role, team_id, 10);
+        let parsed_matches = Self::parse_lcu_match_list(
+            &raw_games,
+            &puuid,
+            &display_name,
+            role,
+            team_id,
+            SCOUT_MATCH_SAMPLE,
+        );
 
         json!({
             "slotId": format!("{}{}", prefix, idx + 1),
             "floorIndex": idx + 1,
             "team": team_name,
-            "puuid": puuid,
+            "puuid": if hidden { "" } else { &puuid },
             "displayName": display_name,
             "isAnonymous": hidden,
             "isSelf": is_self,
@@ -1048,6 +1123,26 @@ impl LcuService {
         };
 
         parse_draft_snapshot(&session)
+    }
+
+    pub async fn attach_live_stats(&self, slots: &mut [Value]) {
+        // Live Client Data API 不使用客户端凭据，只读本机公开的比赛数据。
+        let Ok(resp) = self
+            .http_local
+            .get("https://127.0.0.1:2999/liveclientdata/playerlist")
+            .timeout(Duration::from_millis(650))
+            .send()
+            .await
+        else {
+            return;
+        };
+        if !resp.status().is_success() {
+            return;
+        }
+        let body = transport::read_limited(resp, 512 * 1024).await;
+        if let Ok(players) = serde_json::from_str::<Vec<Value>>(&body) {
+            merge_live_stats(slots, &players);
+        }
     }
 
     pub async fn fetch_live_lobby_scout(
@@ -1229,7 +1324,9 @@ impl LcuService {
                 break;
             }
         }
-        let gf_self_key = gf_self_key.unwrap_or("/gameData/teamOne");
+        let Some(gf_self_key) = gf_self_key else {
+            return Vec::new();
+        };
 
         for key in gf_keys {
             let Some(arr) = gf.pointer(key).and_then(|v| v.as_array()) else {
@@ -1634,6 +1731,14 @@ impl LcuService {
             return Err("未检测到运行中的国服客户端".into());
         };
 
+        self.send_chat_in_session(&cred, lines, None).await
+    }
+    pub(crate) async fn send_chat_in_session(
+        &self,
+        cred: &LcuLockfile,
+        lines: Vec<String>,
+        room: Option<&str>,
+    ) -> Result<String, String> {
         // 与 hh-lol-prophet 一致：整份战报合成一条消息，用换行分段，而不是刷 6 条
         let text = lines
             .iter()
@@ -1648,21 +1753,35 @@ impl LcuService {
 
         let convs = self
             .lcu_request(
-                &cred,
+                cred,
                 reqwest::Method::GET,
                 "/lol-chat/v1/conversations",
                 None,
             )
             .await?;
-        let Some(conv_id) = convs.as_array().and_then(|arr| {
-            arr.iter()
-                .find(|c| c.get("type").and_then(|t| t.as_str()) == Some("championSelect"))
-                .and_then(|c| c.get("id").and_then(|id| id.as_str()))
-                .map(|s| s.to_string())
-        }) else {
+        let mut rooms = convs
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|c| c["type"] == "championSelect")
+            .filter_map(|c| c["id"].as_str())
+            .filter(|id| !id.is_empty() && !id.contains(['/', '?', '#']));
+        let mut all = rooms.by_ref().collect::<Vec<_>>();
+        if all.len() > 1 {
+            all.retain(|id| {
+                room.is_some_and(|name| {
+                    !name.is_empty() && id.split('@').next() == name.split('@').next()
+                })
+            });
+        }
+        let mut rooms = all.into_iter();
+        let Some(conv_id) = rooms.next() else {
             return Err("当前未处于选人聊天室（conversation 不存在）".into());
         };
 
+        if rooms.next().is_some() {
+            return Err("存在多个选人聊天室，等待客户端确认".into());
+        }
         let path = format!("/lol-chat/v1/conversations/{conv_id}/messages");
 
         // 国服客户端要求带 type=chat；个别版本不接受额外字段，因此失败后降级为只发 body
@@ -1672,7 +1791,7 @@ impl LcuService {
 
         match self
             .lcu_request(
-                &cred,
+                cred,
                 reqwest::Method::POST,
                 &path,
                 Some(Self::build_champ_select_chat_payload(&text)),
@@ -1682,10 +1801,14 @@ impl LcuService {
             Ok(_) => delivered = true,
             Err(e) => failures.push(e),
         }
-        if !delivered {
+        if !delivered
+            && failures
+                .iter()
+                .any(|e| e.starts_with("LCU HTTP 400") || e.starts_with("LCU HTTP 422"))
+        {
             match self
                 .lcu_request(
-                    &cred,
+                    cred,
                     reqwest::Method::POST,
                     &path,
                     Some(json!({ "body": body_for_retry })),
@@ -1701,10 +1824,9 @@ impl LcuService {
         }
 
         // 回读最近消息确认真的落到聊天室（客户端偶尔 200 但没入列）
-        // 用前 12 个字符做匹配，手动快捷消息（不含「战力速览」）也能正确校验
-        let needle: String = text.chars().take(12).collect();
+        let needle = text.replace("\r\n", "\n");
         let echoed = match self
-            .lcu_request(&cred, reqwest::Method::GET, &path, None)
+            .lcu_request(cred, reqwest::Method::GET, &path, None)
             .await
         {
             Ok(v) => v
@@ -1713,21 +1835,18 @@ impl LcuService {
                     arr.iter().rev().take(3).any(|m| {
                         m.get("body")
                             .and_then(|b| b.as_str())
-                            .map(|b| b.contains(needle.as_str()))
+                            .map(|b| b.trim().replace("\r\n", "\n") == needle)
                             .unwrap_or(false)
                     })
                 })
-                .unwrap_or(true),
-            Err(_) => true,
+                .unwrap_or(false),
+            Err(_) => false,
         };
 
         if echoed {
-            Ok(format!(
-                "已发送 {} 行战力速览到选人聊天室",
-                lines.len().min(6)
-            ))
+            Ok(format!("已发送 {} 行消息到选人聊天室", lines.len()))
         } else {
-            Err("客户端返回成功，但聊天室里没有出现这条消息".into())
+            Ok("客户端已受理，尚未确认入列，避免重复发送".into())
         }
     }
 

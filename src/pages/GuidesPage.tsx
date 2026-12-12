@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Download, Search, Star } from "lucide-react";
 import { roleLabel, roleShort } from "@/data/roleLabels";
 import { briefText } from "@/lib/text";
-import { resolveItemIdByName } from "@/data/knowledgeBase";
-import { desktopBridge } from "@/services/bridge";
+import { buildRows, importShop } from "@/features/augments/shop";
+
 import { DataPatchBadge } from "@/features/gamedata/DataPatchBadge";
 import {
   Button,
@@ -31,7 +31,7 @@ import {
   STATIC_KNOWLEDGE_META,
   type ItemTier,
 } from "@/data/knowledgeBase";
-import { getHaidouComboForHero, getHaidouHeroStat, getHaidouItemStat, haidouHeroTier } from "@/data/haidouData";
+import { insightText, getHaidouHeroStat, haidouHeroTier } from "@/data/haidouData";
 import { recommendAugmentsForChampion } from "@/features/augments/championAugmentRecommender";
 import { matchChampionSearch } from "@/data/lolAssets";
 import {
@@ -62,28 +62,6 @@ function findRuneName(id: string): string {
   return hit?.name ?? "";
 }
 
-/**
- * 装备图标：海斗数据集里带官方图标 URL，优先用它；
- * 拿不到再回落到 Data Dragon 的 id 图标。这样「海斗专属装备」也有图。
- */
-const HaidouItemIcon = ({ name, size = 24 }: { name: string; size?: number }) => {
-  const stat = getHaidouItemStat(name);
-  if (stat?.icon) {
-    return (
-      <img
-        src={stat.icon}
-        alt={name}
-        title={`${name}${stat.gold ? ` · ${stat.gold} 金` : ""}`}
-        loading="lazy"
-        decoding="async"
-        style={{ width: size, height: size }}
-        className="shrink-0 rounded-[6px] border border-[var(--sg-glass-stroke)] object-cover"
-      />
-    );
-  }
-  return <ItemIcon itemRef={name} size="xs" />;
-};
-
 export const GuidesPage = ({
   section = "champions",
   hideSectionSwitch = false,
@@ -91,6 +69,7 @@ export const GuidesPage = ({
   section?: GuidesSection;
   hideSectionSwitch?: boolean;
 } = {}) => {
+  const [detail, setDetail] = useState<"build" | "aug">("build");
   const [tab, setTab] = useState<GuidesSection>(section);
   const [roleFilter, setRoleFilter] = useState<"ALL" | "TOP" | "JUNGLE" | "MID" | "ADC" | "SUPPORT">("ALL");
   const [runeTree, setRuneTree] = useState<string>("精密");
@@ -106,7 +85,6 @@ export const GuidesPage = ({
   /** 档位来源：默认用本机真实统计，无样本的英雄自动回退到内置参考档位 */
   const [search, setSearch] = useState("");
   const [selectedChampId, setSelectedChampId] = useState(103);
-  const pushToast = useAppStore((s) => s.pushToast);
   const focusChampionId = useAppStore((s) => s.focusChampionId);
   const setFocusChampionId = useAppStore((s) => s.setFocusChampionId);
   const focusTarget = useAppStore((s) => s.focusTarget);
@@ -169,7 +147,7 @@ export const GuidesPage = ({
   const selectedLocalStat = localStats.get(selectedChamp.id);
   const selectedTier = selectedChamp.tier;
 
-  // 海斗海克斯直接挂在英雄上：只留 3 个能用的 + 最多 2 个避坑，
+  // 英雄页优先放三项推荐，攻略提醒单独展示。
   // 不再像以前那样把几十条强化名铺满整屏。
   const augRec = useMemo(() => recommendAugmentsForChampion(selectedChamp.id), [selectedChamp.id]);
   const haidouHero = useMemo(() => getHaidouHeroStat(selectedChamp.id), [selectedChamp.id]);
@@ -177,57 +155,14 @@ export const GuidesPage = ({
     () => [...augRec.prismatic.slice(0, 2), ...augRec.gold.slice(0, 1)],
     [augRec],
   );
-  const trapAugments = useMemo(
-    () =>
-      (haidouHero?.trapAugments ?? []).slice(0, 2).map((t) => ({
-        name: t.name,
-        reason: t.reason ?? "",
-      })),
-    [haidouHero],
-  );
-
-  // 海斗组合玩法里带着真实出装（6 件核心装），比内置推荐更贴版本；
-  // 只取一套、只放图标，不把那几大段攻略文字搬进来。
-  const haidouCombo = useMemo(() => getHaidouComboForHero(selectedChamp.id), [selectedChamp.id]);
+  const trapAugments = [...augRec.traps, ...augRec.cautions];
+  const routes = buildRows(selectedChamp, true);
   const gradeClass = (grade?: string) =>
     grade === "S"
       ? "bg-[var(--sg-danger-soft)] text-[var(--sg-danger)]"
       : grade === "A"
         ? "bg-[var(--sg-warning-soft)] text-[var(--sg-warning)]"
         : "bg-[var(--sg-fill-2)] text-[var(--sg-ink-1)]";
-
-  /** 把当前英雄的推荐出装写成客户端的「配装方案」，商店里可直接点 */
-  const importBuilds = async () => {
-    const toItems = (names: string[]) =>
-      names
-        .map((name) => resolveItemIdByName(name))
-        .filter((id): id is number => id !== null)
-        .map((id) => ({ id: String(id), count: 1 }));
-    const blocks = [
-      { type: "出门装", items: toItems(selectedChamp.recommendedBuilds.starter) },
-      { type: "核心出装", items: toItems(selectedChamp.recommendedBuilds.core) },
-      { type: "可选装备", items: toItems(selectedChamp.recommendedBuilds.situational) },
-    ].filter((b) => b.items.length > 0);
-
-    if (blocks.length === 0) {
-      pushToast({ tone: "warning", title: "这套出装解析不到装备 id", detail: "数据里可能只有中文名对不上客户端" });
-      return;
-    }
-    const res = await desktopBridge.applyItemSet(
-      `上号 · ${selectedChamp.name}`,
-      selectedChamp.id,
-      blocks,
-    );
-    if (!res) {
-      pushToast({ tone: "info", title: "浏览器预览无法写入客户端", detail: "请在桌面客户端里使用" });
-      return;
-    }
-    pushToast({
-      tone: "success",
-      title: "已导入配装方案",
-      detail: `商店 → 配装方案 → ${res.title}（共 ${res.count} 套）`,
-    });
-  };
 
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -295,7 +230,7 @@ export const GuidesPage = ({
       </SectionCard>
 
       {tab === "champions" ? (
-        <div className="grid min-h-0 flex-1 gap-3 md:grid-cols-[260px_1fr]">
+        <div className="guide-columns grid min-h-0 flex-1 gap-3 md:grid-cols-[260px_1fr]">
           <SectionCard
             title={`英雄列表 (${filteredChamps.length})`}
             description="收藏置顶 · 常玩 · T 级"
@@ -369,11 +304,15 @@ export const GuidesPage = ({
 
           <div className="flex min-h-0 flex-1 flex-col gap-3">
             <SectionCard
-              className="flex min-h-0 flex-1 flex-col"
+              className={"guide-detail flex min-h-0 flex-1 flex-col guide-show-" + detail}
               title={selectedChamp.name}
               description={`${selectedChamp.roles.map(roleLabel).join(" / ")} · ${selectedChamp.damageType} 输出`}
               headerAction={
                 <div className="flex flex-wrap items-center gap-2">
+                  <div className="guide-subnav">
+                    <SegmentedControl value={detail} onChange={setDetail}
+                      options={[{ value: "build", label: "出装符文" }, { value: "aug", label: "海克斯" }]} />
+                  </div>
                   <Button
                     size="sm"
                     variant={isFav ? "primary" : "secondary"}
@@ -391,7 +330,7 @@ export const GuidesPage = ({
                 </div>
               }
             >
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-[var(--sg-fill-1)] p-3">
+              <div className="guide-identity mb-3 flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-[var(--sg-fill-1)] p-3">
                 <div className="flex items-center gap-3">
                   <ChampionAvatar champRef={selectedChamp.key} name={selectedChamp.name} size="xl" rounded="square" />
                   <div>
@@ -402,7 +341,7 @@ export const GuidesPage = ({
                       <StatusPill
                         tone={selectedTier === "T1" ? "blue" : selectedTier === "T2" ? "success" : "neutral"}
                       >
-                        {selectedTier}
+                        峡谷 {selectedTier}
                       </StatusPill>
                       {haidouHero?.winRate ? (
                         <StatusPill tone="blue">
@@ -425,11 +364,11 @@ export const GuidesPage = ({
                 </div>
               </div>
 
-              <div className="grid gap-3 md:grid-cols-2">
+              <div className="guide-build grid gap-3 md:grid-cols-2">
                 <div className="rounded-[14px] bg-[var(--sg-fill-1)] p-3">
                   <div className="flex items-center justify-between gap-2">
                     <div className="text-[13px] font-semibold">推荐出装</div>
-                    <Button size="sm" variant="secondary" onClick={() => void importBuilds()}>
+                    <Button size="sm" variant="secondary" onClick={() => void importShop(selectedChamp)}>
                       <Download className="h-3.5 w-3.5" /> 导入到商店
                     </Button>
                   </div>
@@ -438,8 +377,8 @@ export const GuidesPage = ({
                       <span className="w-10 shrink-0 text-[var(--sg-ink-2)]">出门</span>
                       <div className="flex flex-wrap items-center gap-1.5">
                         {selectedChamp.recommendedBuilds.starter.map((it) => (
-                          <div key={it} className="inline-flex items-center gap-1 rounded-[8px] bg-[var(--sg-glass-bg-strong)] px-1.5 py-1">
-                            <HaidouItemIcon name={it} />
+                          <div key={it} title={it} className="guide-item inline-flex items-center gap-1 rounded-[8px] bg-[var(--sg-glass-bg-strong)] px-1.5 py-1">
+                            <ItemIcon itemRef={it} size="xs" />
                             <span className="text-[11px]">{it}</span>
                           </div>
                         ))}
@@ -449,10 +388,10 @@ export const GuidesPage = ({
                       <span className="w-10 shrink-0 text-[var(--sg-ink-2)]">核心</span>
                       <div className="flex flex-wrap items-center gap-1.5">
                         {selectedChamp.recommendedBuilds.core.map((it, idx) => (
-                          <div key={it} className="inline-flex items-center gap-1">
+                          <div key={it} title={it} className="guide-item inline-flex items-center gap-1">
                             {idx > 0 ? <span className="text-[10px] text-[var(--sg-ink-2)]">→</span> : null}
                             <div className="inline-flex items-center gap-1 rounded-[8px] border border-[var(--sg-blue)]/25 bg-[var(--sg-glass-bg-strong)] px-1.5 py-1">
-                              <HaidouItemIcon name={it} />
+                              <ItemIcon itemRef={it} size="xs" />
                               <span className="text-[11px] font-medium">{it}</span>
                             </div>
                           </div>
@@ -463,35 +402,27 @@ export const GuidesPage = ({
                       <span className="w-10 shrink-0 text-[var(--sg-ink-2)]">备选</span>
                       <div className="flex flex-wrap items-center gap-1.5">
                         {selectedChamp.recommendedBuilds.situational.map((it) => (
-                          <div key={it} className="inline-flex items-center gap-1 rounded-[8px] bg-[var(--sg-glass-bg-strong)] px-1.5 py-1">
-                            <HaidouItemIcon name={it} />
+                          <div key={it} title={it} className="guide-item inline-flex items-center gap-1 rounded-[8px] bg-[var(--sg-glass-bg-strong)] px-1.5 py-1">
+                            <ItemIcon itemRef={it} size="xs" />
                             <span className="text-[11px]">{it}</span>
                           </div>
                         ))}
                       </div>
                     </div>
 
-                    {haidouCombo ? (
-                      <div className="flex items-start gap-2 border-t border-[var(--sg-glass-stroke)] pt-2">
-                        <span className="w-10 shrink-0 pt-0.5 text-[var(--sg-ink-2)]">海斗</span>
-                        <div className="min-w-0">
-                          <div className="truncate text-[11px] font-medium text-[var(--sg-ink-0)]">
-                            {haidouCombo.variantName || haidouCombo.comboName}
-                            <span
-                              className="ml-1 font-normal text-[var(--sg-ink-2)]"
-                              title={`${haidouCombo.comboName} · 出自海斗组合玩法`}
-                            >
-                              {haidouCombo.exact ? "" : "（主推）"}
-                            </span>
-                          </div>
-                          <div className="mt-1 flex flex-wrap items-center gap-1">
-                            {haidouCombo.items.slice(0, 6).map((name) => (
-                              <HaidouItemIcon key={name} name={name} size={22} />
+                    {routes.map((route, index) => (
+                      <div key={route.type+index} className="flex items-center gap-2">
+                        <span className="w-10 shrink-0 text-[var(--sg-ink-2)]">海斗</span>
+                        <div>
+                          <div className="text-[11px] text-[var(--sg-ink-1)]">{route.type} · {index ? "虎牙攻略" : "16.24 实测"}</div>
+                          <div className="flex flex-wrap gap-1">
+                            {route.names.map((name) => (
+                              <ItemIcon key={name} itemRef={name} size="xs" />
                             ))}
                           </div>
                         </div>
                       </div>
-                    ) : null}
+                    ))}
                   </div>
                 </div>
 
@@ -509,8 +440,6 @@ export const GuidesPage = ({
                           {selectedChamp.recommendedRunes.subRunes.join(" / ")} · 副系 {selectedChamp.recommendedRunes.secondaryTree}
                         </div>
                       </div>
-                    </div>
-                    <div className="px-1 text-[11px] text-[var(--sg-ink-2)]">
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="text-[11px] text-[var(--sg-danger)]">难打克制：</span>
@@ -532,13 +461,13 @@ export const GuidesPage = ({
                 </div>
               </div>
 
-              {/* 海斗海克斯：3 个能直接用的 + 最多 2 个避坑，带图标与评级 */}
-              <div className="mt-3 rounded-[14px] bg-[var(--sg-fill-1)] p-3">
+              {/* 海斗推荐和有依据的风险提示 */}
+              <div className="guide-aug mt-3 rounded-[14px] bg-[var(--sg-fill-1)] p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="text-[13px] font-semibold">海斗海克斯</span>
                     <span className="text-[11px] text-[var(--sg-ink-2)]">
-                      {augRec.haidouBacked ? "按海斗胜率与英雄相性排序" : "按英雄定位推荐"}
+                      {augRec.haidouBacked ? "英雄实测 · 阿伦海斗 16.24 × 虎牙攻略" : "按英雄定位推荐"}
                     </span>
                   </div>
                 </div>
@@ -546,8 +475,8 @@ export const GuidesPage = ({
                   {topAugments.map((aug) => (
                     <div
                       key={aug.id}
-                      className="flex items-center gap-2 rounded-[10px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] p-1.5"
-                      title={aug.haidouReason ?? aug.description}
+                      className="guide-top-aug flex items-center gap-2 rounded-[10px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] p-1.5"
+                      title={aug.description + "\n" + insightText(selectedChamp.id, aug.name)}
                     >
                       <AugmentCrest
                         augmentId={aug.id}
@@ -578,14 +507,14 @@ export const GuidesPage = ({
                 </div>
                 {trapAugments.length > 0 ? (
                   <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
-                    <span className="text-[var(--sg-danger)]">避坑</span>
+
                     {trapAugments.map((t) => (
                       <span
                         key={t.name}
-                        className="rounded-full bg-[var(--sg-danger-soft)] px-2 py-0.5 text-[10px] text-[var(--sg-danger)]"
-                        title={t.reason || "该英雄拿这个强化收益偏低"}
+                        className={"inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12px] " + (t.caution ? "bg-[var(--sg-fill-2)] text-[var(--sg-ink-1)]" : "bg-[var(--sg-danger-soft)] text-[var(--sg-danger)]")}
+                        title={t.description + "\n" + insightText(selectedChamp.id, t.name)}
                       >
-                        {t.name}
+                        <b className="text-[11px]">{t.caution ?? "避坑"}</b><span className="rift-mini"><AugmentCrest augmentId={t.id} name={t.name} tier={t.tier} iconUrl={t.iconUrl} cdnFallbackUrl={t.cdnFallbackUrl} /></span>{t.name}
                       </span>
                     ))}
                   </div>
@@ -593,10 +522,11 @@ export const GuidesPage = ({
               </div>
 
               {/* 技能：图标 + 名称 + 一句话说明；用摘要而不是长文案 */}
-              <div className="mt-3 grid min-h-0 flex-1 grid-cols-2 gap-1.5 sm:grid-cols-3 md:grid-cols-5">
+              <div className="guide-skills mt-3 grid min-h-0 flex-1 grid-cols-2 gap-1.5 sm:grid-cols-3 md:grid-cols-5">
                 {selectedChamp.spells.map((sp) => (
                   <div
                     key={sp.slot}
+                    title={sp.summary}
                     className="flex min-h-0 flex-col items-center justify-center gap-1.5 rounded-[12px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-2 py-3 text-center"
                   >
                     <div className="flex items-center gap-1.5">

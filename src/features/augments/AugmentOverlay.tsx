@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Camera, Eye, EyeOff, RefreshCw, Settings2, Sparkles } from "lucide-react";
+import { GameHud, useGameHud } from "./GameHud";
+import { listen } from "@tauri-apps/api/event";
+import { Camera, X, Eye, EyeOff, RefreshCw, Settings2, Sparkles } from "lucide-react";
 import { type OcrCapture, desktopBridge, isTauriRuntime } from "@/services/bridge";
 import { applyThemeToDocument } from "@/design-system/tokens";
 import { useAppStore } from "@/stores/appStore";
@@ -67,6 +69,7 @@ function GradeBadge({ grade }: { grade?: string }) {
 }
 
 export const AugmentOverlay = () => {
+  const { frame, cards } = useGameHud();
   const [view, setView] = useState<"result" | "settings">("result");
   const [region, setRegion] = useState<Region>(loadRegion);
   // 默认可点击：先让用户能点「立即识别」并校准区域，之后再手动切穿透
@@ -85,8 +88,28 @@ export const AugmentOverlay = () => {
     applyThemeToDocument(themeMode, undefined, accentHex, glassOpacity);
   }, [themeMode, accentHex, glassOpacity]);
 
+  useEffect(() => {
+    if (!isTauriRuntime()) return;
+    const off = listen<boolean>("riftkit://manual-ocr", () => {
+      setPassthrough(false);
+      setAuto(false);
+      setRawCapture(null);
+    });
+    return () => { void off.then((fn) => fn()); };
+  }, []);
+
+  useEffect(() => {
+    if (frame) { setAuto(false); setPassthrough(false); }
+    if (!frame && isTauriRuntime()) {
+      void import("@tauri-apps/api/window").then(({ getCurrentWindow, LogicalSize }) => {
+        void getCurrentWindow().setSize(new LogicalSize(380, view === "settings" ? 378 : rawCapture ? 320 : 168));
+      });
+    }
+  }, [view, rawCapture, frame]);
+
+  const self = useAppStore((s) => s.liveLobbySlots.find((slot) => slot.isSelf));
   const result: AugmentOcrResult | null = rawCapture
-    ? buildAugmentOcrResult(rawCapture)
+    ? buildAugmentOcrResult(rawCapture, self?.championId)
     : null;
 
   const capture = useCallback(async () => {
@@ -109,16 +132,16 @@ export const AugmentOverlay = () => {
   }, [region]);
 
   useEffect(() => {
-    if (!auto) return;
+    if (!auto || frame || document.hidden) return;
     void capture();
-    const id = window.setInterval(() => void capture(), AUTO_INTERVAL_MS);
+    const id = window.setInterval(() => { if (!document.hidden) void capture(); }, AUTO_INTERVAL_MS);
     return () => window.clearInterval(id);
-  }, [auto, capture]);
+  }, [auto, capture, frame]);
 
   useEffect(() => {
     if (!isTauriRuntime()) return;
-    void desktopBridge.setAugmentOverlayPassthrough(passthrough);
-  }, [passthrough]);
+    if (!frame) void desktopBridge.setAugmentOverlayPassthrough(passthrough);
+  }, [passthrough, frame]);
 
   const saveRegion = (next: Region) => {
     setRegion(next);
@@ -128,6 +151,8 @@ export const AugmentOverlay = () => {
       // localStorage 不可用时仅内存生效
     }
   };
+
+  if (frame) return <GameHud frame={frame} cards={cards} />;
 
   return (
     <div
@@ -145,12 +170,13 @@ export const AugmentOverlay = () => {
         display: "flex",
         flexDirection: "column",
         gap: 8,
-        overflow: "hidden",
+        overflow: "auto",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <Sparkles size={15} color="var(--sg-blue)" />
-        <span style={{ fontSize: 13, fontWeight: 700, flex: 1 }}>海克斯三选一评级</span>
+        <span data-tauri-drag-region style={{ fontSize: 13, fontWeight: 700, flex: 1 }}>海克斯三选一评级</span>
+        <button style={iconBtn} title="关闭" onClick={() => void desktopBridge.toggleAugmentOverlay(false)}><X size={14} /></button>
         <button
           onClick={() => setPassthrough(!passthrough)}
           title={passthrough ? "当前鼠标穿透，点此锁定以便操作" : "当前可点击，点此恢复鼠标穿透"}
@@ -262,7 +288,7 @@ export const AugmentOverlay = () => {
                     </div>
                     {m.matched ? (
                       <div style={{ fontSize: 11, opacity: 0.65 }}>
-                        海斗胜率 {typeof m.winRate === "number" ? `${m.winRate.toFixed(1)}%` : "--"}
+                        {m.trap ? "避坑" : m.caution ?? (self?.championId ? "英雄胜率" : "全英雄胜率")} {typeof m.winRate === "number" ? `${m.winRate.toFixed(1)}%` : "--"}
                         {m.confidence < 0.85
                           ? ` · 匹配度 ${Math.round(m.confidence * 100)}%`
                           : ""}

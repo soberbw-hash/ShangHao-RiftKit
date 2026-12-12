@@ -12,7 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const DDRAGON_VER = "16.23.1";
+const DDRAGON_VER = "16.24.1";
 const ROOT = path.resolve(import.meta.dirname, "..");
 const ICON_OUT = path.join(ROOT, "public", "lol-assets", "items");
 const DATA_OUT = path.join(ROOT, "src", "data", "generatedItems.ts");
@@ -118,7 +118,7 @@ function stripHtml(html) {
 
 /**
  * 从描述 HTML 的 <stats> 块提取属性行。
- * 16.23 的 stats 对象不含技能急速等字段，只有 <stats> 块是完整的，
+ * 16.24 的 stats 对象不含技能急速等字段，只有 <stats> 块是完整的，
  * 因此以它为准，stats 对象仅作兜底。
  */
 function extractStatsFromHtml(html) {
@@ -153,6 +153,10 @@ function mapTags(rawTags) {
 }
 
 async function fetchJson(url) {
+  if (process.env.RIFTKIT_DATA_CACHE) {
+    const key = path.basename(new URL(url).pathname, ".json");
+    return JSON.parse(fs.readFileSync(path.join(process.env.RIFTKIT_DATA_CACHE, key === "zh_cn" ? "arena" : key), "utf8"));
+  }
   const res = await fetch(url);
   if (!res.ok) throw new Error(`请求失败 ${res.status}: ${url}`);
   return res.json();
