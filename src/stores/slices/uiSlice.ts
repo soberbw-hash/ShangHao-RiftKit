@@ -2,7 +2,7 @@ import type { StateCreator } from "zustand";
 import type { ToastItem } from "@/design-system/components";
 import { applyThemeToDocument, type ThemeMode } from "@/design-system/tokens";
 import type { NavPageId } from "@/features/registry/featureRegistry";
-import { PAGE_ROUTES } from "@/features/registry/pageRoutes";
+import { GUIDES_TAB_SET, PAGE_ROUTES } from "@/features/registry/pageRoutes";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
 import { CONFIG_KEYS, isApplyingRemoteConfig, loadConfig, saveConfig } from "@/services/configStore";
 import { normalizeAccount } from "@/stores/slices/automationSlice";
@@ -132,11 +132,8 @@ export const createUiSlice = (
       ) {
         nextTabs.records = tab;
       }
-      if (
-        primary === "library" &&
-        (tab === "heroes" || tab === "items" || tab === "runes" || tab === "augments")
-      ) {
-        nextTabs.guides = tab;
+      if (primary === "library" && tab && tab in GUIDES_TAB_SET) {
+        nextTabs.guides = tab as GuidesTabId;
       }
       if (
         primary === "settings" &&

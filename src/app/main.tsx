@@ -8,9 +8,27 @@ const isOverlayMode =
   typeof window !== "undefined" &&
   new URLSearchParams(window.location.search).get("mode") === "overlay";
 
+/** 移除 index.html 里的启动占位；失败时用它显示错误，避免用户只看到一片纯白 */
+function clearBootSplash(errorText?: string) {
+  const splash = document.getElementById("boot-splash");
+  if (!splash) return;
+  if (errorText) {
+    splash.textContent = errorText;
+    splash.classList.add("is-error");
+    return;
+  }
+  splash.remove();
+}
+
 // 悬浮窗需要透明窗口 + CSS 圆角，主界面保留不透明底色
 if (isOverlayMode) {
   document.documentElement.setAttribute("data-shell", "overlay");
+} else if (
+  typeof window !== "undefined" &&
+  new URLSearchParams(window.location.search).get("mode") === "augment-overlay"
+) {
+  // 海克斯评级浮层走真透明背景，盖在游戏画面上
+  document.documentElement.setAttribute("data-shell", "augment-overlay");
 }
 
 // 仅开发环境：?demoLobby=1 注入一局假数据（主界面与悬浮窗共用）
@@ -27,7 +45,12 @@ if (import.meta.env.DEV && new URLSearchParams(window.location.search).has("demo
  */
 async function bootstrap() {
   try {
-    const pkg = await desktopBridge.loadGameDataPackage();
+    // 资料包只是增强项：读不到就用内置数据。这里加超时，
+    // 避免 IPC 异常时永远停在启动占位（以前表现为整窗纯白）。
+    const pkg = await Promise.race([
+      desktopBridge.loadGameDataPackage(),
+      new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 5000)),
+    ]);
     if (pkg) {
       const manifest = pkg.manifest as Record<string, unknown>;
       setGameDataSeed({
@@ -47,9 +70,18 @@ async function bootstrap() {
     // 数据包读取失败不阻塞启动：内置数据永远可用
   }
 
+  // 海克斯三选一评级浮层：独立透明、置顶、鼠标穿透窗口
+  if (new URLSearchParams(window.location.search).get("mode") === "augment-overlay") {
+    const { AugmentOverlay } = await import("@/features/augments/AugmentOverlay");
+    clearBootSplash();
+    ReactDOM.createRoot(document.getElementById("root")!).render(<AugmentOverlay />);
+    return;
+  }
+
   // 设计系统检查页：仅开发环境 + ?ds=1，正式构建里这段不会命中
   if (import.meta.env.DEV && new URLSearchParams(window.location.search).has("ds")) {
     const { DesignSystemPage } = await import("@/pages/DesignSystemPage");
+    clearBootSplash();
   ReactDOM.createRoot(document.getElementById("root")!).render(<DesignSystemPage />);
     return;
   }
@@ -65,11 +97,19 @@ async function bootstrap() {
     (window as unknown as { __APP_STORE__: unknown }).__APP_STORE__ = m.useAppStore;
   }
 
+  clearBootSplash();
   ReactDOM.createRoot(document.getElementById("root")!).render(
     <React.StrictMode>
       {isOverlayMode ? <OverlayWindow /> : <App />}
     </React.StrictMode>,
   );
+  // 首屏已经渲染出来 → 告知后端 WebView2 正常，清掉沙箱自愈的启动探针
+  void desktopBridge.markWebviewReady();
 }
 
-void bootstrap();
+bootstrap().catch((err: unknown) => {
+  // 启动链断掉时给出可读信息，而不是留一片白
+  const msg = err instanceof Error ? err.message : String(err);
+  clearBootSplash(`界面启动失败：${msg}`);
+  console.error("[bootstrap]", err);
+});

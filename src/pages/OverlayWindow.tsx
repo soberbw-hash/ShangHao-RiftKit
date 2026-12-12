@@ -34,7 +34,8 @@ import { getActiveAccount, useAppStore } from "@/stores/appStore";
 /** 折叠态高度：与顶栏一致，收起后只剩一条工具栏 */
 const COLLAPSED_HEIGHT = 44;
 /** 窗口几何记忆键：位置/尺寸都按逻辑像素存 */
-const GEOMETRY_KEY = "riftkit-overlay-geometry-v1";
+// v2：默认尺寸从 370×620 放大到 430×720（一屏放下 10 人），旧记忆里的尺寸要作废
+const GEOMETRY_KEY = "riftkit-overlay-geometry-v2";
 
 interface OverlayGeometry {
   /** 展开态尺寸：折叠不得覆盖它 */
@@ -46,18 +47,79 @@ interface OverlayGeometry {
   monitor?: string | null;
 }
 
-const DEFAULT_EXPANDED = { width: 370, height: 620 };
+const DEFAULT_EXPANDED = { width: 430, height: 720 };
 /** 任务栏/边框预留：Windows 工作区高度通常是屏幕高度减去一条任务栏 */
 const WORK_AREA_MARGIN = 48;
 
+/**
+ * 海克斯大乱斗的队列 id。
+ * 与后端 `map_game_to_mode()` 里的判断保持一致（KIWI / 2400 → aram_hex）。
+ */
+const HAIDOU_QUEUE_IDS = new Set([2400]);
+
+/**
+ * 队伍里的一行玩家。
+ *
+ * 单行显示「楼层 · 名字 · 胜率 · 战力标签」，英雄/击杀数据放到悬停提示里：
+ * 10 个人一屏放得下，不用在小窗里翻页；想细看再点进战绩面板。
+ */
+const SlotRow = ({
+  slot,
+  agg,
+  team,
+  onClick,
+}: {
+  slot: ComputedScoutSlot["slot"];
+  agg: ComputedScoutSlot["agg"];
+  team: "blue" | "red";
+  onClick: () => void;
+}) => {
+  const isRed = team === "red";
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={`${slot.championName} · 胜率 ${agg.winRate}% · KDA ${agg.kdaRatio.toFixed(1)} · ${agg.tier.label}`}
+      className={`flex w-full items-center gap-2 rounded-[8px] border px-2 py-1 text-left transition ${
+        isRed
+          ? "border-[#ef4444]/25 bg-[#1a1416] hover:border-[#ef4444]/55"
+          : "border-[var(--sg-glass-stroke)] bg-[#15181f] hover:border-[#4da3ff]/55"
+      }`}
+    >
+      <span className="w-4 shrink-0 text-[10px] tabular-nums text-[var(--sg-ink-2)]">
+        {slot.floorIndex}
+      </span>
+      <ChampionAvatar
+        champRef={slot.championId}
+        name={slot.championName}
+        size="sm"
+        teamBorder={isRed ? "red" : "blue"}
+      />
+      <span className="min-w-0 flex-1 truncate text-[12px] font-medium text-[var(--sg-ink-0)]">
+        {slot.displayName}
+      </span>
+      <span className="shrink-0 tabular-nums text-[11px] text-[var(--sg-ink-2)]">
+        {agg.winRate > 0 ? `${Math.round(agg.winRate)}%` : "—"}
+      </span>
+      <StatusPill
+        tone={agg.adjustedScore >= 75 ? "success" : agg.adjustedScore >= 55 ? "blue" : "warning"}
+      >
+        {agg.tier.label}
+      </StatusPill>
+    </button>
+  );
+};
+
 export const OverlayWindow = () => {
   const [tab, setTab] = useState<"team" | "draft" | "augments" | "build">("team");
+  /** 默认标签只自动决定一次，之后完全听用户的 */
+  const tabAutoPicked = useRef(false);
   const [augMode, setAugMode] = useState<"海克斯大乱斗" | "斗魂竞技场">("海克斯大乱斗");
   const [collapsed, setCollapsed] = useState(false);
   const [selectedChampId, setSelectedChampId] = useState<number>(103);
   const [inspectSlotId, setInspectSlotId] = useState<string | null>(null);
   /** 记住展开时的尺寸，收起再展开不会丢失用户手动调整过的大小 */
-  const expandedSizeRef = useRef({ width: 370, height: 620 });
+  const expandedSizeRef = useRef({ width: DEFAULT_EXPANDED.width, height: DEFAULT_EXPANDED.height });
 
   const clientStatus = useAppStore((s) => s.clientStatus);
   const liveLobbySlots = useAppStore((s) => s.liveLobbySlots);
@@ -79,6 +141,18 @@ export const OverlayWindow = () => {
   useEffect(() => {
     applyThemeToDocument(themeMode, hostContextTheme, accentHex, glassOpacity);
   }, [themeMode, hostContextTheme, accentHex, glassOpacity]);
+
+  /**
+   * 默认标签：常规对局看「队伍」战力，海克斯大乱斗直接落到「海克斯」。
+   * 只自动决定一次——之后用户点过哪个就停在哪个，不再被状态刷新抢走。
+   */
+  useEffect(() => {
+    if (tabAutoPicked.current) return;
+    const queueId = clientStatus.currentQueueId ?? null;
+    if (queueId === null) return; // 客户端信息还没到，等它
+    setTab(HAIDOU_QUEUE_IDS.has(queueId) ? "augments" : "team");
+    tabAutoPicked.current = true;
+  }, [clientStatus.currentQueueId]);
 
   // 主题与账号配置统一来自 Rust 真源：先载入，再跟随广播
   useEffect(() => {
@@ -565,79 +639,33 @@ export const OverlayWindow = () => {
                   </div>
                 ) : (
                   <>
-                    <div className="sg-scroll flex-1 space-y-1.5 overflow-y-auto pr-1">
-                      <div className="px-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--sg-ink-2)]">我方</div>
+                    <div className="sg-scroll flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pr-0.5">
+                      <div className="px-1 text-[10px] font-semibold tracking-wide text-[var(--sg-ink-2)]">
+                        我方
+                      </div>
                       {computedSlots.map(({ slot, agg }) => (
-                        <button
+                        <SlotRow
                           key={slot.slotId}
-                          type="button"
+                          slot={slot}
+                          agg={agg}
+                          team="blue"
                           onClick={() => setInspectSlotId(slot.slotId)}
-                          className="flex w-full items-center gap-2.5 rounded-[10px] border border-[var(--sg-glass-stroke)] bg-[#15181f] px-2.5 py-2 text-left transition hover:border-[#4da3ff]/50"
-                        >
-                          <ChampionAvatar champRef={slot.championId} name={slot.championName} size="md" teamBorder="blue" />
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-[11px] tabular-nums text-[var(--sg-ink-2)]">
-                                {slot.floorIndex}L
-                              </span>
-                              <span className="truncate text-[12px] font-semibold">{slot.displayName}</span>
-                            </div>
-                            <div className="mt-0.5 flex items-center gap-2 text-[11px] tabular-nums text-[var(--sg-ink-2)]">
-                              <span>{slot.championName}</span>
-                              <span>胜率 {agg.winRate}%</span>
-                              <span>KDA {agg.kdaRatio.toFixed(1)}</span>
-                            </div>
-                          </div>
-                          <StatusPill
-                            tone={
-                              agg.adjustedScore >= 75
-                                ? "success"
-                                : agg.adjustedScore >= 55
-                                  ? "blue"
-                                  : "warning"
-                            }
-                          >
-                            {agg.tier.label}
-                          </StatusPill>
-                        </button>
+                        />
                       ))}
 
                       {enemySlots.length > 0 ? (
                         <>
-                          <div className="px-1 pt-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--sg-ink-2)]">敌方</div>
+                          <div className="px-1 pt-1 text-[10px] font-semibold tracking-wide text-[var(--sg-ink-2)]">
+                            敌方
+                          </div>
                           {enemySlots.map(({ slot, agg }) => (
-                            <button
+                            <SlotRow
                               key={slot.slotId}
-                              type="button"
+                              slot={slot}
+                              agg={agg}
+                              team="red"
                               onClick={() => setInspectSlotId(slot.slotId)}
-                              className="flex w-full items-center gap-2.5 rounded-[10px] border border-[#ef4444]/25 bg-[#1a1416] px-2.5 py-2 text-left transition hover:border-[#ef4444]/50"
-                            >
-                              <ChampionAvatar champRef={slot.championId} name={slot.championName} size="md" teamBorder="red" />
-                              <div className="min-w-0 flex-1">
-                                <div className="flex items-center gap-1.5">
-                                  <span className="text-[11px] tabular-nums text-[var(--sg-ink-2)]">
-                                    {slot.floorIndex}L
-                                  </span>
-                                  <span className="truncate text-[12px] font-semibold">{slot.displayName}</span>
-                                </div>
-                                <div className="mt-0.5 flex items-center gap-2 text-[11px] tabular-nums text-[var(--sg-ink-2)]">
-                                  <span>{slot.championName}</span>
-                                  <span>胜率 {agg.winRate}%</span>
-                                  <span>KDA {agg.kdaRatio.toFixed(1)}</span>
-                                </div>
-                              </div>
-                              <StatusPill
-                                tone={
-                                  agg.adjustedScore >= 75
-                                    ? "success"
-                                    : agg.adjustedScore >= 55
-                                      ? "blue"
-                                      : "warning"
-                                }
-                              >
-                                {agg.tier.label}
-                              </StatusPill>
-                            </button>
+                            />
                           ))}
                         </>
                       ) : null}

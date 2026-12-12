@@ -46,6 +46,40 @@ fn broadcast_log(message: &str) {
     }
 }
 
+/// 选人自动化诊断日志。
+///
+/// 自动选人/ban 出问题时界面没有任何反馈（不像播报会弹 toast），只能靠日志：
+/// 是没轮到、没动作、还是候选为空。用 `pick_log_once` 按事件去重，避免每秒刷屏。
+fn pick_log(message: &str) {
+    use std::io::Write;
+    let dir = crate::core::resolve_app_paths().logs_dir;
+    let _ = std::fs::create_dir_all(&dir);
+    if let Ok(mut file) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(dir.join("auto-pick.log"))
+    {
+        let _ = writeln!(file, "[{}] {message}", chrono::Utc::now().to_rfc3339());
+    }
+}
+
+/// 同一个事件只记一次（键用 session:action:原因），避免轮询把日志写爆。
+fn pick_log_once(key: &str, message: &str) {
+    static SEEN: LazyLock<Mutex<Vec<String>>> = LazyLock::new(|| Mutex::new(Vec::new()));
+    let Ok(mut guard) = SEEN.lock() else {
+        return;
+    };
+    if guard.iter().any(|k| k == key) {
+        return;
+    }
+    guard.push(key.to_string());
+    if guard.len() > 128 {
+        guard.remove(0);
+    }
+    drop(guard);
+    pick_log(message);
+}
+
 fn chat_retry_allowed(session_id: i64) -> bool {
     let Ok(guard) = CHAT_ATTEMPTS.lock() else {
         return true;
@@ -166,14 +200,21 @@ pub async fn tick_champ_select_automation(
     cfg: &AutomationRulesConfig,
     broadcast: &[String],
 ) -> Result<(), String> {
-    let session = lcu
+    let session = match lcu
         .lcu_request(
             cred,
             reqwest::Method::GET,
             "/lol-champ-select/v1/session",
             None,
         )
-        .await?;
+        .await
+    {
+        Ok(v) => v,
+        Err(e) => {
+            pick_log_once("session-error", &format!("读取选人会话失败：{e}"));
+            return Err(e);
+        }
+    };
 
     // 选人会话唯一标识：优先 gameId，取不到时退化为聊天房名/0
     let session_id = session
@@ -309,6 +350,10 @@ pub async fn tick_champ_select_automation(
     }
 
     let Some(act) = current else {
+        pick_log_once(
+            &format!("{session_id}:idle"),
+            &format!("没轮到：self_cell={self_cell}，没有进行中的选人动作"),
+        );
         return Ok(());
     };
 
@@ -323,6 +368,18 @@ pub async fn tick_champ_select_automation(
         _ => None,
     };
     let Some(target) = target else {
+        pick_log_once(
+            &format!("{session_id}:{action_id}:{act_type}:none"),
+            &format!(
+                "动作 {act_type} 没有可用目标：autoPick={} autoBan={} 候选pick={:?} 候选ban={:?} 已被占={:?} 队友预选={:?}",
+                cfg.auto_pick,
+                cfg.auto_ban,
+                cfg.pick_candidates,
+                cfg.ban_candidates,
+                unavailable,
+                ally_hovers
+            ),
+        );
         return Ok(());
     };
 
@@ -343,14 +400,19 @@ pub async fn tick_champ_select_automation(
         .await;
     tokio::time::sleep(std::time::Duration::from_millis(250)).await;
 
-    lcu.lcu_request(
-        cred,
-        reqwest::Method::PATCH,
-        &format!("/lol-champ-select/v1/session/actions/{action_id}"),
-        Some(json!({ "championId": target, "completed": true })),
-    )
-    .await
-    .map(|_| ())
+    let result = lcu
+        .lcu_request(
+            cred,
+            reqwest::Method::PATCH,
+            &format!("/lol-champ-select/v1/session/actions/{action_id}"),
+            Some(json!({ "championId": target, "completed": true })),
+        )
+        .await;
+    match &result {
+        Ok(_) => pick_log(&format!("{act_type} 已提交：英雄 {target}（action {action_id}）")),
+        Err(e) => pick_log(&format!("{act_type} 提交失败：英雄 {target} → {e}")),
+    }
+    result.map(|_| ())
 }
 
 #[cfg(test)]

@@ -49,13 +49,22 @@ export const App = () => {
 
   useEffect(() => {
     if (!isTauriRuntime()) return;
+    // 候选列表历史上分两套字段：新的 autoPickPriorityIds 数组，和旧的单个
+    // autoPickChampionId。只认数组的话，老配置里设过英雄也会被当成「没选人」，
+    // 后台拿到空数组就静默不动作——表现为「开关开了但不选人」。
+    const pickList = (isBan: boolean): number[] => {
+      const arr = isBan ? prophetConfig.autoBanPriorityIds : prophetConfig.autoPickPriorityIds;
+      const single = isBan ? prophetConfig.autoBanChampionId : prophetConfig.autoPickChampionId;
+      const merged = [...(arr ?? []), single ?? 0].filter((id) => Number.isFinite(id) && id > 0);
+      return Array.from(new Set(merged));
+    };
     void desktopBridge.syncAutomationRules({
       autoAccept: prophetConfig.autoAccept,
       autoChatEnabled: prophetConfig.autoSendLobbyMsg,
       autoPick: prophetConfig.autoPick,
       autoBan: prophetConfig.autoBan,
-      pickCandidates: prophetConfig.autoPickPriorityIds,
-      banCandidates: prophetConfig.autoBanPriorityIds,
+      pickCandidates: pickList(false),
+      banCandidates: pickList(true),
       aramWishlist: prophetConfig.aramWishlist,
       aramAutoGrab: prophetConfig.aramAutoGrab,
       aramSwapDelayMs: prophetConfig.aramSwapDelayMs,
@@ -110,7 +119,9 @@ export const App = () => {
       lobbyUnlisten = await desktopBridge.onLobbySlots((payload) => {
         useAppStore.getState().applyLobbySlotsEvent(payload);
       });
-      await useAppStore.getState().refreshClientStatus();
+      // 首屏必须强制探测一次：状态服务的事件可能在前端订阅之前就发完了，
+      // 之后状态不变不会再推，只读内存快照会一直停在初始「待机」。
+      await useAppStore.getState().requestClientRefresh();
       void refreshMatches();
       void loadPlayerNotes();
       void refreshFriendsLive();

@@ -142,6 +142,20 @@ html[data-shell="overlay"] #root {
   background: #0f1115 !important;
 }
 
+/*
+ * 海克斯评级浮层：必须真透明才能盖在游戏画面上。
+ * 与上面的对局悬浮窗不同，这里走透明合成（Tauri transparent window）。
+ * 若个别显卡驱动出现白屏，可在浮层里关闭再开启，或改用不透明的对局悬浮窗。
+ */
+html[data-shell="augment-overlay"],
+html[data-shell="augment-overlay"] body,
+html[data-shell="augment-overlay"] #root {
+  /* 浮层窗口不做透明合成：部分显卡驱动上透明 WebView2 会白屏/卡死（悬浮窗已经踩过一次），
+     改成不透明深色面板，稳定优先。 */
+  background: var(--sg-bg-0) !important;
+  color-scheme: dark;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -98,12 +98,6 @@ export const AutomationConfigPage = () => {
             />
           </div>
 
-          {cfg.autoSendLobbyMsg && !cfg.rankLookupEnabled ? (
-            <p className="text-[11px] text-[var(--sg-warning)]">
-              自动播报已开启，需要「查询队友段位」取队友数据
-            </p>
-          ) : null}
-
           <div className="flex items-center justify-between gap-3">
             <span>战报附带自身战力标签</span>
             <Switch
@@ -114,6 +108,20 @@ export const AutomationConfigPage = () => {
           </div>
 
         </div>
+
+        {/* 提示位固定存在：以前这条提示插在网格里，关掉播报时它会消失，
+            整块开关跟着从右列挤到左列，看起来像「一个开关把排版搞乱了」。
+            现在不管开还是关都占这一行高度，只有文字显隐。 */}
+        <p
+          className={`mt-2 min-h-[16px] text-[11px] ${
+            cfg.autoSendLobbyMsg && !cfg.rankLookupEnabled
+              ? "text-[var(--sg-warning)]"
+              : "invisible"
+          }`}
+          aria-hidden={!(cfg.autoSendLobbyMsg && !cfg.rankLookupEnabled)}
+        >
+          自动播报已开启，需要「查询队友段位」取队友数据
+        </p>
 
 
         </SectionCard>

@@ -11,6 +11,7 @@ import {
 } from "@/design-system/components";
 import { OnboardingGuide } from "@/components/OnboardingGuide";
 import { AugmentCrest, ChampionAvatar } from "@/components/LoLAssets";
+import { getChampionDisplayName } from "@/data/lolAssets";
 import { recommendAugmentsForChampion } from "@/features/augments/championAugmentRecommender";
 import { buildTidyLobbyReport, type ComputedScoutSlot } from "@/features/prophet/chatReportFormatter";
 import { DamageMixBar } from "@/features/prophet/DamageMixBar";
@@ -376,21 +377,49 @@ export const ProphetPage = () => {
 
 
       {friendsLive.length > 0 ? (
-        <SectionCard title={`好友在打（${friendsLive.length} 人）`} description="来自客户端的实时对局状态。">
-          <div className="grid gap-2 md:grid-cols-3">
-            {friendsLive.slice(0, 9).map((f) => (
-              <div key={f.puuid} className="flex items-center justify-between gap-2 text-[12px]">
-                <span className="inline-flex min-w-0 items-center gap-1.5">
-                  <Users className="h-3 w-3 shrink-0 text-[var(--sg-ink-2)]" />
-                  <span className="truncate font-medium text-[var(--sg-ink-0)]">{f.name}</span>
-                </span>
-                <span className="shrink-0 tabular-nums text-[var(--sg-blue-deep)]">
-                  {f.queueLabel} · {f.elapsedText}
-                </span>
-              </div>
-            ))}
-          </div>
-        </SectionCard>
+        // 不做成大卡片：这里只解决「现在谁能一起排、谁段位够带」，
+        // 一条细栏＋头像胶囊就够，占版面反而挤掉真正的战局信息。
+        <div className="flex flex-wrap items-center gap-2 rounded-[12px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg)] px-3 py-2">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--sg-ink-2)]">
+            <Users className="h-3.5 w-3.5" />
+            在打 {friendsLive.length}
+          </span>
+          <span className="h-3 w-px bg-[var(--sg-glass-stroke)]" />
+          {friendsLive.slice(0, 5).map((f) => (
+            <span
+              key={f.puuid}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--sg-fill-1)] py-0.5 pl-0.5 pr-2.5"
+              title={[
+                f.championId ? getChampionDisplayName(f.championId) : "",
+                f.queueLabel,
+                f.gameStatus === "championSelect" ? "选人中，刚开" : "对局中",
+                f.isObservable ? "可观战" : "",
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            >
+              <ChampionAvatar champRef={f.championId ?? 0} name={f.name} size="xs" />
+              <span className="max-w-[84px] truncate text-[11px] font-medium text-[var(--sg-ink-0)]">
+                {f.name}
+              </span>
+              {f.rankLabel ? (
+                <span className="shrink-0 text-[10px] text-[var(--sg-ink-2)]">{f.rankLabel}</span>
+              ) : null}
+              {f.queueLabel ? (
+                <span className="shrink-0 text-[10px] text-[var(--sg-blue-deep)]">{f.queueLabel}</span>
+              ) : null}
+              {f.gameStatus === "championSelect" ? (
+                <span
+                  className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--sg-warning)]"
+                  title="选人中：刚开一局，等的时间更长"
+                />
+              ) : null}
+            </span>
+          ))}
+          {friendsLive.length > 5 ? (
+            <span className="text-[10px] text-[var(--sg-ink-2)]">+{friendsLive.length - 5}</span>
+          ) : null}
+        </div>
       ) : null}
 
       {selectedItem ? (

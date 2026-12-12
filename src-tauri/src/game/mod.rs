@@ -11,6 +11,16 @@ pub(crate) use discovery::{
     lol_client_running_win32, query_ux_cmdline, query_ux_cmdline_native, query_ux_cmdline_via_cim,
     query_ux_cmdline_win32, read_lockfile_state, read_valid_lockfile, LockfileState,
 };
+
+/// 诊断用：直接暴露 Win32 命令行凭证读取，供 `probe_live` 例子和连接诊断复现同一链路。
+pub fn probe_win32_cmdline() -> Option<LcuLockfile> {
+    discovery::query_ux_cmdline_win32()
+}
+
+/// 诊断用：Win32 进程枚举（PID + 进程名），不依赖 sysinfo 的进程名匹配。
+pub fn probe_win32_processes() -> Vec<(u32, String)> {
+    discovery::enumerate_processes_win32()
+}
 pub use process::probe_client_status;
 pub(crate) use process::{cached_process_scan, describe_processes};
 pub use session::{SessionHints, SessionIds, SessionTracker};
@@ -128,10 +138,55 @@ pub struct FriendLiveStatus {
     pub puuid: String,
     pub name: String,
     pub availability: String,
+    /// inGame / championSelect 等，来自 LCU 原始值
     pub game_status: String,
+    /// 队列中文名（单双排 / 灵活组排 / 大乱斗 …）；认不出时回退原值
     pub queue_label: String,
-    pub elapsed_text: String,
-    pub champion_name: Option<String>,
+    /// 段位中文（黄金 I）；未定级给空串
+    pub rank_label: String,
+    pub champion_id: Option<i64>,
+    pub level: Option<i64>,
+    /// 是否允许观战（客户端里要右键菜单才看得到，这里直接暴露）
+    pub is_observable: bool,
+}
+
+/// LCU 的队列是英文枚举，直接丢给界面会变成 RANKED_SOLO_5x5 这种毛坯。
+/// 认不出的（例如 KIWI 这类内部代号）返回空串，由界面决定不显示——
+/// 中文界面里既不该露裸枚举，也不该用「对局」这种废话占位。
+fn queue_label_cn(raw: &str) -> String {
+    match raw {
+        "RANKED_SOLO_5x5" => "单双排",
+        "RANKED_FLEX_SR" => "灵活组排",
+        "RANKED_FLEX_TT" => "3v3 灵活",
+        "ARAM" => "大乱斗",
+        "CHERRY" => "斗魂竞技场",
+        "PRACTICETOOL" => "训练模式",
+        "NORMAL" => "匹配",
+        _ => "",
+    }
+    .to_string()
+}
+
+/// 段位中文：GOLD + I → 黄金 I；大师以上没有小段位
+fn rank_label_cn(tier: &str, division: &str) -> String {
+    let tier_cn = match tier.to_ascii_uppercase().as_str() {
+        "IRON" => "黑铁",
+        "BRONZE" => "青铜",
+        "SILVER" => "白银",
+        "GOLD" => "黄金",
+        "PLATINUM" => "铂金",
+        "EMERALD" => "翡翠",
+        "DIAMOND" => "钻石",
+        "MASTER" => "大师",
+        "GRANDMASTER" => "宗师",
+        "CHALLENGER" => "王者",
+        _ => return String::new(),
+    };
+    match tier.to_ascii_uppercase().as_str() {
+        "MASTER" | "GRANDMASTER" | "CHALLENGER" => tier_cn.to_string(),
+        _ if division.is_empty() => tier_cn.to_string(),
+        _ => format!("{tier_cn} {division}"),
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -1357,7 +1412,7 @@ impl LcuService {
                 let queue = f
                     .pointer("/lol/gameQueueType")
                     .and_then(|v| v.as_str())
-                    .unwrap_or("游戏中");
+                    .unwrap_or("");
                 let name = f
                     .get("gameName")
                     .or_else(|| f.get("name"))
@@ -1369,17 +1424,49 @@ impl LcuService {
                     .and_then(|v| v.as_str())
                     .unwrap_or("")
                     .to_string();
+                let champion_id = f
+                    .pointer("/lol/championId")
+                    .and_then(|v| v.as_str())
+                    .and_then(|s| s.parse::<i64>().ok())
+                    .filter(|id| *id > 0);
+                let level = f
+                    .pointer("/lol/level")
+                    .and_then(|v| v.as_str())
+                    .and_then(|s| s.parse::<i64>().ok());
+                // 当前赛季段位优先，没有就用经典队列的旧字段兜底
+                let tier = f
+                    .pointer("/lol/rankedLeagueTier")
+                    .and_then(|v| v.as_str())
+                    .filter(|s| !s.is_empty())
+                    .or_else(|| {
+                        f.pointer("/lol/classicRankedLeagueTier")
+                            .and_then(|v| v.as_str())
+                    })
+                    .unwrap_or("");
+                let division = f
+                    .pointer("/lol/rankedLeagueDivision")
+                    .and_then(|v| v.as_str())
+                    .filter(|s| !s.is_empty())
+                    .or_else(|| {
+                        f.pointer("/lol/classicRankedLeagueDivision")
+                            .and_then(|v| v.as_str())
+                    })
+                    .unwrap_or("");
+                let is_observable = f
+                    .pointer("/lol/isObservable")
+                    .and_then(|v| v.as_str())
+                    .map(|s| !s.eq_ignore_ascii_case("NONE") && !s.is_empty())
+                    .unwrap_or(false);
                 Some(FriendLiveStatus {
                     puuid,
                     name,
                     availability: avail.to_string(),
                     game_status: status.to_string(),
-                    queue_label: queue.to_string(),
-                    elapsed_text: "对局进行中".into(),
-                    champion_name: f
-                        .pointer("/lol/championId")
-                        .and_then(|v| v.as_str())
-                        .map(|s| format!("英雄#{s}")),
+                    queue_label: queue_label_cn(queue),
+                    rank_label: rank_label_cn(tier, division),
+                    champion_id,
+                    level,
+                    is_observable,
                 })
             })
             .collect()
@@ -1736,6 +1823,24 @@ mod tests {
     use super::*;
 
     #[test]
+    fn friend_labels_are_localized() {
+        // 界面里出现过 RANKED_SOLO_5x5 这种裸枚举，这里是防回归
+        assert_eq!(queue_label_cn("RANKED_SOLO_5x5"), "单双排");
+        assert_eq!(queue_label_cn("ARAM"), "大乱斗");
+        assert_eq!(queue_label_cn("CHERRY"), "斗魂竞技场");
+        // 认不出的内部代号不能裸露给中文界面，也不该用废话占位
+        assert_eq!(queue_label_cn("KIWI"), "");
+        assert_eq!(queue_label_cn(""), "");
+
+        assert_eq!(rank_label_cn("GOLD", "I"), "黄金 I");
+        assert_eq!(rank_label_cn("EMERALD", "III"), "翡翠 III");
+        // 大师以上没有小段位，不能拼出「大师 I」
+        assert_eq!(rank_label_cn("MASTER", "I"), "大师");
+        // 未定级不显示
+        assert_eq!(rank_label_cn("", ""), "");
+    }
+
+    #[test]
     fn parses_valid_lockfile() {
         let parsed =
             parse_lockfile("LeagueClient:12440:54321:temp_secret_xyz:https").expect("valid");
@@ -1819,6 +1924,15 @@ mod tests {
         );
         assert!(build_lcu_loopback_url(54321, "https://evil.example.com").is_err());
         assert!(build_lcu_loopback_url(54321, "//evil.com").is_err());
+        // 反斜杠会被 Windows 归一化成 '/'，等于绕过 // 检查
+        assert!(build_lcu_loopback_url(54321, "\\\\evil.com").is_err());
+        // 聊天室 id 里的 @ 属于路径，不是主机：不能因此拒绝（否则队内战报发不出去）
+        let chat = build_lcu_loopback_url(
+            54321,
+            "/lol-chat/v1/conversations/abc@champ-select.pvp.net/messages",
+        )
+        .expect("conversation id 里带 @ 是合法的");
+        assert!(chat.starts_with("https://127.0.0.1:54321/lol-chat/"));
     }
 
     /// 证明 fan_out5 真的是并发：同一台机器上先串行跑 5×40ms，再并发跑一次。

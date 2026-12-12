@@ -14,7 +14,6 @@ import {
   HAIDOU_COMBINATIONS,
   HAIDOU_COMMON,
   HAIDOU_DATA_META,
-  HAIDOU_EQUIPMENT_CATEGORIES,
   HAIDOU_HERO_STATS,
   HAIDOU_ITEM_STATS,
   type HaidouAugmentStat,
@@ -32,7 +31,7 @@ const heroNames = Object.keys(HAIDOU_HERO_STATS);
 /**
  * 把各种英雄标识（中文名 / 别名 / 英文 key / 数字 id）统一解析成虎牙数据集的中文名。
  */
-export function resolveHaidouHeroName(input: string | number): string | null {
+function resolveHaidouHeroName(input: string | number): string | null {
   const raw = String(input ?? "").trim();
   if (!raw) return null;
 
@@ -120,34 +119,45 @@ export function getHaidouItemStat(name: string): HaidouItemStat | null {
   return HAIDOU_ITEM_STATS[name] ?? null;
 }
 
-/** 把海克斯中文名解析成装备流派里的分类（核心装/备选装），供配装方案用 */
-export function getHaidouBuildFlows(itemsHint: string[]) {
-  const flows: Array<{ id: string; label: string; core: HaidouItemStat[]; backup: HaidouItemStat[] }> = [];
-  for (const category of HAIDOU_EQUIPMENT_CATEGORIES) {
-    for (const flow of category.flows) {
-      const coreNames = flow.core ?? [];
-      const matched = coreNames.filter((n: string) => itemsHint.includes(n));
-      if (matched.length) {
-        flows.push({
-          id: category.id,
-          label: flow.name,
-          core: coreNames.map((n: string) => HAIDOU_ITEM_STATS[n]).filter(Boolean),
-          backup: (flow.backup ?? []).map((n: string) => HAIDOU_ITEM_STATS[n]).filter(Boolean),
-        });
-      }
-    }
-  }
-  return flows;
+/**
+ * 给某个英雄挑一套「真的适用于他」的海斗出装。
+ *
+ * 组合玩法是多人共用的，同一套组合里不同英雄对应不同分支（穿甲流 / 奶盾流 / 攻速流…）。
+ * 只取「第一套带装备的分支」会把阿狸配成穿甲刺客流，所以这里要求分支的英雄名单
+ * 明确包含当前英雄；只有当顶层 heroes 命中、又没有专属分支时，才退回主推分支。
+ */
+interface HaidouComboPick {
+  comboName: string;
+  variantName: string;
+  items: string[];
+  /** true = 命中了该英雄专属分支；false = 用的是组合主推分支 */
+  exact: boolean;
 }
 
-/** 按英雄筛选包含它的组合玩法 */
-export function getHaidouCombinationsForHero(champion: string | number): HaidouCombination[] {
+export function getHaidouComboForHero(champion: string | number): HaidouComboPick | null {
   const name = resolveHaidouHeroName(champion);
-  if (!name) return [];
-  return HAIDOU_COMBINATIONS.filter((c) => c.heroes?.includes(name));
-}
+  if (!name) return null;
 
-/** 全量组合玩法（21 套），用于海斗攻略页浏览 */
-export function getAllHaidouCombinations(): HaidouCombination[] {
-  return HAIDOU_COMBINATIONS;
+  const combos: HaidouCombination[] = HAIDOU_COMBINATIONS;
+  for (const combo of combos) {
+    const variants = combo.combinations as Array<{
+      name?: string;
+      items?: Array<{ name: string }>;
+      heros?: string[];
+    }>;
+    const withItems = variants.filter((v) => (v.items?.length ?? 0) > 0);
+
+    const own = withItems.find((v) => v.heros?.includes(name));
+    const fallback = combo.heroes?.includes(name) ? withItems[0] : undefined;
+    const pick = own ?? fallback;
+    if (!pick) continue;
+
+    return {
+      comboName: combo.name.replace(/推荐玩法$/, ""),
+      variantName: pick.name ?? "",
+      items: (pick.items ?? []).map((i) => i.name),
+      exact: Boolean(own),
+    };
+  }
+  return null;
 }

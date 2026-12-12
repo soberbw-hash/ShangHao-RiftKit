@@ -37,12 +37,21 @@ windows-sys = { version = "0.59", features = [
   "Win32_Security",
   "Win32_Security_Authorization",
   "Win32_Security_Cryptography",
+  "Win32_Graphics_Gdi",
   "Win32_System_Memory",
   "Win32_System_Registry",
   "Win32_System_Threading",
   "Win32_System_Diagnostics_Debug",
   "Win32_System_Diagnostics_ToolHelp",
   "Wdk_System_Threading",
+] }
+# Windows 原生中文 OCR（WinRT）：海克斯三选一浮层用，系统自带、无需装第三方引擎
+windows = { version = "0.62", features = [
+  "Foundation",
+  "Foundation_Collections",
+  "Graphics_Imaging",
+  "Media_Ocr",
+  "Storage_Streams",
 ] }
 
 [profile.release]

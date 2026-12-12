@@ -231,10 +231,15 @@ export interface FriendLiveStatus {
   puuid: string;
   name: string;
   availability: "chat" | "away" | "dnd" | "offline" | "mobile";
+  /** inGame / championSelect */
   gameStatus: string;
+  /** 队列中文名：单双排 / 灵活组排 / 大乱斗 … */
   queueLabel: string;
-  elapsedText: string;
-  championName?: string;
+  /** 段位中文：黄金 I；未定级为空串 */
+  rankLabel: string;
+  championId?: number;
+  level?: number;
+  isObservable: boolean;
 }
 
 export interface PlayerNoteRecord {

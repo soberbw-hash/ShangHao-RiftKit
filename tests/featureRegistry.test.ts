@@ -5,6 +5,8 @@ import {
   FEATURE_REGISTRY,
   resolveFeatureRuntimeState,
 } from "@/features/registry/featureRegistry";
+import { GUIDES_TAB_SET } from "@/features/registry/pageRoutes";
+import type { GuidesTabId } from "@/stores/appStore";
 
 describe("Feature Registry 状态机", () => {
   it("所有功能 ID 唯一；替玩家做选择的功能默认关闭", () => {
@@ -38,5 +40,13 @@ describe("Feature Registry 状态机", () => {
     expect(RUNES_DB.length).toBe(62);
     expect(AUGMENTS_DB.filter((a) => a.mode === "海克斯大乱斗").length).toBe(171);
     expect(Object.keys(GENERATED_CHAMPION_SKINS).length).toBe(173);
+  });
+
+  it("攻略页每个二级标签都能被路由接受", () => {
+    // 曾经这份名单里漏了 haidou，点标签完全没反应，界面看起来像「什么都没有」。
+    // 现在海斗数据并进了英雄详情，一级标签只剩三个，名单必须与之同步。
+    const declared: GuidesTabId[] = ["heroes", "items", "runes", "augments"];
+    const registered = Object.keys(GUIDES_TAB_SET).sort();
+    expect(registered).toEqual([...declared].sort());
   });
 });

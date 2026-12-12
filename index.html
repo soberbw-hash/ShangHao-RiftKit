@@ -5,9 +5,50 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/png" href="/icon.png" />
     <title>上号 · 峡谷工具箱 (ShangHao RiftKit)</title>
+    <style>
+      /* 启动占位：内嵌在 HTML 里，不依赖任何脚本。
+         WebView2 首帧之前也能画出来，避免「白窗闪一下」；
+         万一前端脚本没能执行，这里还能显示提示而不是一片纯白。 */
+      #boot-splash {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        background: #0d1117;
+        color: #8b98ad;
+        font: 13px/1.6 "Microsoft YaHei", system-ui, sans-serif;
+        letter-spacing: 0.02em;
+      }
+      #boot-splash .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: #3b7be0;
+        box-shadow: 0 0 0 0 rgba(59, 123, 224, 0.6);
+        animation: boot-pulse 1.4s ease-out infinite;
+      }
+      @keyframes boot-pulse {
+        0% { box-shadow: 0 0 0 0 rgba(59, 123, 224, 0.55); }
+        70% { box-shadow: 0 0 0 12px rgba(59, 123, 224, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(59, 123, 224, 0); }
+      }
+      /* 启动失败时把占位当错误面板用：不依赖 JS 设置颜色 */
+      #boot-splash.is-error {
+        color: #e08a8a;
+        padding: 0 48px;
+        text-align: center;
+        line-height: 1.8;
+      }
+      #boot-splash.is-error .dot {
+        display: none;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <div id="boot-splash"><span class="dot"></span><span>正在载入工具箱…</span></div>
     <script type="module" src="/src/app/main.tsx"></script>
   </body>
 </html>

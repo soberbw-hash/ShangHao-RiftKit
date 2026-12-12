@@ -15,6 +15,20 @@ interface PageRoute {
   settings?: SettingsTabId;
 }
 
+/**
+ * 二级标签的合法取值集合。
+ *
+ * 用 Record<…, true> 而不是数组：以后给 GuidesTabId 加了新标签却忘了登记，
+ * 这里会直接类型报错。之前「海斗数据」就是因为名单里漏了一项，
+ * 点标签完全没反应——这类 bug 靠肉眼审查很难发现。
+ */
+export const GUIDES_TAB_SET: Record<GuidesTabId, true> = {
+  heroes: true,
+  items: true,
+  runes: true,
+  augments: true,
+};
+
 export const PAGE_ROUTES: Record<NavPageId, PageRoute> = {
   prophet: { primary: "prophet" },
   autoRules: { primary: "autoRules" },

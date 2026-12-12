@@ -41,6 +41,23 @@ export interface GameStateSnapshot {
   status: ClientStatusSnapshot;
 }
 
+/** Windows 原生 OCR 识别出的一行文字（坐标是相对截图区域的 0–1 比例） */
+export interface OcrLine {
+  text: string;
+  centerX: number;
+  centerY: number;
+}
+
+/** 一次屏幕 OCR 抓取的结果 */
+export interface OcrCapture {
+  available: boolean;
+  text: string;
+  lines: OcrLine[];
+  message: string;
+  width: number;
+  height: number;
+}
+
 /** LCU 选人会话中的一张卡：候选/备战席只有英雄，队友栏才带召唤师信息 */
 export interface DraftChampionCard {
   championId: number;
@@ -589,6 +606,16 @@ export const desktopBridge = {
     return { ok: false, message: "仅实机大乱斗选人阶段支持自动换入替补席英雄" };
   },
 
+  /** 首屏渲染完成后回报：后端据此确认 WebView2 渲染正常（沙箱自愈探针） */
+  async markWebviewReady(): Promise<void> {
+    if (!isTauriRuntime()) return;
+    try {
+      await tauriInvoke("mark_webview_ready");
+    } catch {
+      // 探针失败不影响使用，下次启动最多多重试一次兼容模式
+    }
+  },
+
   /** 读取当前选人会话；未在选人阶段时返回 active=false 的空快照 */
   async getDraftSnapshot(): Promise<DraftSnapshot> {
     if (isTauriRuntime()) {
@@ -620,6 +647,61 @@ export const desktopBridge = {
       myPickActionId: null,
       myBanActionId: null,
     };
+  },
+
+  /** 显示/隐藏海克斯评级浮层（独立透明置顶窗口，默认鼠标穿透） */
+  async toggleAugmentOverlay(open?: boolean): Promise<{ ok: boolean; message: string }> {
+    if (isTauriRuntime()) {
+      try {
+        return await tauriInvoke<{ ok: boolean; message: string }>("toggle_augment_overlay", {
+          open,
+        });
+      } catch (err) {
+        return { ok: false, message: String(err) };
+      }
+    }
+    return { ok: false, message: "需要 Windows 桌面客户端" };
+  },
+
+  /** 切换海克斯浮层鼠标穿透；关闭后可点击浮层上的设置按钮 */
+  async setAugmentOverlayPassthrough(ignore: boolean): Promise<void> {
+    if (isTauriRuntime()) {
+      try {
+        await tauriInvoke<void>("set_augment_overlay_passthrough", { ignore });
+      } catch {
+        // 穿透切换失败不影响识别主流程
+      }
+    }
+  },
+
+  /** 截取屏幕区域做 OCR（Windows 原生中文识别）。只读屏幕像素。 */
+  async ocrCaptureRegion(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+  ): Promise<OcrCapture> {
+    const unavailable: OcrCapture = {
+      available: false,
+      text: "",
+      lines: [],
+      message: "OCR 需要 Windows 桌面客户端",
+      width: 0,
+      height: 0,
+    };
+    if (isTauriRuntime()) {
+      try {
+        return await tauriInvoke<OcrCapture>("ocr_capture_region", {
+          x: Math.round(x),
+          y: Math.round(y),
+          width: Math.round(width),
+          height: Math.round(height),
+        });
+      } catch (err) {
+        return { ...unavailable, message: String(err) };
+      }
+    }
+    return unavailable;
   },
 
   /** 锁定候选英雄：常规选人走 pick action，大乱斗走备战席换人 */

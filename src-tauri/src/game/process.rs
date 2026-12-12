@@ -169,6 +169,30 @@ pub fn describe_processes() -> Vec<(u32, String, Option<String>)> {
     out
 }
 
+/// 命令行凭证探测结果短缓存。
+///
+/// `probe_client_status` 在状态轮询里每几百毫秒调一次，而读命令行要枚举进程并
+/// 走 NtQueryInformationProcess（几十到几百毫秒）。每次都读会拖慢整个轮询，
+/// 反而让前端首屏拿不到最新状态。这里缓存 3 秒，足够覆盖轮询频率。
+static CMDLINE_CRED_CACHE: std::sync::LazyLock<std::sync::Mutex<Option<(Instant, bool)>>> =
+    std::sync::LazyLock::new(|| std::sync::Mutex::new(None));
+
+fn cmdline_credentials_present() -> bool {
+    if let Ok(guard) = CMDLINE_CRED_CACHE.lock() {
+        if let Some((at, ok)) = guard.as_ref() {
+            if at.elapsed() < Duration::from_secs(3) {
+                return *ok;
+            }
+        }
+    }
+    let ok = crate::game::query_ux_cmdline_win32().is_some()
+        || crate::game::query_ux_cmdline().is_some();
+    if let Ok(mut guard) = CMDLINE_CRED_CACHE.lock() {
+        *guard = Some((Instant::now(), ok));
+    }
+    ok
+}
+
 pub fn probe_client_status(custom_path: Option<&str>, generation: u64) -> ClientStatusSnapshot {
     let scan = cached_process_scan();
     let lcu_running = scan.lcu_running;
@@ -177,15 +201,27 @@ pub fn probe_client_status(custom_path: Option<&str>, generation: u64) -> Client
     let process_install_dir = scan.process_install_dir;
 
     let install_dir = process_install_dir.or_else(|| detect_lol_install_dir(custom_path));
+
+    // 凭证判定不能只看 lockfile。
+    // 国服 WeGame 环境下 lockfile 经常是 0 字节残留空壳，但进程命令行里始终带着
+    // --app-port / --remoting-auth-token（对局先知也靠这个）。所以这里三条任一成立
+    // 就认为客户端已就绪：有效 lockfile / Win32 命令行凭证 / CIM 兜底凭证。
+    // 只认 lockfile 会把「客户端开着且能连」误判成 Login（等待登录）。
+    let credentials_ready = if lcu_running {
+        let lockfile_ok = install_dir
+            .as_ref()
+            .map(|dir| read_valid_lockfile(dir).is_some())
+            .unwrap_or(false);
+        lockfile_ok || cmdline_credentials_present()
+    } else {
+        false
+    };
+
     let phase = if game_running {
         ClientPhase::InGame
     } else if lcu_running {
-        if let Some(ref dir) = install_dir {
-            if read_valid_lockfile(dir).is_some() {
-                ClientPhase::Lobby
-            } else {
-                ClientPhase::Login
-            }
+        if credentials_ready {
+            ClientPhase::Lobby
         } else {
             ClientPhase::Login
         }

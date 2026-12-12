@@ -6,6 +6,7 @@ pub mod game;
 pub mod game_data;
 pub mod host;
 pub mod install;
+pub mod ocr;
 pub mod performance;
 pub mod security;
 pub mod state;
@@ -428,6 +429,14 @@ async fn grab_aram_bench_champion(
             message: msg,
         }),
     }
+}
+
+/// 截取屏幕指定区域并用 Windows 原生中文 OCR 识别文字。
+/// 只读屏幕像素，不读游戏内存、不模拟键鼠、不改游戏文件。
+/// 供海克斯三选一浮层识别当前三个选项使用。
+#[tauri::command]
+fn ocr_capture_region(x: i32, y: i32, width: i32, height: i32) -> crate::ocr::OcrCapture {
+    crate::ocr::capture_and_recognize(x, y, width, height)
 }
 
 /// 选人阶段快照：候选英雄卡 / 双方队伍 / 备战席 / 是否轮到自己。
@@ -1206,6 +1215,131 @@ fn apply_rounded_corners(_win: &tauri::WebviewWindow) {}
 
 /// 悬浮窗统一创建入口：不透明窗口 + 启动时预创建，
 /// 避免运行时临时创建 WebView2 阻塞主线程，也避免透明合成导致的白屏。
+#[cfg(windows)]
+fn client_window_rect(pid: u32) -> Option<(i32, i32, i32, i32)> {
+    use windows::core::BOOL;
+    use windows::Win32::Foundation::{HWND, LPARAM, RECT};
+    use windows::Win32::UI::WindowsAndMessaging::{
+        EnumWindows, GetWindowRect, GetWindowThreadProcessId, IsWindowVisible,
+    };
+
+    struct Ctx {
+        pid: u32,
+        best: Option<(i32, i32, i32, i32)>,
+        best_area: i64,
+    }
+
+    unsafe extern "system" fn cb(hwnd: HWND, lparam: LPARAM) -> BOOL {
+        let ctx = &mut *(lparam.0 as *mut Ctx);
+        if !IsWindowVisible(hwnd).as_bool() {
+            return BOOL(1);
+        }
+        let mut wpid = 0u32;
+        GetWindowThreadProcessId(hwnd, Some(&mut wpid));
+        if wpid != ctx.pid {
+            return BOOL(1);
+        }
+        let mut rect = RECT::default();
+        if GetWindowRect(hwnd, &mut rect).is_ok() {
+            let w = rect.right - rect.left;
+            let h = rect.bottom - rect.top;
+            // 客户端还带一些小工具窗口，按面积取最大的那个主窗口
+            let area = i64::from(w) * i64::from(h);
+            if w > 400 && h > 300 && area > ctx.best_area {
+                ctx.best_area = area;
+                ctx.best = Some((rect.left, rect.top, w, h));
+            }
+        }
+        BOOL(1)
+    }
+
+    let mut ctx = Ctx {
+        pid,
+        best: None,
+        best_area: 0,
+    };
+    unsafe {
+        let _ = EnumWindows(Some(cb), LPARAM(&mut ctx as *mut _ as isize));
+    }
+    ctx.best
+}
+
+/// 把悬浮窗贴到英雄联盟窗口旁边。
+///
+/// 以前位置写死在 (18,110)：客户端不在屏幕左上角时，浮窗就飘在莫名其妙的角落。
+/// 找窗口的顺序：大厅窗口优先（不全屏的那个），找不到再退到对局窗口；
+/// 右侧放不下就换左侧，两边都放不下就贴屏幕右边缘——总之别跑到画面外。
+fn anchor_overlay_to_client(win: &tauri::WebviewWindow) {
+    #[cfg(windows)]
+    {
+        let scale = win.scale_factor().unwrap_or(1.0);
+        let size = win
+            .outer_size()
+            .unwrap_or(tauri::PhysicalSize::new(430, 720));
+        let ow = size.width as f64;
+        let oh = size.height as f64;
+        let gap = 8.0 * scale;
+
+        let (screen_w, screen_h) = win
+            .current_monitor()
+            .ok()
+            .flatten()
+            .map(|m| (m.size().width as f64, m.size().height as f64))
+            .unwrap_or((1920.0, 1080.0));
+
+        let pids: Vec<u32> = crate::game::probe_win32_processes()
+            .into_iter()
+            .filter(|(_, name)| {
+                let n = name.to_ascii_lowercase();
+                // 大厅窗口其实属于 LeagueClientUxRender.exe，只认 LeagueClientUx.exe 会一个窗口都找不到
+                n.contains("leagueclientux")
+                    || n.contains("league of legends")
+                    || n.contains("riotclient")
+            })
+            .map(|(pid, _)| pid)
+            .collect();
+
+        let mut rects: Vec<(i32, i32, i32, i32)> = pids
+            .iter()
+            .filter_map(|pid| client_window_rect(*pid))
+            .collect();
+        // 面积大的排前面，但全屏的那个（对局）排到最后：优先贴着大厅窗口
+        rects.sort_by_key(|r| {
+            let area = i64::from(r.2) * i64::from(r.3);
+            let fullscreen = f64::from(r.2) >= screen_w * 0.9 && f64::from(r.3) >= screen_h * 0.9;
+            (fullscreen, -area)
+        });
+
+        let Some((cx, cy, cw, _ch)) = rects.first().copied() else {
+            return;
+        };
+
+        let right = cx as f64 + cw as f64 + gap;
+        let left = cx as f64 - ow - gap;
+        let mut x = if right + ow <= screen_w - 4.0 {
+            right
+        } else if left >= 4.0 {
+            left
+        } else {
+            (screen_w - ow - gap).max(4.0)
+        };
+        if x < 4.0 {
+            x = 4.0;
+        }
+        let mut y = cy as f64;
+        if y + oh > screen_h - 4.0 {
+            y = (screen_h - oh - 4.0).max(0.0);
+        }
+        if y < 0.0 {
+            y = 0.0;
+        }
+
+        let _ = win.set_position(tauri::LogicalPosition::new(x / scale, y / scale));
+    }
+    #[cfg(not(windows))]
+    let _ = win;
+}
+
 fn ensure_overlay_window(
     app: &tauri::AppHandle,
     visible: bool,
@@ -1213,6 +1347,7 @@ fn ensure_overlay_window(
     if let Some(win) = app.get_webview_window("overlay") {
         apply_rounded_corners(&win);
         if visible {
+            anchor_overlay_to_client(&win);
             let _ = win.show();
             let _ = win.set_always_on_top(true);
         }
@@ -1224,8 +1359,9 @@ fn ensure_overlay_window(
         tauri::WebviewUrl::App("index.html?mode=overlay".into()),
     )
     .title("上号 · 对局悬浮窗")
-    .inner_size(370.0, 620.0)
-    .min_inner_size(280.0, 44.0)
+    // 一屏放下 10 名玩家的队伍信息，避免在小窗里翻页
+    .inner_size(430.0, 720.0)
+    .min_inner_size(300.0, 44.0)
     .position(18.0, 110.0)
     .transparent(false)
     .shadow(true)
@@ -1240,6 +1376,9 @@ fn ensure_overlay_window(
         .build()
         .map_err(|e| format!("创建悬浮窗失败: {e}"))?;
     apply_rounded_corners(&win);
+    if visible {
+        anchor_overlay_to_client(&win);
+    }
     Ok(win)
 }
 
@@ -1284,6 +1423,87 @@ fn toggle_overlay_window(
         ok: true,
         message: "已开启独立游戏悬浮洞察窗（可拖拽顶部或收起贴边）".into(),
     })
+}
+
+/// 海克斯三选一评级浮层：创建/显示/隐藏独立透明窗口。
+/// 窗口置顶、跳过任务栏、默认鼠标穿透（不挡游戏操作），需要调整时再临时关闭穿透。
+/// 海克斯三选一评级浮层：创建/显示/隐藏独立窗口。
+/// 窗口置顶、跳过任务栏；为了避免「运行时新建 WebView2 卡住主线程」，
+/// 这个窗口在启动阶段就预创建好（隐藏），这里只负责显示/隐藏。
+fn ensure_augment_overlay_window(
+    app: &tauri::AppHandle,
+    visible: bool,
+) -> Result<tauri::WebviewWindow, String> {
+    if let Some(win) = app.get_webview_window("augment-overlay") {
+        if visible {
+            let _ = win.show();
+            let _ = win.set_always_on_top(true);
+        }
+        return Ok(win);
+    }
+    let builder = tauri::WebviewWindowBuilder::new(
+        app,
+        "augment-overlay",
+        tauri::WebviewUrl::App("index.html?mode=augment-overlay".into()),
+    )
+    .title("海克斯评级浮层")
+    .inner_size(430.0, 320.0)
+    .min_inner_size(300.0, 160.0)
+    .position(20.0, 160.0)
+    // 不做透明合成：透明 WebView2 在部分显卡驱动上会白屏/卡死
+    .transparent(false)
+    .shadow(true)
+    .decorations(false)
+    .always_on_top(true)
+    .resizable(true)
+    .visible(visible)
+    .skip_taskbar(true)
+    .focused(false);
+    builder
+        .build()
+        .map_err(|e| format!("创建海克斯评级浮层失败: {e}"))
+}
+
+#[tauri::command]
+fn toggle_augment_overlay(
+    app: tauri::AppHandle,
+    open: Option<bool>,
+) -> Result<ActionResult, String> {
+    let win = ensure_augment_overlay_window(&app, true)?;
+
+    let should_open = open.unwrap_or(!win.is_visible().unwrap_or(false));
+    if should_open {
+        let _ = win.show();
+        let _ = win.set_always_on_top(true);
+        // 默认可点击：让用户能先点「立即识别」并校准区域。
+        // 调好后点浮层标题栏的眼睛图标切到鼠标穿透，点击即落到游戏窗口。
+        let _ = win.set_ignore_cursor_events(false);
+        return Ok(ActionResult {
+            ok: true,
+            message: "已显示海克斯评级浮层（可点击操作；调好后点眼睛图标开启鼠标穿透）".into(),
+        });
+    }
+    let _ = win.hide();
+    Ok(ActionResult {
+        ok: true,
+        message: "已隐藏海克斯评级浮层".into(),
+    })
+}
+
+/// 切换浮层鼠标穿透；关闭穿透后可拖动/点击浮层按钮，调整完再打开。
+#[tauri::command]
+fn set_augment_overlay_passthrough(app: tauri::AppHandle, ignore: bool) -> Result<(), String> {
+    if let Some(win) = app.get_webview_window("augment-overlay") {
+        win.set_ignore_cursor_events(ignore)
+            .map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+/// 前端首屏渲染完成后回调：清掉启动探针，表示这次 WebView2 是正常的
+#[tauri::command]
+fn mark_webview_ready() {
+    let _ = std::fs::remove_file(resolve_app_paths().data_dir.join("webview-startup.pending"));
 }
 
 #[tauri::command]
@@ -1458,6 +1678,39 @@ fn spawn_auto_update(
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
+/// WebView2 沙箱自愈。
+///
+/// 部分机器（安全软件、系统策略、Windows 更新之后）WebView2 的渲染进程起不来。
+/// 症状特别有欺骗性：进程在、窗口在、标题正确，但整窗纯白，页面停在上 about:blank。
+/// 这类机器只有给 WebView2 关掉沙箱才能恢复渲染。
+///
+/// 不能无脑全局关沙箱（会削弱隔离），所以用「两次启动」判定：
+///   1. 建窗口前写 webview-startup.pending，首屏真正渲染出来后由前端删掉；
+///   2. 下次启动还看到这个文件 → 说明上次连首屏都没渲染出来，写 webview-nosandbox.flag；
+///   3. flag 存在时每次都带上 --no-sandbox。
+/// 删掉 flag 文件即可回到默认行为。
+fn setup_webview_compat() {
+    let dir = resolve_app_paths().data_dir;
+    let _ = std::fs::create_dir_all(&dir);
+    let pending = dir.join("webview-startup.pending");
+    let compat = dir.join("webview-nosandbox.flag");
+
+    if pending.exists() {
+        let _ = std::fs::write(&compat, b"1");
+        eprintln!("[webview] 上次启动没渲染出首屏，启用 --no-sandbox 兼容模式");
+    }
+
+    if compat.exists() {
+        let current = std::env::var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS").unwrap_or_default();
+        if !current.contains("--no-sandbox") {
+            let merged = format!("{current} --no-sandbox");
+            std::env::set_var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", merged.trim());
+        }
+    }
+
+    let _ = std::fs::write(&pending, b"");
+}
+
 pub fn run() {
     // 单实例必须在任何初始化之前判定：否则第二个实例会先打开数据库，
     // 再因为抢锁失败退出，期间可能与主实例的写入冲突。
@@ -1468,6 +1721,9 @@ pub fn run() {
             return;
         }
     }
+
+    // WebView2 沙箱自愈必须在建窗口之前跑完。
+    setup_webview_compat();
 
     let paths = resolve_app_paths();
     // 配对令牌必须在管道开始监听之前就写好：宿主启动工具箱后会立刻读取它。
@@ -1571,6 +1827,9 @@ pub fn run() {
             grab_aram_bench_champion,
             get_draft_snapshot,
             lock_in_champion,
+            ocr_capture_region,
+            toggle_augment_overlay,
+            set_augment_overlay_passthrough,
             sync_automation_rules,
             list_player_notes,
             upsert_player_note,
@@ -1603,13 +1862,41 @@ pub fn run() {
             set_close_behavior,
             toggle_overlay_window,
             focus_main_window,
+            mark_webview_ready,
             window_control
         ])
         .setup(move |app| {
             host::spawn_named_pipe_server(app.handle().clone());
-            // 预创建悬浮窗（隐藏）：运行时创建 WebView2 会卡住主线程，改成启动时建好
-            if let Err(e) = ensure_overlay_window(app.handle(), false) {
-                eprintln!("[overlay] 预创建失败: {e}");
+
+            // 预创建悬浮窗（隐藏）：运行时创建 WebView2 会卡住主线程，所以提前建好。
+            // 但绝不能和主窗口同时建 —— 同一个 WebView2 用户数据目录上并发初始化两个 webview，
+            // 偶发会让主窗口停在 about:blank（整窗纯白，只剩窗口标题）。
+            // 这里等主窗口页面加载完后，再回主线程补建悬浮窗。
+            {
+                let handle = app.handle().clone();
+                std::thread::spawn(move || {
+                    // 页面加载 + 首屏渲染留出时间；提前建会抢初始化锁
+                    std::thread::sleep(std::time::Duration::from_millis(2500));
+                    let inner = handle.clone();
+                    let _ = handle.run_on_main_thread(move || {
+                        if inner.get_webview_window("overlay").is_none() {
+                            if let Err(e) = ensure_overlay_window(&inner, false) {
+                                eprintln!("[overlay] 预创建失败: {e}");
+                            }
+                        }
+                    });
+                    // 评级浮层同样提前建好：运行时新建 WebView2 会卡住主线程，
+                    // 之前点「评级浮层」直接卡死就是这么来的。
+                    std::thread::sleep(std::time::Duration::from_millis(1200));
+                    let inner2 = handle.clone();
+                    let _ = handle.run_on_main_thread(move || {
+                        if inner2.get_webview_window("augment-overlay").is_none() {
+                            if let Err(e) = ensure_augment_overlay_window(&inner2, false) {
+                                eprintln!("[overlay] 评级浮层预创建失败: {e}");
+                            }
+                        }
+                    });
+                });
             }
 
             // 唯一的客户端状态轮询与自动化调度入口

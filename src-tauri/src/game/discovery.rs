@@ -50,12 +50,19 @@ pub fn parse_ux_cmdline_credentials(cmdline: &str) -> Option<LcuLockfile> {
 }
 
 /// 严格校验 LCU 请求目标仅限本机回环 127.0.0.1（严禁向任意外部域名开放无证书校验客户端）
+///
+/// 注意：**不能**因为路径里出现 `@` 就拒绝。聊天接口的 conversation id 本身就长这样
+/// （`xxx@champ-select.pvp.net`），而我们的前缀永远是 `https://127.0.0.1:{port}`，
+/// 路径里的 `@` 出现在 host 之后，改不了目标主机——之前这条误判直接让队内战报发不出去。
 pub fn build_lcu_loopback_url(port: u16, path: &str) -> Result<String, String> {
-    if !path.starts_with('/')
+    let bad = !path.starts_with('/')
         || path.starts_with("//")
         || path.contains("://")
-        || path.contains('@')
-    {
+        // 反斜杠会被 Windows 侧归一化成路径分隔符，等于绕过上面的检查
+        || path.contains('\\')
+        // 控制字符可以做请求行注入
+        || path.chars().any(|c| c.is_control());
+    if bad {
         return Err("非法 LCU 端点路径，仅允许本地相对路径".into());
     }
     Ok(format!("https://127.0.0.1:{port}{path}"))

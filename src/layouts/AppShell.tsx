@@ -8,6 +8,7 @@ import {
   PanelLeft,
   Pin,
   Settings,
+  Sparkles,
   Square,
   X,
   Zap,
@@ -150,6 +151,20 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
               }}
             >
               <PanelLeft size={16} className="text-[var(--sg-blue)]" />
+            </IconButton>
+            <IconButton
+              size="title"
+              data-tauri-drag-region="false"
+              title="开启/隐藏 海克斯三选一评级浮层（屏幕识别 S/A/B/C）"
+              aria-label="切换海克斯评级浮层"
+              onClick={() => {
+                void (async () => {
+                  const res = await desktopBridge.toggleAugmentOverlay();
+                  pushToast({ tone: res.ok ? "info" : "warning", title: res.message });
+                })();
+              }}
+            >
+              <Sparkles size={16} className="text-[var(--sg-blue)]" />
             </IconButton>
             <IconButton
               size="title"
