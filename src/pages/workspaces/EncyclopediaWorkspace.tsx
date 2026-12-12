@@ -1,5 +1,6 @@
 import { SegmentedControl } from "@/design-system/components";
 import { GuidesPage } from "@/pages/GuidesPage";
+import { HaidouGuidePage } from "@/pages/HaidouGuidePage";
 import { SpecialModesPage } from "@/pages/SpecialModesPage";
 import { useAppStore } from "@/stores/appStore";
 
@@ -21,10 +22,13 @@ export const EncyclopediaWorkspace = () => {
             { value: "items", label: "装备" },
             { value: "runes", label: "符文" },
             { value: "augments", label: "海克斯" },
+            { value: "haidou", label: "海斗数据" },
           ]}
         />
       </div>
-      {tab === "augments" ? (
+      {tab === "haidou" ? (
+        <HaidouGuidePage />
+      ) : tab === "augments" ? (
         <SpecialModesPage />
       ) : (
         <GuidesPage section={section} hideSectionSwitch />

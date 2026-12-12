@@ -9,8 +9,10 @@ import { useAppStore } from "@/stores/appStore";
 type Diagnostics = {
   processes: { pid: number; name: string; exe: string | null }[];
   lcuRunning: boolean;
+  lcuRunningWin32: boolean;
   installDir: string | null;
   lockfile: string;
+  cmdlineSource: "win32" | "native" | "cim" | "none" | null;
   cmdlinePort: number | null;
   cmdlineToken: string | null;
   httpsOk: boolean;
@@ -108,11 +110,22 @@ export const ConnectionSettingsPage = () => {
           <div className="mt-2 rounded-[10px] bg-[var(--sg-fill-1)] p-2.5 text-[11px] leading-[18px] text-[var(--sg-ink-1)]">
             <div className="mb-1 font-medium text-[var(--sg-ink-0)]">诊断结果</div>
             <div>客户端进程：{diag.lcuRunning ? "已发现" : "未发现"}</div>
+            <div>Win32 进程枚举：{diag.lcuRunningWin32 ? "已发现" : "未发现"}</div>
             <div>安装目录：{diag.installDir ?? "未识别"}</div>
             <div>lockfile：{diag.lockfile}</div>
             <div>
               命令行凭据：
-              {diag.cmdlinePort ? `端口 ${diag.cmdlinePort} · 令牌 ${diag.cmdlineToken}` : "读不到"}
+              {diag.cmdlinePort
+                ? `端口 ${diag.cmdlinePort} · 令牌 ${diag.cmdlineToken} · 来源 ${
+                    diag.cmdlineSource === "win32"
+                      ? "Win32 直读"
+                      : diag.cmdlineSource === "native"
+                        ? "原生读取"
+                        : diag.cmdlineSource === "cim"
+                          ? "WMI 兜底"
+                          : "未知"
+                  }`
+                : "读不到"}
             </div>
             <div>
               聊天接口：{diag.httpsOk ? "可用" : `不可用${diag.httpsError ? `（${diag.httpsError}）` : ""}`}

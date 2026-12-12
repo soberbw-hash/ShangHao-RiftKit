@@ -41,6 +41,30 @@ export interface GameStateSnapshot {
   status: ClientStatusSnapshot;
 }
 
+/** LCU 选人会话中的一张卡：候选/备战席只有英雄，队友栏才带召唤师信息 */
+export interface DraftChampionCard {
+  championId: number;
+  displayName: string | null;
+  puuid: string | null;
+  isSelf: boolean;
+  locked: boolean;
+  onBench: boolean;
+  cellId: number;
+}
+
+/** 一次选人会话的最小快照，来自 /lol-champ-select/v1/session */
+export interface DraftSnapshot {
+  active: boolean;
+  gameId: number | null;
+  queueId: number | null;
+  candidates: DraftChampionCard[];
+  alliedTeam: DraftChampionCard[];
+  enemyTeam: DraftChampionCard[];
+  bench: DraftChampionCard[];
+  myPickActionId: number | null;
+  myBanActionId: number | null;
+}
+
 import type { HostRoomContext } from "@shanghao-lol/host-sdk";
 
 declare global {
@@ -194,6 +218,7 @@ export const desktopBridge = {
   async clientDiagnostics(): Promise<{
     processes: { pid: number; name: string; exe: string | null }[];
     lcuRunning: boolean;
+    lcuRunningWin32: boolean;
     installDir: string | null;
     lockfile: string;
     cmdlinePort: number | null;
@@ -562,6 +587,51 @@ export const desktopBridge = {
       return tauriInvoke<{ ok: boolean; message: string }>("grab_aram_bench_champion", { championId });
     }
     return { ok: false, message: "仅实机大乱斗选人阶段支持自动换入替补席英雄" };
+  },
+
+  /** 读取当前选人会话；未在选人阶段时返回 active=false 的空快照 */
+  async getDraftSnapshot(): Promise<DraftSnapshot> {
+    if (isTauriRuntime()) {
+      try {
+        return await tauriInvoke<DraftSnapshot>("get_draft_snapshot");
+      } catch {
+        // LCU 凭证短暂失效不该让界面报错，下一轮轮询会重试
+        return {
+          active: false,
+          gameId: null,
+          queueId: null,
+          candidates: [],
+          alliedTeam: [],
+          enemyTeam: [],
+          bench: [],
+          myPickActionId: null,
+          myBanActionId: null,
+        };
+      }
+    }
+    return {
+      active: false,
+      gameId: null,
+      queueId: null,
+      candidates: [],
+      alliedTeam: [],
+      enemyTeam: [],
+      bench: [],
+      myPickActionId: null,
+      myBanActionId: null,
+    };
+  },
+
+  /** 锁定候选英雄：常规选人走 pick action，大乱斗走备战席换人 */
+  async lockInChampion(championId: number): Promise<{ ok: boolean; message: string }> {
+    if (isTauriRuntime()) {
+      try {
+        return await tauriInvoke<{ ok: boolean; message: string }>("lock_in_champion", { championId });
+      } catch (err) {
+        return { ok: false, message: String(err) };
+      }
+    }
+    return { ok: false, message: "需要桌面客户端且进入选人阶段才能锁定英雄" };
   },
 
   async syncAutomationRules(config: {

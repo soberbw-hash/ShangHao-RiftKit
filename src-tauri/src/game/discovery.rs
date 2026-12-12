@@ -162,6 +162,339 @@ pub(crate) fn query_lol_path_from_registry() -> Option<PathBuf> {
     None
 }
 
+/// 从命令行里取安装目录；国服 WeGame 的 lockfile 经常是空壳，目录能从这里补。
+pub(crate) fn parse_ux_install_dir(cmdline: &str) -> Option<PathBuf> {
+    for raw_part in cmdline.split('"').flat_map(|seg| seg.split_whitespace()) {
+        if let Some(value) = raw_part.strip_prefix("--install-directory=") {
+            let trimmed = value.trim();
+            if !trimmed.is_empty() {
+                let path = PathBuf::from(trimmed);
+                if looks_like_lol_dir(&path) {
+                    return Some(path);
+                }
+            }
+        }
+    }
+    None
+}
+
+#[cfg(windows)]
+mod win32_cmdline {
+    use std::ffi::c_void;
+    use std::mem::{size_of, zeroed};
+    use std::ptr;
+    use std::slice;
+    use windows_sys::Wdk::System::Threading::{
+        NtQueryInformationProcess, ProcessBasicInformation, ProcessCommandLineInformation,
+    };
+    use windows_sys::Win32::Foundation::{CloseHandle, UNICODE_STRING};
+    use windows_sys::Win32::System::Diagnostics::Debug::ReadProcessMemory;
+    use windows_sys::Win32::System::Diagnostics::ToolHelp::{
+        CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W,
+        TH32CS_SNAPPROCESS,
+    };
+    use windows_sys::Win32::System::Threading::{
+        OpenProcess, PROCESS_QUERY_INFORMATION, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_VM_READ,
+    };
+
+    const STATUS_INFO_LENGTH_MISMATCH: i32 = 0xC0000004u32 as i32;
+    const STATUS_BUFFER_TOO_SMALL: i32 = 0xC0000023u32 as i32;
+
+    #[repr(C)]
+    struct BasicInfo {
+        exit_status: i32,
+        peb_base: *mut c_void,
+        affinity_mask: usize,
+        base_priority: i32,
+        unique_pid: usize,
+        inherited_pid: usize,
+    }
+
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    struct UnicodeStringMini {
+        length: u16,
+        maximum_length: u16,
+        buffer: *mut c_void,
+    }
+
+    fn process_name(entry: &PROCESSENTRY32W) -> String {
+        let end = entry
+            .szExeFile
+            .iter()
+            .position(|c| *c == 0)
+            .unwrap_or(entry.szExeFile.len());
+        String::from_utf16_lossy(&entry.szExeFile[..end])
+    }
+
+    fn is_client_process(name: &str) -> bool {
+        let lower = name.to_ascii_lowercase();
+        lower.contains("leagueclientux")
+            || lower == "leagueclient.exe"
+            || lower.contains("riotclientux")
+    }
+
+    fn is_ux_process(name: &str) -> bool {
+        let lower = name.to_ascii_lowercase();
+        lower.contains("leagueclientux") || lower == "leagueclient.exe"
+    }
+
+    /// 用对局先知同款的 CreateToolhelp32Snapshot 枚举进程，不依赖 sysinfo 的进程名。
+    pub(super) fn all_processes() -> Vec<(u32, String)> {
+        let mut out = Vec::new();
+        unsafe {
+            let snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+            if snapshot.is_null() || snapshot == usize::MAX as *mut c_void {
+                return out;
+            }
+            let mut entry: PROCESSENTRY32W = zeroed();
+            entry.dwSize = size_of::<PROCESSENTRY32W>() as u32;
+            if Process32FirstW(snapshot, &mut entry) == 0 {
+                CloseHandle(snapshot);
+                return out;
+            }
+            loop {
+                out.push((entry.th32ProcessID, process_name(&entry)));
+                if Process32NextW(snapshot, &mut entry) == 0 {
+                    break;
+                }
+            }
+            CloseHandle(snapshot);
+        }
+        out
+    }
+
+    pub(super) fn client_pids(ux_only: bool) -> Vec<u32> {
+        all_processes()
+            .into_iter()
+            .filter(|(_, name)| {
+                if ux_only {
+                    is_ux_process(name)
+                } else {
+                    is_client_process(name)
+                }
+            })
+            .map(|(pid, _)| pid)
+            .collect()
+    }
+
+    unsafe fn read_memory<T: Copy>(handle: *mut c_void, address: usize, out: &mut T) -> bool {
+        ReadProcessMemory(
+            handle,
+            address as *const c_void,
+            out as *mut T as *mut c_void,
+            size_of::<T>(),
+            ptr::null_mut(),
+        ) != 0
+    }
+
+    /// Windows 官方的 ProcessCommandLineInformation：只要 LIMITED_INFORMATION 权限，
+    /// 比读 PEB 更不容易被完整性级别挡住。对局先知当年用的是 PEB，这里作为第一优先。
+    fn query_command_line_information(pid: u32) -> Option<String> {
+        unsafe {
+            let handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+            if handle.is_null() || handle == usize::MAX as *mut c_void {
+                return None;
+            }
+            let mut capacity = 4096usize;
+            let result = loop {
+                let mut buffer = vec![0u8; capacity];
+                let mut needed = 0u32;
+                let status = NtQueryInformationProcess(
+                    handle,
+                    ProcessCommandLineInformation,
+                    buffer.as_mut_ptr() as *mut c_void,
+                    capacity as u32,
+                    &mut needed,
+                );
+                if status >= 0 {
+                    let info = ptr::read_unaligned(buffer.as_ptr() as *const UNICODE_STRING);
+                    let units = info.Length as usize / 2;
+                    if info.Buffer.is_null() || units == 0 || units > 32768 {
+                        break None;
+                    }
+                    let text = String::from_utf16_lossy(slice::from_raw_parts(info.Buffer, units));
+                    break Some(text);
+                }
+                if (status == STATUS_INFO_LENGTH_MISMATCH || status == STATUS_BUFFER_TOO_SMALL)
+                    && capacity < 65536
+                {
+                    capacity *= 2;
+                    continue;
+                }
+                break None;
+            };
+            CloseHandle(handle);
+            result
+        }
+    }
+
+    /// 对局先知 hh-lol-prophet 使用的 PEB 读取路径。
+    /// 参数：x64 下 PEB+0x20 是 ProcessParameters，RTL_USER_PROCESS_PARAMETERS+0x70 是 CommandLine。
+    fn read_peb_command_line(pid: u32) -> Option<String> {
+        unsafe {
+            let handle = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, 0, pid);
+            if handle.is_null() || handle == usize::MAX as *mut c_void {
+                return None;
+            }
+            let mut basic: BasicInfo = zeroed();
+            let status = NtQueryInformationProcess(
+                handle,
+                ProcessBasicInformation,
+                &mut basic as *mut BasicInfo as *mut c_void,
+                size_of::<BasicInfo>() as u32,
+                ptr::null_mut(),
+            );
+            if status < 0 || basic.peb_base.is_null() {
+                CloseHandle(handle);
+                return None;
+            }
+
+            let (params_offset, command_line_offset) = if size_of::<usize>() == 8 {
+                (0x20usize, 0x70usize)
+            } else {
+                (0x10usize, 0x40usize)
+            };
+            let peb = basic.peb_base as usize;
+            let mut process_params = 0usize;
+            if !read_memory(handle, peb + params_offset, &mut process_params) || process_params == 0
+            {
+                CloseHandle(handle);
+                return None;
+            }
+
+            let mut command_line: UnicodeStringMini = zeroed();
+            if !read_memory(
+                handle,
+                process_params + command_line_offset,
+                &mut command_line,
+            ) || command_line.buffer.is_null()
+                || command_line.length == 0
+            {
+                CloseHandle(handle);
+                return None;
+            }
+
+            let units = command_line.length as usize / 2;
+            if units > 32768 {
+                CloseHandle(handle);
+                return None;
+            }
+            let mut text = vec![0u16; units];
+            let ok = ReadProcessMemory(
+                handle,
+                command_line.buffer,
+                text.as_mut_ptr() as *mut c_void,
+                command_line.length as usize,
+                ptr::null_mut(),
+            ) != 0;
+            CloseHandle(handle);
+            if !ok {
+                return None;
+            }
+            Some(String::from_utf16_lossy(&text))
+        }
+    }
+
+    pub(super) fn command_line(pid: u32) -> Option<String> {
+        query_command_line_information(pid).or_else(|| read_peb_command_line(pid))
+    }
+}
+
+/// Win32 直读进程命令行，拿到 LCU 凭证。
+/// 对标对局先知 `services/lcu/windows.go` + `pkg/windows/process/process.go`：
+/// 进程枚举用 Toolhelp32，命令行用 NtQueryInformationProcess → PEB 兜底。
+#[cfg(windows)]
+pub(crate) fn query_ux_cmdline_win32() -> Option<LcuLockfile> {
+    for pid in win32_cmdline::client_pids(true) {
+        if let Some(cmdline) = win32_cmdline::command_line(pid) {
+            if let Some(cred) = parse_ux_cmdline_credentials(&cmdline) {
+                return Some(cred);
+            }
+        }
+    }
+    None
+}
+
+#[cfg(not(windows))]
+pub(crate) fn query_ux_cmdline_win32() -> Option<LcuLockfile> {
+    None
+}
+
+/// Toolhelp32 进程发现，给状态中心用，避免 sysinfo 漏掉高权限进程。
+#[cfg(windows)]
+pub(crate) fn lol_client_running_win32() -> bool {
+    !win32_cmdline::client_pids(false).is_empty()
+}
+
+#[cfg(not(windows))]
+pub(crate) fn lol_client_running_win32() -> bool {
+    false
+}
+
+/// 诊断面板用的 Win32 进程清单（PID + 进程名）。
+#[cfg(windows)]
+pub(crate) fn enumerate_processes_win32() -> Vec<(u32, String)> {
+    win32_cmdline::all_processes()
+}
+
+#[cfg(not(windows))]
+pub(crate) fn enumerate_processes_win32() -> Vec<(u32, String)> {
+    Vec::new()
+}
+
+/// 命令行里带安装目录时用它补 process_install_dir。
+#[cfg(windows)]
+pub(crate) fn query_ux_install_dir_win32() -> Option<PathBuf> {
+    for pid in win32_cmdline::client_pids(true) {
+        if let Some(cmdline) = win32_cmdline::command_line(pid) {
+            if let Some(dir) = parse_ux_install_dir(&cmdline) {
+                return Some(dir);
+            }
+        }
+    }
+    None
+}
+
+#[cfg(not(windows))]
+pub(crate) fn query_ux_install_dir_win32() -> Option<PathBuf> {
+    None
+}
+
+/// sysinfo 兜底：进程内枚举 + PEB 命令行。
+fn query_ux_cmdline_sysinfo() -> Option<LcuLockfile> {
+    use sysinfo::{ProcessesToUpdate, System};
+    let mut sys = System::new();
+    sys.refresh_processes(ProcessesToUpdate::All, true);
+    for proc_info in sys.processes().values() {
+        let name = proc_info.name().to_string_lossy().to_ascii_lowercase();
+        if name.contains("leagueclientux") || name == "leagueclient.exe" {
+            let parts = proc_info.cmd();
+            if parts.is_empty() {
+                continue;
+            }
+            let cmdline: String = parts
+                .iter()
+                .map(|p| p.to_string_lossy())
+                .collect::<Vec<_>>()
+                .join(" ");
+            if let Some(cred) = parse_ux_cmdline_credentials(&cmdline) {
+                return Some(cred);
+            }
+        }
+    }
+    None
+}
+
+/// 优先 Win32 直读（对局先知同款），再退回 sysinfo，最后才是 PowerShell/WMI。
+pub(crate) fn query_ux_cmdline_native() -> Option<LcuLockfile> {
+    query_ux_cmdline_win32().or_else(query_ux_cmdline_sysinfo)
+}
+
+pub(crate) fn query_ux_cmdline() -> Option<LcuLockfile> {
+    query_ux_cmdline_native().or_else(query_ux_cmdline_via_cim)
+}
+
 #[cfg(windows)]
 pub(crate) fn query_ux_cmdline_via_cim() -> Option<LcuLockfile> {
     let out = crate::silent_command("powershell")

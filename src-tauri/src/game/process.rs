@@ -2,7 +2,10 @@
 //!
 //! 全系统进程枚举代价高，这里统一走带 TTL 的缓存，避免一次探测触发多次扫描。
 
-use super::discovery::{detect_lol_install_dir, read_valid_lockfile};
+use super::discovery::{
+    detect_lol_install_dir, enumerate_processes_win32, lol_client_running_win32,
+    query_ux_install_dir_win32, read_valid_lockfile,
+};
 use super::{ClientPhase, ClientStatusSnapshot};
 use chrono::Utc;
 use std::path::{Path, PathBuf};
@@ -109,15 +112,42 @@ pub(crate) fn perform_process_scan() -> ProcessScan {
             scan.wegame_detected = true;
         }
     }
+
+    // sysinfo 在进程完整性级别较高时会漏掉客户端；用对局先知同款 Toolhelp32
+    // 再补一次进程发现，命令行里也可能带真实安装目录。
+    if !scan.lcu_running {
+        scan.lcu_running = lol_client_running_win32();
+    }
+    if scan.process_install_dir.is_none() {
+        scan.process_install_dir = query_ux_install_dir_win32();
+    }
     scan
 }
 
 /// 诊断用：把与客户端相关的进程列出来（进程名 / 路径）。
 /// 「客户端开着却识别不到」这类问题，只有看到实际进程名才能判断。
 pub fn describe_processes() -> Vec<(u32, String, Option<String>)> {
+    let mut out = Vec::new();
+    let win32_processes = enumerate_processes_win32();
+
+    for (pid, name) in win32_processes {
+        let lower = name.to_ascii_lowercase();
+        if lower.contains("league")
+            || lower.contains("riot")
+            || lower.contains("wegame")
+            || lower.contains("tencent")
+        {
+            let exe = exe_path_by_pid(pid).map(|p| p.to_string_lossy().to_string());
+            out.push((pid, name, exe));
+        }
+    }
+    if !out.is_empty() {
+        return out;
+    }
+
+    // 非 Windows 或 Toolhelp32 拿不到时的兜底。
     let mut sys = System::new();
     sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
-    let mut out = Vec::new();
     for proc_info in sys.processes().values() {
         let name = proc_info.name().to_string_lossy().to_string();
         let lower = name.to_ascii_lowercase();

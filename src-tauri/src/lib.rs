@@ -430,6 +430,153 @@ async fn grab_aram_bench_champion(
     }
 }
 
+/// 选人阶段快照：候选英雄卡 / 双方队伍 / 备战席 / 是否轮到自己。
+/// 纯只读，凭证拿不到时返回 active=false，前端据此显示等待状态。
+#[tauri::command]
+async fn get_draft_snapshot(
+    state: State<'_, AppRuntime>,
+) -> Result<crate::game::DraftSnapshot, String> {
+    Ok(state.lcu.fetch_draft_snapshot(None).await)
+}
+
+/// 手动锁定指定英雄：在轮到自己的 pick 动作上提交，走 LCU 公开接口。
+/// 不模拟键鼠、不读内存。复用与自动选人一致的两步提交流程。
+#[tauri::command]
+async fn lock_in_champion(
+    state: State<'_, AppRuntime>,
+    champion_id: i64,
+) -> Result<ActionResult, String> {
+    if champion_id <= 0 {
+        return Ok(ActionResult {
+            ok: false,
+            message: "英雄无效".into(),
+        });
+    }
+    let (cred_opt, _, need_admin) = state.lcu.discover_credentials_with_diag(None).await;
+    let Some((_dir, cred)) = cred_opt else {
+        return Ok(ActionResult {
+            ok: false,
+            message: if need_admin {
+                "客户端以管理员权限运行，暂时无法锁定英雄".into()
+            } else {
+                "仅运行中的客户端支持锁定英雄".into()
+            },
+        });
+    };
+
+    // 只处理轮到自己的 pick 动作，避免误提交别人的动作
+    let session = match state
+        .lcu
+        .lcu_request(
+            &cred,
+            reqwest::Method::GET,
+            "/lol-champ-select/v1/session",
+            None,
+        )
+        .await
+    {
+        Ok(s) => s,
+        Err(e) => {
+            return Ok(ActionResult {
+                ok: false,
+                message: format!("读取选人会话失败：{e}"),
+            })
+        }
+    };
+    let self_cell = session
+        .get("localPlayerCellId")
+        .and_then(|v| v.as_i64())
+        .unwrap_or(-1);
+    let mut action_id: Option<i64> = None;
+    let mut has_self_pick_action = false;
+    if let Some(actions) = session.get("actions").and_then(|v| v.as_array()) {
+        'outer: for group in actions.iter().filter_map(|g| g.as_array()) {
+            for action in group {
+                let is_pick = action.get("type").and_then(|v| v.as_str()) == Some("pick");
+                let is_self = action
+                    .get("actorCellId")
+                    .and_then(|v| v.as_i64())
+                    .map(|c| c == self_cell)
+                    .unwrap_or(false);
+                if is_pick && is_self {
+                    has_self_pick_action = true;
+                }
+
+                let in_progress = action
+                    .get("isInProgress")
+                    .and_then(|v| v.as_bool())
+                    .unwrap_or(false);
+                let completed = action
+                    .get("completed")
+                    .and_then(|v| v.as_bool())
+                    .unwrap_or(false);
+                if is_pick && is_self && in_progress && !completed {
+                    action_id = action.get("id").and_then(|v| v.as_i64());
+                    break 'outer;
+                }
+            }
+        }
+    }
+
+    // 大乱斗/海斗没有 pick 动作，但确实有备战席：走换人接口。
+    // 常规排位只是还没轮到自己时，不能误调备战席换人，否则会给出误导性的失败提示。
+    let bench_available = session
+        .get("benchChampions")
+        .and_then(|v| v.as_array())
+        .map(|arr| !arr.is_empty())
+        .unwrap_or(false);
+    let Some(action_id) = action_id else {
+        if has_self_pick_action && !bench_available {
+            return Ok(ActionResult {
+                ok: false,
+                message: "还没轮到你选人，请稍候再锁定".into(),
+            });
+        }
+        return match crate::features::grab_aram_bench_champion(&state.lcu, &cred, champion_id).await
+        {
+            Ok(msg) => Ok(ActionResult {
+                ok: true,
+                message: msg,
+            }),
+            Err(msg) => Ok(ActionResult {
+                ok: false,
+                message: msg,
+            }),
+        };
+    };
+
+    // 两步提交，和自动选人一致：先设置选择，再完成动作
+    let _ = state
+        .lcu
+        .lcu_request(
+            &cred,
+            reqwest::Method::PATCH,
+            "/lol-champ-select/v1/session/my-selection",
+            Some(serde_json::json!({ "championId": champion_id })),
+        )
+        .await;
+    tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+    match state
+        .lcu
+        .lcu_request(
+            &cred,
+            reqwest::Method::PATCH,
+            &format!("/lol-champ-select/v1/session/actions/{action_id}"),
+            Some(serde_json::json!({ "championId": champion_id, "completed": true })),
+        )
+        .await
+    {
+        Ok(_) => Ok(ActionResult {
+            ok: true,
+            message: format!("已提交锁定英雄 #{champion_id}"),
+        }),
+        Err(e) => Ok(ActionResult {
+            ok: false,
+            message: format!("锁定失败：{e}"),
+        }),
+    }
+}
+
 #[tauri::command]
 async fn sync_automation_rules(
     state: State<'_, AppRuntime>,
@@ -716,7 +863,13 @@ async fn client_diagnostics(state: State<'_, AppRuntime>) -> Result<serde_json::
         })
         .unwrap_or("no-dir");
 
-    let cmdline = crate::game::query_ux_cmdline_via_cim();
+    let cmdline_win32 = crate::game::query_ux_cmdline_win32();
+    let cmdline_native = cmdline_win32
+        .clone()
+        .or_else(crate::game::query_ux_cmdline_native);
+    let cmdline = cmdline_native
+        .clone()
+        .or_else(crate::game::query_ux_cmdline_via_cim);
     let mut https_ok = false;
     let mut conversation: Option<String> = None;
     let mut https_error: Option<String> = None;
@@ -749,8 +902,18 @@ async fn client_diagnostics(state: State<'_, AppRuntime>) -> Result<serde_json::
     Ok(serde_json::json!({
         "processes": processes,
         "lcuRunning": scan_dir.lcu_running,
+        "lcuRunningWin32": crate::game::lol_client_running_win32(),
         "installDir": install_dir.map(|p| p.to_string_lossy().to_string()),
         "lockfile": lockfile,
+        "cmdlineSource": if cmdline_win32.is_some() {
+            "win32"
+        } else if cmdline_native.is_some() {
+            "native"
+        } else if cmdline.is_some() {
+            "cim"
+        } else {
+            "none"
+        },
         "cmdlinePort": cmdline.as_ref().map(|c| c.port),
         "cmdlineToken": cmdline.as_ref().map(|c| {
             let t = &c.password_ephemeral;
@@ -761,7 +924,6 @@ async fn client_diagnostics(state: State<'_, AppRuntime>) -> Result<serde_json::
         "champSelectConversation": conversation,
     }))
 }
-
 
 /// 把推荐出装写进客户端的「配装方案」。
 ///
@@ -782,7 +944,12 @@ async fn apply_item_set(
 
     let summoner = state
         .lcu
-        .lcu_request(&cred, reqwest::Method::GET, "/lol-summoner/v1/current-summoner", None)
+        .lcu_request(
+            &cred,
+            reqwest::Method::GET,
+            "/lol-summoner/v1/current-summoner",
+            None,
+        )
         .await?;
     let summoner_id = summoner
         .get("summonerId")
@@ -1402,6 +1569,8 @@ pub fn run() {
             set_lcu_profile_background,
             send_lcu_lobby_chat,
             grab_aram_bench_champion,
+            get_draft_snapshot,
+            lock_in_champion,
             sync_automation_rules,
             list_player_notes,
             upsert_player_note,

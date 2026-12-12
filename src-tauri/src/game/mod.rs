@@ -8,7 +8,8 @@ pub use discovery::{
     build_lcu_loopback_url, detect_lol_install_dir, parse_lockfile, parse_ux_cmdline_credentials,
 };
 pub(crate) use discovery::{
-    query_ux_cmdline_via_cim, read_lockfile_state, read_valid_lockfile, LockfileState,
+    lol_client_running_win32, query_ux_cmdline, query_ux_cmdline_native, query_ux_cmdline_via_cim,
+    query_ux_cmdline_win32, read_lockfile_state, read_valid_lockfile, LockfileState,
 };
 pub use process::probe_client_status;
 pub(crate) use process::{cached_process_scan, describe_processes};
@@ -80,6 +81,47 @@ pub struct ClientStatusSnapshot {
     pub updated_at: String,
 }
 
+/// 选人阶段的一张英雄卡（候选 / 备战席 / 队友栏通用）。
+///
+/// 只带本地展示需要的最小字段；名字、胜率、平衡调整由前端用海斗数据包补全。
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct DraftChampionCard {
+    pub champion_id: i64,
+    /// 队友栏里的召唤师名（候选/备战席为空）
+    pub display_name: Option<String>,
+    pub puuid: Option<String>,
+    /// 是否是玩家自己
+    pub is_self: bool,
+    /// 是否已经锁定（actions 完成）
+    pub locked: bool,
+    /// 是否在备战席（可被抢选）
+    pub on_bench: bool,
+    /// cellId，用于定位动作
+    pub cell_id: i64,
+}
+
+/// 选人会话快照：一次请求拿到候选卡、双方队伍、备战席和"是否轮到自己"。
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DraftSnapshot {
+    pub active: bool,
+    pub game_id: Option<i64>,
+    pub queue_id: Option<i64>,
+    /// 候选英雄卡（海斗/大乱斗的备战席可选项；排位的 pick 选项）
+    pub candidates: Vec<DraftChampionCard>,
+    /// 己方队伍（含召唤师名）
+    pub allied_team: Vec<DraftChampionCard>,
+    /// 敌方队伍
+    pub enemy_team: Vec<DraftChampionCard>,
+    /// 备战席（大乱斗专属）
+    pub bench: Vec<DraftChampionCard>,
+    /// 轮到玩家选人时对应的 actionId，供手动锁定使用
+    pub my_pick_action_id: Option<i64>,
+    /// 轮到玩家禁用时的 actionId
+    pub my_ban_action_id: Option<i64>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FriendLiveStatus {
@@ -124,6 +166,124 @@ where
 
 /// 兼容别名：老的调用点仍在用 `SessionGenerationGuard` 这个名字。
 pub type SessionGenerationGuard = SessionTracker;
+
+/// 把 LCU session JSON 解析成选人快照（纯函数，便于测试）。
+///
+/// 只认 LCU 公开返回的字段；任何缺失都退化为空值，不影响其余部分展示。
+fn parse_draft_snapshot(session: &Value) -> DraftSnapshot {
+    let self_cell = session
+        .get("localPlayerCellId")
+        .and_then(|v| v.as_i64())
+        .unwrap_or(-1);
+    let self_puuid = session
+        .get("localPlayerPuuid")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+    let game_id = session.get("gameId").and_then(|v| v.as_i64());
+    let queue_id = session.get("gameQueueConfigId").and_then(|v| v.as_i64());
+
+    // 从 actions 里收集：哪些 cell 已锁定、轮到玩家的是哪个 action
+    let mut locked_cells: std::collections::HashSet<i64> = std::collections::HashSet::new();
+    let mut my_pick_action_id = None;
+    let mut my_ban_action_id = None;
+    if let Some(actions) = session.get("actions").and_then(|v| v.as_array()) {
+        for group in actions.iter().filter_map(|g| g.as_array()) {
+            for action in group {
+                let is_self = action
+                    .get("actorCellId")
+                    .and_then(|v| v.as_i64())
+                    .map(|c| c == self_cell)
+                    .unwrap_or(false);
+                let completed = action
+                    .get("completed")
+                    .and_then(|v| v.as_bool())
+                    .unwrap_or(false);
+                if completed {
+                    if let Some(cell) = action.get("actorCellId").and_then(|v| v.as_i64()) {
+                        locked_cells.insert(cell);
+                    }
+                }
+                let is_in_progress = action
+                    .get("isInProgress")
+                    .and_then(|v| v.as_bool())
+                    .unwrap_or(false);
+                if is_self && is_in_progress && !completed {
+                    let id = action.get("id").and_then(|v| v.as_i64());
+                    match action.get("type").and_then(|v| v.as_str()).unwrap_or("") {
+                        "pick" if my_pick_action_id.is_none() => my_pick_action_id = id,
+                        "ban" if my_ban_action_id.is_none() => my_ban_action_id = id,
+                        _ => {}
+                    }
+                }
+            }
+        }
+    }
+
+    let card_from = |m: &Value| DraftChampionCard {
+        champion_id: m.get("championId").and_then(|v| v.as_i64()).unwrap_or(0),
+        display_name: m
+            .get("summonerName")
+            .and_then(|v| v.as_str())
+            .map(str::to_string),
+        puuid: m.get("puuid").and_then(|v| v.as_str()).map(str::to_string),
+        is_self: {
+            let cell = m.get("cellId").and_then(|v| v.as_i64()).unwrap_or(-2);
+            (self_cell >= 0 && cell == self_cell)
+                || (!self_puuid.is_empty()
+                    && m.get("puuid").and_then(|v| v.as_str()) == Some(self_puuid))
+        },
+        locked: m
+            .get("cellId")
+            .and_then(|v| v.as_i64())
+            .map(|c| locked_cells.contains(&c))
+            .unwrap_or(false),
+        on_bench: false,
+        cell_id: m.get("cellId").and_then(|v| v.as_i64()).unwrap_or(-1),
+    };
+
+    let team_cards = |key: &str| -> Vec<DraftChampionCard> {
+        session
+            .get(key)
+            .and_then(|v| v.as_array())
+            .map(|arr| arr.iter().map(card_from).collect())
+            .unwrap_or_default()
+    };
+
+    let bench: Vec<DraftChampionCard> = session
+        .get("benchChampions")
+        .and_then(|v| v.as_array())
+        .map(|arr| {
+            arr.iter()
+                .map(|c| DraftChampionCard {
+                    champion_id: c.get("championId").and_then(|v| v.as_i64()).unwrap_or(0),
+                    display_name: None,
+                    puuid: None,
+                    is_self: false,
+                    locked: false,
+                    on_bench: true,
+                    cell_id: -1,
+                })
+                .filter(|c| c.champion_id > 0)
+                .collect()
+        })
+        .unwrap_or_default();
+
+    // 候选卡：大乱斗/海斗用备战席；排位用当前轮到自己的 action 对应的英雄池
+    // （LCU 的候选池不直接给出，前端用全英雄池 + 打折/已选过滤展示，这里 candidates = bench）
+    let candidates = bench.clone();
+
+    DraftSnapshot {
+        active: true,
+        game_id,
+        queue_id,
+        candidates,
+        allied_team: team_cards("myTeam"),
+        enemy_team: team_cards("theirTeam"),
+        bench,
+        my_pick_action_id,
+        my_ban_action_id,
+    }
+}
 
 /// 专用于本地 127.0.0.1 LCU 的 HTTPS 与并发限流客户端
 pub struct LcuService {
@@ -178,7 +338,7 @@ impl LcuService {
         }
 
         if ux_running {
-            if let Some(cred) = query_ux_cmdline_via_cim() {
+            if let Some(cred) = query_ux_cmdline() {
                 return Some((install_dir, cred));
             }
         }
@@ -233,7 +393,7 @@ impl LcuService {
         };
 
         if should_probe_cim {
-            if let Some(cred) = query_ux_cmdline_via_cim() {
+            if let Some(cred) = query_ux_cmdline() {
                 *self.cached_cred.lock().await = Some(cred.clone());
                 return (Some((install_dir, cred)), true, false);
             }
@@ -794,6 +954,45 @@ impl LcuService {
                 None::<&str>
             }
         })
+    }
+
+    /// 读取选人会话快照，供前端渲染候选英雄卡 / 队友栏 / 备战席。
+    ///
+    /// 只读 LCU `/lol-champ-select/v1/session`，不模拟键鼠、不读内存。
+    /// 凭证拿不到（含客户端未登录）时返回 active=false 的空快照，而不是报错，
+    /// 让前端稳定显示「等待客户端」。
+    pub async fn fetch_draft_snapshot(
+        self: &Arc<Self>,
+        custom_path: Option<&str>,
+    ) -> DraftSnapshot {
+        let empty = DraftSnapshot {
+            active: false,
+            game_id: None,
+            queue_id: None,
+            candidates: Vec::new(),
+            allied_team: Vec::new(),
+            enemy_team: Vec::new(),
+            bench: Vec::new(),
+            my_pick_action_id: None,
+            my_ban_action_id: None,
+        };
+        let (cred_opt, _, _) = self.discover_credentials_with_diag(custom_path).await;
+        let Some((_dir, cred)) = cred_opt else {
+            return empty;
+        };
+        let Ok(session) = self
+            .lcu_request(
+                &cred,
+                reqwest::Method::GET,
+                "/lol-champ-select/v1/session",
+                None,
+            )
+            .await
+        else {
+            return empty;
+        };
+
+        parse_draft_snapshot(&session)
     }
 
     pub async fn fetch_live_lobby_scout(
@@ -1543,6 +1742,64 @@ mod tests {
         assert_eq!(parsed.pid, 12440);
         assert_eq!(parsed.port, 54321);
         assert_eq!(parsed.protocol, "https");
+    }
+
+    #[test]
+    fn parses_draft_snapshot_candidates_and_my_action() {
+        let session = serde_json::json!({
+            "gameId": 12345,
+            "gameQueueConfigId": 4500,
+            "localPlayerCellId": 3,
+            "localPlayerPuuid": "me-puuid",
+            "myTeam": [
+                { "cellId": 3, "championId": 157, "summonerName": "Me", "puuid": "me-puuid" },
+                { "cellId": 1, "championId": 0, "summonerName": "Ally", "puuid": "ally" }
+            ],
+            "theirTeam": [
+                { "cellId": 6, "championId": 999, "summonerName": "Enemy", "puuid": "enemy" }
+            ],
+            "benchChampions": [
+                { "championId": 55 },
+                { "championId": 119 }
+            ],
+            "actions": [[
+                { "id": 10, "actorCellId": 3, "type": "pick", "completed": false, "isInProgress": true },
+                { "id": 11, "actorCellId": 1, "type": "pick", "completed": true, "isInProgress": false }
+            ]]
+        });
+        let snap = parse_draft_snapshot(&session);
+        assert!(snap.active);
+        assert_eq!(snap.game_id, Some(12345));
+        assert_eq!(snap.queue_id, Some(4500));
+        assert_eq!(snap.bench.len(), 2);
+        assert_eq!(snap.candidates.len(), 2);
+        assert_eq!(snap.my_pick_action_id, Some(10));
+        assert_eq!(snap.allied_team.len(), 2);
+        assert_eq!(snap.enemy_team.len(), 1);
+        // 自己被正确识别
+        assert!(snap
+            .allied_team
+            .iter()
+            .any(|c| c.is_self && c.champion_id == 157));
+        // cell 1 已锁定
+        assert!(snap.allied_team.iter().any(|c| c.cell_id == 1 && c.locked));
+        // 备战席标记
+        assert!(snap.bench.iter().all(|c| c.on_bench));
+    }
+
+    #[test]
+    fn draft_snapshot_handles_empty_and_missing_fields() {
+        let empty = parse_draft_snapshot(&serde_json::json!({}));
+        assert!(empty.active);
+        assert!(empty.bench.is_empty());
+        assert!(empty.candidates.is_empty());
+        assert!(empty.my_pick_action_id.is_none());
+        // 无效 championId 被过滤
+        let with_zero = parse_draft_snapshot(&serde_json::json!({
+            "benchChampions": [{ "championId": 0 }, { "championId": 42 }]
+        }));
+        assert_eq!(with_zero.bench.len(), 1);
+        assert_eq!(with_zero.bench[0].champion_id, 42);
     }
 
     #[test]

@@ -14,6 +14,7 @@ import { AugmentCrest, ChampionAvatar } from "@/components/LoLAssets";
 import { recommendAugmentsForChampion } from "@/features/augments/championAugmentRecommender";
 import { buildTidyLobbyReport, type ComputedScoutSlot } from "@/features/prophet/chatReportFormatter";
 import { DamageMixBar } from "@/features/prophet/DamageMixBar";
+import { DraftAssistPanel } from "@/features/prophet/DraftAssistPanel";
 import { MatchHeaderBar } from "@/features/prophet/MatchHeaderBar";
 import { PlayerDetailDrawer } from "@/features/prophet/PlayerDetailDrawer";
 import { applyPremadeAnnotations } from "@/features/prophet/premadeDetector";
@@ -223,6 +224,8 @@ export const ProphetPage = () => {
 
       <OnboardingGuide />
 
+      {clientStatus.phase === "champ-select" ? <DraftAssistPanel /> : null}
+
       <SectionCard
         className={`flex min-h-[240px] flex-col ${
           isProphetEnabled && sourceSlots.length > 0 ? "shrink-0" : "flex-1"
@@ -293,6 +296,11 @@ export const ProphetPage = () => {
                   />
                   <Sparkles className="h-3.5 w-3.5 text-[var(--sg-blue)]" />
                   <span>{heroAugRec.champion.name} · 推荐海克斯强化</span>
+                  {heroAugRec.haidouBacked ? (
+                    <span className="rounded-[6px] bg-[var(--sg-blue-soft)] px-1.5 py-0.5 text-[10px] text-[var(--sg-blue-deep)]">
+                      海斗数据 · 胜率 {heroAugRec.haidouWinRate?.toFixed(1) ?? "--"}%
+                    </span>
+                  ) : null}
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
                   {[...heroAugRec.prismatic.slice(0, 2), ...heroAugRec.gold.slice(0, 2)].map((aug) => (
@@ -309,7 +317,24 @@ export const ProphetPage = () => {
                         cdnFallbackUrl={aug.cdnFallbackUrl}
                       />
                       <div>
-                        <div className="font-semibold leading-tight text-[var(--sg-ink-0)]">{aug.name}</div>
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-semibold leading-tight text-[var(--sg-ink-0)]">{aug.name}</span>
+                          {"haidouGrade" in aug && aug.haidouGrade ? (
+                            <span
+                              className={
+                                "rounded-[5px] px-1 text-[10px] font-bold " +
+                                (aug.haidouGrade === "S"
+                                  ? "bg-[var(--sg-danger-soft)] text-[var(--sg-danger)]"
+                                  : aug.haidouGrade === "A"
+                                    ? "bg-[var(--sg-warning-soft)] text-[var(--sg-warning)]"
+                                    : "bg-[var(--sg-fill-2)] text-[var(--sg-ink-1)]")
+                              }
+                              title={"海斗胜率 " + aug.haidouWinRate?.toFixed(2) + "%"}
+                            >
+                              {aug.haidouGrade}
+                            </span>
+                          ) : null}
+                        </div>
                         <StatusPill tone={aug.tier === "棱彩" ? "danger" : "warning"}>{aug.tier}</StatusPill>
                       </div>
                     </div>

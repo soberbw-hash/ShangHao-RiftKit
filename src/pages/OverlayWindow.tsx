@@ -24,6 +24,7 @@ import { BrandMark, Button, IconButton, SegmentedControl, StatusPill, ToastStack
 import { applyThemeToDocument } from "@/design-system/tokens";
 import { recommendAugmentsForChampion } from "@/features/augments/championAugmentRecommender";
 import { buildTidyLobbyReport, type ComputedScoutSlot } from "@/features/prophet/chatReportFormatter";
+import { DraftAssistPanel } from "@/features/prophet/DraftAssistPanel";
 import { applyPremadeAnnotations } from "@/features/prophet/premadeDetector";
 import { aggregatePlayerScore } from "@/features/scoring/engine";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
@@ -50,7 +51,7 @@ const DEFAULT_EXPANDED = { width: 370, height: 620 };
 const WORK_AREA_MARGIN = 48;
 
 export const OverlayWindow = () => {
-  const [tab, setTab] = useState<"team" | "augments" | "build">("team");
+  const [tab, setTab] = useState<"team" | "draft" | "augments" | "build">("team");
   const [augMode, setAugMode] = useState<"海克斯大乱斗" | "斗魂竞技场">("海克斯大乱斗");
   const [collapsed, setCollapsed] = useState(false);
   const [selectedChampId, setSelectedChampId] = useState<number>(103);
@@ -314,6 +315,11 @@ export const OverlayWindow = () => {
     }
   }, [clientStatus.currentChampionId, clientStatus.currentQueueId]);
 
+  // 进选人自动切到抢英雄页；只在阶段变化时触发，不覆盖用户之后再点的页签
+  useEffect(() => {
+    if (clientStatus.phase === "champ-select") setTab("draft");
+  }, [clientStatus.phase]);
+
   const activeLobby = ["champ-select", "loading", "in-game", "post-game"].includes(clientStatus.phase);
   const rawSlots = activeLobby ? liveLobbySlots : [];
   const hostMembers = useMemo(
@@ -447,7 +453,7 @@ export const OverlayWindow = () => {
 
       {!collapsed ? (
         <div className="flex min-h-0 flex-1 flex-col gap-2.5 p-2.5">
-          {/* 3 核心分栏 */}
+          {/* 核心分栏 */}
           <div className="flex items-center justify-between gap-2">
             <SegmentedControl
               value={tab}
@@ -457,11 +463,18 @@ export const OverlayWindow = () => {
               }}
               options={[
                 { value: "team", label: "队伍" },
+                { value: "draft", label: "选人" },
                 { value: "augments", label: "海克斯" },
                 { value: "build", label: "攻略" },
               ]}
             />
           </div>
+
+          {tab === "draft" ? (
+            <div className="flex min-h-0 flex-1 flex-col">
+              <DraftAssistPanel compact />
+            </div>
+          ) : null}
 
           {tab === "team" ? (
             inspectedSlot ? (
