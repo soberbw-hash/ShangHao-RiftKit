@@ -74,7 +74,7 @@ export function cardInsight(champion: number, name: string) {
     delta >= 3 ? "S" : delta >= 1 ? "A" : delta >= -2 ? "B" : "C";
   const note = warning?.reason ?? hero?.specialAugments.find((a) => a.name === name)?.reason;
   const reason = champion === 145 && name === "老练狙神"
-    ? "虎牙提醒的是进化 W 的冷却返还可能重叠。未进化时仍可考虑。样本未区分 AP 和攻速流，不能据此断定不适合。"
+    ? "ApexLoL 社区认为远距 W 返还后仍能减冷却，AP 消耗流可考虑。虎牙提醒收益可能重叠。样本未区分流派。"
     : note ? "虎牙攻略观点 · " + note : undefined;
   return { trap, caution, win, pick, count, grade, reason, reliable, sameTier } as const;
 }

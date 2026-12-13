@@ -1,3 +1,4 @@
+import { PowerNote } from "@/features/scoring/PowerNote";
 import { useEffect, useState } from "react";
 import { Button, InfoHint, Input, SectionCard, Select, Switch } from "@/design-system/components";
 import { ChampionPicker } from "@/components/ChampionPicker";
@@ -122,7 +123,7 @@ export const AutomationConfigPage = () => {
       <SectionCard title="游戏内提示">
         <div className="divide-y divide-[var(--sg-divider)]">
           {([
-            ["teamHud", "队友状况", "段位、近期胜率与本局 K/D/A，切出游戏自动隐藏。"],
+            ["teamHud", "选人战绩", "仅选人时显示双胜率，点头像看最近 100 场。进入对局自动隐藏。"],
             ["haidouHud", "海斗 · 选人和强化", "选人看强度和玩法，局内看选取率和评级。建议无边框模式。"],
           ] as const).map(([key, label, hint]) => (
             <div key={key} className="flex items-center justify-between gap-3 py-1.5">
@@ -194,7 +195,7 @@ export const AutomationConfigPage = () => {
       <div className="automation-column flex min-w-0 flex-col gap-3">
       <SectionCard
         title="战力评价标签"
-        headerAction={<div className="flex justify-end gap-2">
+        headerAction={<div className="flex justify-end gap-2"><PowerNote />
           <Button
             size="sm"
             variant="ghost"
@@ -269,7 +270,7 @@ export const AutomationConfigPage = () => {
       </SectionCard>
 
       <SectionCard title="选人消息">
-        <div className="mt-1.5 flex items-center gap-2">
+        <div className="flex items-center gap-2">
           <Input className="min-w-0 flex-1" aria-label="自定义选人消息" maxLength={100}
             value={greeting} placeholder="留空自动生成队伍战报"
             onChange={(e) => setGreeting(e.target.value)} />

@@ -1,7 +1,8 @@
+import { BuildLab, GameText, useBuildSync } from "@/features/augments/BuildLab";
+import { RecentMatches } from "@/features/prophet/RecentMatches";
 import { AutoReportToggle } from "@/features/prophet/AutoReportToggle";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowLeft,
   ChevronDown,
   ChevronUp,
   Copy,
@@ -15,7 +16,6 @@ import { ChampionPicker } from "@/components/ChampionPicker";
 import {
   AugmentCrest,
   ChampionAvatar,
-  RankCrestBadge,
 } from "@/components/LoLAssets";
 import { LoadoutPanel } from "@/features/augments/LoadoutPanel";
 import { insightText, mayhem, haidouHeroTier } from "@/data/haidouData";
@@ -26,7 +26,7 @@ import { recommendAugmentsForChampion } from "@/features/augments/championAugmen
 import { buildTidyLobbyReport, type ComputedScoutSlot } from "@/features/prophet/chatReportFormatter";
 import { DraftAssistPanel } from "@/features/prophet/DraftAssistPanel";
 import { applyPremadeAnnotations } from "@/features/prophet/premadeDetector";
-import { aggregatePlayerScore } from "@/features/scoring/engine";
+import { aggregateScoutScore } from "@/features/scoring/engine";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
 import { onConfigChange } from "@/services/configStore";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
@@ -42,22 +42,23 @@ const SlotRow = ({
   team: "blue" | "red";
   onClick: () => void;
 }) => {
-  const known = !slot.isAnonymous && agg.sampleCount > 0;
+  const personal = aggregateScoutScore(slot.isAnonymous ? [] : slot.matches.filter(m => m.championId === slot.championId));
+  const known = !slot.isAnonymous && agg.validCount > 0;
   const hero = CHAMPIONS_DB.find((c) => c.id === slot.championId)?.name ?? slot.championName;
   return (
     <button type="button" onClick={onClick} data-side={team} className="rift-row"
-      title={[slot.displayName, hero, slot.rankTier, known ? "近 " + agg.sampleCount + " 场" : "暂无公开战绩"].join(" · ")}>
+      title={[slot.displayName, hero, slot.rankTier, known ? "近 " + agg.validCount + " 场" : "暂无公开战绩"].join(" · ")}>
       <span className="text-[var(--sg-ink-2)]">{slot.floorIndex}</span>
       <ChampionAvatar champRef={slot.championId} name={hero} size="sm" teamBorder={team} />
       <span className="min-w-0">
         <span className="block truncate font-semibold">{slot.isSelf ? "我 · " : ""}{slot.displayName}</span>
         <span className="block truncate text-[11px] text-[var(--sg-ink-2)]">
-          {hero}{!slot.isAnonymous && " · " + slot.rankTier}
+          {hero}{!slot.isAnonymous && (slot.championId ? " · " + personal.validCount + "场 " + (personal.validCount ? personal.winRate + "%" : "—") : " · " + slot.rankTier)}
         </span>
       </span>
       {known ? <>
         <span className="text-right"><b className="text-[var(--sg-ink-0)]">{agg.winRate}%</b>
-          <span className="block text-[10px] text-[var(--sg-ink-2)]">{agg.sampleCount} 场</span>
+          <span className="block text-[10px] text-[var(--sg-ink-2)]">{agg.validCount} 场</span>
         </span>
         <span className="text-right">
           <b>{agg.kdaRatio.toFixed(1)}</b>
@@ -99,7 +100,7 @@ function AugmentGroup({ label, items, hero }: { label: string; items: Aug[]; her
     </div>
     {tip && items.includes(tip.item) && <div className="rift-tip" role="tooltip" ref={popup}>
       <b>{tip.item.name} · {tip.item.tier}{tip.item.caution && " · " + tip.item.caution}</b>
-      <p>{tip.item.description}</p>
+      <p><GameText text={tip.item.description}/></p>
       {hero && <p className="whitespace-pre-line">{insightText(hero, tip.item.name)}</p>}
     </div>}
   </section>;
@@ -112,10 +113,10 @@ export const OverlayWindow = () => {
   const [selectedChampId, setSelectedChampId] = useState<number>(103);
   const [inspectSlotId, setInspectSlotId] = useState<string | null>(null);
   const [enemy, setEnemy] = useState(false);
-  const [matchPage, setMatchPage] = useState(0);
   const [buildMode, setBuildMode] = useState<"海斗" | "峡谷">("峡谷");
   const panel = useRef<HTMLDivElement>(null);
 
+  useBuildSync();
   const clientStatus = useAppStore((s) => s.clientStatus);
   const liveLobbySlots = useAppStore((s) => s.liveLobbySlots);
   const hostContext = useAppStore((s) => s.hostContext);
@@ -286,14 +287,14 @@ export const OverlayWindow = () => {
     const annotated = applyPremadeAnnotations(rawSlots, hostMembers);
     return annotated
       .filter((s) => s.team === selfTeam)
-      .map((slot) => ({ slot, agg: aggregatePlayerScore(slot.matches, account.horseTiers) }));
+      .map((slot) => ({ slot, agg: aggregateScoutScore(slot.matches, account.horseTiers) }));
   }, [account.horseTiers, hostMembers, rawSlots, selfTeam]);
 
   /** 敌方 5 人：同样算分，只是不做语音队友标注 */
   const enemySlots = useMemo<ComputedScoutSlot[]>(() => {
     return rawSlots
       .filter((s) => s.team !== selfTeam)
-      .map((slot) => ({ slot, agg: aggregatePlayerScore(slot.matches, account.horseTiers) }));
+      .map((slot) => ({ slot, agg: aggregateScoutScore(slot.matches, account.horseTiers) }));
   }, [account.horseTiers, rawSlots, selfTeam]);
 
   const inspectedSlot =
@@ -362,7 +363,7 @@ export const OverlayWindow = () => {
               </div>
 
               {augMode === "海克斯大乱斗" && sample && <div className="rift-stat">
-                <b>{haidouHeroTier(sample.win)} · {sample.win.toFixed(2)}%</b><span>{sample.route} · {sample.count.toLocaleString()} 场</span>
+                <b>{haidouHeroTier(sample.win)} · {sample.win.toFixed(2)}%</b><span>{sample.route}</span><BuildLab key={champMeta.id} hero={champMeta.id}/>
               </div>}
               <AugmentGroup hero={hero} label="棱彩" items={augRec.prismatic} />
               <AugmentGroup hero={hero} label="金色" items={augRec.gold} />
@@ -463,81 +464,8 @@ export const OverlayWindow = () => {
 
           {tab === "team" ? (
             inspectedSlot ? (
-              /* 点击任意队友后展示的「最近战绩面板」 */
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between gap-2 rounded-[10px] bg-[var(--sg-fill-1)] px-2.5 py-2">
-                  <button
-                    type="button"
-                    onClick={() => setInspectSlotId(null)}
-                    className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--sg-blue)] hover:underline"
-                  >
-                    <ArrowLeft className="h-3.5 w-3.5" /> 返回队伍
-                  </button>
-                  {inspectedSlot.slot.matches.length > 4 && <button className="text-xs" onClick={() => setMatchPage((matchPage + 1) % Math.ceil(inspectedSlot.slot.matches.length / 4))}>
-                    {matchPage + 1} / {Math.ceil(inspectedSlot.slot.matches.length / 4)} · 下一页
-                  </button>}
-                  <RankCrestBadge tierText={inspectedSlot.slot.rankTier} compact />
-                </div>
-
-                <div className="flex items-center gap-2.5 rounded-[10px] bg-[var(--sg-fill-1)] p-2.5">
-                  <ChampionAvatar
-                    champRef={inspectedSlot.slot.championId}
-                    name={inspectedSlot.slot.championName}
-                    size="md"
-                    teamBorder={inspectedSlot.slot.team === "red" ? "red" : "blue"}
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-[14px] font-semibold">{inspectedSlot.slot.displayName}</div>
-                    <div className="mt-0.5 tabular-nums text-[12px] text-[var(--sg-ink-2)]">
-                      {inspectedSlot.agg.sampleCount ? [inspectedSlot.agg.tier.label, "胜率 " + inspectedSlot.agg.winRate + "%", "KDA " + inspectedSlot.agg.kdaRatio.toFixed(1)].join(" · ") : "暂无公开战绩"}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  {inspectedSlot.slot.matches.length === 0 ? (
-                    <div className="rounded-[10px] bg-[var(--sg-fill-1)] p-4 text-center text-[12px] text-[var(--sg-ink-2)]">
-                      暂无公开近期对局记录
-                    </div>
-                  ) : (
-                    inspectedSlot.slot.matches.slice(matchPage * 4, matchPage * 4 + 4).map((m, i) => (
-                      <div
-                        key={`${m.playedAt}-${i}`}
-                        className="flex items-center justify-between gap-2 rounded-[9px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-fill-1)] px-2.5 py-1.5 text-[12px] tabular-nums"
-                      >
-                        <div className="flex min-w-0 items-center gap-2">
-                          <ChampionAvatar champRef={m.championId} name={m.championName} size="xs" />
-                          <div className="min-w-0">
-                            <div className="truncate font-medium text-[var(--sg-ink-0)]">{m.championName}</div>
-                            <div className="text-[11px] text-[var(--sg-ink-2)]">
-                              {m.mode === "aram_hex"
-                                ? "海克斯大乱斗"
-                                : m.mode === "aram"
-                                  ? "极地大乱斗"
-                                  : m.mode === "ranked_solo"
-                                    ? "单双排"
-                                    : "对局"}
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex shrink-0 items-center gap-2">
-                          <span className="font-semibold">
-                            {m.kills}/{m.deaths}/{m.assists}
-                          </span>
-                          <span
-                            className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${
-                              m.win
-                                ? "bg-[var(--sg-success-soft)] text-[var(--sg-success)]"
-                                : "bg-[var(--sg-danger-soft)] text-[var(--sg-danger)]"
-                            }`}
-                          >
-                            {m.win ? "胜" : "负"}
-                          </span>
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
+              <div className="h-[380px]">
+                <RecentMatches key={inspectedSlot.slot.slotId} item={inspectedSlot} onClose={() => setInspectSlotId(null)} />
               </div>
             ) : (
               /* 左侧 1~5 楼队友列表 */
@@ -560,7 +488,7 @@ export const OverlayWindow = () => {
                       </div>
                       {(showEnemy ? enemySlots : computedSlots).map(({ slot, agg }) => (
                         <SlotRow key={slot.slotId} slot={slot} agg={agg} team={showEnemy ? "red" : "blue"}
-                          onClick={() => { setMatchPage(0); setInspectSlotId(slot.slotId); }} />
+                          onClick={() => { setInspectSlotId(slot.slotId); }} />
                       ))}
                     </div>
                     <div className="flex items-center gap-1.5 pt-1">

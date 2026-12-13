@@ -378,7 +378,10 @@ export function aggregatePlayerScore(
   matches: MatchParticipantStats[],
   tierRules: HorseTierRule[] = DEFAULT_HORSE_TIERS,
   nowMsOverride?: number,
+  plainStats = false,
 ): {
+  calculation?: { sum: number; weight: number };
+  wins?: number;
   avgScore: number;
   adjustedScore: number;
   winRate: number;
@@ -451,19 +454,20 @@ export function aggregatePlayerScore(
   // 有效样本量：全是当天对局时等于场次，越旧越小 —— 平滑时用它更诚实
   const effectiveN = Math.max(weights.reduce((a, b) => a + b, 0), 1);
   const scores = target.map((m) => scoreSingleMatch(m, tierRules));
-  const rawAvg =
-    scores.reduce((acc, s, i) => acc + s.score * weights[i], 0) / effectiveN;
+  const sum = scores.reduce((acc, s, i) => acc + s.score * weights[i], 0);
+  const rawAvg = sum / effectiveN;
 
   // 贝叶斯小样本平滑：prior=65, k=3（分母用有效样本量，避免「十场都是一周前」被当成十个新样本）
   const k = 3;
   const adjusted = Number(((rawAvg * effectiveN + 65 * k) / (effectiveN + k)).toFixed(1));
-  const winRate = Number(
+  const wins = target.filter(m => m.win).length;
+  const winRate = plainStats ? Number((100 * wins / valid.length).toFixed(1)) : Number(
     ((target.reduce((acc, m, i) => acc + (m.win ? weights[i] : 0), 0) / effectiveN) * 100).toFixed(1),
   );
 
-  const sumK = target.reduce((a, b, i) => a + b.kills * weights[i], 0);
-  const sumD = target.reduce((a, b, i) => a + b.deaths * weights[i], 0);
-  const sumA = target.reduce((a, b, i) => a + b.assists * weights[i], 0);
+  const sumK = target.reduce((a, b, i) => a + b.kills * (plainStats ? 1 : weights[i]), 0);
+  const sumD = target.reduce((a, b, i) => a + b.deaths * (plainStats ? 1 : weights[i]), 0);
+  const sumA = target.reduce((a, b, i) => a + b.assists * (plainStats ? 1 : weights[i]), 0);
 
   let streakCount = 0;
   const firstWin = target[0].win;
@@ -474,6 +478,7 @@ export function aggregatePlayerScore(
 
   const confidence = Number(clamp(target.length / 10, 0.25, 0.95).toFixed(2));
   return {
+    wins, calculation: { sum, weight: effectiveN },
     avgScore: Number(rawAvg.toFixed(1)),
     adjustedScore: adjusted,
     winRate,
@@ -488,4 +493,9 @@ export function aggregatePlayerScore(
     tier: resolveHorseTier(adjusted, tierRules),
     streak: { type: firstWin ? "win" : "loss", count: streakCount },
   };
+}
+
+// 选人战报的胜率与 KDA 要和逐场明细对得上，只有战力使用时间权重。
+export function aggregateScoutScore(matches: MatchParticipantStats[], tiers?: HorseTierRule[]) {
+  return aggregatePlayerScore(matches, tiers, undefined, true);
 }

@@ -4,6 +4,8 @@ import type { LobbySlotAnalysis } from "./types";
 export interface ComputedScoutSlot {
   slot: LobbySlotAnalysis;
   agg: {
+    calculation?: { sum: number; weight: number };
+    wins?: number;
     avgScore: number;
     adjustedScore: number;
     winRate: number;
@@ -41,10 +43,9 @@ export function buildTidyLobbyReport(
 
   if (filtered.length === 0) return [];
 
-  // 样本量取「有效场次」的中位数：各人场次不同，用中位数比用某一个人的更不容易误导
-  const counts = filtered.map((i) => i.agg.validCount).sort((a, b) => a - b);
-  const medianCount = counts[Math.floor(counts.length / 2)] ?? 0;
-  const header = "RiftKit｜近" + medianCount + "场综合";
+  const count = filtered[0].agg.validCount;
+  const mixed = filtered.some(item => item.agg.validCount !== count);
+  const header = mixed ? "RiftKit｜近期综合" : "RiftKit｜近" + count + "场综合";
 
   const ROLE_LABEL: Record<string, string> = {
     TOP: "上单",
@@ -52,12 +53,13 @@ export function buildTidyLobbyReport(
     MID: "中单",
     ADC: "下路",
     SUPPORT: "辅助",
-    FLEX: "补位",
+    MIDDLE: "中单", BOTTOM: "下路", UTILITY: "辅助",
   };
 
   const lines = filtered.map((item) => {
-    const role = ROLE_LABEL[item.slot.roleLabel] ?? (item.slot.roleLabel || "补位");
-    const premade = item.slot.duoGroup ? ` ${item.slot.duoGroup}` : "";
+    const floor = item.slot.floorIndex + "楼";
+    const lane = ROLE_LABEL[item.slot.roleLabel];
+    const label = lane ? floor + " " + lane : floor;
     const tagIcon =
       item.agg.tier.id === "tongtian"
         ? "★"
@@ -68,10 +70,10 @@ export function buildTidyLobbyReport(
             : item.agg.tier.id === "zhong"
               ? "●"
               : "▽";
-    // 只放「这个人最近怎么样」，默认不放本局英雄。
-    // 之前是「2楼 打野 盲僧｜胜率62%」，英雄名紧挨着数据，谁都会读成
-    // 「盲僧的胜率」——而实际是近 N 场综合。英雄属于选人界面，不属于这份战报。
-    return `${item.slot.floorIndex}楼 ${role}｜战力 ${item.agg.power} ${tagIcon}${item.agg.tier.label}｜胜率${item.agg.winRate.toFixed(1)}%｜KDA ${item.agg.kdaRatio.toFixed(1)}${premade}`;
+    // 限制总宽度，不让自定义长标签和换行进入聊天。用单字符档位符号区分各行。
+    const tier = Array.from(item.agg.tier.label.replace(/[\s\p{C}]/gu, "")).slice(0,3).join("");
+    const kda = item.agg.kdaRatio > 99.9 ? "99+" : item.agg.kdaRatio.toFixed(1);
+    return label + "｜战力 " + item.agg.power + tagIcon + tier + "｜" + item.agg.winRate.toFixed(1) + "%｜KDA " + kda;
   });
 
   return [header, ...lines];

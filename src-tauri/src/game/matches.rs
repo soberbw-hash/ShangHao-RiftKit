@@ -80,12 +80,13 @@ impl LcuService {
                     .filter_map(|k| st.get(*k).and_then(|v| v.as_i64()))
                     .filter(|&id| id > 0)
                     .collect();
-                let sp1 = p.get("spell1Id").and_then(|v| v.as_u64()).unwrap_or(4);
-                let sp2 = p.get("spell2Id").and_then(|v| v.as_u64()).unwrap_or(14);
+                let sp1 = p.get("spell1Id").and_then(|v| v.as_u64()).unwrap_or(0);
+                let sp2 = p.get("spell2Id").and_then(|v| v.as_u64()).unwrap_or(0);
                 let keystone = st.get("perk0").and_then(|v| v.as_u64()).unwrap_or(8112);
                 let champ_id = p.get("championId").and_then(|v| v.as_i64()).unwrap_or(0);
                 let role = if fallback_role.is_empty() { "FLEX" } else { fallback_role };
                 Some(json!({
+                    "matchId": g.get("gameId").map(|id|id.to_string().trim_matches('"').to_owned()).unwrap_or_default(),
                     "puuid": puuid,
                     "summonerName": display_name,
                     "tag": "CN",
@@ -95,7 +96,7 @@ impl LcuService {
                     "role": role,
                     "archetype": "fighter",
                     "mode": Self::map_game_to_mode(g),
-                    "win": st.get("win").and_then(|v| v.as_bool()).unwrap_or(false),
+                    "win": target_win?,
                     "durationSec": g.get("gameDuration").and_then(|v| v.as_u64()).unwrap_or(1800),
                     "kills": st.get("kills").and_then(|v| v.as_u64()).unwrap_or(0),
                     "deaths": st.get("deaths").and_then(|v| v.as_u64()).unwrap_or(0),
@@ -117,7 +118,9 @@ impl LcuService {
                     "items": items,
                     "summonerSpells": [sp1, sp2],
                     "keystoneRune": keystone,
-                    "playedAt": g.get("gameCreationDate").and_then(|v| v.as_str()).unwrap_or("")
+                    "playedAt": g.get("gameCreationDate").and_then(Value::as_str).filter(|s| !s.is_empty()).map(str::to_owned)
+                        .or_else(|| g.get("gameCreation").and_then(Value::as_i64).and_then(chrono::DateTime::from_timestamp_millis).map(|t|t.to_rfc3339()))
+                        .unwrap_or_default()
                 }))
             })
             .collect()

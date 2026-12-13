@@ -21,7 +21,7 @@ import { PlayerDetailDrawer } from "@/features/prophet/PlayerDetailDrawer";
 import { applyPremadeAnnotations } from "@/features/prophet/premadeDetector";
 import { TeamSideColumn } from "@/features/prophet/TeamSideColumn";
 import type { LobbySlotAnalysis } from "@/features/prophet/types";
-import { aggregatePlayerScore } from "@/features/scoring/engine";
+import { aggregateScoutScore } from "@/features/scoring/engine";
 import { desktopBridge } from "@/services/bridge";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 
@@ -82,7 +82,7 @@ export const ProphetPage = () => {
       .filter((s) => teamTab === "all" || s.team === teamTab)
       .map((slot) => ({
         slot,
-        agg: aggregatePlayerScore(slot.matches, account.horseTiers),
+        agg: aggregateScoutScore(slot.matches, account.horseTiers),
       }))
       .sort((a, b) =>
         sortByScore ? b.agg.adjustedScore - a.agg.adjustedScore : a.slot.floorIndex - b.slot.floorIndex,

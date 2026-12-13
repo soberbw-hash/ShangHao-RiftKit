@@ -1,3 +1,5 @@
+import { BuildLab, GameText } from "@/features/augments/BuildLab";
+import { Archmage } from "@/features/augments/Archmage";
 import { useEffect, useMemo, useState } from "react";
 import { Download, Search, Star } from "lucide-react";
 import { roleLabel, roleShort } from "@/data/roleLabels";
@@ -186,6 +188,7 @@ export const GuidesPage = ({
         description={`${STATIC_KNOWLEDGE_META.source} · 版本 ${STATIC_KNOWLEDGE_META.patch}`}
         headerAction={
           <div className="flex flex-wrap items-center gap-2">
+            <Archmage hero={selectedChamp.id} />
             <DataPatchBadge />
             {hideSectionSwitch ? null : (
               <SegmentedControl
@@ -465,7 +468,7 @@ export const GuidesPage = ({
               <div className="guide-aug mt-3 rounded-[14px] bg-[var(--sg-fill-1)] p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-[13px] font-semibold">海斗海克斯</span>
+                    <span className="text-[13px] font-semibold">海斗海克斯</span><BuildLab key={selectedChamp.id} hero={selectedChamp.id}/>
                     <span className="text-[11px] text-[var(--sg-ink-2)]">
                       {augRec.haidouBacked ? "英雄实测 · 阿伦海斗 16.24 × 虎牙攻略" : "按英雄定位推荐"}
                     </span>
@@ -608,7 +611,7 @@ export const GuidesPage = ({
                             .join(" + ")}
                         </span>
                       ) : (
-                        <span className="truncate">{item.description?.split("\n")[0] ?? ""}</span>
+                        <span className="truncate"><GameText text={item.description?.split("\n")[0] ?? ""}/></span>
                       )}
                     </div>
                     {item.note ? (

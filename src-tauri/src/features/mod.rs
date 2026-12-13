@@ -41,10 +41,10 @@ struct Attempts {
 impl Attempts {
     fn ready(&self) -> bool {
         !self.completed
-            && self.count < 3
+            && self.count < 6
             && self
                 .last
-                .is_none_or(|time| time.elapsed() >= Duration::from_millis(1100))
+                .is_none_or(|time| time.elapsed() >= Duration::from_millis(500))
     }
 }
 
@@ -412,6 +412,141 @@ fn same_action(
         })
 }
 
+fn action_confirmed(before: &Value, after: &Value, id: i64, ban: bool, target: i64) -> bool {
+    let kind = if ban { "ban" } else { "pick" };
+    before["gameId"] == after["gameId"]
+        && before["localPlayerCellId"] == after["localPlayerCellId"]
+        && before["chatDetails"]["chatRoomName"] == after["chatDetails"]["chatRoomName"]
+        && after["actions"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_array)
+            .flatten()
+            .any(|a| {
+                a["id"] == id
+                    && a["type"] == kind
+                    && a["actorCellId"] == before["localPlayerCellId"]
+                    && a["completed"] == true
+                    && a["championId"] == target
+            })
+}
+
+fn planning_target(session: &Value, cfg: &AutomationRulesConfig, pool: &[Value]) -> Option<i64> {
+    if !cfg.auto_pick || session["timer"]["phase"] != "PLANNING" || session["benchEnabled"] == true
+    {
+        return None;
+    }
+    let cell = session["localPlayerCellId"].as_i64().filter(|c| *c >= 0)?;
+    let team = session["myTeam"].as_array()?;
+    let me = team.iter().find(|a| a["cellId"] == cell)?;
+    if me["championId"].as_i64().unwrap_or(0) > 0
+        || me["championPickIntent"].as_i64().unwrap_or(0) > 0
+    {
+        return None;
+    }
+    cfg.pick_candidates.iter().copied().find(|id| {
+        *id > 0
+            && (pool.is_empty() || pool.iter().any(|v| v.as_i64() == Some(*id)))
+            && !team.iter().any(|a| a["championId"] == *id)
+    })
+}
+
+async fn show_intent(
+    lcu: &LcuService,
+    cred: &LcuLockfile,
+    cfg: &AutomationRulesConfig,
+    session: &Value,
+    session_id: i64,
+) -> Result<(), String> {
+    if planning_target(session, cfg, &[]).is_none() {
+        return Ok(());
+    }
+    let key = format!("{session_id}:intent");
+    {
+        let mut history = ACTIONS.lock().map_err(|_| "预选状态不可用")?;
+        if let Some((_, attempt)) = history.iter_mut().find(|(k, _)| k == &key) {
+            if !attempt.ready() {
+                return Ok(());
+            }
+            attempt.last = Some(Instant::now());
+            attempt.count += 1;
+        } else {
+            if history.len() >= 64 {
+                history.remove(0);
+            }
+            history.push((
+                key.clone(),
+                Attempts {
+                    count: 1,
+                    last: Some(Instant::now()),
+                    ..Default::default()
+                },
+            ));
+        }
+    }
+    let ids = lcu
+        .lcu_request(
+            cred,
+            reqwest::Method::GET,
+            "/lol-champ-select/v1/pickable-champion-ids",
+            None,
+        )
+        .await
+        .unwrap_or_default();
+    let pool = ids.as_array().map(Vec::as_slice).unwrap_or_default();
+    let fresh = lcu
+        .lcu_request(
+            cred,
+            reqwest::Method::GET,
+            "/lol-champ-select/v1/session",
+            None,
+        )
+        .await?;
+    if session["gameId"] != fresh["gameId"]
+        || session["localPlayerCellId"] != fresh["localPlayerCellId"]
+        || session["chatDetails"]["chatRoomName"] != fresh["chatDetails"]["chatRoomName"]
+    {
+        return Ok(());
+    }
+    let Some(target) = planning_target(&fresh, cfg, pool) else {
+        return Ok(());
+    };
+    let pick = fresh["actions"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_array)
+        .flatten()
+        .find(|act| {
+            act["actorCellId"] == fresh["localPlayerCellId"]
+                && act["type"] == "pick"
+                && act["completed"] != true
+        });
+    if pick.is_some_and(|a| a["championId"].as_i64().unwrap_or(0) > 0) {
+        return Ok(());
+    }
+    if let Some(id) = pick.and_then(|a| a["id"].as_i64()).filter(|n| *n >= 0) {
+        lcu.lcu_request(
+            cred,
+            reqwest::Method::PATCH,
+            &format!("/lol-champ-select/v1/session/actions/{id}"),
+            Some(json!({"championId":target,"completed":false})),
+        )
+        .await?;
+    } else {
+        lcu.lcu_request(
+            cred,
+            reqwest::Method::PATCH,
+            "/lol-champ-select/v1/session/my-selection",
+            Some(json!({"championPickIntent":target})),
+        )
+        .await?;
+    }
+    pick_log_once(&key, &format!("已请求预选英雄 {target}，等待正式选禁"));
+    Ok(())
+}
+
 async fn submit_turn(
     lcu: &LcuService,
     cred: &LcuLockfile,
@@ -419,7 +554,11 @@ async fn submit_turn(
     session: &Value,
     session_id: i64,
 ) -> Result<(), String> {
-    let Some((id, ban, mut unavailable, protected)) = current_turn(session, cfg) else {
+    // 规划阶段只亮英雄。此时客户端可能提前把下一轮 ban 标成进行中。
+    if session["timer"]["phase"] == "PLANNING" {
+        return show_intent(lcu, cred, cfg, session, session_id).await;
+    }
+    let Some((id, ban, mut unavailable, mut protected)) = current_turn(session, cfg) else {
         let phase = session["timer"]["phase"].as_str().unwrap_or("unknown");
         pick_log_once(
             &format!("{session_id}:idle:{phase}"),
@@ -432,6 +571,11 @@ async fn submit_turn(
         );
         return Ok(());
     };
+    if ban && cfg.auto_pick {
+        if let Some(id) = evaluate_safe_pick_target(&cfg.pick_candidates, &unavailable) {
+            protected.push(id);
+        }
+    }
     let kind = if ban { "ban" } else { "pick" };
     let key = format!("{session_id}:{kind}:{id}");
     {
@@ -448,6 +592,7 @@ async fn submit_turn(
             history.push((key.clone(), Attempts::default()));
         }
     }
+    let blocked_before_pool = unavailable.clone();
     let pool = if ban {
         "bannable-champion-ids"
     } else {
@@ -471,16 +616,31 @@ async fn submit_turn(
             } else {
                 &cfg.pick_candidates
             };
-            unavailable.extend(
-                candidates
+            // 禁用池有时在阶段交接时只给出上一轮/残缺的列表。若没有一个配置项命中，
+            // 保留会话确认过的排除项，让当前禁用动作由客户端校验。
+            if !ban
+                || candidates
                     .iter()
-                    .filter(|id| !arr.iter().any(|a| a.as_i64() == Some(**id)))
-                    .copied(),
-            );
+                    .any(|id| arr.iter().any(|a| a.as_i64() == Some(*id)))
+            {
+                unavailable.extend(
+                    candidates
+                        .iter()
+                        .filter(|id| !arr.iter().any(|a| a.as_i64() == Some(**id)))
+                        .copied(),
+                );
+            } else {
+                pick_log_once(
+                    &format!("{key}:pool"),
+                    &format!("禁用池 {} 项与配置不重叠，复核本轮动作", arr.len()),
+                );
+            }
         }
     }
     let target = if ban {
-        evaluate_safe_ban_target(&cfg.ban_candidates, &protected, &unavailable)
+        evaluate_safe_ban_target(&cfg.ban_candidates, &protected, &unavailable).or_else(|| {
+            evaluate_safe_ban_target(&cfg.ban_candidates, &protected, &blocked_before_pool)
+        })
     } else {
         evaluate_safe_pick_target(&cfg.pick_candidates, &unavailable)
     };
@@ -500,7 +660,7 @@ async fn submit_turn(
             None,
         )
         .await?;
-    if !same_action(session, &live, cfg, id, ban, target) {
+    if live["timer"]["phase"] == "PLANNING" || !same_action(session, &live, cfg, id, ban, target) {
         return Ok(());
     }
     // 直接提交这一个 action。禁用时绝不能向 my-selection 写入目标英雄。
@@ -523,8 +683,7 @@ async fn submit_turn(
                     None,
                 )
                 .await;
-            if after.is_err() || after.is_ok_and(|a| same_action(session, &a, cfg, id, ban, target))
-            {
+            if !after.is_ok_and(|a| action_confirmed(session, &a, id, ban, target)) {
                 Err("客户端仍显示未完成，本回合稍后复核".to_string())
             } else {
                 Ok(())
@@ -635,6 +794,60 @@ mod tests {
         assert_eq!(result.2, 1);
     }
 
+    #[tokio::test]
+    async fn planning_hover_and_ban_are_separate() {
+        use std::sync::Arc;
+        let phase = Arc::new(Mutex::new(
+            json!({"localPlayerCellId":0,"gameId":721,"timer":{"phase":"PLANNING"},"myTeam":[{"cellId":0},{"cellId":1,"championPickIntent":103}],"actions":[[{"id":1,"type":"ban","actorCellId":0,"isInProgress":true,"completed":false}],[{"id":2,"type":"pick","actorCellId":0,"completed":false}]]}),
+        ));
+        let stub = phase.clone();
+        let mut svc = LcuService::new();
+        svc.fixture = Some(Box::new(move |m, path, data| {
+            let mut draft = stub.lock().unwrap();
+            match (m.as_str(), path) {
+                ("GET", "/lol-champ-select/v1/session") => Ok(draft.clone()),
+                ("GET", "/lol-champ-select/v1/pickable-champion-ids") => Ok(json!([55])),
+                ("GET", "/lol-champ-select/v1/bannable-champion-ids") => Ok(json!([11])),
+                ("PATCH", "/lol-champ-select/v1/session/actions/2") => {
+                    assert_eq!(data, Some(json!({"championId":55,"completed":false})));
+                    draft["myTeam"][0]["championPickIntent"] = json!(55);
+                    Ok(Value::Null)
+                }
+                ("PATCH", "/lol-champ-select/v1/session/actions/1") => {
+                    assert_eq!(draft["timer"]["phase"], "BAN_PICK");
+                    assert_eq!(data, Some(json!({"championId":90,"completed":true})));
+                    draft["actions"][0][0]["completed"] = json!(true);
+                    draft["actions"][0][0]["championId"] = json!(90);
+                    Ok(Value::Null)
+                }
+                _ => panic!("unexpected {path}"),
+            }
+        }));
+        let cred = LcuLockfile {
+            port: 1,
+            pid: 0,
+            process_name: String::new(),
+            protocol: "https".into(),
+            password_ephemeral: String::new(),
+        };
+        let cfg = AutomationRulesConfig {
+            auto_pick: true,
+            auto_ban: true,
+            pick_candidates: vec![55],
+            ban_candidates: vec![103, 90],
+            ..Default::default()
+        };
+        let before = phase.lock().unwrap().clone();
+        submit_turn(&svc, &cred, &cfg, &before, 721).await.unwrap();
+        assert_eq!(phase.lock().unwrap()["myTeam"][0]["championPickIntent"], 55);
+        phase.lock().unwrap()["timer"]["phase"] = json!("BAN_PICK");
+        let next = phase.lock().unwrap().clone();
+        submit_turn(&svc, &cred, &cfg, &next, 721).await.unwrap();
+        let after = phase.lock().unwrap();
+        assert!(action_confirmed(&next, &after, 1, true, 90));
+        assert!(!action_confirmed(&next, &after, 1, true, 103));
+    }
+
     #[test]
     fn only_own_active_action_and_valid_cell() {
         let cfg = AutomationRulesConfig {
@@ -689,7 +902,9 @@ mod tests {
         a.completed = true;
         assert!(!a.ready());
         a.completed = false;
-        a.count = 3;
+        a.count = 5;
+        assert!(a.ready());
+        a.count = 6;
         assert!(!a.ready());
     }
 

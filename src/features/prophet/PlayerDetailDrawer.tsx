@@ -1,3 +1,4 @@
+import { RecentMatches } from "./RecentMatches";
 import { useState } from "react";
 import { ShieldAlert, Sparkles, Star, X } from "lucide-react";
 import { Button, Input, SegmentedControl, StatusPill } from "@/design-system/components";
@@ -56,44 +57,7 @@ export const PlayerDetailDrawer = ({
       </div>
 
       <div className="mt-3 grid gap-4 md:grid-cols-2">
-        {/* 近期详细战绩（最多 20 场） */}
-        <div className="space-y-2">
-          <div className="text-[12px] font-semibold text-[var(--sg-ink-0)]">
-            近期对局明细（{item.slot.matches.length} 场）
-          </div>
-          {item.slot.matches.length === 0 ? (
-            <div className="rounded-[10px] bg-[var(--sg-fill-2)] p-3 text-[12px] text-[var(--sg-ink-2)]">
-              匿名保护或无公开对局记录
-            </div>
-          ) : (
-            <div className="space-y-1.5">
-              {item.slot.matches.slice(0, 10).map((m, idx) => (
-                <div
-                  key={`${m.playedAt}-${idx}`}
-                  className="flex items-center justify-between rounded-[8px] bg-[var(--sg-fill-2)] px-3 py-1.5 text-[12px] tabular-nums"
-                >
-                  <div className="flex items-center gap-2">
-                    <ChampionAvatar champRef={m.championId} name={m.championName} size="xs" />
-                    <span className="font-medium text-[var(--sg-ink-0)]">{m.championName}</span>
-                    <span className="text-[var(--sg-ink-2)]">{m.cs} 刀</span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="font-semibold text-[var(--sg-ink-0)]">
-                      {m.kills}/{m.deaths}/{m.assists}
-                    </span>
-                    <span
-                      className={`font-semibold ${
-                        m.win ? "text-[var(--sg-success)]" : "text-[var(--sg-danger)]"
-                      }`}
-                    >
-                      {m.win ? "胜" : "负"}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        <div className="h-[420px] min-w-0"><RecentMatches key={item.slot.slotId} item={item} /></div>
 
         {/* 右侧：避坑/大腿快速标记 + 对局实时符文出装联动 */}
         <div className="space-y-3">

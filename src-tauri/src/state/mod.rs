@@ -130,7 +130,7 @@ fn fingerprint(status: &ClientStatusSnapshot) -> String {
 /// 自适应轮询间隔：越活跃的阶段越快，静止时尽量安静。
 fn poll_interval(status: &ClientStatusSnapshot) -> Duration {
     let ms = match status.phase {
-        ClientPhase::ChampSelect => 700,
+        ClientPhase::ChampSelect => 220,
         ClientPhase::ReadyCheck | ClientPhase::Matchmaking => 900,
         ClientPhase::Lobby => 1500,
         ClientPhase::Loading | ClientPhase::InGame => 5000,

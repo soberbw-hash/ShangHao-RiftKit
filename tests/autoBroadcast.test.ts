@@ -40,7 +40,7 @@ function match(index: number): MatchParticipantStats {
 function slot(index: number, role: string, isSelf = false): LobbySlotAnalysis {
   return {
     slotId: `b${index}`,
-    floorIndex: index,
+    floorIndex: index + 1,
     team: "blue",
     puuid: `p-${index}`,
     displayName: `玩家${index}#CN`,
@@ -58,7 +58,7 @@ function slot(index: number, role: string, isSelf = false): LobbySlotAnalysis {
 }
 
 describe("自动播报内容", () => {
-  it("每行包含楼层、位置、战力、档位、胜率与单值 KDA", () => {
+  it("楼层与分路同时显示、战力、档位、胜率与单值 KDA", () => {
     const slots = [
       slot(0, "TOP", true),
       slot(1, "JUNGLE"),
@@ -75,12 +75,13 @@ describe("自动播报内容", () => {
     // 表头必须说明口径：战绩是最近若干场的综合，不是这个英雄的专属数据
     expect(lines[0]).toMatch(/^RiftKit｜近\d+场综合$/);
     expect(lines).toHaveLength(6);
-    expect(lines[0 + 1]).toContain("上单");
-    expect(lines[1 + 1]).toContain("打野");
+    expect(lines[1]).toContain("1楼 上单");
+    expect(lines[2]).toContain("2楼 打野");
     for (const line of lines.slice(1)) {
       expect(line).toMatch(/^\d楼 /);
       expect(line).toContain("战力 ");
-      expect(line).toContain("胜率");
+      expect(line).toContain("%");
+      expect(line).not.toMatch(/[\r\n]/);
       // KDA 只展示一个比值，不再出现 "a/b/c"
       expect(line).toMatch(/KDA \d+\.\d/);
       expect(line).not.toMatch(/KDA \d+\/\d+/);
@@ -93,4 +94,24 @@ describe("自动播报内容", () => {
       [],
     );
   });
+});
+
+it("按分路发战报时保留补位玩家的原楼层", () => {
+  const lines = buildAutoBroadcastLines([slot(0, "TOP"), slot(2, "FLEX")], {
+    horseTiers: DEFAULT_HORSE_TIERS, includeSelf: true,
+  });
+  expect(lines[1]).toMatch(/^1楼 上单｜/);
+  expect(lines[2]).toMatch(/^3楼｜/);
+});
+
+it("战报中时间只影响战力，普通胜率排除短局", () => {
+  const player = slot(0, "TOP");
+  player.matches = [
+    { ...match(1), win:true, playedAt:new Date().toISOString() },
+    { ...match(2), win:false, playedAt:"2020-01-01T00:00:00Z" },
+    { ...match(3), win:true, durationSec:50 },
+  ];
+  const lines = buildAutoBroadcastLines([player], { horseTiers: DEFAULT_HORSE_TIERS, includeSelf: true });
+  expect(lines[0]).toContain("近2场");
+  expect(lines[1]).toContain("50.0%");
 });

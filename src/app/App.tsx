@@ -1,3 +1,4 @@
+import { useBuildSync } from "@/features/augments/BuildLab";
 import { automationRules } from "@/stores/slices/automationSlice";
 import { useEffect, useRef, useState } from "react";
 import { applyThemeToDocument } from "@/design-system/tokens";
@@ -26,6 +27,7 @@ export const App = () => {
   const liveLobbySlots = useAppStore((s) => s.liveLobbySlots);
   const customClientPath = useAppStore((s) => s.customClientPath);
   const activeAccount = useAppStore(getActiveAccount);
+  useBuildSync();
   const prophetConfig = activeAccount.prophetConfig;
   const autoOpenOverview = prophetConfig.autoOpenOverview;
   const [configured, setConfigured] = useState(false);

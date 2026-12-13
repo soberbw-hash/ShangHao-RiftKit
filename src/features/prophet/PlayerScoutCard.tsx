@@ -1,3 +1,4 @@
+import { aggregateScoutScore } from "@/features/scoring/engine";
 import { ShieldAlert, ShieldCheck, Star } from "lucide-react";
 import { roleShort } from "@/data/roleLabels";
 import { ChampionAvatar, RankCrestBadge, SpellRuneCluster } from "@/components/LoLAssets";
@@ -45,6 +46,7 @@ export const PlayerScoutCard = ({
   onSelect: () => void;
 }) => {
   const { slot, agg } = item;
+  const personal = aggregateScoutScore(slot.isAnonymous ? [] : slot.matches.filter(m=>m.championId===slot.championId));
   const premadeStyle = getPremadeStyle(slot.duoGroup);
   const shortTags = buildShortTags(item, note);
   const hasAvoidNote = Boolean(note?.tags.includes("避坑"));
@@ -105,13 +107,14 @@ export const PlayerScoutCard = ({
             </div>
             <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[var(--sg-ink-2)]">
               <span className="font-medium text-[var(--sg-ink-1)]">{slot.championName}</span>
+              {personal.validCount > 0 && <span className="text-[var(--sg-blue)]">{personal.validCount}场 {personal.winRate}%</span>}
               {!slot.isAnonymous ? <RankCrestBadge tierText={slot.rankTier} compact /> : null}
             </div>
           </div>
         </div>
 
         {/* 右侧：醒目综合战力 + 等宽胜率与 KDA */}
-        {slot.isAnonymous || agg.sampleCount === 0 ? (
+        {slot.isAnonymous || agg.validCount === 0 ? (
           <span className="inline-flex shrink-0 items-center gap-1 rounded px-2 py-0.5 text-[11px] text-[var(--sg-ink-2)]">
             <ShieldCheck className="h-3.5 w-3.5" /> {slot.isAnonymous ? "匿名保护" : "暂无战绩"}
           </span>

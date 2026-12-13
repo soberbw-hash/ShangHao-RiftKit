@@ -1,4 +1,4 @@
-import { aggregatePlayerScore } from "@/features/scoring/engine";
+import { aggregateScoutScore } from "@/features/scoring/engine";
 import type { HorseTierRule } from "@/types/domain";
 import { buildTidyLobbyReport, type ComputedScoutSlot } from "./chatReportFormatter";
 import type { LobbySlotAnalysis } from "./types";
@@ -12,7 +12,7 @@ export function buildAutoBroadcastLines(
 
   const items: ComputedScoutSlot[] = slots.map((slot) => ({
     slot,
-    agg: aggregatePlayerScore(slot.matches, options.horseTiers),
+    agg: aggregateScoutScore(slot.matches, options.horseTiers),
   }));
 
   const selfTeam = slots.find((s) => s.isSelf)?.team;

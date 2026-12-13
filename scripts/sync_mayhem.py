@@ -53,6 +53,13 @@ snapshot = dict(patch=patch, date=dates.pop(), source='https://alunhex.com/heroe
 print(len(heroes), len(rarities), sum(len(h['stats']) for h in heroes.values()),
       'unmatched map 12', set(i for h in heroes.values() for i in h['items']) - set(sea))
 
+# Same Riot patch as the guides. Keep rank-specific cooldowns for the calculator.
+skills = {c['key']: [dict(name=spell['name'], cd=spell['cooldown']) for spell in c['spells']]
+          for c in champions['data'].values()}
+assert all(len(row) == 4 and all(spell['cd'] for spell in row) for row in skills.values())
+(data/'spellCooldowns.json').write_text(dump(dict(patch=champions['version'], skills=skills)) + '\n',
+                                       encoding='utf8', newline='\n')
+
 # Preserve custom builds and update all 5 skills including curated heroes.
 generated = data/'generatedChampions.ts'
 prefix, raw = read(generated).split('GENERATED_CHAMPIONS_META: ChampionMeta[] = ')

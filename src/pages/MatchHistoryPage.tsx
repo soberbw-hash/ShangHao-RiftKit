@@ -1,3 +1,4 @@
+import { PowerNote } from "@/features/scoring/PowerNote";
 import { useEffect, useMemo, useState } from "react";
 import { GrowthRadarCard } from "@/components/GrowthRadarCard";
 import { buildGrowthProfile } from "@/features/growth/profile";
@@ -117,11 +118,12 @@ export const MatchHistoryPage = () => {
           <SectionCard
             className="flex min-h-0 flex-col overflow-hidden"
             title={`对局流水 (${filteredMatches.length} 场)`}
-            description={`综合均分 ${agg.validCount === 0 ? "—" : agg.adjustedScore} · 胜率 ${agg.winRate}% · KDA ${agg.kdaRatio.toFixed(1)}${
+            description={`综合战力 ${agg.validCount === 0 ? "—" : agg.adjustedScore} · 加权胜率 ${agg.winRate}% · KDA ${agg.kdaRatio.toFixed(1)}${
               agg.excludedShortCount > 0 ? ` · 已排除 ${agg.excludedShortCount} 场短局` : ""
             } · 规则 ${agg.ruleVersion.replace("sh-lol-score-", "")}`}
             headerAction={
               <div className="flex flex-wrap items-center gap-2">
+                <PowerNote sample={agg} />
                 <Select
                   value={String(matchLimit)}
                   onChange={(e) => {

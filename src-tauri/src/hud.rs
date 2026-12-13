@@ -9,8 +9,8 @@ use windows::Win32::{
         RGN_OR,
     },
     UI::WindowsAndMessaging::{
-        GetClientRect, GetForegroundWindow, GetWindowThreadProcessId, SetWindowPos, HWND_TOPMOST,
-        SWP_NOACTIVATE, SWP_SHOWWINDOW,
+        GetClientRect, GetCursorPos, GetForegroundWindow, GetWindowThreadProcessId, SetWindowPos,
+        HWND_TOPMOST, SWP_NOACTIVATE, SWP_SHOWWINDOW,
     },
 };
 
@@ -24,6 +24,7 @@ pub struct Frame {
     scan: bool,
     draft: bool,
     champion: Option<i64>,
+    generation: u64,
 }
 
 pub fn foreground(draft: bool) -> Option<[i32; 4]> {
@@ -56,20 +57,73 @@ pub fn foreground(draft: bool) -> Option<[i32; 4]> {
     }
 }
 
+// 仅对选人客户端可见的五个头像做命中测试，不接管原生点击。
+fn portrait_at([x, y, w, h]: [i32; 4], point: POINT) -> Option<u8> {
+    let px = (point.x - x) as f64 / w as f64;
+    let py = (point.y - y) as f64 / h as f64;
+    (0..5)
+        .find(|i| {
+            let dy = py - (0.192 + f64::from(*i) * 0.108);
+            ((px - 0.064) * w as f64 / h as f64).powi(2) + dy.powi(2) <= 0.036_f64.powi(2)
+        })
+        .map(|i| i + 1)
+}
+
+#[test]
+fn only_hit_visible_portraits() {
+    let bounds = [490, 373, 2400, 1350];
+    assert_eq!(portrait_at(bounds, POINT { x: 645, y: 632 }), Some(1));
+    assert_eq!(portrait_at(bounds, POINT { x: 645, y: 1219 }), Some(5));
+    assert_eq!(portrait_at(bounds, POINT { x: 645, y: 1393 }), None);
+    assert_eq!(portrait_at(bounds, POINT { x: 550, y: 632 }), None);
+}
+
 pub fn track(
     app: tauri::AppHandle,
     service: Arc<GameStateService>,
     rules: Arc<tokio::sync::RwLock<AutomationRulesConfig>>,
 ) {
     tauri::async_runtime::spawn(async move {
-        let mut last = None;
+        let mut last: Option<Frame> = None;
+        let mut pressed = false;
+        let mut client = 0usize;
         let mut active = false;
         let mut ticks = 0;
         while !service.is_stopped() {
-            tokio::time::sleep(Duration::from_millis(if active { 240 } else { 800 })).await;
-            let state = service.snapshot().status;
-            let draft =
-                state.phase == ClientPhase::ChampSelect && state.current_queue_id == Some(2400);
+            if let Some(f) = last.filter(|f| f.draft && f.team) {
+                use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
+                for _ in 0..10 {
+                    tokio::time::sleep(Duration::from_millis(22)).await;
+                    unsafe {
+                        if GetForegroundWindow().0 as usize != client {
+                            break;
+                        }
+                        let mut pos = POINT::default();
+                        if GetCursorPos(&mut pos).is_err() {
+                            continue;
+                        }
+                        let Some(floor) = portrait_at([f.x, f.y, f.width, f.height], pos) else {
+                            pressed = false;
+                            continue;
+                        };
+                        let down = GetAsyncKeyState(i32::from(VK_LBUTTON.0)) < 0;
+                        if down
+                            && !pressed
+                            && service.snapshot().status.phase == ClientPhase::ChampSelect
+                            && foreground(true) == Some([f.x, f.y, f.width, f.height])
+                        {
+                            let _ = app.emit_to("augment-overlay", "riftkit://portrait", floor);
+                        }
+                        pressed = down;
+                    }
+                }
+            } else {
+                pressed = false;
+                tokio::time::sleep(Duration::from_millis(if active { 240 } else { 800 })).await;
+            }
+            let snapshot = service.snapshot();
+            let state = snapshot.status;
+            let draft = state.phase == ClientPhase::ChampSelect;
             let playing = draft || matches!(state.phase, ClientPhase::InGame);
             if !playing && !active {
                 continue;
@@ -78,11 +132,12 @@ pub fn track(
                 continue;
             };
             let cfg = rules.read().await;
-            let team = cfg.team_hud && !draft;
+            let team = draft && cfg.team_hud;
             let scan = cfg.haidou_hud
                 && (draft || state.phase == ClientPhase::InGame)
                 && state.current_queue_id == Some(2400);
             drop(cfg);
+            client = unsafe { GetForegroundWindow().0 as usize };
             let frame = if playing && (team || scan) {
                 foreground(draft).map(|[x, y, width, height]| Frame {
                     x,
@@ -93,6 +148,7 @@ pub fn track(
                     scan,
                     draft,
                     champion: state.current_champion_id,
+                    generation: snapshot.session_id,
                 })
             } else {
                 None
@@ -100,6 +156,7 @@ pub fn track(
             if frame != last || active != playing {
                 let _ = win.hide();
                 if !playing {
+                    let _ = win.set_focusable(true);
                     let _ = win.set_ignore_cursor_events(false);
                     let _ = win.set_size(tauri::LogicalSize::new(380.0, 245.0));
                     let _ = win.set_position(tauri::LogicalPosition::new(20.0, 160.0));
@@ -133,14 +190,18 @@ pub fn present(
     let [x, y, width, height] = bounds;
     // HWND 本身只能与提示一样大。即使 WebView2/DWM 后续重置裁剪，也没有全屏表面。
     win.hide().map_err(|e| e.to_string())?;
-    let Some([left, top, w, h]) = hud_extent(width, height, &boxes) else {
+    let Some([left, top, w, h]) = hud_extent(width, height, &boxes, draft) else {
         return Ok(());
     };
+    let interactive = draft
+        && (left + w <= width / 4
+            || boxes.len() == 1 && left >= width / 5 && left + w <= width - width / 5 && h > 90);
     let local = boxes
         .into_iter()
         .map(|[l, t, r, b]| [l - left, t - top, r - left, b - top])
         .collect();
-    win.set_ignore_cursor_events(true)
+    win.set_focusable(false).map_err(|e| e.to_string())?;
+    win.set_ignore_cursor_events(!interactive)
         .map_err(|e| e.to_string())?;
     let hwnd = win.hwnd().map_err(|e| e.to_string())?;
     unsafe {
@@ -181,8 +242,8 @@ pub fn present(
     }
 }
 
-fn hud_extent(width: i32, height: i32, boxes: &[[i32; 4]]) -> Option<[i32; 4]> {
-    if boxes.is_empty() || boxes.len() > 4 {
+fn hud_extent(width: i32, height: i32, boxes: &[[i32; 4]], draft: bool) -> Option<[i32; 4]> {
+    if boxes.is_empty() || boxes.len() > 5 {
         return None;
     }
     let (mut l, mut t, mut r, mut b) = (width, height, 0, 0);
@@ -196,7 +257,19 @@ fn hud_extent(width: i32, height: i32, boxes: &[[i32; 4]]) -> Option<[i32; 4]> {
         b = b.max(bottom);
     }
     let (w, h) = (r - l, b - t);
-    let small = if boxes.len() == 1 {
+    // 选人时只允许左侧窄条或单个居中的详情面板。局内沿用原面积上限。
+    if draft
+        && boxes.len() == 1
+        && l >= width / 5
+        && r <= width - width / 5
+        && t >= height / 8
+        && b <= height - height / 8
+    {
+        return Some([l, t, w, h]);
+    }
+    let small = if draft && r <= width / 4 && w <= width / 5 {
+        h <= height * 3 / 5
+    } else if boxes.len() == 1 {
         w <= width / 3 && h <= height / 2
     } else {
         h <= height / 6 && w < width
@@ -208,20 +281,36 @@ fn hud_extent(width: i32, height: i32, boxes: &[[i32; 4]]) -> Option<[i32; 4]> {
 #[test]
 fn bounded_even_if_windows_drops_clipping() {
     assert_eq!(
-        hud_extent(1920, 1080, &[[10, 90, 294, 290]]),
+        hud_extent(1920, 1080, &[[10, 90, 294, 290]], false),
         Some([10, 90, 284, 200])
     );
     assert_eq!(
-        hud_extent(1920, 1080, &[[440, 420, 610, 452], [1310, 420, 1480, 452]]),
+        hud_extent(
+            1920,
+            1080,
+            &[[440, 420, 610, 452], [1310, 420, 1480, 452]],
+            false
+        ),
         Some([440, 420, 1040, 32])
     );
+    let panel = [[410, 180, 1510, 900]];
+    assert!(hud_extent(1920, 1080, &panel, true).is_some());
+    assert!(hud_extent(1920, 1080, &panel, false).is_none());
+    let rows: Vec<_> = (0..5)
+        .map(|i| [80, 230 + i * 115, 430, 255 + i * 115])
+        .collect();
+    assert!(hud_extent(1920, 1080, &rows, true).is_some());
+    assert!(hud_extent(1920, 1080, &rows, false).is_none());
     for bad in [
         vec![[0, 0, 1920, 1080]],
         vec![[1, 1, 80, 60], [1200, 900, 1420, 950]],
         vec![[-1, 20, 100, 200]],
         vec![],
     ] {
-        assert!(hud_extent(1920, 1080, &bad).is_none());
+        assert!(
+            hud_extent(1920, 1080, &bad, false).is_none()
+                && hud_extent(1920, 1080, &bad, true).is_none()
+        );
     }
 }
 

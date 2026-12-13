@@ -1,6 +1,6 @@
 [package]
 name = "shanghao-lol"
-version = "0.8.6"
+version = "0.8.7"
 description = "上号 · 峡谷工具箱 (ShangHao RiftKit)"
 authors = ["ShangHao Team"]
 edition = "2021"
@@ -52,6 +52,7 @@ windows = { version = "0.62", features = [
   "Foundation_Collections",
   "Graphics_Imaging",
   "Media_Ocr",
+  "Win32_UI_Input_KeyboardAndMouse",
   "Storage_Streams",
 ] }
 

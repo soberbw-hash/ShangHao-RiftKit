@@ -261,7 +261,7 @@ export const ChampionPicker: React.FC<ChampionPickerProps> = ({
               )}
             </div>
           </div>,
-          document.body,
+          triggerRef.current?.closest("dialog") ?? document.body,
         )
       : null;
 

@@ -37,9 +37,8 @@ use tokio::sync::{Mutex, Semaphore};
 
 /// 选人阶段每人拉取的近期场次。
 ///
-/// 对齐 hh-lol-prophet（对局先知）的「最近 20 局」：一次请求就返回，
-/// LCU 在本地回环，成本几乎不变，但样本翻倍后波动明显变小。
-pub const SCOUT_MATCH_SAMPLE: usize = 20;
+/// 客户端可能分页或限制条数，按实际可见对局统计。
+pub const SCOUT_MATCH_SAMPLE: usize = 100;
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "kebab-case")]
@@ -818,21 +817,62 @@ impl LcuService {
             Err(_) => return Err("并发请求过多，稍后重试".into()),
         };
 
-        let path = format!(
-            "/lol-match-history/v1/products/lol/{puuid}/matches?begIndex=0&endIndex={limit}"
-        );
-        let data = self
-            .lcu_request(cred, reqwest::Method::GET, &path, None)
-            .await
-            .map_err(|e| format!("拉取战绩失败: {e}"))?;
-
-        let games = data
-            .pointer("/games/games")
-            .and_then(|v| v.as_array())
-            .cloned()
-            .unwrap_or_default();
-
+        let mut games = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut offset = 0;
+        let mut page_size = limit.min(100);
+        // 优先一次取得整批。部分客户端限制单页条数，按实际返回长度向后翻。
+        for _ in 0..12 {
+            if games.len() >= limit {
+                break;
+            }
+            let end = offset + page_size.min(limit - games.len());
+            let path = format!(
+                "/lol-match-history/v1/products/lol/{puuid}/matches?begIndex={offset}&endIndex={end}"
+            );
+            let data = match self
+                .lcu_request(cred, reqwest::Method::GET, &path, None)
+                .await
+            {
+                Ok(v) => v,
+                Err(_) if offset == 0 && page_size > 20 => {
+                    page_size = 20;
+                    continue;
+                }
+                Err(e) if offset == 0 => return Err(format!("拉取战绩失败: {e}")),
+                Err(_) => return Ok(games),
+            };
+            let rows = data
+                .pointer("/games/games")
+                .and_then(Value::as_array)
+                .ok_or_else(|| "战绩列表格式异常".to_string())?;
+            let before = games.len();
+            for g in rows {
+                let key = g
+                    .get("gameId")
+                    .filter(|id| !id.is_null())
+                    .map(Value::to_string)
+                    .or_else(|| {
+                        g.get("gameCreation")
+                            .or_else(|| g.get("gameCreationDate"))
+                            .map(Value::to_string)
+                    })
+                    .unwrap_or_else(|| g.to_string());
+                if seen.insert(key.trim_matches('"').to_owned()) {
+                    games.push(g.clone());
+                }
+                if games.len() == limit {
+                    break;
+                }
+            }
+            if games.len() == before {
+                break;
+            }
+            offset += rows.len();
+            page_size = page_size.min(rows.len());
+        }
         let mut cache = self.match_ttl_cache.lock().await;
+        cache.retain(|_, (t, _)| t.elapsed() < Duration::from_secs(120));
         cache.insert(cache_key, (Instant::now(), games.clone()));
         Ok(games)
     }
@@ -2132,4 +2172,44 @@ mod chat_payload_tests {
             Some("第一行\n第二行")
         );
     }
+}
+
+#[tokio::test]
+async fn history_handles_capped_pages_and_ignores_repeats() {
+    let mut service = LcuService::new();
+    service.fixture = Some(Box::new(|_, path, _| {
+        let start: usize = path
+            .split("begIndex=")
+            .nth(1)
+            .unwrap()
+            .split('&')
+            .next()
+            .unwrap()
+            .parse()
+            .unwrap();
+        let base = if path.contains("/short/") { 0 } else { start };
+        let page: Vec<_> = (base..base + 20).map(|i| json!({"gameId":i})).collect();
+        Ok(json!({"games":{"games":page}}))
+    }));
+    let cred = LcuLockfile {
+        port: 1,
+        pid: 0,
+        process_name: String::new(),
+        protocol: "https".into(),
+        password_ephemeral: String::new(),
+    };
+    let full = service
+        .fetch_recent_matches_by_puuid(&cred, "full", SCOUT_MATCH_SAMPLE)
+        .await
+        .unwrap();
+    assert_eq!(full.len(), 100);
+    assert_eq!(full[99]["gameId"], 99);
+    assert_eq!(
+        service
+            .fetch_recent_matches_by_puuid(&cred, "short", 100)
+            .await
+            .unwrap()
+            .len(),
+        20
+    );
 }
