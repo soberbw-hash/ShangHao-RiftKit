@@ -1,0 +1,51 @@
+type Bounds = { width:number; height:number; draft:boolean };
+type Anchor = { centerX:number; centerY:number };
+type Spec = {x:number; y:number; w:number; h:number; first:string; second:string; color:string};
+
+// 物理像素布局，避开头像、换位按钮、召唤师技能和下一行的分割线。
+export function teamBox({width,height}:Bounds, floor:number) {
+  return {x:Math.round(width*.1),y:Math.round(height*(.223+(floor-1)*.108)),
+    w:Math.min(460,Math.round(width*.137)),h:Math.min(42,Math.round(height*.019))};
+}
+
+export function cardBox({width,height,draft}:Bounds,cards:Anchor[],index:number) {
+  const c=cards[index];
+  const space=cards.reduce((gap,m,i)=>i ? Math.min(gap,m.centerX-cards[i-1].centerX) : gap,.30);
+  const w=Math.min(520,Math.floor(width*.72*space)-6);
+  const h=Math.min(68,Math.round(height*.035));
+  return {x:Math.round(width*(.14+c.centerX*.72)-w/2),
+    y:Math.round(height*((draft ? .412 : .378)+c.centerY*.36)),w,h};
+}
+
+// 画完再交给 Windows 显示，WebView 无需先显示空白帧。
+export function badge({x,y,w,h,first,second,color}:Spec) {
+  const canvas=document.createElement("canvas");
+  canvas.width=w;
+  canvas.height=h;
+  const ctx=canvas.getContext("2d")!;
+  const theme=getComputedStyle(document.documentElement);
+  const ink=(token:string)=>theme.getPropertyValue("--hud-"+token).trim();
+  ctx.beginPath();
+  ctx.roundRect(0,0,w,h,h*.24);
+  const fill=ctx.createLinearGradient(0,0,w,0);
+  fill.addColorStop(0,ink("start"));
+  fill.addColorStop(1,ink("end"));
+  ctx.fillStyle=fill;
+  ctx.fill();
+  ctx.clip();
+  ctx.fillStyle=ink(color);
+  ctx.fillRect(0,0,Math.ceil(h*.11),h);
+  ctx.fillStyle=ink("divider");
+  ctx.fillRect(Math.floor(w*.5),h*.22,1,h*.56);
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+  ctx.font="600 "+Math.round(h*.68)+"px Microsoft YaHei UI, sans-serif";
+  ctx.fillStyle=ink(color);
+  ctx.fillText(first,w*.26,h*.51,w*.43);
+  ctx.fillStyle=ink("muted");
+  ctx.fillText(second,w*.75,h*.51,w*.45);
+  const data=ctx.getImageData(0,0,w,h).data;
+  let raw="";
+  for(let i=0;i<data.length;i+=8192) raw+=String.fromCharCode(...data.subarray(i,i+8192));
+  return {x,y,w,h,pixels:btoa(raw)};
+}

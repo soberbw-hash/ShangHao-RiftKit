@@ -124,7 +124,7 @@ export const AutomationConfigPage = () => {
         <div className="divide-y divide-[var(--sg-divider)]">
           {([
             ["teamHud", "选人战绩", "仅选人时显示双胜率，点头像看最近 100 场。进入对局自动隐藏。"],
-            ["haidouHud", "海斗 · 选人和强化", "选人看强度和玩法，局内看选取率和评级。建议无边框模式。"],
+            ["haidouHud", "海斗 · 选人和强化", "自动识别海斗选人和强化卡，卡片消失后隐藏。建议无边框模式。"],
           ] as const).map(([key, label, hint]) => (
             <div key={key} className="flex items-center justify-between gap-3 py-1.5">
               <div><div className="text-[13px] font-medium">{label}</div><p className="mt-1 text-[11px] text-[var(--sg-ink-2)]">{hint}</p></div>

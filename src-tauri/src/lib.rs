@@ -451,46 +451,55 @@ async fn ocr_capture_region(
     y: i32,
     width: i32,
     height: i32,
-    game: Option<[i32; 4]>,
+    game: [i32; 4],
+    window: tauri::WebviewWindow,
 ) -> Result<crate::ocr::OcrCapture, String> {
-    let draft = state.state.snapshot().status.phase == game::ClientPhase::ChampSelect;
+    let status = state.state.snapshot().status;
+    let draft = status.phase == game::ClientPhase::ChampSelect;
+    if window.label() != "augment-overlay"
+        || status.current_queue_id != Some(2400)
+        || !(draft || status.phase == game::ClientPhase::InGame)
+        || !state.automation_rules.read().await.haidou_hud
+        || x < game[0]
+        || y < game[1]
+        || width <= 0
+        || height <= 0
+        || x.saturating_add(width) > game[0].saturating_add(game[2])
+        || y.saturating_add(height) > game[1].saturating_add(game[3])
+    {
+        return Err("未处于海斗识别阶段".into());
+    }
     tauri::async_runtime::spawn_blocking(move || {
         #[cfg(windows)]
-        if let Some(bounds) = game {
-            if hud::foreground(draft) != Some(bounds) {
-                return Err("游戏已切出".to_string());
-            }
+        if hud::foreground(draft) != Some(game) {
+            return Err("游戏已切出".to_string());
         }
-        let threshold = game.map(|_| if draft { 170 } else { 130 });
         Ok(crate::ocr::capture_and_recognize(
-            x, y, width, height, threshold,
+            x,
+            y,
+            width,
+            height,
+            Some(if draft { 170 } else { 130 }),
         ))
     })
     .await
     .map_err(|e| e.to_string())?
 }
 
+#[cfg(windows)]
 #[tauri::command]
 fn present_hud(
     window: tauri::WebviewWindow,
-    state: State<'_, AppRuntime>,
-    bounds: [i32; 4],
-    boxes: Vec<[i32; 4]>,
+    epoch: u64,
+    kind: String,
+    labels: Vec<hud::Label>,
 ) -> Result<(), String> {
-    #[cfg(windows)]
-    if matches!(
-        state.state.snapshot().status.phase,
-        game::ClientPhase::ChampSelect | game::ClientPhase::InGame
-    ) {
-        return hud::present(
-            &window,
-            state.state.snapshot().status.phase == game::ClientPhase::ChampSelect,
-            bounds,
-            boxes,
-        );
-    }
-    Ok(())
+    hud::present(window, epoch, kind, labels)
 }
+
+#[cfg(not(windows))]
+#[tauri::command]
+fn present_hud() {}
 
 /// 选人阶段快照：候选英雄卡 / 双方队伍 / 备战席 / 是否轮到自己。
 /// 纯只读，凭证拿不到时返回 active=false，前端据此显示等待状态。
@@ -1509,93 +1518,24 @@ fn toggle_overlay_window(
     })
 }
 
-/// 海克斯三选一评级浮层：创建/显示/隐藏独立窗口。
-/// 窗口置顶、跳过任务栏；为了避免「运行时新建 WebView2 卡住主线程」，
-/// 这个窗口在启动阶段就预创建好（隐藏），这里只负责显示/隐藏。
-fn ensure_augment_overlay_window(
-    app: &tauri::AppHandle,
-    visible: bool,
-) -> Result<tauri::WebviewWindow, String> {
-    if let Some(win) = app.get_webview_window("augment-overlay") {
-        if visible {
-            let _ = win.show();
-            let _ = win.set_always_on_top(true);
-        }
-        return Ok(win);
-    }
-    let builder = tauri::WebviewWindowBuilder::new(
+// 只预建隐藏的识别宿主，用户点头像时才显示战绩详情。
+fn ensure_augment_overlay_window(app: &tauri::AppHandle) -> tauri::Result<tauri::WebviewWindow> {
+    tauri::WebviewWindowBuilder::new(
         app,
         "augment-overlay",
         tauri::WebviewUrl::App("index.html?mode=augment-overlay".into()),
     )
-    .title("海克斯评级浮层")
+    .title("选人战绩")
     .inner_size(380.0, 210.0)
-    .position(20.0, 160.0)
-    // 不做透明合成：透明 WebView2 在部分显卡驱动上会白屏/卡死
     .transparent(false)
     .shadow(false)
     .decorations(false)
-    .always_on_top(true)
     .resizable(false)
-    .visible(visible)
+    .visible(false)
     .skip_taskbar(true)
-    .focused(false);
-    builder
-        .build()
-        .map_err(|e| format!("创建海克斯评级浮层失败: {e}"))
-}
-
-#[tauri::command]
-fn toggle_augment_overlay(
-    app: tauri::AppHandle,
-    open: Option<bool>,
-) -> Result<ActionResult, String> {
-    let state = app.state::<AppRuntime>();
-    if matches!(
-        state.state.snapshot().status.phase,
-        game::ClientPhase::ChampSelect
-            | game::ClientPhase::Loading
-            | game::ClientPhase::InGame
-            | game::ClientPhase::Reconnecting
-    ) {
-        return Ok(ActionResult {
-            ok: true,
-            message: "对局中请在「选禁与自动化」调整局内提示".into(),
-        });
-    }
-    let win = app
-        .get_webview_window("augment-overlay")
-        .ok_or("浮层正在初始化，请稍后再试")?;
-
-    let should_open = open.unwrap_or(!win.is_visible().unwrap_or(false));
-    if should_open {
-        let _ = win.show();
-        let _ = win.set_always_on_top(true);
-        let _ = win.emit_to("augment-overlay", "riftkit://manual-ocr", true);
-        // 默认可点击：让用户能先点「立即识别」并校准区域。
-        // 调好后点浮层标题栏的眼睛图标切到鼠标穿透，点击即落到游戏窗口。
-        let _ = win.set_ignore_cursor_events(false);
-        return Ok(ActionResult {
-            ok: true,
-            message: "已显示海克斯评级浮层（可点击操作；调好后点眼睛图标开启鼠标穿透）".into(),
-        });
-    }
-    let _ = win.hide();
-    let _ = win.emit_to("augment-overlay", "riftkit://manual-ocr", false);
-    Ok(ActionResult {
-        ok: true,
-        message: "已隐藏海克斯评级浮层".into(),
-    })
-}
-
-/// 切换浮层鼠标穿透；关闭穿透后可拖动/点击浮层按钮，调整完再打开。
-#[tauri::command]
-fn set_augment_overlay_passthrough(app: tauri::AppHandle, ignore: bool) -> Result<(), String> {
-    if let Some(win) = app.get_webview_window("augment-overlay") {
-        win.set_ignore_cursor_events(ignore)
-            .map_err(|e| e.to_string())?;
-    }
-    Ok(())
+    .focused(false)
+    .focusable(false)
+    .build()
 }
 
 /// 前端首屏渲染完成后回调：清掉启动探针，表示这次 WebView2 是正常的
@@ -1930,8 +1870,6 @@ pub fn run() {
             lock_in_champion,
             ocr_capture_region,
             present_hud,
-            toggle_augment_overlay,
-            set_augment_overlay_passthrough,
             sync_automation_rules,
             list_player_notes,
             upsert_player_note,
@@ -1994,7 +1932,7 @@ pub fn run() {
                     let inner2 = handle.clone();
                     let _ = handle.run_on_main_thread(move || {
                         if inner2.get_webview_window("augment-overlay").is_none() {
-                            if let Err(e) = ensure_augment_overlay_window(&inner2, false) {
+                            if let Err(e) = ensure_augment_overlay_window(&inner2) {
                                 eprintln!("[overlay] 评级浮层预创建失败: {e}");
                             }
                         }

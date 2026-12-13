@@ -13,8 +13,6 @@ const augments = Array.from(new Map(AUGMENTS_DB.filter(a=>a.mode==="海克斯大
 const byName = new Map(augments.map(a=>[normalizeOcrText(a.name),a]));
 const found = (s:string) => byName.get(normalizeOcrText(s));
 type Choice = { name:string; from?:string };
-type Update = { hero:number; choices:Choice[]; session:string };
-const change = "riftkit://build-update";
 const signal = "riftkit://owned";
 // 三选一只是候选。仅接受含已获标记的完整结果行或明确的质变方向。
 export function ownedFromText(lines:string[]):Choice | undefined {
@@ -47,12 +45,6 @@ export function useBuildSync() {
     if (!isTauriRuntime()) return;
     let active = true;
     const unsubs = [
-      listen<Update>(change,({payload:p})=>{
-        if (active && p.session===session) {
-          sets.set(p.hero,p.choices);
-          redraw.dispatchEvent(new Event("change"));
-        }
-      }),
       listen<{hero:number;choice:Choice}>(signal,({payload:{hero,choice}})=>{
         if (!active || stage!=="in-game" || !hero) return;
         const previous = sets.get(hero) ?? [];
@@ -102,20 +94,13 @@ export function GameText({text}:{text:string}) {
 
 export function BuildLab({hero}:{hero:number}) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [query,setQuery] = useState("");
   const [,refresh] = useState(0);
-  const session = useAppStore(s=>s.clientStatus.matchSessionId || s.clientStatus.lobbySessionId || s.clientStatus.phase);
   useEffect(()=>{
     const render=()=>refresh(i=>i+1);
     redraw.addEventListener("change",render);
     return ()=>redraw.removeEventListener("change",render);
   },[]);
   const choices = sets.get(hero) ?? [];
-  const update = (next:Choice[])=>{
-    sets.set(hero,next);
-    redraw.dispatchEvent(new Event("change"));
-    if (isTauriRuntime()) void emit(change,{hero,choices:next,session}).catch(()=>{});
-  };
   const suggestions = suggestGear(hero,choices);
   const crest = (name:string)=>{
     const a=found(name);
@@ -126,24 +111,10 @@ export function BuildLab({hero}:{hero:number}) {
     <dialog className="rk-lab" ref={dialog} aria-label="强化配装">
       <header><strong>{CHAMPIONS_DB.find(c=>c.id===hero)?.name} · 强化配装</strong>
         <button aria-label="关闭配装" onClick={()=>dialog.current?.close()}><X size={16}/></button></header>
-      <p>识别到明确的已选或质变文字后同步。可手动补充，点击已选项移除。</p>
-      <div className="rk-picked">{choices.map(c=><button key={c.name} title="移除" onClick={()=>update(choices.filter(x=>x!==c))}>
-        {c.from && <>{crest(c.from)} → </>}{crest(c.name)}{c.name} ×</button>)}
-        {!choices.length && <span>还没有已选强化</span>}</div>
-      <div className="rk-controls">
-        <input placeholder="搜索海克斯" aria-label="搜索海克斯" value={query} onChange={e=>setQuery(e.target.value)}/>
-        <select aria-label="补充已选强化" value="" disabled={choices.length>=6} onChange={e=>{
-          const name=e.target.value;
-          if (!name) return;
-          const pending=choices.find(a=>a.name.startsWith("质变：") && a.name.endsWith("阶") && a.name.slice(3,5)===found(name)?.tier);
-          update([...choices.filter(c=>c!==pending),{name,from:pending?.name}]);
-          setQuery("");
-        }}>
-          <option value="">＋ 补充已选</option>
-          {augments.filter(a=>a.name.includes(query.trim()) && !choices.some(c=>c.name===a.name)).map(a=>
-            <option key={a.id} value={a.name}>{a.name}</option>)}
-        </select>
-      </div>
+      <p>自动同步本局已获得的强化和质变结果。仅看到候选卡时不会记为已选。</p>
+      <div className="rk-picked">{choices.map(c=><span className="rk-owned" key={c.name}>
+        {c.from && <>{crest(c.from)} → </>}{crest(c.name)}{c.name}</span>)}
+        {!choices.length && <span>等待本局强化结果</span>}</div>
       <h3>建议装备 <small>按机制与英雄常规路线匹配</small></h3>
       {suggestions.slice(0,3).map(i=><div className="rk-suggestion" key={i.name}><ItemIcon itemRef={i.name}/>
         <div><b>{i.name}</b><p><GameText text={i.reason}/></p></div></div>)}

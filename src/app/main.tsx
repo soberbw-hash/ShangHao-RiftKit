@@ -28,7 +28,7 @@ if (isOverlayMode) {
   typeof window !== "undefined" &&
   new URLSearchParams(window.location.search).get("mode") === "augment-overlay"
 ) {
-  // 海克斯评级浮层走真透明背景，盖在游戏画面上
+  // 识别宿主默认隐藏，仅在查看选人战绩详情时显示
   document.documentElement.setAttribute("data-shell", "augment-overlay");
 }
 
@@ -72,9 +72,9 @@ async function bootstrap() {
     // 数据包读取失败不阻塞启动：内置数据永远可用
   }
 
-  // 海克斯三选一评级浮层：独立透明、置顶、鼠标穿透窗口
+  // 自动识别在后台运行，只有主动查看战绩才显示 WebView
   if (new URLSearchParams(window.location.search).get("mode") === "augment-overlay") {
-    const { AugmentOverlay } = await import("@/features/augments/AugmentOverlay");
+    const { AugmentOverlay } = await import("@/features/augments/GameHud");
     clearBootSplash();
     ReactDOM.createRoot(document.getElementById("root")!).render(<AugmentOverlay />);
     return;

@@ -1,20 +1,57 @@
-//! 复用预建的 WebView。只显示队伍条和卡片标签的并集，窗口其余部分由系统裁掉。
+//! 战绩条和卡片各占一个独立、穿透的小窗口。隐藏的 WebView 仅在点头像查看详情时显示。
 use crate::{features::AutomationRulesConfig, game::ClientPhase, state::GameStateService};
+use base64::{engine::general_purpose::STANDARD, Engine};
+use std::{cell::RefCell, sync::Mutex, time::Instant};
 use std::{sync::Arc, time::Duration};
 use tauri::{Emitter, Manager, WebviewWindow};
 use windows::Win32::{
-    Foundation::{POINT, RECT},
+    Foundation::{COLORREF, HWND, POINT, RECT, SIZE},
     Graphics::Gdi::{
-        ClientToScreen, CombineRgn, CreateRectRgn, CreateRoundRectRgn, DeleteObject, SetWindowRgn,
-        RGN_OR,
+        ClientToScreen, CreateCompatibleDC, CreateDIBSection, DeleteDC, DeleteObject, SelectObject,
+        AC_SRC_ALPHA, AC_SRC_OVER, BITMAPINFO, BITMAPINFOHEADER, BLENDFUNCTION, DIB_RGB_COLORS,
     },
-    UI::WindowsAndMessaging::{
-        GetClientRect, GetCursorPos, GetForegroundWindow, GetWindowThreadProcessId, SetWindowPos,
-        HWND_TOPMOST, SWP_NOACTIVATE, SWP_SHOWWINDOW,
-    },
+    UI::WindowsAndMessaging::*,
 };
 
-#[derive(Clone, Copy, PartialEq, serde::Serialize)]
+static ACTIVE: Mutex<Option<Frame>> = Mutex::new(None);
+static CARDS_AT: Mutex<Option<Instant>> = Mutex::new(None);
+thread_local! {static BADGES: RefCell<Vec<HWND>> = const { RefCell::new(Vec::new()) };}
+
+// 详情由 SetWindowPos(SWP_SHOWWINDOW) 打开，Tao 的可见标志仍可能是 false。
+// 同一 UI 线程直接收起 HWND，不依赖框架的窗口状态缓存。
+fn hide_hwnd(hwnd: HWND) {
+    unsafe {
+        let _ = ShowWindow(hwnd, SW_HIDE);
+    }
+}
+
+fn hide_history(win: &WebviewWindow) {
+    if let Ok(hwnd) = win.hwnd() {
+        hide_hwnd(hwnd);
+    }
+}
+
+fn dismiss(app: &tauri::AppHandle) {
+    let panel = app.get_webview_window("augment-overlay");
+    let _ = app.run_on_main_thread(move || {
+        clear_badges();
+        if let Some(win) = panel {
+            hide_history(&win);
+        }
+    });
+}
+
+fn clear_badges() {
+    BADGES.with(|windows| {
+        for hwnd in windows.take() {
+            unsafe {
+                let _ = DestroyWindow(hwnd);
+            }
+        }
+    });
+}
+
+#[derive(Clone, PartialEq, serde::Serialize)]
 pub struct Frame {
     x: i32,
     y: i32,
@@ -25,6 +62,8 @@ pub struct Frame {
     draft: bool,
     champion: Option<i64>,
     generation: u64,
+    epoch: u64,
+    lobby: Option<String>,
 }
 
 pub fn foreground(draft: bool) -> Option<[i32; 4]> {
@@ -89,8 +128,9 @@ pub fn track(
         let mut client = 0usize;
         let mut active = false;
         let mut ticks = 0;
+        let mut epoch = 0;
         while !service.is_stopped() {
-            if let Some(f) = last.filter(|f| f.draft && f.team) {
+            if let Some(f) = last.as_ref().filter(|f| f.draft && f.team) {
                 use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
                 for _ in 0..10 {
                     tokio::time::sleep(Duration::from_millis(22)).await;
@@ -129,6 +169,10 @@ pub fn track(
                 continue;
             }
             let Some(win) = app.get_webview_window("augment-overlay") else {
+                if last.take().is_some() {
+                    *ACTIVE.lock().unwrap() = None;
+                    dismiss(&app);
+                }
                 continue;
             };
             let cfg = rules.read().await;
@@ -138,7 +182,7 @@ pub fn track(
                 && state.current_queue_id == Some(2400);
             drop(cfg);
             client = unsafe { GetForegroundWindow().0 as usize };
-            let frame = if playing && (team || scan) {
+            let mut frame = if playing && (team || scan) {
                 foreground(draft).map(|[x, y, width, height]| Frame {
                     x,
                     y,
@@ -149,221 +193,373 @@ pub fn track(
                     draft,
                     champion: state.current_champion_id,
                     generation: snapshot.session_id,
+                    lobby: state.lobby_session_id,
+                    epoch,
                 })
             } else {
                 None
             };
+
             if frame != last || active != playing {
-                let _ = win.hide();
-                if !playing {
-                    let _ = win.set_focusable(true);
-                    let _ = win.set_ignore_cursor_events(false);
-                    let _ = win.set_size(tauri::LogicalSize::new(380.0, 245.0));
-                    let _ = win.set_position(tauri::LogicalPosition::new(20.0, 160.0));
-                    if let Ok(hwnd) = win.hwnd() {
-                        unsafe {
-                            SetWindowRgn(hwnd, None, false);
-                        }
-                    }
+                epoch += 1;
+                if let Some(f) = &mut frame {
+                    f.epoch = epoch;
                 }
+                *ACTIVE.lock().unwrap() = frame.clone();
+                *CARDS_AT.lock().unwrap() = None;
+                dismiss(&app);
                 ticks = 0;
             }
-            if ticks == 0 || frame != last || active != playing {
-                let _ = win.emit_to("augment-overlay", "riftkit://hud-frame", frame);
+            // OCR 超时、WebView 挂起也不让上一轮评级一直覆盖游戏。
+            let expired = {
+                let mut stamp = CARDS_AT.lock().unwrap();
+                if stamp.is_some_and(|t| t.elapsed() > Duration::from_millis(2200)) {
+                    *stamp = None;
+                    true
+                } else {
+                    false
+                }
+            };
+            if expired {
+                let _ = app.run_on_main_thread(clear_badges);
             }
-            ticks = (ticks + 1) % 5;
+            if ticks == 0 {
+                let _ = win.emit_to("augment-overlay", "riftkit://hud-frame", &frame);
+            }
+            ticks = (ticks + 1) % if scan { 3 } else { 5 };
             active = playing;
             last = frame;
         }
+        *ACTIVE.lock().unwrap() = None;
+        dismiss(&app);
     });
 }
 
+#[derive(serde::Deserialize)]
+pub struct Label {
+    x: i32,
+    y: i32,
+    w: i32,
+    h: i32,
+    pixels: String,
+}
+
+impl Frame {
+    fn accepts(&self, kind: &str, labels: &[Label]) -> bool {
+        match kind {
+            "clear" => return labels.is_empty(),
+            "history" => return self.draft && self.team && labels.is_empty(),
+            "team" if self.draft && self.team && (1..=5).contains(&labels.len()) => {}
+            "cards" if self.scan && (2..=3).contains(&labels.len()) => {}
+            _ => return false,
+        }
+        labels.iter().all(|l| {
+            l.w > 0
+                && l.h > 0
+                && l.w <= 640
+                && l.h <= 108
+                && l.x >= 0
+                && l.y >= 0
+                && l.x <= self.width - l.w
+                && l.y <= self.height - l.h
+                && l.pixels.len() <= 4 * (l.w * l.h * 4 + 2) as usize / 3
+                && if kind == "team" {
+                    l.x >= self.width / 12
+                        && l.x + l.w <= self.width / 4
+                        && l.h <= self.height / 40
+                        && l.y >= self.height / 6
+                        && l.y + l.h <= self.height * 7 / 10
+                } else {
+                    l.w <= self.width / 4 && l.h <= self.height / 10 && l.y >= self.height / 4
+                }
+        })
+    }
+}
+
+// 使用独立小位图，既没有跨行的矩形底板，也不依赖 WebView 透明合成或窗口裁剪。
+fn bitmap_window(frame: &Frame, l: &Label) -> windows::core::Result<HWND> {
+    let mut data = STANDARD
+        .decode(&l.pixels)
+        .map_err(|_| windows::core::Error::from(windows::Win32::Foundation::E_INVALIDARG))?;
+    if data.len() != (l.w * l.h * 4) as usize {
+        return Err(windows::Win32::Foundation::E_INVALIDARG.into());
+    }
+    for px in data.chunks_exact_mut(4) {
+        px.swap(0, 2);
+        let alpha = px[3] as u16;
+        for ch in &mut px[..3] {
+            *ch = ((*ch as u16 * alpha + 127) / 255) as u8;
+        }
+    }
+    let info = BITMAPINFO {
+        bmiHeader: BITMAPINFOHEADER {
+            biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32,
+            biWidth: l.w,
+            biHeight: -l.h,
+            biPlanes: 1,
+            biBitCount: 32,
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    let size = SIZE { cx: l.w, cy: l.h };
+    let pos = POINT {
+        x: frame.x + l.x,
+        y: frame.y + l.y,
+    };
+    let blend = BLENDFUNCTION {
+        BlendOp: AC_SRC_OVER as u8,
+        BlendFlags: 0,
+        SourceConstantAlpha: 255,
+        AlphaFormat: AC_SRC_ALPHA as u8,
+    };
+    unsafe {
+        let mut bits = std::ptr::null_mut();
+        let bitmap = CreateDIBSection(None, &info, DIB_RGB_COLORS, &mut bits, None, 0)?;
+        let dc = CreateCompatibleDC(None);
+        if dc.is_invalid() || bits.is_null() {
+            let _ = DeleteObject(bitmap.into());
+            if !dc.is_invalid() {
+                let _ = DeleteDC(dc);
+            }
+            return Err(windows::core::Error::from_thread());
+        }
+        std::ptr::copy_nonoverlapping(data.as_ptr(), bits.cast(), data.len());
+        let prev = SelectObject(dc, bitmap.into());
+        let result = CreateWindowExW(
+            WS_EX_LAYERED | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW,
+            windows::core::w!("STATIC"),
+            windows::core::w!("RiftKit HUD"),
+            WS_POPUP,
+            pos.x,
+            pos.y,
+            l.w,
+            l.h,
+            None,
+            None,
+            None,
+            None,
+        )
+        .and_then(|hwnd| {
+            let drawn = UpdateLayeredWindow(
+                hwnd,
+                None,
+                Some(&pos),
+                Some(&size),
+                Some(dc),
+                Some(&POINT::default()),
+                COLORREF(0),
+                Some(&blend),
+                ULW_ALPHA,
+            );
+            if drawn.is_err() {
+                let _ = DestroyWindow(hwnd);
+            }
+            drawn.map(|_| hwnd)
+        });
+        SelectObject(dc, prev);
+        let _ = DeleteObject(bitmap.into());
+        let _ = DeleteDC(dc);
+        result
+    }
+}
+
 pub fn present(
-    win: &WebviewWindow,
-    draft: bool,
-    bounds: [i32; 4],
-    boxes: Vec<[i32; 4]>,
+    win: WebviewWindow,
+    epoch: u64,
+    kind: String,
+    labels: Vec<Label>,
 ) -> Result<(), String> {
-    if win.label() != "augment-overlay" || foreground(draft) != Some(bounds) {
+    if win.label() != "augment-overlay" {
         return Ok(());
     }
-    let [x, y, width, height] = bounds;
-    // HWND 本身只能与提示一样大。即使 WebView2/DWM 后续重置裁剪，也没有全屏表面。
-    win.hide().map_err(|e| e.to_string())?;
-    let Some([left, top, w, h]) = hud_extent(width, height, &boxes, draft) else {
-        return Ok(());
-    };
-    let interactive = draft
-        && (left + w <= width / 4
-            || boxes.len() == 1 && left >= width / 5 && left + w <= width - width / 5 && h > 90);
-    let local = boxes
-        .into_iter()
-        .map(|[l, t, r, b]| [l - left, t - top, r - left, b - top])
-        .collect();
-    win.set_focusable(false).map_err(|e| e.to_string())?;
-    win.set_ignore_cursor_events(!interactive)
-        .map_err(|e| e.to_string())?;
-    let hwnd = win.hwnd().map_err(|e| e.to_string())?;
-    unsafe {
-        use windows::Win32::UI::WindowsAndMessaging::{GetWindowRect, SWP_NOMOVE, SWP_NOSIZE};
-        SetWindowPos(
-            hwnd,
-            Some(HWND_TOPMOST),
-            x + left,
-            y + top,
-            w,
-            h,
-            SWP_NOACTIVATE,
-        )
-        .map_err(|e| e.to_string())?;
-        let mut rect = RECT::default();
-        GetWindowRect(hwnd, &mut rect).map_err(|e| e.to_string())?;
-        if (rect.right - rect.left, rect.bottom - rect.top) != (w, h) {
-            return Err("提示窗口尺寸异常，已隐藏".into());
+    let app = win.app_handle().clone();
+    app.run_on_main_thread(move || {
+        let Some(f) = ACTIVE.lock().unwrap().clone().filter(|f| f.epoch == epoch) else {
+            return;
+        };
+        let snapshot = win.state::<crate::AppRuntime>().state.snapshot();
+        let expected = if f.draft {
+            ClientPhase::ChampSelect
+        } else {
+            ClientPhase::InGame
+        };
+        let bounds = [f.x, f.y, f.width, f.height];
+        if snapshot.session_id != f.generation
+            || snapshot.status.phase != expected
+            || foreground(f.draft) != Some(bounds)
+            || (kind == "cards" && snapshot.status.current_queue_id != Some(2400))
+        {
+            clear_badges();
+            hide_history(&win);
+            return;
         }
-        let region = make_region(w, h, local)?;
-        if SetWindowRgn(hwnd, Some(region), true) == 0 {
-            let _ = DeleteObject(region.into());
-            return Err("无法裁剪局内提示".into());
+        if kind == "renew" && f.scan {
+            let mut stamp = CARDS_AT.lock().unwrap();
+            if stamp.is_some() {
+                *stamp = Some(Instant::now());
+            }
+            return;
         }
-        if foreground(draft) != Some(bounds) {
-            return Ok(());
+        *CARDS_AT.lock().unwrap() = None;
+        clear_badges();
+        hide_history(&win);
+        if !f.accepts(&kind, &labels) {
+            return;
         }
-        SetWindowPos(
-            hwnd,
-            Some(HWND_TOPMOST),
-            0,
-            0,
-            0,
-            0,
-            SWP_NOACTIVATE | SWP_SHOWWINDOW | SWP_NOSIZE | SWP_NOMOVE,
-        )
-        .map_err(|e| e.to_string())
-    }
-}
-
-fn hud_extent(width: i32, height: i32, boxes: &[[i32; 4]], draft: bool) -> Option<[i32; 4]> {
-    if boxes.is_empty() || boxes.len() > 5 {
-        return None;
-    }
-    let (mut l, mut t, mut r, mut b) = (width, height, 0, 0);
-    for &[x, y, right, bottom] in boxes {
-        if x < 0 || y < 0 || right > width || bottom > height || x >= right || y >= bottom {
-            return None;
+        if kind == "history" {
+            if let Ok(hwnd) = win.hwnd() {
+                let w = (f.width * 58 / 100).min(1500);
+                let h = (f.height * 70 / 100).min(1050);
+                unsafe {
+                    let _ = SetWindowPos(
+                        hwnd,
+                        Some(HWND_TOPMOST),
+                        f.x + (f.width - w) / 2,
+                        f.y + (f.height - h) / 2,
+                        w,
+                        h,
+                        SWP_NOACTIVATE | SWP_SHOWWINDOW,
+                    );
+                }
+            }
+            return;
         }
-        l = l.min(x);
-        t = t.min(y);
-        r = r.max(right);
-        b = b.max(bottom);
-    }
-    let (w, h) = (r - l, b - t);
-    // 选人时只允许左侧窄条或单个居中的详情面板。局内沿用原面积上限。
-    if draft
-        && boxes.len() == 1
-        && l >= width / 5
-        && r <= width - width / 5
-        && t >= height / 8
-        && b <= height - height / 8
-    {
-        return Some([l, t, w, h]);
-    }
-    let small = if draft && r <= width / 4 && w <= width / 5 {
-        h <= height * 3 / 5
-    } else if boxes.len() == 1 {
-        w <= width / 3 && h <= height / 2
-    } else {
-        h <= height / 6 && w < width
-    };
-    (small && i64::from(w) * i64::from(h) * 6 <= i64::from(width) * i64::from(height))
-        .then_some([l, t, w, h])
-}
-
-#[test]
-fn bounded_even_if_windows_drops_clipping() {
-    assert_eq!(
-        hud_extent(1920, 1080, &[[10, 90, 294, 290]], false),
-        Some([10, 90, 284, 200])
-    );
-    assert_eq!(
-        hud_extent(
-            1920,
-            1080,
-            &[[440, 420, 610, 452], [1310, 420, 1480, 452]],
-            false
-        ),
-        Some([440, 420, 1040, 32])
-    );
-    let panel = [[410, 180, 1510, 900]];
-    assert!(hud_extent(1920, 1080, &panel, true).is_some());
-    assert!(hud_extent(1920, 1080, &panel, false).is_none());
-    let rows: Vec<_> = (0..5)
-        .map(|i| [80, 230 + i * 115, 430, 255 + i * 115])
-        .collect();
-    assert!(hud_extent(1920, 1080, &rows, true).is_some());
-    assert!(hud_extent(1920, 1080, &rows, false).is_none());
-    for bad in [
-        vec![[0, 0, 1920, 1080]],
-        vec![[1, 1, 80, 60], [1200, 900, 1420, 950]],
-        vec![[-1, 20, 100, 200]],
-        vec![],
-    ] {
-        assert!(
-            hud_extent(1920, 1080, &bad, false).is_none()
-                && hud_extent(1920, 1080, &bad, true).is_none()
-        );
-    }
-}
-
-fn make_region(
-    width: i32,
-    height: i32,
-    boxes: Vec<[i32; 4]>,
-) -> Result<windows::Win32::Graphics::Gdi::HRGN, String> {
-    unsafe {
-        let region = CreateRectRgn(0, 0, 0, 0);
-        if region.is_invalid() {
-            return Err("无法创建局内显示区域".into());
-        }
-        for [left, top, right, bottom] in boxes {
-            if left < 0
-                || top < 0
-                || right > width
-                || bottom > height
-                || right <= left
-                || bottom <= top
+        for label in labels {
+            let Ok(hwnd) = bitmap_window(&f, &label) else {
+                clear_badges();
+                return;
+            };
+            BADGES.with(|v| v.borrow_mut().push(hwnd));
+            if unsafe {
+                SetWindowPos(
+                    hwnd,
+                    Some(HWND_TOPMOST),
+                    0,
+                    0,
+                    0,
+                    0,
+                    SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE | SWP_SHOWWINDOW,
+                )
+            }
+            .is_err()
             {
-                continue;
-            }
-            let part = CreateRoundRectRgn(left, top, right + 1, bottom + 1, 12, 12);
-            if !part.is_invalid() {
-                CombineRgn(Some(region), Some(region), Some(part), RGN_OR);
-                let _ = DeleteObject(part.into());
+                clear_badges();
+                return;
             }
         }
-        Ok(region)
+        if kind == "cards" {
+            *CARDS_AT.lock().unwrap() = Some(Instant::now());
+        }
+    })
+    .map_err(|e| e.to_string())
+}
+
+#[test]
+fn no_draft_badges_in_game() {
+    let mut f = Frame {
+        x: 0,
+        y: 0,
+        width: 2400,
+        height: 1350,
+        team: true,
+        draft: true,
+        scan: false,
+        champion: None,
+        epoch: 1,
+        generation: 1,
+        lobby: None,
+    };
+    let mut rows: Vec<_> = (0..5)
+        .map(|i| Label {
+            x: 243,
+            y: 296 + i * 146,
+            w: 310,
+            h: 29,
+            pixels: String::new(),
+        })
+        .collect();
+    assert!(f.accepts("team", &rows));
+    assert!(f.accepts("history", &[]));
+    assert!(!f.accepts("team", &[]));
+    rows[0].h = 622;
+    assert!(!f.accepts("team", &rows));
+    rows[0].h = 29;
+    f.draft = false;
+    assert!(!f.accepts("team", &rows));
+    assert!(!f.accepts("history", &[]));
+    assert!(!f.accepts("cards", &rows[..2]));
+    f.scan = true;
+    assert!(!f.accepts("cards", &rows[..1]));
+    assert!(f.accepts("cards", &rows[1..3]));
+}
+
+#[test]
+fn native_badge_has_only_its_own_bounds() {
+    let f = Frame {
+        x: 0,
+        y: 0,
+        width: 1920,
+        height: 1080,
+        team: true,
+        draft: true,
+        scan: false,
+        champion: None,
+        epoch: 1,
+        generation: 1,
+        lobby: None,
+    };
+    let label = Label {
+        x: 200,
+        y: 235,
+        w: 264,
+        h: 24,
+        pixels: STANDARD.encode(vec![122u8; 264 * 24 * 4]),
+    };
+    let hwnd = bitmap_window(&f, &label).unwrap();
+    unsafe {
+        let mut rect = RECT::default();
+        GetWindowRect(hwnd, &mut rect).unwrap();
+        assert!(!IsWindowVisible(hwnd).as_bool());
+        assert_eq!(
+            (rect.left, rect.top, rect.right, rect.bottom),
+            (200, 235, 464, 259)
+        );
+        DestroyWindow(hwnd).unwrap();
     }
 }
 
 #[test]
-fn hud_only_covers_labels() {
-    use windows::Win32::Graphics::Gdi::PtInRegion;
-    let r = make_region(
-        1920,
-        1080,
-        vec![
-            [440, 420, 610, 452],
-            [875, 420, 1045, 452],
-            [1310, 420, 1480, 452],
-            [-1, 0, 1920, 1080],
-        ],
-    )
-    .unwrap();
+fn native_history_cannot_outlive_draft() {
     unsafe {
-        assert!(PtInRegion(r, 500, 436).as_bool());
-        assert!(PtInRegion(r, 950, 436).as_bool());
-        assert!(PtInRegion(r, 1380, 436).as_bool());
-        assert!(!PtInRegion(r, 700, 436).as_bool());
-        assert!(!PtInRegion(r, 950, 540).as_bool());
-        assert!(DeleteObject(r.into()).as_bool());
+        let hwnd = CreateWindowExW(
+            WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW,
+            windows::core::w!("STATIC"),
+            windows::core::w!("RiftKit offscreen test"),
+            WS_POPUP,
+            -32000,
+            -32000,
+            1,
+            1,
+            None,
+            None,
+            None,
+            None,
+        )
+        .unwrap();
+        SetWindowPos(
+            hwnd,
+            None,
+            -32000,
+            -32000,
+            1,
+            1,
+            SWP_NOACTIVATE | SWP_SHOWWINDOW,
+        )
+        .unwrap();
+        assert!(IsWindowVisible(hwnd).as_bool());
+        hide_hwnd(hwnd);
+        assert!(!IsWindowVisible(hwnd).as_bool());
+        DestroyWindow(hwnd).unwrap();
     }
 }

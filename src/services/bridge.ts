@@ -639,38 +639,13 @@ export const desktopBridge = {
     };
   },
 
-  /** 显示/隐藏海克斯评级浮层（独立透明置顶窗口，默认鼠标穿透） */
-  async toggleAugmentOverlay(open?: boolean): Promise<{ ok: boolean; message: string }> {
-    if (isTauriRuntime()) {
-      try {
-        return await tauriInvoke<{ ok: boolean; message: string }>("toggle_augment_overlay", {
-          open,
-        });
-      } catch (err) {
-        return { ok: false, message: String(err) };
-      }
-    }
-    return { ok: false, message: "需要 Windows 桌面客户端" };
-  },
-
-  /** 切换海克斯浮层鼠标穿透；关闭后可点击浮层上的设置按钮 */
-  async setAugmentOverlayPassthrough(ignore: boolean): Promise<void> {
-    if (isTauriRuntime()) {
-      try {
-        await tauriInvoke<void>("set_augment_overlay_passthrough", { ignore });
-      } catch {
-        // 穿透切换失败不影响识别主流程
-      }
-    }
-  },
-
   /** 截取屏幕区域做 OCR（Windows 原生中文识别）。只读屏幕像素。 */
   async ocrCaptureRegion(
     x: number,
     y: number,
     width: number,
     height: number,
-    game?: number[],
+    game: number[],
   ): Promise<OcrCapture> {
     const unavailable: OcrCapture = {
       available: false,
