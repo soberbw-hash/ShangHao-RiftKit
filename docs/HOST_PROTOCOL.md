@@ -45,14 +45,20 @@
 
 宿主 → 工具：`hello` `getVersion` `getCapabilities` `getStatus`
 `showWindow` `hideWindow` `focusWindow`（主窗口 label = `main`）
-`openPage`（白名单外返回 `PERMISSION_DENIED`）`setTheme`（light/dark/system + 6 位 hex）
+`openPage`（白名单外返回 `PERMISSION_DENIED`）`setTheme`（light/dark/system + 6 位 hex）`setHostContext`
 `getUpdateStatus` `checkUpdate` `requestUpdate`（未暂存返回 `UPDATE_NOT_STAGED`）
 `subscribeEvents` `unsubscribeEvents`（连接级）`requestShutdown`（统一退出，先回滚优化）。
 
 工具 → 宿主：`getRoomContext` `getAuthorizedFriends` `getAuthorizedGameStatus`
 `publishGameStatus` `getAuthorizedRecordingMetadata` `getAuthorizedTranscript`
 `publishGameSessionSummary`。
-**当前一律未授权**——房间、好友、录音、转录都要用户在上号侧单独授权。
+上号 3.5.2 仅在打开时发 setTheme，配对不授予语音数据权限。
+v0.8.9 起，已配对上号可按能力表使用 setHostContext，发送完整快照，30 秒失效，撤权即发空快照。
+先发空快照查询结果 transcriptEnabled，仅当本地开启且宿主获授权才发片段。matchId 为本人的比赛 ID，offsetSec 为开局后秒数。仅在内存处理，按本机账号和比赛筛选。
+
+~~~json
+{"roomGranted":true,"roomId":"r","roomName":"房间","members":[{"id":"u","nickname":"玩家","presence":"online","isSelf":true}],"transcriptGranted":true,"transcript":[{"matchId":"123","offsetSec":5,"text":"示例"}]}
+~~~
 
 ## 事件
 

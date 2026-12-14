@@ -1,3 +1,4 @@
+import { useHostContext } from "@/services/useHostContext";
 import { useBuildSync } from "@/features/augments/BuildLab";
 import { automationRules } from "@/stores/slices/automationSlice";
 import { useEffect, useRef, useState } from "react";
@@ -41,25 +42,7 @@ export const App = () => {
   const loadPlayerNotes = useAppStore((s) => s.loadPlayerNotes);
   const setPrimaryAndTab = useAppStore((s) => s.setPrimaryAndTab);
 
-  useEffect(() => {
-    if (!isTauriRuntime()) return;
-    let disposed = false;
-    let pending = false;
-    const probeHost = async () => {
-      if (disposed || pending) return;
-      pending = true;
-      try {
-        const ctx = await desktopBridge.getHostRoomContext();
-        const store = useAppStore.getState();
-        if (!disposed && JSON.stringify(store.hostContext) !== JSON.stringify(ctx)) store.setHostContext(ctx);
-      } catch { /* 下一轮重试 */ }
-      finally { pending = false; }
-    };
-    void probeHost();
-    const id = window.setInterval(probeHost, 3500);
-    window.addEventListener("focus", probeHost);
-    return () => { disposed = true; window.clearInterval(id); window.removeEventListener("focus", probeHost); };
-  }, []);
+  useHostContext(true);
   const hostTheme = useAppStore((s) => s.hostContext?.theme);
 
   useEffect(() => {
@@ -217,10 +200,9 @@ export const App = () => {
         (event) => {
           const { theme, accent } = event.payload ?? {};
           if (!theme) return;
-          useAppStore.getState().setThemeConfig({
-            themeMode: theme,
-            ...(accent ? { accentHex: accent } : {}),
-          });
+          const store = useAppStore.getState();
+          store.setHostContext({...store.hostContext, theme});
+          if (accent && store.themeMode === "host") store.setThemeConfig({ accentHex: accent });
         },
       );
 

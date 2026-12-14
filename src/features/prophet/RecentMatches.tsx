@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { ChampionAvatar, ItemSlotRow, SpellRuneCluster } from "@/components/LoLAssets";
 import { PowerNote } from "@/features/scoring/PowerNote";
 import { aggregateScoutScore } from "@/features/scoring/engine";
-import type { GameModeId } from "@/types/domain";
+import type { GameModeId, MatchParticipantStats } from "@/types/domain";
 import type { ComputedScoutSlot } from "./chatReportFormatter";
 
 const modes: Record<GameModeId, string> = {
@@ -13,6 +13,7 @@ const modes: Record<GameModeId, string> = {
 const short = (n: number) => n > 999 ? (n / 1000).toFixed(1) + "k" : String(n ?? "—");
 
 export function RecentMatches({ item: { slot, agg }, onClose }: { item: ComputedScoutSlot; onClose?: () => void }) {
+  const [detail,show]=useState<MatchParticipantStats|null>(null);
   const list = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState(5);
   const [page, setPage] = useState(0);
@@ -23,7 +24,7 @@ export function RecentMatches({ item: { slot, agg }, onClose }: { item: Computed
     const ro = new ResizeObserver(() => setSize(Math.max(1, Math.floor(node.clientHeight / 47))));
     ro.observe(node);
     return () => ro.disconnect();
-  }, []);
+  }, [detail]);
   const matches = slot.isAnonymous ? [] : slot.matches;
   const filtered = matches.filter(m => mode === "全部" || (mode === "本英雄" ? m.championId === slot.championId : mode === "排位" ? m.mode.startsWith("ranked") : modes[m.mode] === mode));
   const stats = mode === "全部" ? agg : aggregateScoutScore(filtered);
@@ -37,6 +38,20 @@ export function RecentMatches({ item: { slot, agg }, onClose }: { item: Computed
       {agg.validCount > 0 && <><strong>战力 {agg.power}</strong><PowerNote sample={agg} /></>}
       {onClose && <button aria-label="关闭战绩" onClick={onClose}><X size={16} /></button>}
     </header>
+    {detail ? <div className="rk-game-detail">
+      <button onClick={()=>show(null)}><ChevronLeft size={15}/>返回战绩列表</button>
+      <div className="flex items-center gap-3">
+        <ChampionAvatar champRef={detail.championId} name={detail.championName} size="lg"/>
+        <div><strong>{detail.championName} · {detail.win ? "胜利" : "失败"} · {modes[detail.mode]}</strong>
+          <p>{detail.playedAt ? new Date(detail.playedAt).toLocaleString() : "时间未知"} · {Math.floor(detail.durationSec/60)}分{detail.durationSec%60}秒</p></div>
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        {Object.entries({"击杀 / 死亡 / 助攻":[detail.kills,detail.deaths,detail.assists].join(" / "),"补刀":detail.cs,"经济":detail.gold,"英雄伤害":detail.damageDealt,"承受伤害":detail.damageTaken,"视野得分":detail.visionScore,"治疗":detail.healingDone,"护盾":detail.shieldDone,"控制":detail.ccScore}).map(([k,v])=>
+          <div key={k} className="rounded-lg bg-[var(--sg-fill-1)] p-2">{k}<strong className="block">{v??"—"}</strong></div>)}
+      </div>
+      <div className="flex flex-wrap gap-3"><ItemSlotRow items={detail.items ?? []} size="sm"/>
+        {detail.summonerSpells?.every(Boolean) && <SpellRuneCluster spells={detail.summonerSpells} keystoneRune={detail.keystoneRune} size="sm"/>}</div>
+    </div> : <>
     <div className="rk-filters">
       {["全部", "本英雄", "排位", "海斗", "大乱斗"].map(label =>
         <button key={label} aria-pressed={mode === label} onClick={() => { setMode(label); setPage(0); }}>{label}</button>)}
@@ -50,7 +65,7 @@ export function RecentMatches({ item: { slot, agg }, onClose }: { item: Computed
       {filtered.slice(current * size, (current + 1) * size).map((m, i) => {
         const date = new Date(m.playedAt);
         const stamp = Number.isFinite(date.getTime()) ? (date.getMonth()+1) + "/" + date.getDate() : "—";
-        return <div key={m.matchId || m.playedAt + i} className="rk-match" data-won={m.win} title={m.championName + " · " + (m.playedAt || "时间未知")}>
+        return <button type="button" onClick={()=>show(m)} key={m.matchId || m.playedAt + i} className="rk-match" data-won={m.win} title={m.championName + " · " + (m.playedAt || "时间未知")}>
           <ChampionAvatar champRef={m.championId} name={m.championName} size="sm" />
           <div className="truncate"><b>{m.win ? "胜利" : "失败"}</b><span className="rk-name"> {m.championName}</span><small>{modes[m.mode] ?? "对局"}</small></div>
           <div className="rk-spells">{m.summonerSpells?.every(Boolean) && <SpellRuneCluster spells={m.summonerSpells} size="xs" />}</div>
@@ -58,12 +73,12 @@ export function RecentMatches({ item: { slot, agg }, onClose }: { item: Computed
           <div><strong>{m.kills} / {m.deaths} / {m.assists}</strong><small>{m.cs} 刀</small></div>
           <div className="rk-totals">经济 {short(m.gold)}<small>伤害 {short(m.damageDealt)}</small></div>
           <div className="rk-time">{stamp}<small>{Math.floor(m.durationSec / 60)}分</small></div>
-        </div>;
+        </button>;
       })}
     </div>
     <footer><button disabled={!current} aria-label="上一页" onClick={() => setPage(current-1)}><ChevronLeft size={15} /></button>
       <span>{current+1} / {pages}</span>
       <button disabled={current+1 >= pages} aria-label="下一页" onClick={() => setPage(current+1)}><ChevronRight size={15} /></button>
-    </footer>
+    </footer></>}
   </section>;
 }

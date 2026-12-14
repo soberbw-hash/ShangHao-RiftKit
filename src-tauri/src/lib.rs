@@ -285,6 +285,55 @@ async fn get_live_lobby_scout(
         .await)
 }
 
+/// Only expand a visible slot of the current roster. Never resolve anonymous identities.
+#[tauri::command]
+async fn expand_player_matches(
+    state: State<'_, AppRuntime>,
+    slot_id: String,
+    puuid: String,
+) -> Result<Vec<Value>, String> {
+    let lobby = state.state.lobby_payload();
+    let visible = |snapshot: &Value| {
+        snapshot["slots"]
+            .as_array()
+            .and_then(|rows| {
+                rows.iter().find(|s| {
+                    s["slotId"] == slot_id && s["puuid"] == puuid && s["isAnonymous"] == false
+                })
+            })
+            .cloned()
+    };
+    let slot = visible(&lobby).ok_or("玩家已离开或战绩不可见")?;
+    if puuid.is_empty()
+        || !puuid
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'_')
+    {
+        return Err("玩家标识不可用".into());
+    }
+    let (creds, _, _) = state
+        .lcu
+        .discover_credentials_with_diag(state.state.custom_path().as_deref())
+        .await;
+    let (_, cred) = creds.ok_or("请先连接游戏客户端")?;
+    let games = state
+        .lcu
+        .fetch_recent_matches_by_puuid(&cred, &puuid, 100)
+        .await?;
+    let latest = state.state.lobby_payload();
+    if latest["sessionId"] != lobby["sessionId"] || visible(&latest).is_none() {
+        return Err("对局已切换".into());
+    }
+    Ok(game::LcuService::parse_lcu_match_list(
+        &games,
+        &puuid,
+        slot["displayName"].as_str().unwrap_or(""),
+        slot["roleLabel"].as_str().unwrap_or("FLEX"),
+        if slot["team"] == "blue" { 100 } else { 200 },
+        100,
+    ))
+}
+
 #[tauri::command]
 async fn lookup_summoner_matches(
     state: State<'_, AppRuntime>,
@@ -1859,6 +1908,7 @@ pub fn run() {
             get_cached_matches,
             list_local_identities,
             get_live_lobby_scout,
+            expand_player_matches,
             lookup_summoner_matches,
             sync_self_matches,
             get_lcu_friends_live,
@@ -1898,6 +1948,7 @@ pub fn run() {
             update_restart,
             update_configure,
             get_host_room_context,
+            host::set_transcript_alignment,
             set_auto_broadcast,
             relaunch_as_admin,
             set_close_behavior,

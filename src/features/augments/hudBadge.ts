@@ -1,6 +1,6 @@
 type Bounds = { width:number; height:number; draft:boolean };
 type Anchor = { centerX:number; centerY:number };
-type Spec = {x:number; y:number; w:number; h:number; first:string; second:string; color:string};
+type Spec = {x:number; y:number; w:number; h:number; first:string; second:string; color:string; card?:boolean};
 
 // 物理像素布局，避开头像、换位按钮、召唤师技能和下一行的分割线。
 export function teamBox({width,height}:Bounds, floor:number) {
@@ -13,12 +13,14 @@ export function cardBox({width,height,draft}:Bounds,cards:Anchor[],index:number)
   const space=cards.reduce((gap,m,i)=>i ? Math.min(gap,m.centerX-cards[i-1].centerX) : gap,.30);
   const w=Math.min(520,Math.floor(width*.72*space)-6);
   const h=Math.min(68,Math.round(height*.035));
+  // OCR 名称中心是局部坐标。统一取本排最靠上的标题，标签放在图标和标题之间。
+  const title=.31+Math.min(...cards.map(m=>m.centerY))*.36;
   return {x:Math.round(width*(.14+c.centerX*.72)-w/2),
-    y:Math.round(height*((draft ? .412 : .378)+c.centerY*.36)),w,h};
+    y:Math.round(height*(draft ? .412+c.centerY*.36 : Math.max(.25,title-.066))),w,h};
 }
 
 // 画完再交给 Windows 显示，WebView 无需先显示空白帧。
-export function badge({x,y,w,h,first,second,color}:Spec) {
+export function badge({x,y,w,h,first,second,color,card}:Spec) {
   const canvas=document.createElement("canvas");
   canvas.width=w;
   canvas.height=h;
@@ -39,7 +41,7 @@ export function badge({x,y,w,h,first,second,color}:Spec) {
   ctx.fillRect(Math.floor(w*.5),h*.22,1,h*.56);
   ctx.textAlign="center";
   ctx.textBaseline="middle";
-  ctx.font="600 "+Math.round(h*.68)+"px Microsoft YaHei UI, sans-serif";
+  ctx.font="600 "+Math.round(h*(card ? .52 : .68))+"px Microsoft YaHei UI, sans-serif";
   ctx.fillStyle=ink(color);
   ctx.fillText(first,w*.26,h*.51,w*.43);
   ctx.fillStyle=ink("muted");

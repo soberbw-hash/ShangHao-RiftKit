@@ -7,56 +7,41 @@ import { mayhem } from "@/data/haidouData";
 import { getItemIconUrl } from "@/data/lolAssets";
 import { isTauriRuntime } from "@/services/bridge";
 import { useAppStore } from "@/stores/appStore";
+import { mergeRewards, type Choice } from "./owned";
+import { matchingGear, matchingPairs, rates, sourceLine, count } from "./seaStats";
 import { normalizeOcrText } from "./augmentOcrMatch";
 
 const augments = Array.from(new Map(AUGMENTS_DB.filter(a=>a.mode==="海克斯大乱斗").map(a=>[a.name,a])).values());
 const byName = new Map(augments.map(a=>[normalizeOcrText(a.name),a]));
 const found = (s:string) => byName.get(normalizeOcrText(s));
-type Choice = { name:string; from?:string };
 const signal = "riftkit://owned";
-// 三选一只是候选。仅接受含已获标记的完整结果行或明确的质变方向。
-export function ownedFromText(lines:string[]):Choice | undefined {
-  for (const raw of lines) {
-    const text = raw.replace(/\s/g,"");
-    const pair = text.match(/^(?:已选|已获得)?(质变[：:].+?)(?:→|->|变为|变成|获得)(.+)$/);
-    if (pair) {
-      const from = found(pair[1]), to = found(pair[2]);
-      if (from && to && from.name!==to.name && (!from.name.endsWith("阶") || from.name.slice(3,5)===to.tier)) return {name:to.name,from:from.name};
-    }
-    const direct = text.match(/^(?:已选择|已获得|已选|你获得了)[：:]?(.+)$/);
-    const hit = direct && found(direct[1]);
-    if (hit) return {name:hit.name};
-  }
-}
-export function notifyOwned(hero:number, lines:string[]) {
-  const choice = ownedFromText(lines);
-  if (choice) void emit(signal,{hero,choice}).catch(()=>{});
+type Rewards = {hero:number; rewards:Choice[]; match:string; generation:number};
+export function notifyOwned(event:Rewards) {
+  if (event.rewards.length && event.match) void emit(signal,event).catch(()=>{});
 }
 
 const sets = new Map<number, Choice[]>();
 const redraw = new EventTarget();
 export function useBuildSync() {
-  const status = useAppStore(s=>s.clientStatus);
-  const stage = status.phase;
-  const session = status.matchSessionId || status.lobbySessionId || stage;
+  const session=useAppStore(s=>s.clientStatus.matchSessionId);
+  const generation=useAppStore(s=>s.clientStatus.sessionGeneration);
   useEffect(()=>{
     sets.clear();
     redraw.dispatchEvent(new Event("change"));
-    if (!isTauriRuntime()) return;
-    let active = true;
-    const unsubs = [
-      listen<{hero:number;choice:Choice}>(signal,({payload:{hero,choice}})=>{
-        if (!active || stage!=="in-game" || !hero) return;
-        const previous = sets.get(hero) ?? [];
-        if (previous.some(a=>a.name===choice.name)) return;
-        const next = previous.filter(a=>a.name!==choice.from);
-        if (next.length>=6) return;
-        sets.set(hero,[...next,choice]);
-        redraw.dispatchEvent(new Event("change"));
-      }),
-    ];
-    return ()=>{active=false; for (const off of unsubs) void off.then(fn=>fn());};
-  },[session,stage]);
+    if (!isTauriRuntime() || !session) return;
+    let active=true;
+    const off=listen<Rewards>(signal,({payload:p})=>{
+      const state=useAppStore.getState().clientStatus;
+      if (!active || state.phase!=="in-game" || p.match!==session || p.generation!==generation ||
+          state.matchSessionId!==session || state.currentChampionId!==p.hero || state.currentQueueId!==2400) return;
+      const previous=sets.get(p.hero) ?? [];
+      const next=mergeRewards(previous,p.rewards);
+      if (next===previous) return;
+      sets.set(p.hero,next);
+      redraw.dispatchEvent(new Event("change"));
+    });
+    return ()=>{active=false;void off.then(fn=>fn());};
+  },[session,generation]);
 }
 export function suggestGear(hero:number,choices:Choice[]) {
   const base = mayhem(hero)?.items ?? [];
@@ -101,7 +86,10 @@ export function BuildLab({hero}:{hero:number}) {
     return ()=>redraw.removeEventListener("change",render);
   },[]);
   const choices = sets.get(hero) ?? [];
-  const suggestions = suggestGear(hero,choices);
+  const links = choices.length ? matchingGear(hero,choices) : [];
+  const pairs = choices.length ? matchingPairs(hero,choices) : [];
+  const ranked=links.filter(l=>l.n>=100 && l.delta>0).filter((l,i,all)=>all.findIndex(r=>r.id===l.id)===i).slice(0,3);
+  const suggestions = suggestGear(hero,choices).filter(s=>!links.some(r=>r.item===s.name));
   const crest = (name:string)=>{
     const a=found(name);
     return a && <AugmentCrest augmentId={a.id} name={a.name} tier={a.tier} iconUrl={a.iconUrl} cdnFallbackUrl={a.cdnFallbackUrl}/>;
@@ -111,14 +99,21 @@ export function BuildLab({hero}:{hero:number}) {
     <dialog className="rk-lab" ref={dialog} aria-label="强化配装">
       <header><strong>{CHAMPIONS_DB.find(c=>c.id===hero)?.name} · 强化配装</strong>
         <button aria-label="关闭配装" onClick={()=>dialog.current?.close()}><X size={16}/></button></header>
-      <p>自动同步本局已获得的强化和质变结果。仅看到候选卡时不会记为已选。</p>
+
       <div className="rk-picked">{choices.map(c=><span className="rk-owned" key={c.name}>
         {c.from && <>{crest(c.from)} → </>}{crest(c.name)}{c.name}</span>)}
-        {!choices.length && <span>等待本局强化结果</span>}</div>
-      <h3>建议装备 <small>按机制与英雄常规路线匹配</small></h3>
-      {suggestions.slice(0,3).map(i=><div className="rk-suggestion" key={i.name}><ItemIcon itemRef={i.name}/>
+        {!choices.length && <span>等待自动识别 · 暂列常规路线</span>}</div>
+      {pairs[0] && <div className="rk-match-pair">
+        <div>{pairs[0].hits===2 ? "已成组合" : "可搭配"} · {pairs[0].first} ＋ {pairs[0].second}</div>
+        <b>{rates(pairs[0].win)}</b> 双强化胜率 · {count(pairs[0].n)}
+      </div>}
+      <h3>出装路线 <small>{ranked.length ? "联动优先 · 单强化 × 装备" : "机制与常规路线"}</small></h3>
+      {ranked.map(l=><div className="rk-suggestion" key={l.id}><ItemIcon itemRef={l.id}/>
+        <div><b>{l.item} · {rates(l.win)}</b><p>{l.augment} · {count(l.n)} · 联动差 +{l.delta.toFixed(2)} 个百分点</p></div></div>)}
+      {suggestions.slice(0,3-ranked.length).map(i=><div className="rk-suggestion" key={i.name}><ItemIcon itemRef={i.name}/>
         <div><b>{i.name}</b><p><GameText text={i.reason}/></p></div></div>)}
-      {!suggestions.length && <p>当前英雄缺少可核对的装备数据。</p>}
+      {!suggestions.length && !ranked.length && <p>当前英雄缺少可核对的装备数据。</p>}
+      {(pairs.length>0 || ranked.length>0) && <p className="rk-attribution">{sourceLine}。组合与装备分别统计，联动差不代表必然提升。</p>}
     </dialog>
   </>;
 }

@@ -1,3 +1,4 @@
+import { readRewards } from "./owned";
 import { notifyOwned } from "./BuildLab";
 import { RecentMatches } from "@/features/prophet/RecentMatches";
 import { aggregateScoutScore } from "@/features/scoring/engine";
@@ -9,7 +10,7 @@ import { desktopBridge, isTauriRuntime } from "@/services/bridge";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 import { cardLabels } from "./augmentOcrMatch";
 
-type Frame = { x: number; y: number; width: number; height: number; team: boolean; scan: boolean; draft: boolean; epoch: number; lobby?: string; champion?: number };
+type Frame = { x: number; y: number; width: number; height: number; team: boolean; scan: boolean; draft: boolean; epoch: number; lobby?: string; match_id?: string; generation: number; champion?: number };
 type Cards = ReturnType<typeof cardLabels>;
 
 function useGameHud() {
@@ -43,7 +44,9 @@ function useGameHud() {
             if (performance.now() - started > 2000) { setCards([]); return; }
             const nextCards = f.draft || hero ? cardLabels(capture, hero, f.draft) : [];
             setCards(nextCards);
-            if (!f.draft && hero && !nextCards.length && capture.available) notifyOwned(hero, capture.lines.map(l=>l.text));
+            if (!f.draft && hero && f.match_id && !nextCards.length && capture.available) {
+              notifyOwned({hero,match:f.match_id,generation:f.generation,rewards:readRewards(capture.lines)});
+            }
           }
         } catch {
           if (token === epoch) setCards([]);
@@ -90,8 +93,8 @@ function GameHud({ frame, cards }: { frame: Frame; cards: Cards }) {
       const grade = m.trap ? "避坑" : m.tier ?? m.grade ?? "—";
       const color = m.trap ? "danger" : ["S","T1"].includes(grade) ? "gold" : "aqua";
       const rate = m.winRate !== undefined ? m.winRate.toFixed(1)+"%" : "暂无样本";
-      const detail = m.route ?? m.caution ?? (m.pick !== undefined ? "选取 "+m.pick+"%" : "海斗");
-      return { ...box, color, first:grade+"  "+rate, second:detail };
+      const detail = m.route ?? m.caution ?? (m.pick !== undefined ? "选取率 "+m.pick+"%" : "选取率 —");
+      return { ...box, color, card:true, first:grade+"  胜率 "+rate, second:detail };
     }) : rows.map(({slot,agg}) => {
       const personal = aggregateScoutScore(slot.matches.filter(m => slot.championId && m.championId === slot.championId), tiers);
       return { ...teamBox(frame,slot.floorIndex), color:agg.winRate >= 50 ? "aqua" : "danger",

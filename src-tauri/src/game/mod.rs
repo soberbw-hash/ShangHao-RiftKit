@@ -38,7 +38,7 @@ use tokio::sync::{Mutex, Semaphore};
 /// 选人阶段每人拉取的近期场次。
 ///
 /// 客户端可能分页或限制条数，按实际可见对局统计。
-pub const SCOUT_MATCH_SAMPLE: usize = 100;
+pub const SCOUT_MATCH_SAMPLE: usize = 30;
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "kebab-case")]
@@ -1072,24 +1072,29 @@ impl LcuService {
         };
 
         // 段位查询受开关控制：未开启时不发任何 ranked-stats 请求
-        let rank_tier = if hidden {
-            "隐藏".to_string()
-        } else if !rank_lookup {
-            "未查询".to_string()
-        } else {
-            self.resolve_rank_by_puuid(cred, &puuid).await
+        let rank_task = async {
+            if hidden {
+                "隐藏".to_string()
+            } else if !rank_lookup {
+                "未查询".to_string()
+            } else {
+                self.resolve_rank_by_puuid(cred, &puuid).await
+            }
         };
 
-        let raw_games = if hidden || puuid.is_empty() {
-            Vec::new()
-        } else {
-            self.fetch_recent_matches_by_puuid(cred, &puuid, SCOUT_MATCH_SAMPLE)
-                .await
-                .unwrap_or_else(|e| {
-                    eprintln!("[scout] 拉取战绩失败: {e}");
-                    Vec::new()
-                })
+        let history_task = async {
+            if hidden || puuid.is_empty() {
+                Vec::new()
+            } else {
+                self.fetch_recent_matches_by_puuid(cred, &puuid, SCOUT_MATCH_SAMPLE)
+                    .await
+                    .unwrap_or_else(|e| {
+                        eprintln!("[scout] 拉取战绩失败: {e}");
+                        Vec::new()
+                    })
+            }
         };
+        let (rank_tier, raw_games) = tokio::join!(rank_task, history_task);
         let parsed_matches = Self::parse_lcu_match_list(
             &raw_games,
             &puuid,
@@ -2198,8 +2203,14 @@ async fn history_handles_capped_pages_and_ignores_repeats() {
         protocol: "https".into(),
         password_ephemeral: String::new(),
     };
-    let full = service
+    let quick = service
         .fetch_recent_matches_by_puuid(&cred, "full", SCOUT_MATCH_SAMPLE)
+        .await
+        .unwrap();
+    assert_eq!(quick.len(), 30);
+    assert_eq!(quick[29]["gameId"], 29);
+    let full = service
+        .fetch_recent_matches_by_puuid(&cred, "full", 100)
         .await
         .unwrap();
     assert_eq!(full.len(), 100);

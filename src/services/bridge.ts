@@ -470,6 +470,10 @@ export const desktopBridge = {
     return tauriInvoke<{ exePath: string; exeModifiedMs: number; appVersion: string }>("runtime_info");
   },
 
+  async setTranscriptAlignment(enabled: boolean) {
+    if (isTauriRuntime()) await tauriInvoke("set_transcript_alignment", {enabled});
+    localStorage.setItem("rk.alignTranscript", String(enabled));
+  },
   async getHostRoomContext(): Promise<HostRoomContext> {
     if (isTauriRuntime()) {
       return tauriInvoke<HostRoomContext>("get_host_room_context");
@@ -556,6 +560,10 @@ export const desktopBridge = {
     return [];
   },
 
+  async expandPlayerMatches(slotId: string, puuid: string) {
+    const games = await tauriInvoke<MatchParticipantStats[]>("expand_player_matches", { slotId, puuid });
+    return games.map(enrichMatch);
+  },
   async lookupSummonerMatches(
     query: string,
     rankLookup = false,

@@ -16,7 +16,7 @@ function sanitizeHexAccent(color?: string): string | null {
 
 export function applyThemeToDocument(
   mode: ThemeMode,
-  hostTheme?: "light" | "dark",
+  hostTheme?: "light" | "dark" | "system",
   accentHex?: string,
   glassOpacityPercent?: number,
 ): "light" | "dark" {
@@ -25,7 +25,7 @@ export function applyThemeToDocument(
     window.matchMedia?.("(prefers-color-scheme: dark)").matches;
   const resolved: "light" | "dark" =
     mode === "host"
-      ? hostTheme ?? "light"
+      ? hostTheme === "system" ? (prefersDark ? "dark" : "light") : hostTheme ?? "dark"
       : mode === "system"
         ? prefersDark
           ? "dark"

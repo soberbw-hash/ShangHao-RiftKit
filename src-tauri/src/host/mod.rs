@@ -23,6 +23,95 @@ pub struct HostSessionInfo {
     pub host_id: String,
     pub pid: u32,
     pub host_version: String,
+    theme: Option<String>,
+    shared: Option<(std::time::Instant, SharedContext)>,
+}
+
+static ALIGNMENT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+#[tauri::command]
+pub fn set_transcript_alignment(enabled: bool) {
+    ALIGNMENT.store(enabled, Ordering::SeqCst);
+    if !enabled {
+        if let Ok(mut guard) = HOST_INFO.lock() {
+            if let Some((_, ctx)) = &mut guard.shared {
+                ctx.transcript.clear();
+            }
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Member {
+    id: String,
+    nickname: String,
+    presence: String,
+    #[serde(default)]
+    is_self: bool,
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Segment {
+    match_id: String,
+    offset_sec: u32,
+    text: String,
+}
+
+#[derive(Debug, Clone, Deserialize, Default)]
+#[serde(default, rename_all = "camelCase")]
+struct SharedContext {
+    room_granted: bool,
+    room_id: String,
+    room_name: String,
+    members: Vec<Member>,
+    transcript_granted: bool,
+    transcript: Vec<Segment>,
+}
+
+fn shared_context(payload: Value, enabled: bool) -> Result<SharedContext, ()> {
+    let mut ctx: SharedContext = serde_json::from_value(payload).map_err(|_| ())?;
+    if !ctx.room_granted {
+        ctx.room_id.clear();
+        ctx.room_name.clear();
+        ctx.members.clear();
+    }
+    if !ctx.transcript_granted || !enabled {
+        ctx.transcript.clear();
+    }
+    if ctx.members.len() > 32
+        || ctx.room_name.len() > 256
+        || ctx.room_id.len() > 128
+        || ctx.members.iter().any(|m| {
+            m.nickname.len() > 192
+                || m.id.len() > 128
+                || !matches!(m.presence.as_str(), "online" | "away" | "in-game")
+        })
+        || ctx.transcript.len() > 200
+        || ctx
+            .transcript
+            .iter()
+            .any(|s| s.match_id.is_empty() || s.match_id.len() > 80 || s.text.len() > 1200)
+    {
+        return Err(());
+    }
+    ctx.transcript.sort_by_key(|s| s.offset_sec);
+    Ok(ctx)
+}
+
+#[test]
+fn host_data_requires_separate_grants() {
+    let mut v = json!({"roomId":"r","members":[{"id":"1","nickname":"a","presence":"online"}],"transcript":[{"matchId":"m","offsetSec":7,"text":"a"}]});
+    let denied = shared_context(v.clone(), true).unwrap();
+    assert!(denied.members.is_empty() && denied.transcript.is_empty() && denied.room_id.is_empty());
+    v["roomGranted"] = json!(true);
+    v["transcriptGranted"] = json!(true);
+    assert!(shared_context(v.clone(), false)
+        .unwrap()
+        .transcript
+        .is_empty());
+    let granted = shared_context(v, true).unwrap();
+    assert_eq!((granted.members.len(), granted.transcript.len()), (1, 1));
 }
 
 static AUTHENTICATED: AtomicUsize = AtomicUsize::new(0);
@@ -319,10 +408,12 @@ pub fn record_hello_if_any(raw: &str, pid: u32) {
         .unwrap_or("")
         .to_string();
     if let Ok(mut guard) = HOST_INFO.lock() {
-        *guard = HostSessionInfo {
-            pid,
-            ..Default::default()
-        };
+        if guard.pid != pid || guard.host_id != host_id {
+            *guard = HostSessionInfo {
+                pid,
+                ..Default::default()
+            };
+        }
         if !host_id.is_empty() {
             guard.host_id = host_id;
         }
@@ -341,7 +432,19 @@ pub fn current_host_context() -> HostRoomContext {
         &crate::game::probe_win32_processes(),
         AUTHENTICATED.load(Ordering::SeqCst) > 0,
     );
+    let has_theme = connected && info.theme.is_some();
+    let shared = info
+        .shared
+        .filter(|(at, _)| connected && at.elapsed() < Duration::from_secs(30))
+        .map(|(_, data)| data)
+        .unwrap_or_default();
     HostRoomContext {
+        theme: info.theme.filter(|_| connected),
+        transcript: if ALIGNMENT.load(Ordering::SeqCst) {
+            shared.transcript
+        } else {
+            Vec::new()
+        },
         detected,
         connected,
         host_version: if connected && !info.host_version.is_empty() {
@@ -351,19 +454,15 @@ pub fn current_host_context() -> HostRoomContext {
         } else {
             "未连接".into()
         },
-        room_id: String::new(),
-        room_name: if connected {
-            "已联接上号宿主（房间信息未授权）".into()
-        } else {
-            "独立运行模式".into()
-        },
-        members: Vec::new(),
+        room_id: shared.room_id,
+        room_name: shared.room_name,
+        members: shared.members.into_iter().map(|m| json!(m)).collect(),
         authorized_capabilities: HostCapabilitySet {
-            room_context: false,
+            room_context: shared.room_granted,
             friends_status: false,
             recording_metadata: false,
-            transcript_alignment: false,
-            theme_sync: false,
+            transcript_alignment: shared.transcript_granted,
+            theme_sync: has_theme,
             audio_preset_sync: false,
         },
     }
@@ -389,6 +488,8 @@ pub struct HostRoomContext {
     pub room_id: String,
     pub room_name: String,
     pub members: Vec<Value>,
+    pub theme: Option<String>,
+    transcript: Vec<Segment>,
     pub authorized_capabilities: HostCapabilitySet,
 }
 
@@ -401,6 +502,8 @@ impl Default for HostRoomContext {
             room_id: String::new(),
             room_name: "独立运行模式".into(),
             members: Vec::new(),
+            theme: None,
+            transcript: Vec::new(),
             authorized_capabilities: HostCapabilitySet {
                 room_context: false,
                 friends_status: false,
@@ -576,6 +679,9 @@ pub fn dispatch_with_app(raw: &str, app: Option<&tauri::AppHandle>) -> Value {
                 None => err_resp(request_id, "NO_RUNTIME", "需要在运行中的应用内调用"),
                 Some(app) => {
                     use tauri::Emitter;
+                    if let Ok(mut info) = HOST_INFO.lock() {
+                        info.theme = Some(theme.to_owned());
+                    }
                     match app.emit(
                         "riftkit://theme",
                         json!({ "theme": theme, "accent": if accent.is_empty() { Value::Null } else { json!(accent) } }),
@@ -683,6 +789,7 @@ fn capabilities_list() -> Vec<&'static str> {
         "focusWindow",
         "openPage",
         "setTheme",
+        "setHostContext",
         "getStatus",
         "getVersion",
         "getCapabilities",
@@ -893,6 +1000,19 @@ async fn handle_host_connection(
                         .unwrap_or("unknown");
 
                     let resp = match method {
+                        "setHostContext" => {
+                            let enabled=ALIGNMENT.load(Ordering::SeqCst);
+                            match HOST_INFO.lock() {
+                                Ok(mut info) if info.pid==pid && info.host_id=="com.shanghao.desktop" && parsed["protocolVersion"]==PROTOCOL_VERSION && parsed["type"]=="request" => {
+                                    info.shared=None;
+                                    match shared_context(parsed["payload"].clone(), enabled) {
+                                        Ok(ctx)=>{info.shared=Some((std::time::Instant::now(),ctx));ok_resp(request_id,json!({"transcriptEnabled":enabled}))},
+                                        Err(_)=>err_resp(request_id,"INVALID_MESSAGE","房间或转录格式无效")
+                                    }
+                                },
+                                _=>err_resp(request_id,"UNAUTHORIZED","请重新配对上号")
+                            }
+                        }
                         "subscribeEvents" => {
                             if !subscribed {
                                 register_subscriber(event_tx.clone());

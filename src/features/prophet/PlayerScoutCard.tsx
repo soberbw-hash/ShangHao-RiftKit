@@ -56,6 +56,8 @@ export const PlayerScoutCard = ({
   return (
     <button
       type="button"
+      aria-haspopup="dialog"
+      title="查看个人详细战绩"
       onClick={onSelect}
       className={`group relative flex h-[82px] w-full flex-col justify-between gap-1.5 overflow-hidden rounded-[10px] px-3 py-2.5 text-left transition-colors ${
         selected

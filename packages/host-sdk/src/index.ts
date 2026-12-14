@@ -23,6 +23,7 @@ export type HostToAssistantMethod =
   | "focusWindow"
   | "openPage"
   | "setTheme"
+  | "setHostContext"
   | "getUpdateStatus"
   | "checkUpdate"
   | "requestUpdate"
@@ -94,6 +95,7 @@ export const IMPLEMENTED_CAPABILITIES: ReadonlySet<string> = new Set([
   "focusWindow",
   "openPage",
   "setTheme",
+  "setHostContext",
   "getStatus",
   "getVersion",
   "getCapabilities",
@@ -168,7 +170,8 @@ export interface HostRoomContext {
   }>;
   authorizedCapabilities: HostCapabilitySet;
   /** 宿主当前界面主题（themeMode=host 时 RiftKit 跟随它） */
-  theme?: "light" | "dark";
+  theme?: "light" | "dark" | "system" | null;
+  transcript?: Array<{ matchId: string; offsetSec: number; text: string }>;
 }
 
 export interface AuthorizedTranscriptSegment {

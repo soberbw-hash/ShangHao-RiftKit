@@ -1,4 +1,5 @@
 import { BuildLab, GameText } from "@/features/augments/BuildLab";
+import { SeaLab } from "@/features/augments/SeaLab";
 import { Archmage } from "@/features/augments/Archmage";
 import { useEffect, useMemo, useState } from "react";
 import { Download, Search, Star } from "lucide-react";
@@ -188,6 +189,7 @@ export const GuidesPage = ({
         description={`${STATIC_KNOWLEDGE_META.source} · 版本 ${STATIC_KNOWLEDGE_META.patch}`}
         headerAction={
           <div className="flex flex-wrap items-center gap-2">
+            <SeaLab hero={selectedChamp.id} />
             <Archmage hero={selectedChamp.id} />
             <DataPatchBadge />
             {hideSectionSwitch ? null : (

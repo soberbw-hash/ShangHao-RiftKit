@@ -32,7 +32,9 @@ const ACTIVE_LOBBY_PHASES = new Set(["champ-select", "loading", "in-game", "post
 export const ProphetPage = () => {
   const [teamTab, setTeamTab] = useState<"all" | "blue" | "red">("all");
   const [sortByScore, setSortByScore] = useState(true);
-  const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
+  const session = useAppStore(s=>s.slotsSessionId);
+  const [selected, select] = useState<{id:string; player:string; session:string|null} | null>(null);
+  const selectedSlotId = selected?.session === session ? selected.id : null;
   const [pathDraft, setPathDraft] = useState("");
 
   const account = useAppStore(getActiveAccount);
@@ -91,7 +93,7 @@ export const ProphetPage = () => {
 
   const blueSlots = computedSlots.filter((x) => x.slot.team === "blue");
   const redSlots = computedSlots.filter((x) => x.slot.team === "red");
-  const selectedItem = computedSlots.find((x) => x.slot.slotId === selectedSlotId) ?? null;
+  const selectedItem = computedSlots.find((x) => x.slot.slotId === selectedSlotId && (x.slot.puuid || x.slot.displayName) === selected?.player) ?? null;
 
   const copyTidyReport = () => {
     const lines = buildTidyLobbyReport(computedSlots, {
@@ -351,14 +353,14 @@ export const ProphetPage = () => {
                   items={blueSlots}
                   playerNotes={account.playerNotes}
                   selectedSlotId={selectedSlotId}
-                  onSelectSlot={(it) => setSelectedSlotId(it.slot.slotId)}
+                  onSelectSlot={(it) => select({id:it.slot.slotId,player:it.slot.puuid || it.slot.displayName,session})}
                 />
                 <TeamSideColumn
                   team="red"
                   items={redSlots}
                   playerNotes={account.playerNotes}
                   selectedSlotId={selectedSlotId}
-                  onSelectSlot={(it) => setSelectedSlotId(it.slot.slotId)}
+                  onSelectSlot={(it) => select({id:it.slot.slotId,player:it.slot.puuid || it.slot.displayName,session})}
                 />
               </div>
             ) : (
@@ -367,7 +369,7 @@ export const ProphetPage = () => {
                 items={computedSlots}
                 playerNotes={account.playerNotes}
                 selectedSlotId={selectedSlotId}
-                onSelectSlot={(it) => setSelectedSlotId(it.slot.slotId)}
+                onSelectSlot={(it) => select({id:it.slot.slotId,player:it.slot.puuid || it.slot.displayName,session})}
               />
             )}
           </div>
@@ -424,13 +426,14 @@ export const ProphetPage = () => {
 
       {selectedItem ? (
         <PlayerDetailDrawer
+          key={selectedItem.slot.puuid || selectedItem.slot.slotId}
           item={selectedItem}
           existingNote={account.playerNotes[selectedItem.slot.displayName]}
           onSaveNote={(playerKey, alias, tag) => {
             void upsertPlayerNote(playerKey, alias.trim() || tag, [tag], tag === "大腿");
             pushToast({ tone: "success", title: `已标记为「${tag}」并写入本地数据库`, detail: playerKey });
           }}
-          onClose={() => setSelectedSlotId(null)}
+          onClose={() => select(null)}
         />
       ) : null}
     </div>

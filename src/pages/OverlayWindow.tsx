@@ -1,3 +1,4 @@
+import { useHostContext } from "@/services/useHostContext";
 import { BuildLab, GameText, useBuildSync } from "@/features/augments/BuildLab";
 import { RecentMatches } from "@/features/prophet/RecentMatches";
 import { AutoReportToggle } from "@/features/prophet/AutoReportToggle";
@@ -132,10 +133,11 @@ export const OverlayWindow = () => {
   const themeMode = useAppStore((s) => s.themeMode);
   const accentHex = useAppStore((s) => s.accentHex);
   const glassOpacity = useAppStore((s) => s.glassOpacity);
+  useHostContext();
   const hostContextTheme = useAppStore((s) => s.hostContext?.theme);
 
   useEffect(() => {
-    applyThemeToDocument(themeMode, hostContextTheme, accentHex, glassOpacity);
+    applyThemeToDocument(themeMode, hostContextTheme ?? "dark", accentHex, glassOpacity);
   }, [themeMode, hostContextTheme, accentHex, glassOpacity]);
 
   useEffect(() => {

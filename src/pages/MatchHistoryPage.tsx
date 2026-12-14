@@ -37,6 +37,7 @@ export function matchKey(m: MatchParticipantStats): string {
 }
 
 export const MatchHistoryPage = () => {
+  const host = useAppStore(s=>s.hostContext);
   const cachedMatches = useAppStore((s) => s.cachedMatches);
   const syncSelfMatches = useAppStore((s) => s.syncSelfMatches);
   const matchLimit = useAppStore((s) => s.matchLimit);
@@ -99,6 +100,9 @@ export const MatchHistoryPage = () => {
     [filteredMatches, account.horseTiers],
   );
 
+  const segments = host.connected && host.authorizedCapabilities.transcriptAlignment &&
+    localStorage.getItem("rk.alignTranscript")==="true" && selectedMatch?.matchId && selectedMatch.puuid===clientStatus.puuid
+    ? host.transcript?.filter(s=>s.matchId===selectedMatch.matchId && s.offsetSec<=selectedMatch.durationSec) ?? [] : [];
   const selectedScore = useMemo(
     () => (selectedMatch ? scoreSingleMatch(selectedMatch, account.horseTiers) : null),
     [selectedMatch, account.horseTiers],
@@ -342,6 +346,10 @@ export const MatchHistoryPage = () => {
                     ))}
                   </div>
 
+                  {segments.length>0 && <details className="text-xs">
+                    <summary>上号语音 · {segments.length} 条对局片段</summary>
+                    {segments.map((s,i)=><p key={i} className="mt-2 break-words"><strong className="text-[var(--sg-blue)]">{Math.floor(s.offsetSec/60)}:{String(s.offsetSec%60).padStart(2,"0")}</strong> {s.text}</p>)}
+                  </details>}
                   {showReview ? <MatchReviewPanel match={selectedMatch} /> : null}
                 </div>
               ) : (

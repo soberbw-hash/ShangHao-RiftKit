@@ -1,5 +1,9 @@
 import { RecentMatches } from "./RecentMatches";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { desktopBridge, isTauriRuntime } from "@/services/bridge";
+import { aggregateScoutScore } from "@/features/scoring/engine";
+import { useAppStore, getActiveAccount } from "@/stores/appStore";
+import type { MatchParticipantStats } from "@/types/domain";
 import { ShieldAlert, Sparkles, Star, X } from "lucide-react";
 import { Button, Input, SegmentedControl, StatusPill } from "@/design-system/components";
 import { AugmentCrest, ChampionAvatar, ItemIcon, RankCrestBadge, RuneBadge } from "@/components/LoLAssets";
@@ -8,7 +12,7 @@ import { recommendAugmentsForChampion } from "@/features/augments/championAugmen
 import type { ComputedScoutSlot } from "./chatReportFormatter";
 
 export const PlayerDetailDrawer = ({
-  item,
+  item: initial,
   existingNote,
   onSaveNote,
   onClose,
@@ -18,6 +22,24 @@ export const PlayerDetailDrawer = ({
   onSaveNote: (playerKey: string, alias: string, tag: "大腿" | "避坑") => void;
   onClose: () => void;
 }) => {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(()=>{dialog.current?.showModal();},[]);
+  const [extra,setExtra]=useState<MatchParticipantStats[] | null>(null);
+  const [busy,setBusy]=useState(false);
+  const [hint,setHint]=useState("");
+  const tiers=useAppStore(getActiveAccount).horseTiers;
+  const item=extra ? {slot:{...initial.slot,matches:extra},agg:aggregateScoutScore(extra,tiers)} : initial;
+  const {slot}=initial;
+  const expand=async()=>{
+    if (!slot.puuid || slot.isAnonymous || busy) return;
+    setBusy(true);
+    try {
+      const games=await desktopBridge.expandPlayerMatches(slot.slotId,slot.puuid);
+      if (games.length>slot.matches.length) setExtra(games);
+      setHint("可见 "+Math.max(games.length,slot.matches.length)+" 场");
+    } catch { setHint("暂时无法加载，可重试"); }
+    finally { setBusy(false); }
+  };
   const [noteDraft, setNoteDraft] = useState(existingNote?.alias ?? "");
   const [noteTag, setNoteTag] = useState<"大腿" | "避坑">(
     existingNote?.tags.includes("避坑") ? "避坑" : "大腿",
@@ -28,7 +50,9 @@ export const PlayerDetailDrawer = ({
   const augRec = champMeta ? recommendAugmentsForChampion(champMeta.id, "海克斯大乱斗") : null;
 
   return (
-    <div className="relative z-10 shrink-0 rounded-[12px] border border-[var(--sg-hairline)] bg-[var(--sg-content-surface)] p-4 shadow-[var(--sg-content-shadow)]">
+    <dialog className="rk-profile" aria-label="玩家详细战绩" ref={dialog} onCancel={onClose}
+      onClick={e=>{if(e.target===e.currentTarget) onClose();}}>
+      <div className="p-4">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--sg-divider)] pb-3">
         <div className="flex items-center gap-3">
           <ChampionAvatar
@@ -46,18 +70,23 @@ export const PlayerDetailDrawer = ({
               <StatusPill tone="blue">{item.slot.championName}</StatusPill>
             </div>
             <div className="mt-0.5 tabular-nums text-[12px] text-[var(--sg-ink-2)]">
-              综合评分 {item.agg.adjustedScore}（{item.agg.tier.label}）· 近期胜率 {item.agg.winRate}% · 均 KDA{" "}
-              {item.agg.kdaRatio.toFixed(1)}
+              {slot.isAnonymous ? "匿名玩家 · 不查询个人战绩" : item.agg.validCount ?
+                <>近 {item.agg.validCount} 场有效对局 · 胜率 {item.agg.winRate}% · KDA {item.agg.kdaRatio.toFixed(1)}</> : "暂无公开战绩"}
             </div>
           </div>
+        </div>
+        <div className="ml-auto flex items-center gap-2 text-xs">
+          <span role="status">{hint}</span>
+          {!slot.isAnonymous && slot.puuid && isTauriRuntime() && !extra && slot.matches.length<100 &&
+            <Button size="sm" variant="secondary" disabled={busy} onClick={()=>void expand()}>{busy ? "加载中…" : "查看近 100 场"}</Button>}
         </div>
         <Button size="sm" variant="ghost" onClick={onClose} aria-label="关闭详情抽屉">
           <X className="h-4 w-4" />
         </Button>
       </div>
 
-      <div className="mt-3 grid gap-4 md:grid-cols-2">
-        <div className="h-[420px] min-w-0"><RecentMatches key={item.slot.slotId} item={item} /></div>
+      <div className="rk-profile-body mt-3 grid gap-4">
+        <div className="rk-profile-list min-w-0"><RecentMatches key={item.slot.slotId} item={item} /></div>
 
         {/* 右侧：避坑/大腿快速标记 + 对局实时符文出装联动 */}
         <div className="space-y-3">
@@ -152,6 +181,7 @@ export const PlayerDetailDrawer = ({
           ) : null}
         </div>
       </div>
-    </div>
+      </div>
+    </dialog>
   );
 };

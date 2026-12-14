@@ -67,6 +67,7 @@ export const SettingsPage = () => {
             { value: "dark", label: "深色" },
             { value: "light", label: "浅色" },
             { value: "system", label: "跟随系统" },
+            { value: "host", label: "跟随上号" },
           ]}
         />
         <p className="mt-2 text-[11px] leading-[17px] text-[var(--sg-ink-2)]">

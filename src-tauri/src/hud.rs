@@ -64,6 +64,7 @@ pub struct Frame {
     generation: u64,
     epoch: u64,
     lobby: Option<String>,
+    match_id: Option<String>,
 }
 
 pub fn foreground(draft: bool) -> Option<[i32; 4]> {
@@ -194,6 +195,7 @@ pub fn track(
                     champion: state.current_champion_id,
                     generation: snapshot.session_id,
                     lobby: state.lobby_session_id,
+                    match_id: state.match_session_id,
                     epoch,
                 })
             } else {
@@ -469,6 +471,7 @@ fn no_draft_badges_in_game() {
         epoch: 1,
         generation: 1,
         lobby: None,
+        match_id: None,
     };
     let mut rows: Vec<_> = (0..5)
         .map(|i| Label {
@@ -508,6 +511,7 @@ fn native_badge_has_only_its_own_bounds() {
         epoch: 1,
         generation: 1,
         lobby: None,
+        match_id: None,
     };
     let label = Label {
         x: 200,

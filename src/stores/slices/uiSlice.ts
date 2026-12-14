@@ -168,7 +168,7 @@ export const createUiSlice = (
       const next = { ...s, ...patch };
       applyThemeToDocument(
         next.themeMode,
-        next.hostContext.connected ? "dark" : undefined,
+        next.hostContext.theme ?? undefined,
         next.accentHex,
         next.glassOpacity,
       );
@@ -237,7 +237,7 @@ export const createUiSlice = (
       };
       applyThemeToDocument(
         next.themeMode,
-        next.hostContext.connected ? "dark" : undefined,
+        next.hostContext.theme ?? undefined,
         next.accentHex,
         next.glassOpacity,
       );
@@ -257,7 +257,7 @@ export const createUiSlice = (
         };
         applyThemeToDocument(
           next.themeMode,
-          next.hostContext.connected ? "dark" : undefined,
+          next.hostContext.theme ?? undefined,
           next.accentHex,
           next.glassOpacity,
         );

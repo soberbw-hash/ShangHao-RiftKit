@@ -80,9 +80,10 @@ export const HostLinkPage = () => {
   const themeMode = useAppStore((s) => s.themeMode);
   const setHostContext = useAppStore((s) => s.setHostContext);
   const setThemeConfig = useAppStore((s) => s.setThemeConfig);
-  const pushToast = useAppStore((s) => s.pushToast);
+  const [feedback, setFeedback] = useState("");
+  const [saving,setSaving]=useState(false);
 
-  const [transcriptAlignmentEnabled, setTranscriptAlignmentEnabled] = useState(false);
+  const [transcriptAlignmentEnabled, setTranscriptAlignmentEnabled] = useState(() => localStorage.getItem("rk.alignTranscript") === "true");
   const [probing, setProbing] = useState(false);
 
   const members = (hostContext.members ?? []) as HostMember[];
@@ -92,19 +93,9 @@ export const HostLinkPage = () => {
     try {
       const ctx = await desktopBridge.getHostRoomContext();
       setHostContext(ctx);
-      if (ctx.connected) {
-        pushToast({
-          tone: "success",
-          title: `已连接 ShangHao (${ctx.hostVersion})`,
-          detail: ctx.roomName,
-        });
-      } else {
-        pushToast({
-          tone: "warning",
-          title: ctx.detected ? "已检测到上号，等待配对" : "未检测到运行中的上号",
-          detail: ctx.detected ? "在上号工具箱打开峡谷工具箱即可配对。" : "上号启动后会自动检测。",
-        });
-      }
+      setFeedback("已检测 · " + new Date().toLocaleTimeString());
+    } catch {
+      setFeedback("读取连接状态失败，请稍后重试");
     } finally {
       setProbing(false);
     }
@@ -126,6 +117,7 @@ export const HostLinkPage = () => {
         description="与上号主程序配合的能力统一收纳于此；未连接时全部功能独立可用。"
         headerAction={
           <div className="flex flex-wrap items-center gap-2">
+            <span role="status" className="text-xs text-[var(--sg-ink-2)]">{feedback}</span>
             <StatusPill tone={hostContext.connected ? "success" : "neutral"} dot>
               {hostContext.connected ? `已连接 · ${hostContext.hostVersion}` : hostContext.detected ? "已检测 · 待配对" : "上号未启动"}
             </StatusPill>
@@ -141,19 +133,19 @@ export const HostLinkPage = () => {
             <Users className="h-4 w-4 text-[var(--sg-blue)]" />
             语音房阵容
             <span className="text-[12px] font-normal text-[var(--sg-ink-2)]">
-              {hostContext.connected ? hostContext.roomName : "独立运行模式"}
+              {hostContext.connected ? hostContext.roomName || (hostContext.authorizedCapabilities.roomContext ? "未加入语音房" : "暂未共享") : "独立运行模式"}
             </span>
           </span>
-          <StatusPill tone={hostContext.connected ? "blue" : "neutral"}>
-            {members.length} / {TEAM_SIZE} 人
-          </StatusPill>
+          {hostContext.authorizedCapabilities.roomContext && <StatusPill tone="blue">
+            {members.length} 人
+          </StatusPill>}
         </div>
 
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
-          {Array.from({ length: TEAM_SIZE }, (_, index) => (
+        {hostContext.authorizedCapabilities.roomContext && <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
+          {Array.from({ length: Math.max(TEAM_SIZE,members.length) }, (_, index) => (
             <MemberSlot key={index} index={index} member={members[index]} />
           ))}
-        </div>
+        </div>}
 
         {!hostContext.connected ? (
           <div className="mt-2.5 rounded-[10px] border border-[var(--sg-divider)] bg-[var(--sg-glass-bg-soft)] px-3 py-2 text-[12px] text-[var(--sg-ink-2)]">
@@ -161,12 +153,12 @@ export const HostLinkPage = () => {
           </div>
         ) : members.length === 0 ? (
           <div className="mt-2.5 rounded-[10px] border border-[var(--sg-divider)] bg-[var(--sg-glass-bg-soft)] px-3 py-2 text-[12px] text-[var(--sg-ink-2)]">
-            已连接上号，但宿主尚未推送房间成员。请在「能力授权」中确认「语音房成员与状态」已授予。
+            {hostContext.authorizedCapabilities.roomContext ? "等待语音房成员加入。" : "已完成配对。上号尚未共享房间信息，重新检测只刷新连接状态，无法替上号授权。"}
           </div>
         ) : null}
       </SectionCard>
 
-      <SectionCard title="能力授权状态" description="上号按最小权限逐项授权，未授予的能力不会读取任何数据。">
+      <SectionCard title="上号共享状态" description="上号按最小权限逐项授权，未授予的能力不会读取任何数据。">
         <div className="grid gap-1.5 sm:grid-cols-2 md:grid-cols-3">
           {caps.map((c) => (
             <div
@@ -179,7 +171,7 @@ export const HostLinkPage = () => {
                 />
                 <span className="truncate text-[var(--sg-ink-1)]">{c.label}</span>
               </span>
-              <StatusPill tone={c.granted ? "success" : "neutral"}>{c.granted ? "已授权" : "未开启"}</StatusPill>
+              <StatusPill tone={c.granted ? "success" : "neutral"}>{c.granted ? "已共享" : !hostContext.connected ? "待连接" : c.key === "themeSync" ? "等待主题" : "未共享"}</StatusPill>
             </div>
           ))}
         </div>
@@ -190,13 +182,16 @@ export const HostLinkPage = () => {
           <div className="flex items-center justify-between rounded-[14px] bg-[var(--sg-glass-bg-soft)] px-3.5 py-2.5">
             <span className="inline-flex items-center gap-2">
               <Palette className="h-4 w-4 text-[var(--sg-blue)]" />
-              <span>跟随 ShangHao 主题</span>
+              <span>跟随上号主题<small className="block text-[var(--sg-ink-2)]">{themeMode === "host" && hostContext.theme ? "已跟随上号" : "从上号工具箱打开时接收主题"}</small></span>
               <InfoHint text="连接上号后同步明暗主题与强调色。" />
             </span>
             <Switch
               checked={themeMode === "host"}
-              disabled={!hostContext.authorizedCapabilities.themeSync}
-              onChange={(checked) => setThemeConfig({ themeMode: checked ? "host" : "light" })}
+              onChange={(checked) => {
+                if (checked) localStorage.setItem("rk.previousTheme",themeMode);
+                const previous = localStorage.getItem("rk.previousTheme");
+                setThemeConfig({themeMode: checked ? "host" : previous==="light" || previous==="system" ? previous : "dark"});
+              }}
               ariaLabel="跟随 ShangHao 主题"
             />
           </div>
@@ -204,13 +199,21 @@ export const HostLinkPage = () => {
           <div className="flex items-center justify-between rounded-[14px] bg-[var(--sg-glass-bg-soft)] px-3.5 py-2.5">
             <span className="inline-flex items-center gap-2">
               <Mic className="h-4 w-4 text-[var(--sg-blue)]" />
-              <span>对局与语音转录对齐</span>
+              <span>对局与语音转录对齐<small className="block text-[var(--sg-ink-2)]">{!transcriptAlignmentEnabled ? "仅关联上号授权的对局片段" : hostContext.authorizedCapabilities.transcriptAlignment ? "已授权 · 在个人战绩中查看" : "已记住偏好 · 等待上号共享转录"}</small></span>
               <InfoHint text="连接并授权后，在复盘中关联对应时刻的语音转录。" />
             </span>
             <Switch
               checked={transcriptAlignmentEnabled}
-              disabled={!hostContext.authorizedCapabilities.transcriptAlignment}
-              onChange={setTranscriptAlignmentEnabled}
+              disabled={saving}
+              onChange={async enabled=>{
+                setSaving(true);
+                try {
+                  await desktopBridge.setTranscriptAlignment(enabled);
+                  setTranscriptAlignmentEnabled(enabled);
+                  if (!enabled) setHostContext({...useAppStore.getState().hostContext,transcript:[]});
+                } catch { setFeedback("偏好保存失败，请重试"); }
+                finally { setSaving(false); }
+              }}
               ariaLabel="对局与转录对齐"
             />
           </div>

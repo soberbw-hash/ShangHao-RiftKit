@@ -22,7 +22,7 @@ export const TeamSideColumn = ({
         {team === "blue" ? `己方阵营 · ${items.length} 人` : `敌方阵营 · ${items.length} 人`}
       </span>
       <span className="truncate whitespace-nowrap text-[var(--sg-ink-2)] font-normal">
-        点击卡片查看最近 100 场战绩与避坑标记
+        近 30 场 · 点击玩家查看详情
       </span>
     </div>
     <div className="flex min-h-0 flex-1 flex-col gap-1">
