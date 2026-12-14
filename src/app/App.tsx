@@ -165,21 +165,6 @@ export const App = () => {
     }
   }, [autoOpenOverview, clientPhase, setPrimaryAndTab, configured]);
 
-  useEffect(() => {
-    const root = document.documentElement;
-    if (clientPhase === "in-game") {
-      root.classList.add("is-low-power-mode");
-    } else {
-      root.classList.remove("is-low-power-mode");
-    }
-    const onVisibility = () => {
-      root.classList.toggle("is-window-hidden", document.hidden);
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => document.removeEventListener("visibilitychange", onVisibility);
-  }, [clientPhase]);
-
-
   // 宿主协议的真实落到界面：openPage / setTheme 会推这两个事件，
   // 没有监听时宿主那边「成功」了却什么都不会发生——那等于假成功。
   useEffect(() => {

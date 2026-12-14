@@ -1,5 +1,6 @@
-import { useRef, useState } from "react";
-import { ChartNoAxesColumn, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { getChampionNicknames, matchChampionSearch } from "@/data/lolAssets";
+import { useId, useRef, useState } from "react";
+import { ChartNoAxesColumn, Check, ChevronDown, ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { AUGMENTS_DB, CHAMPIONS_DB } from "@/data/knowledgeBase";
 import { ChampionAvatar, ItemIcon, AugmentCrest } from "@/components/LoLAssets";
 import { byAugment, matchingPairs, matchingGear, sheets, rates, count, conversion, sourceLine } from "./seaStats";
@@ -28,11 +29,85 @@ function LoopCalculator() {
   </div>;
 }
 
-function HeroSelect({value,onChange,label}:{value:number;onChange:(id:number)=>void;label:string}) {
-  return <label className="sea-selector"><ChampionAvatar champRef={value} size="sm"/>
-    <select value={value} aria-label={label} onChange={e=>onChange(Number(e.target.value))}>
-      {heroes.map(h=><option value={h.id} key={h.id}>{h.name} · {h.title}</option>)}
-    </select></label>;
+type Hero = typeof heroes[number];
+function heroRank(h:Hero,q:string) {
+  if ([h.name,h.title,h.key,String(h.id),...getChampionNicknames(h.key)].some(s=>s.toLowerCase()===q)) return 0;
+  return h.name.startsWith(q) ? 1 : 2;
+}
+
+function HeroSearch({value,onChange,label,filter,setFilter,placeholder="搜英雄 / 外号 / 英文"}:{
+  value:number; onChange:(id:number)=>void; label:string;
+  filter?:string; setFilter?:(text:string)=>void; placeholder?:string;
+}) {
+  const [local,setLocal]=useState("");
+  const [open,setOpen]=useState(false);
+  const [index,setIndex]=useState(0);
+  const input=useRef<HTMLInputElement>(null);
+  const list=useRef<HTMLDivElement>(null);
+  const id=useId();
+  const text=filter ?? local;
+  const query=text.trim().toLowerCase();
+  const selected=heroes.find(h=>h.id===value);
+  const hits=query ? heroes.filter(h=>matchChampionSearch(h,query))
+    .sort((a,b)=>heroRank(a,query)-heroRank(b,query)) : heroes;
+  const expanded=open && (hits.length>0 || !setFilter);
+  const update=(next:string)=>{
+    (setFilter ?? setLocal)(next);
+    setIndex(0);
+    if(list.current) list.current.scrollTop=0;
+  };
+  const choose=(h:Hero)=>{
+    onChange(h.id);
+    update("");
+    setOpen(false);
+    input.current?.focus();
+  };
+  return <div className="sea-picker" onBlur={e=>{
+    if(!e.currentTarget.contains(e.relatedTarget)) {
+      setOpen(false);
+      if(!setFilter) update("");
+    }
+  }}>
+    <button type="button" className="sea-current" aria-label={"切换"+label} aria-expanded={expanded}
+      title={selected?.title} onClick={()=>{
+        if (!expanded) {update("");input.current?.focus();}
+        setOpen(!expanded);
+      }}>
+      <ChampionAvatar champRef={value} size="sm"/>
+      <span>{selected?.name}</span><ChevronDown size={13}/>
+    </button>
+    <Search size={15} aria-hidden/>
+    <input ref={input} role="combobox" aria-label={label} autoComplete="off" aria-autocomplete="list"
+      aria-controls={expanded?id:undefined} aria-expanded={expanded}
+      aria-activedescendant={expanded && hits[index]?id+"-"+index:undefined}
+      value={text} placeholder={placeholder}
+      onClick={()=>setOpen(true)}
+      onChange={e=>{update(e.target.value);setOpen(true);}}
+      onKeyDown={e=>{
+        if(e.nativeEvent.isComposing || e.keyCode===229) return;
+        if(e.key==="Escape" && (open || text)){
+          e.preventDefault();e.stopPropagation();update("");setOpen(false);
+        } else if(e.key==="Enter" && expanded && hits[index]){
+          e.preventDefault();choose(hits[index]);
+        } else if((e.key==="ArrowDown" || e.key==="ArrowUp") && hits.length){
+          e.preventDefault();
+          const step=e.key==="ArrowDown"?1:-1;
+          const next=expanded ? (index+step+hits.length)%hits.length : step>0?0:hits.length-1;
+          setOpen(true);setIndex(next);
+          requestAnimationFrame(()=>list.current?.children[next]?.scrollIntoView({block:"nearest"}));
+        }
+      }}/>
+    {text && <button aria-label={"清空"+label+"搜索"} onClick={()=>{update("");setOpen(false);input.current?.focus();}}><X size={14}/></button>}
+    {expanded && <div className="sea-hits" id={id} ref={list} role="listbox" aria-label={label+"结果"}
+      onMouseDown={e=>e.preventDefault()}>
+      {hits.map((h,i)=><button key={h.id} role="option" id={id+"-"+i} type="button" tabIndex={-1}
+        data-active={index===i} aria-selected={h.id===value} onClick={()=>choose(h)}>
+        <ChampionAvatar champRef={h.id} size="sm"/><strong>{h.name}</strong><span>{h.title}</span>
+        {h.id===value && <Check size={15}/>}
+      </button>)}
+      {!hits.length && <p>没有找到英雄，试试外号或英文名</p>}
+    </div>}
+  </div>;
 }
 
 function HeroCompare({hero,other}:{hero:number;other:number}) {
@@ -61,7 +136,7 @@ function Explorer({initial}:{initial:number}) {
   const pool=stage ? sheet.stages[stage-1] : sheet.pool;
   const reverseRows=reverse ? heroes.flatMap(h=>{
     const row=sheets[h.id].pool.find(a=>byAugment(a[0])===reverse);
-    return row ? [{id:h.id,name:h.name,win:row[1],pick:row[2],n:row[3]}] : [];
+    return row && matchChampionSearch(h,query) ? [{id:h.id,name:h.name,win:row[1],pick:row[2],n:row[3]}] : [];
   }).sort((a,b)=>b.n-a.n) : [];
   const rows=tab===0 ? matchingPairs(hero,[]).map(p=>({...p,search:p.first+p.second,
     body:<><Crest name={p.first}/><span>＋</span><Crest name={p.second}/></>})) :
@@ -70,18 +145,22 @@ function Explorer({initial}:{initial:number}) {
     reverse ? reverseRows.map(r=>({...r,search:r.name,body:<><ChampionAvatar champRef={r.id} size="sm"/>{r.name}</>})) :
     pool.map(([id,win,pick,n])=>({win,pick,n,search:byAugment(id),
       body:<button title="查看其他英雄的同一强化数据" onClick={()=>{change();setReverse(byAugment(id));}}><Crest name={byAugment(id)}/> <ChevronRight size={14}/></button>}));
-  const visible=rows.filter(r=>r.search.includes(query));
+  const visible=reverse ? rows : rows.filter(r=>r.search.includes(query));
   if(sort!=="推荐") visible.sort((a,b)=>sort==="胜率" ? b.win-a.win : sort==="选取" ? b.pick-a.pick : b.n-a.n);
   const pages=Math.max(1,Math.ceil(visible.length/5));
   return <>
     <nav>{tabs.map((t,i)=><button key={t} aria-pressed={tab===i} onClick={()=>{change();setTab(i);}}>{t}</button>)}</nav>
     {tab!==4 && <div className="sea-options">
-      {reverse ? <button onClick={change}>‹ {reverse} · 返回强化池</button> :
-        <HeroSelect label="海斗英雄" value={hero} onChange={id=>{change();setHero(id);}}/>}
-      {tab===3 ? <><b>VS</b><HeroSelect label="对比英雄" value={other} onChange={setOther}/></> : <>
-        {tab===2 && !reverse && <select aria-label="选择轮次" value={stage} onChange={e=>{setPage(0);setStage(Number(e.target.value));setFilter("");}}>
+      {reverse ? <><button onClick={change}>‹ {reverse} · 返回强化池</button>
+        <input type="search" aria-label="反查英雄" placeholder="搜英雄 / 外号 / 英文" value={filter}
+          onChange={e=>{setFilter(e.target.value);setPage(0);}}/></> :
+        <HeroSearch key={tab} label="海斗英雄" value={hero} onChange={id=>{setPage(0);setHero(id);}}
+          filter={tab===3 ? undefined : filter}
+          setFilter={tab===3 ? undefined : text=>{setFilter(text);setPage(0);}}
+          placeholder={tab===3 ? undefined : tab===1 ? "搜英雄、外号、强化或装备" : "搜英雄、外号或强化"}/>}
+      {tab===3 ? <><b>VS</b><HeroSearch label="对比英雄" value={other} onChange={setOther}/></> : <>
+        {tab===2 && !reverse && <select aria-label="选择轮次" value={stage} onChange={e=>{setPage(0);setStage(Number(e.target.value));}}>
           <option value={0}>全部轮次</option>{[1,2,3,4].map(k=><option key={k} value={k}>第 {k} 轮 · 前六</option>)}</select>}
-        <input aria-label="筛选数据" placeholder={reverse?"按英雄筛选":tab===1?"搜装备或强化":"按强化名称筛选"} value={filter} onChange={e=>{setFilter(e.target.value);setPage(0);}}/>
         <select aria-label="排序" value={sort} onChange={e=>{setPage(0);setSort(e.target.value);}}>{["推荐","胜率","选取","场次"].map(s=><option key={s}>{s}</option>)}</select>
       </>}
     </div>}
