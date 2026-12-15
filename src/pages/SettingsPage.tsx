@@ -1,109 +1,170 @@
-import { useEffect, useState } from "react";
-import { Info } from "lucide-react";
-import { Button, SectionCard, SegmentedControl, StatusPill } from "@/design-system/components";
-import type { ThemeMode } from "@/design-system/tokens";
-import { desktopBridge, isTauriRuntime } from "@/services/bridge";
+import { useState } from "react";
+import { RefreshCw, Stethoscope } from "lucide-react";
+import { Button, Input, SectionCard, SegmentedControl, StatusPill } from "@/design-system/components";
+import { desktopBridge } from "@/services/bridge";
 import { useAppStore } from "@/stores/appStore";
 
+type Diagnostics = {
+  processes: { pid: number; name: string; exe: string | null }[];
+  lcuRunning: boolean;
+  lcuRunningWin32: boolean;
+  installDir: string | null;
+  lockfile: string;
+  cmdlineSource: "win32" | "native" | "cim" | "none" | null;
+  cmdlinePort: number | null;
+  cmdlineToken: string | null;
+  httpsOk: boolean;
+  httpsError: string | null;
+  champSelectConversation: string | null;
+};
+
 /**
- * 通用：窗口行为 + 主题。
- *
- * 原来「通用」只有窗口行为、「外观」只有主题，两个标签各一张卡，点进去像空页面。
- * 合并成一页两列：宽度用满，少一个半空的标签。
- * 壁纸/自定义强调色/玻璃透明度等装饰项已按产品决策移除，品牌色由 Token 统一管理。
+ * 通用：窗口行为 + 客户端连接与诊断 + 游戏安装路径。
  */
 export const SettingsPage = () => {
   const closeBehavior = useAppStore((s) => s.closeBehavior);
   const setCloseBehavior = useAppStore((s) => s.setCloseBehavior);
-  const themeMode = useAppStore((s) => s.themeMode);
-  const setThemeConfig = useAppStore((s) => s.setThemeConfig);
-  const hostContext = useAppStore((s) => s.hostContext);
-  const setPrimaryAndTab = useAppStore((s) => s.setPrimaryAndTab);
-  const [appVersion, setAppVersion] = useState<string | null>(null);
+  const clientStatus = useAppStore((s) => s.clientStatus);
+  const customPath = useAppStore((s) => s.customClientPath);
+  const setCustomClientPath = useAppStore((s) => s.setCustomClientPath);
+  const pushToast = useAppStore((s) => s.pushToast);
 
-  useEffect(() => {
-    if (!isTauriRuntime()) return;
-    // 只读版本号：更新与隐私细节留在「关于」页，不在这里重复一套
-    void desktopBridge.getRuntimeInfo().then((info) => setAppVersion(info?.appVersion ?? null));
-  }, []);
+  const [diag, setDiag] = useState<Diagnostics | null>(null);
+  const [diagBusy, setDiagBusy] = useState(false);
+  const [pathDraft, setPathDraft] = useState(customPath);
+
+  const runDiagnostics = async () => {
+    setDiagBusy(true);
+    try {
+      const res = (await desktopBridge.clientDiagnostics()) as Diagnostics | null;
+      if (!res) {
+        pushToast({ tone: "info", title: "浏览器预览无法诊断", detail: "需要在桌面客户端里运行" });
+        return;
+      }
+      setDiag(res);
+    } finally {
+      setDiagBusy(false);
+    }
+  };
+
+  const phaseText =
+    clientStatus.phase === "not-installed"
+      ? "未识别安装目录"
+      : clientStatus.phase === "stopped"
+        ? "客户端未启动"
+        : clientStatus.needAdmin
+          ? "客户端以管理员权限运行"
+          : `阶段：${clientStatus.phase}`;
 
   return (
-    <div className="grid min-h-0 flex-1 content-start gap-3 lg:grid-cols-2">
-      <SectionCard
-        title="窗口行为"
-        description="独立安装目录与上号主程序完全隔离；关闭行为由你明确指定。"
-      >
-        <div className="space-y-3 text-[13px]">
+    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
+      <SectionCard title="当前连接" description="查看当前游戏客户端与登录账号连接状态。">
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
           <div>
-            <div className="font-medium text-[var(--sg-ink-0)]">点击右上角关闭按钮</div>
-            <div className="mt-0.5 text-[12px] leading-[18px] text-[var(--sg-ink-2)]">
-              无论选哪种，彻底退出时都会清理后台任务并恢复临时系统优化。
+            <div className="text-[11px] text-[var(--sg-ink-2)]">账号</div>
+            <div className="mt-0.5 text-[14px] font-medium text-[var(--sg-ink-0)]">
+              {clientStatus.summonerName
+                ? `${clientStatus.summonerName}${clientStatus.summonerTag ? `#${clientStatus.summonerTag}` : ""}`
+                : "未登录"}
             </div>
           </div>
-          <SegmentedControl
-            value={closeBehavior}
-            onChange={setCloseBehavior}
-            options={[
-              { value: "minimize-to-tray", label: "最小化到托盘" },
-              { value: "exit", label: "直接退出" },
-            ]}
-          />
+          <div>
+            <div className="text-[11px] text-[var(--sg-ink-2)]">大区</div>
+            <div className="mt-0.5 text-[14px] text-[var(--sg-ink-0)]">{clientStatus.region}</div>
+          </div>
+          <div>
+            <div className="text-[11px] text-[var(--sg-ink-2)]">客户端版本</div>
+            <div className="mt-0.5 text-[14px] tabular-nums text-[var(--sg-ink-0)]">
+              {clientStatus.patch || "未知"}
+            </div>
+          </div>
+          <div>
+            <div className="text-[11px] text-[var(--sg-ink-2)]">状态</div>
+            <div className="mt-1">
+              <StatusPill tone={clientStatus.needAdmin ? "warning" : clientStatus.phase === "stopped" ? "neutral" : "success"}>
+                {phaseText}
+              </StatusPill>
+            </div>
+          </div>
         </div>
-      </SectionCard>
-
-      <SectionCard
-        title="主题"
-        description="深色与浅色共用同一套层级规则；连接上号后可跟随宿主主题。"
-        headerAction={
-          <StatusPill tone={hostContext.connected ? "success" : "neutral"}>
-            {hostContext.connected ? "上号已连接" : "独立运行"}
-          </StatusPill>
-        }
-      >
-        <SegmentedControl
-          value={themeMode}
-          onChange={(next) => setThemeConfig({ themeMode: next as ThemeMode })}
-          options={[
-            { value: "dark", label: "深色" },
-            { value: "light", label: "浅色" },
-            { value: "system", label: "跟随系统" },
-            { value: "host", label: "跟随上号" },
-          ]}
-        />
-        <p className="mt-2 text-[11px] leading-[17px] text-[var(--sg-ink-2)]">
-          切换立即生效并同步到悬浮窗。自定义强调色与壁纸已移除，避免不同窗口各有一套配色。
-        </p>
-      </SectionCard>
-
-      <SectionCard
-        className="lg:col-span-2"
-        title="版本与更新"
-        description="安装版与便携版是同一个程序；更新包走 Ed25519 签名 + SHA-256 校验。"
-        headerAction={
-          <Button size="sm" variant="secondary" onClick={() => setPrimaryAndTab("settings", "about")}>
-            <Info className="h-3.5 w-3.5" /> 更新与隐私
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              void useAppStore.getState().requestClientRefresh();
+              pushToast({ tone: "info", title: "已重新探测客户端" });
+            }}
+          >
+            <RefreshCw className="h-3.5 w-3.5" /> 重新探测
           </Button>
-        }
-      >
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px]">
-          <div>
-            <div className="text-[11px] text-[var(--sg-ink-2)]">当前版本</div>
-            <div className="mt-0.5 font-mono font-semibold text-[var(--sg-ink-0)]">
-              v{appVersion ?? "—"}
-            </div>
-          </div>
-          <div>
-            <div className="text-[11px] text-[var(--sg-ink-2)]">运行形态</div>
-            <div className="mt-0.5 text-[var(--sg-ink-0)]">
-              {hostContext.connected ? "上号内启动" : "独立运行"}
-            </div>
-          </div>
-          <div>
-            <div className="text-[11px] text-[var(--sg-ink-2)]">数据存储</div>
-            <div className="mt-0.5 text-[var(--sg-ink-0)]">本机 SQLite · 不上传</div>
-          </div>
+          {clientStatus.needAdmin ? (
+            <span className="text-[11px] text-[var(--sg-ink-2)]">
+              客户端以管理员权限运行，正在等待可读取
+            </span>
+          ) : null}
+          <Button size="sm" variant="secondary" onClick={() => void runDiagnostics()} disabled={diagBusy}>
+            <Stethoscope className="h-3.5 w-3.5" /> {diagBusy ? "诊断中…" : "连接诊断"}
+          </Button>
         </div>
+        {diag ? (
+          <div className="mt-2 rounded-[10px] bg-[var(--sg-fill-1)] p-2.5 text-[11px] leading-[18px] text-[var(--sg-ink-1)]">
+            <div className="mb-1 font-medium text-[var(--sg-ink-0)]">连接排查结果</div>
+            <div>游戏客户端进程：{diag.lcuRunning || diag.lcuRunningWin32 ? "已运行" : "未检测到"}</div>
+            <div>识别安装目录：{diag.installDir ?? "未识别（可在下方手动指定）"}</div>
+            <div>本地客户端通信：{diag.httpsOk ? "正常" : `连接异常${diag.httpsError ? `（${diag.httpsError}）` : ""}`}</div>
+            <div>选人聊天室：{diag.champSelectConversation ? "已进入选人房间" : "当前不在选人阶段"}</div>
+            {!diag.cmdlinePort && (diag.lcuRunning || diag.lcuRunningWin32) ? (
+              <div className="mt-1 text-[var(--sg-warning)]">
+                提示：游戏客户端似乎以管理员权限运行，若无法读取战绩请尝试用管理员权限运行本工具箱。
+              </div>
+            ) : null}
+          </div>
+        ) : null}
       </SectionCard>
+
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <SectionCard title="安装路径" description="自动检测失败时手动指定英雄联盟安装目录。">
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              value={pathDraft}
+              onChange={(e) => setPathDraft(e.target.value)}
+              placeholder="例如 D:\WeGameApps\英雄联盟"
+              className="h-9 min-w-[220px] flex-1 text-[12px]"
+            />
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                setCustomClientPath(pathDraft.trim());
+                void desktopBridge.setClientPath(pathDraft.trim() || null).then(() => {
+                  void useAppStore.getState().requestClientRefresh();
+                });
+                pushToast({ tone: "success", title: "路径已保存，正在重新探测" });
+              }}
+            >
+              保存并探测
+            </Button>
+          </div>
+          <p className="mt-2 text-[11px] text-[var(--sg-ink-2)]">
+            当前识别：{clientStatus.installPath ?? "未识别"}
+          </p>
+        </SectionCard>
+
+        <SectionCard title="窗口行为" description="设置点击右上角关闭按钮时的动作。">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
+            <span className="font-medium text-[var(--sg-ink-0)]">关闭主窗口时</span>
+            <SegmentedControl
+              value={closeBehavior}
+              onChange={setCloseBehavior}
+              options={[
+                { value: "minimize-to-tray", label: "最小化到托盘" },
+                { value: "exit", label: "直接退出" },
+              ]}
+            />
+          </div>
+        </SectionCard>
+      </div>
     </div>
   );
 };

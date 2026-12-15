@@ -1,8 +1,7 @@
 import { useState } from "react";
-import { Link2, Mic, Palette, RefreshCw, ShieldCheck, Users } from "lucide-react";
+import { Link2, Mic, RefreshCw, ShieldCheck, Users } from "lucide-react";
 import {
   Button,
-  InfoHint,
   SectionCard,
   StatusPill,
   Switch,
@@ -77,13 +76,11 @@ const MemberSlot = ({ index, member }: { index: number; member?: HostMember }) =
 
 export const HostLinkPage = () => {
   const hostContext = useAppStore((s) => s.hostContext);
-  const themeMode = useAppStore((s) => s.themeMode);
   const setHostContext = useAppStore((s) => s.setHostContext);
-  const setThemeConfig = useAppStore((s) => s.setThemeConfig);
   const [feedback, setFeedback] = useState("");
   const [saving,setSaving]=useState(false);
 
-  const [transcriptAlignmentEnabled, setTranscriptAlignmentEnabled] = useState(() => localStorage.getItem("rk.alignTranscript") === "true");
+  const [transcriptAlignmentEnabled, setTranscriptAlignmentEnabled] = useState(() => localStorage.getItem("rk.alignTranscript") !== "false");
   const [probing, setProbing] = useState(false);
 
   const members = (hostContext.members ?? []) as HostMember[];
@@ -104,7 +101,6 @@ export const HostLinkPage = () => {
   const caps = [
     { key: "roomContext", label: "语音房成员与状态", granted: hostContext.authorizedCapabilities.roomContext },
     { key: "friendsStatus", label: "好友在线状态", granted: hostContext.authorizedCapabilities.friendsStatus },
-    { key: "themeSync", label: "宿主主题同步", granted: hostContext.authorizedCapabilities.themeSync },
     { key: "transcriptAlignment", label: "语音转录对齐", granted: hostContext.authorizedCapabilities.transcriptAlignment },
     { key: "recordingMetadata", label: "录音元数据关联", granted: hostContext.authorizedCapabilities.recordingMetadata },
     { key: "audioPresetSync", label: "游戏场景音频预设", granted: hostContext.authorizedCapabilities.audioPresetSync },
@@ -114,7 +110,7 @@ export const HostLinkPage = () => {
     <div className="space-y-3">
       <SectionCard
         title="ShangHao 联动中心"
-        description="与上号主程序配合的能力统一收纳于此；未连接时全部功能独立可用。"
+        description="连接「上号」客户端后，可在此同步语音房队友状态与对局联动。"
         headerAction={
           <div className="flex flex-wrap items-center gap-2">
             <span role="status" className="text-xs text-[var(--sg-ink-2)]">{feedback}</span>
@@ -133,7 +129,7 @@ export const HostLinkPage = () => {
             <Users className="h-4 w-4 text-[var(--sg-blue)]" />
             语音房阵容
             <span className="text-[12px] font-normal text-[var(--sg-ink-2)]">
-              {hostContext.connected ? hostContext.roomName || (hostContext.authorizedCapabilities.roomContext ? "未加入语音房" : "暂未共享") : "独立运行模式"}
+              {hostContext.connected ? hostContext.roomName || (hostContext.authorizedCapabilities.roomContext ? "未加入语音房" : "暂未共享") : "未连接上号"}
             </span>
           </span>
           {hostContext.authorizedCapabilities.roomContext && <StatusPill tone="blue">
@@ -149,16 +145,16 @@ export const HostLinkPage = () => {
 
         {!hostContext.connected ? (
           <div className="mt-2.5 rounded-[10px] border border-[var(--sg-divider)] bg-[var(--sg-glass-bg-soft)] px-3 py-2 text-[12px] text-[var(--sg-ink-2)]">
-            {hostContext.detected ? "已检测到上号，在上号工具箱打开峡谷工具箱即可完成配对。" : "上号启动后自动检测，房间信息需另行授权。"}
+            {hostContext.detected ? "已检测到「上号」，在「上号」工具箱内打开峡谷工具箱即可完成配对。" : "启动「上号」后点击重新检测即可联动，未连接不影响工具箱独立使用。"}
           </div>
         ) : members.length === 0 ? (
           <div className="mt-2.5 rounded-[10px] border border-[var(--sg-divider)] bg-[var(--sg-glass-bg-soft)] px-3 py-2 text-[12px] text-[var(--sg-ink-2)]">
-            {hostContext.authorizedCapabilities.roomContext ? "等待语音房成员加入。" : "已完成配对。上号尚未共享房间信息，重新检测只刷新连接状态，无法替上号授权。"}
+            {hostContext.authorizedCapabilities.roomContext ? "等待语音房成员加入。" : "已连接「上号」，请在「上号」内开启房间信息共享。"}
           </div>
         ) : null}
       </SectionCard>
 
-      <SectionCard title="上号共享状态" description="上号按最小权限逐项授权，未授予的能力不会读取任何数据。">
+      <SectionCard title="联动功能状态" description="以下能力需在「上号」客户端中开启共享后生效。">
         <div className="grid gap-1.5 sm:grid-cols-2 md:grid-cols-3">
           {caps.map((c) => (
             <div
@@ -171,36 +167,18 @@ export const HostLinkPage = () => {
                 />
                 <span className="truncate text-[var(--sg-ink-1)]">{c.label}</span>
               </span>
-              <StatusPill tone={c.granted ? "success" : "neutral"}>{c.granted ? "已共享" : !hostContext.connected ? "待连接" : c.key === "themeSync" ? "等待主题" : "未共享"}</StatusPill>
+              <StatusPill tone={c.granted ? "success" : "neutral"}>{c.granted ? "已开启" : !hostContext.connected ? "未连接" : "未开启"}</StatusPill>
             </div>
           ))}
         </div>
       </SectionCard>
 
-      <SectionCard title="联动选项" description="连接上号后可同步外观主题与授权转录摘要">
-        <div className="grid gap-3 text-[13px] md:grid-cols-2">
-          <div className="flex items-center justify-between rounded-[14px] bg-[var(--sg-glass-bg-soft)] px-3.5 py-2.5">
-            <span className="inline-flex items-center gap-2">
-              <Palette className="h-4 w-4 text-[var(--sg-blue)]" />
-              <span>跟随上号主题<small className="block text-[var(--sg-ink-2)]">{themeMode === "host" && hostContext.theme ? "已跟随上号" : "从上号工具箱打开时接收主题"}</small></span>
-              <InfoHint text="连接上号后同步明暗主题与强调色。" />
-            </span>
-            <Switch
-              checked={themeMode === "host"}
-              onChange={(checked) => {
-                if (checked) localStorage.setItem("rk.previousTheme",themeMode);
-                const previous = localStorage.getItem("rk.previousTheme");
-                setThemeConfig({themeMode: checked ? "host" : previous==="light" || previous==="system" ? previous : "dark"});
-              }}
-              ariaLabel="跟随 ShangHao 主题"
-            />
-          </div>
-
+      <SectionCard title="联动设置">
+        <div className="grid gap-3 text-[13px] md:grid-cols-1">
           <div className="flex items-center justify-between rounded-[14px] bg-[var(--sg-glass-bg-soft)] px-3.5 py-2.5">
             <span className="inline-flex items-center gap-2">
               <Mic className="h-4 w-4 text-[var(--sg-blue)]" />
-              <span>对局与语音转录对齐<small className="block text-[var(--sg-ink-2)]">{!transcriptAlignmentEnabled ? "仅关联上号授权的对局片段" : hostContext.authorizedCapabilities.transcriptAlignment ? "已授权 · 在个人战绩中查看" : "已记住偏好 · 等待上号共享转录"}</small></span>
-              <InfoHint text="连接并授权后，在复盘中关联对应时刻的语音转录。" />
+              <span>对局与语音记录关联<small className="block text-[var(--sg-ink-2)]">{!transcriptAlignmentEnabled ? "开启后，可在个人战绩中按时间回看对应语音记录" : hostContext.authorizedCapabilities.transcriptAlignment ? "已开启 · 可在个人战绩中查看" : "已开启 · 等待「上号」共享语音记录"}</small></span>
             </span>
             <Switch
               checked={transcriptAlignmentEnabled}

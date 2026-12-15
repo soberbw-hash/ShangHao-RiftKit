@@ -1,11 +1,11 @@
 import type { StateCreator } from "zustand";
 import type { ToastItem } from "@/design-system/components";
-import { applyThemeToDocument, type ThemeMode } from "@/design-system/tokens";
+import { applyThemeToDocument } from "@/design-system/tokens";
 import type { NavPageId } from "@/features/registry/featureRegistry";
 import { GUIDES_TAB_SET, PAGE_ROUTES } from "@/features/registry/pageRoutes";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
-import { CONFIG_KEYS, isApplyingRemoteConfig, loadConfig, saveConfig } from "@/services/configStore";
-import { normalizeAccount } from "@/stores/slices/automationSlice";
+import { CONFIG_KEYS, loadConfig, saveConfig } from "@/services/configStore";
+import { normalizeAccount, type AccountProfileConfig } from "@/stores/slices/automationSlice";
 import type {
   AppState,
   GuidesTabId,
@@ -42,13 +42,13 @@ export interface UiSlice {
   /** 全局搜索的通用目标：装备 / 符文 / 海克斯等，页面据此直接定位并选中 */
   focusTarget: FocusTarget | null;
   setFocusTarget: (target: FocusTarget | null) => void;
-  /** 从 Rust 载入跨窗口配置（主题 + 账号），没有就把本地缓存推到 Rust */
+  /** 攻略工作区当前选中的英雄（供顶部固定的海斗图鉴 / 大法师计算器联动） */
+  guideChampionId: number;
+  setGuideChampionId: (id: number) => void;
+  /** 从 Rust 载入跨窗口配置，没有就把本地缓存推到 Rust */
   hydrateSharedConfig: () => Promise<void>;
   /** 应用其它窗口广播过来的配置 */
   applySharedConfig: (key: string, value: unknown) => void;
-  themeMode: ThemeMode;
-  accentHex: string;
-  glassOpacity: number;
   minimalMode: boolean;
   wallpaperUrl: string;
   wallpaperKind: "none" | "image" | "video";
@@ -62,19 +62,6 @@ export interface UiSlice {
   setPrimaryAndTab: (primary: PrimaryNavId, tab?: string) => void;
   setSidebarCollapsed: (collapsed: boolean) => void;
   setGlobalSearch: (q: string) => void;
-  setThemeConfig: (
-    patch: Partial<{
-      themeMode: ThemeMode;
-      accentHex: string;
-      glassOpacity: number;
-      minimalMode: boolean;
-      wallpaperUrl: string;
-      wallpaperKind: "none" | "image" | "video";
-      particlesEnabled: boolean;
-      entertainmentRank: string;
-      nicknameGlow: boolean;
-    }>,
-  ) => void;
   setCloseBehavior: (behavior: CloseBehavior) => void;
   setAlwaysOnTop: (pinned: boolean) => void;
   pushToast: (toast: Omit<ToastItem, "id">) => void;
@@ -83,9 +70,6 @@ export interface UiSlice {
 
 export const createUiSlice = (
   initial: {
-    themeMode: ThemeMode;
-    accentHex: string;
-    glassOpacity: number;
     minimalMode: boolean;
     wallpaperUrl: string;
     wallpaperKind: "none" | "image" | "video";
@@ -108,6 +92,7 @@ export const createUiSlice = (
   globalSearch: "",
   focusChampionId: null,
   focusTarget: null,
+  guideChampionId: 103,
   ...initial,
   toasts: [],
 
@@ -137,13 +122,11 @@ export const createUiSlice = (
       }
       if (
         primary === "settings" &&
-        (tab === "general" ||
-          tab === "connection" ||
-          tab === "host" ||
-          tab === "data" ||
-          tab === "about")
+        (tab === "general" || tab === "host" || tab === "data" || tab === "about")
       ) {
         nextTabs.settings = tab;
+      } else if (primary === "settings" && tab === "connection") {
+        nextTabs.settings = "general";
       }
       return {
         activePrimaryNav: primary,
@@ -162,118 +145,44 @@ export const createUiSlice = (
   setGlobalSearch: (globalSearch) => set({ globalSearch }),
   setFocusChampionId: (focusChampionId) => set({ focusChampionId }),
   setFocusTarget: (focusTarget) => set({ focusTarget }),
-
-  setThemeConfig: (patch) =>
-    set((s) => {
-      const next = { ...s, ...patch };
-      applyThemeToDocument(
-        next.themeMode,
-        next.hostContext.theme ?? undefined,
-        next.accentHex,
-        next.glassOpacity,
-      );
-      persist(next);
-      // 主题写进 Rust 真源并广播给其它窗口；本地 localStorage 只当启动缓存
-      if (!isApplyingRemoteConfig()) {
-        void saveConfig(CONFIG_KEYS.theme, {
-          themeMode: next.themeMode,
-          accentHex: next.accentHex,
-          glassOpacity: next.glassOpacity,
-        });
-      }
-      return next;
-    }),
+  setGuideChampionId: (guideChampionId) => set({ guideChampionId }),
 
   hydrateSharedConfig: async () => {
     if (!isTauriRuntime()) return;
-    const [theme, accounts] = await Promise.all([
-      loadConfig<{ themeMode: ThemeMode; accentHex: string; glassOpacity: number }>(
-        CONFIG_KEYS.theme,
-      ),
-      loadConfig<{ activeAccountKey: string; accounts: Record<string, unknown> }>(
-        CONFIG_KEYS.accounts,
-      ),
-    ]);
+    const raw = await loadConfig<{
+      profile?: Partial<AccountProfileConfig>;
+      activeAccountKey?: string;
+      accounts?: Record<string, Partial<AccountProfileConfig>>;
+    }>(CONFIG_KEYS.accounts);
 
-    if (!theme && !accounts) {
-      // 首次运行：把 localStorage 里的现状推上去，作为真源初始值（一次性迁移）
-      const s = get();
-      await saveConfig(CONFIG_KEYS.theme, {
-        themeMode: s.themeMode,
-        accentHex: s.accentHex,
-        glassOpacity: s.glassOpacity,
-      });
-      await saveConfig(CONFIG_KEYS.accounts, {
-        activeAccountKey: s.activeAccountKey,
-        accounts: s.accounts,
-      });
+    if (!raw) {
+      await saveConfig(CONFIG_KEYS.accounts, { profile: get().profile });
       return;
     }
 
-    set((s) => {
-      const nextAccounts = accounts?.accounts
-        ? Object.fromEntries(
-            Object.entries(accounts.accounts).map(([key, raw]) => [
-              key,
-              normalizeAccount(raw as never, key),
-            ]),
-          )
-        : s.accounts;
-      const next = {
-        ...s,
-        ...(theme
-          ? {
-              themeMode: theme.themeMode ?? s.themeMode,
-              accentHex: theme.accentHex ?? s.accentHex,
-              glassOpacity: theme.glassOpacity ?? s.glassOpacity,
-            }
-          : {}),
-        ...(accounts
-          ? {
-              activeAccountKey: accounts.activeAccountKey || s.activeAccountKey,
-              accounts: nextAccounts,
-            }
-          : {}),
-      };
-      applyThemeToDocument(
-        next.themeMode,
-        next.hostContext.theme ?? undefined,
-        next.accentHex,
-        next.glassOpacity,
-      );
-      return next;
-    });
+    const extracted =
+      raw.profile ??
+      (raw.accounts && raw.activeAccountKey ? raw.accounts[raw.activeAccountKey] : undefined) ??
+      (raw.accounts ? Object.values(raw.accounts)[0] : undefined);
+    if (!extracted) return;
+
+    set({ profile: normalizeAccount(extracted) });
+    applyThemeToDocument();
   },
 
   applySharedConfig: (key, value) => {
-    if (key === CONFIG_KEYS.theme) {
-      const payload = value as { themeMode?: ThemeMode; accentHex?: string; glassOpacity?: number };
-      set((s) => {
-        const next = {
-          ...s,
-          themeMode: payload.themeMode ?? s.themeMode,
-          accentHex: payload.accentHex ?? s.accentHex,
-          glassOpacity: payload.glassOpacity ?? s.glassOpacity,
-        };
-        applyThemeToDocument(
-          next.themeMode,
-          next.hostContext.theme ?? undefined,
-          next.accentHex,
-          next.glassOpacity,
-        );
-        return next;
-      });
-    } else if (key === CONFIG_KEYS.accounts) {
-      const payload = value as { activeAccountKey?: string; accounts?: Record<string, unknown> };
-      if (!payload.accounts) return;
-      const normalized = Object.fromEntries(
-        Object.entries(payload.accounts).map(([k, raw]) => [k, normalizeAccount(raw as never, k)]),
-      );
-      set((s) => ({
-        activeAccountKey: payload.activeAccountKey || s.activeAccountKey,
-        accounts: normalized,
-      }));
-    }
+    if (key !== CONFIG_KEYS.accounts || !value || typeof value !== "object") return;
+    const payload = value as {
+      profile?: Partial<AccountProfileConfig>;
+      activeAccountKey?: string;
+      accounts?: Record<string, Partial<AccountProfileConfig>>;
+    };
+    const extracted =
+      payload.profile ??
+      (payload.accounts && payload.activeAccountKey ? payload.accounts[payload.activeAccountKey] : undefined) ??
+      (payload.accounts ? Object.values(payload.accounts)[0] : undefined);
+    if (!extracted) return;
+    set({ profile: normalizeAccount(extracted) });
   },
 
   setCloseBehavior: (closeBehavior) => {

@@ -646,7 +646,8 @@ impl AppDatabase {
                         SUM(CASE WHEN m.won = 1 THEN 1 ELSE 0 END) AS wins,
                         SUM(CASE WHEN m.won IS NOT NULL THEN 1 ELSE 0 END) AS decided,
                         SUM(CASE WHEN m.completed = 1 THEN 1 ELSE 0 END) AS completed,
-                        MIN(m.seen_at) AS first_seen
+                        MIN(m.seen_at) AS first_seen,
+                        l.puuid
                  FROM mine m
                  JOIN latest l ON l.puuid = m.puuid AND l.rn = 1
                  GROUP BY m.puuid
@@ -666,6 +667,7 @@ impl AppDatabase {
                     "decided": r.get::<_, Option<i64>>(6)?.unwrap_or(0),
                     "completed": r.get::<_, Option<i64>>(7)?.unwrap_or(0),
                     "firstSeen": r.get::<_, Option<String>>(8)?,
+                    "puuid": r.get::<_, String>(9)?,
                 }))
             })
             .map_err(|e| e.to_string())?;

@@ -1,8 +1,45 @@
 use crate::game::{LcuLockfile, LcuService};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use std::sync::{LazyLock, Mutex};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Arc, LazyLock, Mutex};
 use std::time::{Duration, Instant};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HumanDelayKind {
+    ReadyAccept,
+    DraftIntent,
+    DraftBan,
+    DraftPick,
+    AramBenchSwap,
+}
+
+/// 生成贴近真人反应节奏的随机毫秒延迟：
+/// - 自动接受对局：1180 ~ 2860 ms（3 秒内错峰确认）
+/// - 选人预选亮英雄：240 ~ 620 ms
+/// - 自动禁选：360 ~ 940 ms（1 秒内）
+/// - 自动选定锁定：420 ~ 960 ms（1 秒内）
+/// - 大乱斗替补秒抢：180 ~ 460 ms（兼顾抢位速度与随机抖动）
+pub fn random_human_delay_ms(kind: HumanDelayKind) -> u64 {
+    use rand::Rng;
+    let mut rng = rand::thread_rng();
+    match kind {
+        HumanDelayKind::ReadyAccept => rng.gen_range(1180..=2860),
+        HumanDelayKind::DraftIntent => rng.gen_range(240..=620),
+        HumanDelayKind::DraftBan => rng.gen_range(360..=940),
+        HumanDelayKind::DraftPick => rng.gen_range(420..=960),
+        HumanDelayKind::AramBenchSwap => rng.gen_range(180..=460),
+    }
+}
+
+static READY_ACCEPT_ACTIVE: AtomicBool = AtomicBool::new(false);
+static READY_ACCEPT_EPOCH: AtomicU64 = AtomicU64::new(0);
+
+/// 离开 ReadyCheck 阶段时重置随机延迟任务状态，确保下一局重新抽签随机时间
+pub fn reset_ready_check_state() {
+    READY_ACCEPT_EPOCH.fetch_add(1, Ordering::SeqCst);
+    READY_ACCEPT_ACTIVE.store(false, Ordering::SeqCst);
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
@@ -15,12 +52,11 @@ pub struct AutomationRulesConfig {
     pub aram_wishlist: Vec<i64>,
     /// 大乱斗替补席自动换人总开关；为 false 时即使 wishlist 非空也绝不换人
     pub aram_auto_grab: bool,
+    #[serde(default)]
     pub aram_swap_delay_ms: u64,
     /// 进入选人后自动把战力速览发到队伍聊天（只走 LCU 聊天，不模拟键鼠）
     #[serde(default)]
     pub auto_chat_enabled: bool,
-    #[serde(default)]
-    pub lobby_greeting: String,
     #[serde(default)]
     pub team_hud: bool,
     #[serde(default)]
@@ -179,7 +215,7 @@ pub async fn accept_ready_check(lcu: &LcuService, cred: &LcuLockfile) -> Result<
             .get("playerResponse")
             .and_then(|v| v.as_str())
             .unwrap_or("");
-        if resp == "Accepted" {
+        if resp == "Accepted" || resp == "Declined" {
             return Ok(());
         }
     }
@@ -191,6 +227,56 @@ pub async fn accept_ready_check(lcu: &LcuService, cred: &LcuLockfile) -> Result<
     )
     .await?;
     Ok(())
+}
+
+/// 异步安排一次带随机毫秒延迟（1180~2860ms）的自动接受对局，不阻塞后台轮询线程。
+pub fn schedule_ready_check_accept(lcu: Arc<LcuService>, cred: LcuLockfile) {
+    if READY_ACCEPT_ACTIVE
+        .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
+        .is_err()
+    {
+        return;
+    }
+    let epoch = READY_ACCEPT_EPOCH.load(Ordering::SeqCst);
+    let delay_ms = if cfg!(test) {
+        0
+    } else {
+        random_human_delay_ms(HumanDelayKind::ReadyAccept)
+    };
+    tokio::spawn(async move {
+        if delay_ms > 0 {
+            tokio::time::sleep(Duration::from_millis(delay_ms)).await;
+        }
+        if READY_ACCEPT_EPOCH.load(Ordering::SeqCst) != epoch {
+            return;
+        }
+        let Ok(state) = lcu
+            .lcu_request(
+                &cred,
+                reqwest::Method::GET,
+                "/lol-matchmaking/v1/ready-check",
+                None,
+            )
+            .await
+        else {
+            return;
+        };
+        let resp = state
+            .get("playerResponse")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        if resp == "Accepted" || resp == "Declined" {
+            return;
+        }
+        let _ = lcu
+            .lcu_request(
+                &cred,
+                reqwest::Method::POST,
+                "/lol-matchmaking/v1/ready-check/accept",
+                None,
+            )
+            .await;
+    });
 }
 
 pub async fn grab_aram_bench_champion(
@@ -258,13 +344,6 @@ pub async fn tick_champ_select_automation(
             pick_log(&format!("选禁请求失败：{e}"));
         }
     }
-    let greeting = cfg.lobby_greeting.trim();
-    let custom = [greeting.chars().take(100).collect::<String>()];
-    let broadcast = if greeting.is_empty() {
-        broadcast
-    } else {
-        &custom[..]
-    };
     // 自动播报：每个对局只发一次；发送失败保留重试（6 秒节流）
     if cfg.auto_chat_enabled && !broadcast.is_empty() {
         let already_sent = CHAT_SENT_SESSIONS
@@ -317,11 +396,9 @@ pub async fn tick_champ_select_automation(
                     break;
                 }
                 if wanted > 0 && bench_ids.contains(&wanted) {
-                    if cfg.aram_swap_delay_ms > 0 {
-                        tokio::time::sleep(std::time::Duration::from_millis(
-                            cfg.aram_swap_delay_ms.min(1500),
-                        ))
-                        .await;
+                    if !cfg!(test) {
+                        let delay_ms = random_human_delay_ms(HumanDelayKind::AramBenchSwap);
+                        tokio::time::sleep(std::time::Duration::from_millis(delay_ms)).await;
                     }
                     let _ = grab_aram_bench_champion(lcu, cred, wanted).await;
                     break;
@@ -495,6 +572,10 @@ async fn show_intent(
         .await
         .unwrap_or_default();
     let pool = ids.as_array().map(Vec::as_slice).unwrap_or_default();
+    if !cfg!(test) {
+        let intent_delay_ms = random_human_delay_ms(HumanDelayKind::DraftIntent);
+        tokio::time::sleep(Duration::from_millis(intent_delay_ms)).await;
+    }
     let fresh = lcu
         .lcu_request(
             cred,
@@ -651,7 +732,18 @@ async fn submit_turn(
         );
         return Ok(());
     };
-    // 查询候选池时队友可能更新预选。再次核对会话、本人回合与目标。
+    let delay_ms = if cfg!(test) {
+        0
+    } else {
+        let ms = random_human_delay_ms(if ban {
+            HumanDelayKind::DraftBan
+        } else {
+            HumanDelayKind::DraftPick
+        });
+        tokio::time::sleep(Duration::from_millis(ms)).await;
+        ms
+    };
+    // 延迟等待期间队友或玩家本人可能更新状态，提交前再次核对会话、本人回合与目标。
     let live = lcu
         .lcu_request(
             cred,
@@ -704,9 +796,9 @@ async fn submit_turn(
         }
     }
     if let Err(e) = &result {
-        pick_log(&format!("{kind} #{target}（action {id}）：{e}"));
+        pick_log(&format!("{kind} #{target}（action {id} · 延迟 {delay_ms}ms）：{e}"));
     } else {
-        pick_log(&format!("{kind} 已提交：英雄 {target}（action {id}）"));
+        pick_log(&format!("{kind} 已提交：英雄 {target}（action {id} · 延迟 {delay_ms}ms）"));
     }
     result
 }
@@ -923,5 +1015,25 @@ mod tests {
             evaluate_safe_pick_target(&[103, 777, 145], &[103]),
             Some(777)
         );
+    }
+
+    #[test]
+    fn human_delays_stay_within_expected_bounds_and_vary() {
+        let mut accept_samples = Vec::new();
+        for _ in 0..24 {
+            let accept = random_human_delay_ms(HumanDelayKind::ReadyAccept);
+            let ban = random_human_delay_ms(HumanDelayKind::DraftBan);
+            let pick = random_human_delay_ms(HumanDelayKind::DraftPick);
+            let intent = random_human_delay_ms(HumanDelayKind::DraftIntent);
+            let aram_swap = random_human_delay_ms(HumanDelayKind::AramBenchSwap);
+            assert!((1180..=2860).contains(&accept));
+            assert!((360..=940).contains(&ban));
+            assert!((420..=960).contains(&pick));
+            assert!((240..=620).contains(&intent));
+            assert!((180..=460).contains(&aram_swap));
+            accept_samples.push(accept);
+        }
+        let first = accept_samples[0];
+        assert!(accept_samples.iter().any(|&v| v != first));
     }
 }

@@ -2,7 +2,6 @@ import React from "react";
 import {
   BookOpen,
   Crosshair,
-  HelpCircle,
   History,
   Minus,
   PanelLeft,
@@ -12,7 +11,15 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { BrandMark, cn, IconButton, ToastStack } from "@/design-system/components";
+import {
+  BrandMark,
+  cn,
+  IconButton,
+  resetLiquidSpecular,
+  ToastStack,
+  trackLiquidSpecular,
+} from "@/design-system/components";
+import { LiquidGlassDefs } from "@/design-system/LiquidGlassFilter";
 import { formatPlayedAt } from "@/lib/format";
 import { desktopBridge } from "@/services/bridge";
 import { type PrimaryNavId, useAppStore } from "@/stores/appStore";
@@ -63,13 +70,13 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <div className="relative flex h-screen w-screen flex-col overflow-hidden bg-[var(--sg-bg-0)] text-[var(--sg-ink-0)]">
+      <LiquidGlassDefs />
+      <div className="sg-ambient-mesh" aria-hidden="true" />
 
-
-
-      {/* 顶部标题栏：42px 高度，严格拖拽属性与极简状态点 */}
+      {/* 顶部标题栏：46px 高度，严格拖拽属性与液态玻璃光学层 */}
       <header
         data-tauri-drag-region
-        className="drag-region relative z-10 flex h-[46px] min-h-[46px] max-h-[46px] shrink-0 items-center justify-between gap-3 border-b border-[var(--sg-divider)] bg-[var(--sg-glass-bg)] px-4 backdrop-blur-md"
+        className="drag-region sg-liquid-chrome relative z-30 flex h-[46px] min-h-[46px] max-h-[46px] shrink-0 items-center justify-between gap-3 border-b border-[var(--sg-divider)] px-4"
       >
         <div data-tauri-drag-region className="flex min-w-0 items-center gap-2.5">
           <BrandMark size="sm" />
@@ -126,41 +133,57 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
 
           <div
             data-tauri-drag-region="false"
-            className="ml-1 flex items-center gap-0.5 border-l border-[var(--sg-divider)] pl-1.5"
+            className="ml-1 flex items-center gap-1 border-l border-[var(--sg-divider)] pl-2"
           >
-            <IconButton
-              size="title"
+            <button
+              type="button"
               data-tauri-drag-region="false"
-              title="功能总览：全部功能、开关状态与上手指引"
-              aria-label="功能总览"
-              onClick={() => setPrimaryAndTab("settings", "featureManager")}
-            >
-              <HelpCircle size={16} />
-            </IconButton>
-            <IconButton
-              size="title"
-              data-tauri-drag-region="false"
-              title="开启/隐藏 游戏悬浮洞察窗（队友战绩 / 海克斯推荐）"
-              aria-label="切换游戏悬浮窗"
+              title="开启/隐藏游戏悬浮窗"
+              aria-label="悬浮窗"
               onClick={() => {
                 void (async () => {
                   const res = await desktopBridge.toggleOverlayWindow();
                   pushToast({ tone: res.ok ? "info" : "warning", title: res.message });
                 })();
               }}
+              className="inline-flex h-[26px] items-center gap-1 rounded-[8px] border border-[var(--sg-divider)] bg-[var(--sg-glass-bg-soft)] px-2 text-[11px] font-medium text-[var(--sg-ink-1)] transition-colors hover:bg-[var(--sg-fill-2)] hover:text-[var(--sg-ink-0)]"
             >
-              <PanelLeft size={16} className="text-[var(--sg-blue)]" />
-            </IconButton>
-            <IconButton
-              size="title"
+              <PanelLeft size={13} className="text-[var(--sg-blue)]" />
+              <span>悬浮窗</span>
+            </button>
+            <button
+              type="button"
               data-tauri-drag-region="false"
               title={alwaysOnTop ? "取消窗口置顶" : "窗口置顶"}
-              aria-label="窗口置顶"
+              aria-label="置顶"
               onClick={() => setAlwaysOnTop(!alwaysOnTop)}
-              className={alwaysOnTop ? "bg-[var(--sg-blue-soft)] text-[var(--sg-blue-deep)]" : undefined}
+              className={cn(
+                "inline-flex h-[26px] items-center gap-1 rounded-[8px] border px-2 text-[11px] font-medium transition-colors",
+                alwaysOnTop
+                  ? "border-[var(--sg-blue)]/40 bg-[var(--sg-blue-soft)] text-[var(--sg-blue-deep)]"
+                  : "border-[var(--sg-divider)] bg-[var(--sg-glass-bg-soft)] text-[var(--sg-ink-1)] hover:bg-[var(--sg-fill-2)] hover:text-[var(--sg-ink-0)]",
+              )}
             >
-              <Pin size={16} />
-            </IconButton>
+              <Pin size={13} />
+              <span>{alwaysOnTop ? "已置顶" : "置顶"}</span>
+            </button>
+            <button
+              type="button"
+              data-tauri-drag-region="false"
+              title="打开设置"
+              aria-label="设置"
+              onClick={() => setPrimaryAndTab("settings", "general")}
+              className={cn(
+                "inline-flex h-[26px] items-center gap-1 rounded-[8px] border px-2 text-[11px] font-medium transition-colors",
+                activePrimaryNav === "settings"
+                  ? "border-[var(--sg-blue)]/40 bg-[var(--sg-blue-soft)] text-[var(--sg-blue-deep)]"
+                  : "border-[var(--sg-divider)] bg-[var(--sg-glass-bg-soft)] text-[var(--sg-ink-1)] hover:bg-[var(--sg-fill-2)] hover:text-[var(--sg-ink-0)]",
+              )}
+            >
+              <Settings size={13} />
+              <span>设置</span>
+            </button>
+            <span className="mx-0.5 h-3.5 w-px bg-[var(--sg-divider)]" aria-hidden="true" />
             <IconButton
               size="title"
               data-tauri-drag-region="false"
@@ -205,7 +228,7 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
       <div className="relative z-10 flex min-h-0 flex-1 gap-3 p-3">
         <aside
           aria-label="助手主导航"
-          className="sg-glass-panel flex w-[132px] shrink-0 flex-col justify-between rounded-[14px] p-2"
+          className="sg-liquid-chrome sg-liquid-rim relative z-20 flex w-[132px] shrink-0 flex-col justify-between rounded-[16px] border p-2"
         >
           <div className="space-y-1">
             {PRIMARY_NAV_ITEMS.map((item) => {
@@ -216,16 +239,18 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
                   key={item.id}
                   type="button"
                   aria-current={active ? "page" : undefined}
+                  onPointerMove={active ? trackLiquidSpecular : undefined}
+                  onPointerLeave={active ? resetLiquidSpecular : undefined}
                   onClick={() => setPrimaryAndTab(item.id)}
                   className={cn(
-                    "flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sg-blue)]/40",
+                    "flex w-full items-center gap-2.5 rounded-[11px] px-3 py-2 text-[13px] font-medium transition-[background,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sg-blue)]/40",
                     active
-                      ? "bg-[var(--sg-blue-soft)] font-semibold text-[var(--sg-blue-deep)]"
+                      ? "sg-liquid-pill-active font-semibold text-[var(--sg-blue-deep)]"
                       : "text-[var(--sg-ink-1)] hover:bg-[var(--sg-row-hover)] hover:text-[var(--sg-ink-0)]",
                   )}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <span className="truncate">{item.label}</span>
+                  <Icon className="relative z-10 h-4 w-4 shrink-0" />
+                  <span className="relative z-10 truncate">{item.label}</span>
                 </button>
               );
             })}
@@ -235,16 +260,18 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
             <button
               type="button"
               aria-current={activePrimaryNav === "settings" ? "page" : undefined}
+              onPointerMove={activePrimaryNav === "settings" ? trackLiquidSpecular : undefined}
+              onPointerLeave={activePrimaryNav === "settings" ? resetLiquidSpecular : undefined}
               onClick={() => setPrimaryAndTab("settings")}
               className={cn(
-                "flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sg-blue)]/40",
+                "flex w-full items-center gap-2.5 rounded-[11px] px-3 py-2 text-[13px] font-medium transition-[background,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sg-blue)]/40",
                 activePrimaryNav === "settings"
-                  ? "bg-[var(--sg-blue-soft)] font-semibold text-[var(--sg-blue-deep)]"
+                  ? "sg-liquid-pill-active font-semibold text-[var(--sg-blue-deep)]"
                   : "text-[var(--sg-ink-1)] hover:bg-[var(--sg-row-hover)] hover:text-[var(--sg-ink-0)]",
               )}
             >
-              <Settings className="h-4 w-4 shrink-0" />
-              <span className="truncate">设置</span>
+              <Settings className="relative z-10 h-4 w-4 shrink-0" />
+              <span className="relative z-10 truncate">设置</span>
             </button>
           </div>
         </aside>

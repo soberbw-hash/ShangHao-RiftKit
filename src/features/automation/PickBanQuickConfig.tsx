@@ -37,7 +37,7 @@ export const PickBanQuickConfig = () => {
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--sg-ink-0)]">
             <span>自动选人锁定</span>
-            <InfoHint text="进入你的选人回合时优先锁定首选英雄；若首选被选或被禁，自动顺延备选英雄。" />
+            <InfoHint text="进入你的选人回合时，随机延迟 0.4s–0.95s 锁定首选英雄；若首选被选或被禁，自动顺延备选英雄。" />
           </div>
           <Switch
             checked={cfg.autoPick}
@@ -66,7 +66,7 @@ export const PickBanQuickConfig = () => {
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--sg-ink-0)]">
             <span>自动禁选<span className="hidden lg:inline">（避让队友）</span></span>
-            <InfoHint text="若首选禁用目标已被队友亮出预选，自动改用备选禁用；若队友全预选则跳过绝不误 Ban。" />
+            <InfoHint text="进入你的禁用回合时，随机延迟 0.35s–0.95s 禁用目标；若首选已被队友预选则改用备选或跳过，绝不误 Ban。" />
           </div>
           <Switch
             checked={cfg.autoBan}

@@ -1,21 +1,22 @@
 import { BuildLab, GameText } from "@/features/augments/BuildLab";
-import { SeaLab } from "@/features/augments/SeaLab";
-import { Archmage } from "@/features/augments/Archmage";
 import { useEffect, useMemo, useState } from "react";
-import { Download, Search, Star } from "lucide-react";
+import { Download, Search, Star, WandSparkles } from "lucide-react";
 import { roleLabel, roleShort } from "@/data/roleLabels";
-import { briefText } from "@/lib/text";
-import { buildRows, importShop } from "@/features/augments/shop";
+import { buildRunePresets, importLoadout, importRunes } from "@/features/augments/loadout";
+import { buildPresets, importShop } from "@/features/augments/shop";
 
 import { DataPatchBadge } from "@/features/gamedata/DataPatchBadge";
 import {
   Button,
   EmptyState,
+  FloatingHoverCard,
   Input,
+  type PointerPoint,
   SectionCard,
   SegmentedControl,
   StatusPill,
 } from "@/design-system/components";
+import { PresetSelect } from "@/components/PresetSelect";
 import { CompactFeatureControl } from "@/components/FeatureToggleRow";
 import {
   AbilityIcon,
@@ -84,10 +85,20 @@ export const GuidesPage = ({
     summary: string;
     isKeystone: boolean;
   } | null>(null);
+  const [skillHover, setSkillHover] = useState<{
+    slot: string;
+    name: string;
+    summary: string;
+    rect: { left: number; top: number; bottom: number };
+    pointer: PointerPoint;
+  } | null>(null);
+  const [buildPresetId, setBuildPresetId] = useState<string>("");
+  const [runePresetId, setRunePresetId] = useState<string>("");
   const [itemTierFilter, setItemTierFilter] = useState<"全部" | ItemTier>("全部");
   /** 档位来源：默认用本机真实统计，无样本的英雄自动回退到内置参考档位 */
   const [search, setSearch] = useState("");
-  const [selectedChampId, setSelectedChampId] = useState(103);
+  const selectedChampId = useAppStore((s) => s.guideChampionId);
+  const setSelectedChampId = useAppStore((s) => s.setGuideChampionId);
   const focusChampionId = useAppStore((s) => s.focusChampionId);
   const setFocusChampionId = useAppStore((s) => s.setFocusChampionId);
   const focusTarget = useAppStore((s) => s.focusTarget);
@@ -102,7 +113,7 @@ export const GuidesPage = ({
     if (focusChampionId === null || focusChampionId === undefined) return;
     setSelectedChampId(focusChampionId);
     setFocusChampionId(null);
-  }, [focusChampionId, setFocusChampionId]);
+  }, [focusChampionId, setFocusChampionId, setSelectedChampId]);
 
   // 搜索到装备 / 符文 / 海克斯：切到对应标签并把它筛出来，而不是只打开默认页
   useEffect(() => {
@@ -150,16 +161,46 @@ export const GuidesPage = ({
   const selectedLocalStat = localStats.get(selectedChamp.id);
   const selectedTier = selectedChamp.tier;
 
-  // 英雄页优先放三项推荐，攻略提醒单独展示。
-  // 不再像以前那样把几十条强化名铺满整屏。
+  // 扩充海克斯候选项（最多 9 个，覆盖棱彩/金色/银色高胜率方案）
   const augRec = useMemo(() => recommendAugmentsForChampion(selectedChamp.id), [selectedChamp.id]);
   const haidouHero = useMemo(() => getHaidouHeroStat(selectedChamp.id), [selectedChamp.id]);
-  const topAugments = useMemo(
-    () => [...augRec.prismatic.slice(0, 2), ...augRec.gold.slice(0, 1)],
-    [augRec],
-  );
+  const topAugments = useMemo(() => {
+    const picked = [
+      ...augRec.prismatic.slice(0, 3),
+      ...augRec.gold.slice(0, 3),
+      ...augRec.silver.slice(0, 3),
+    ];
+    if (picked.length < 9) {
+      const seen = new Set(picked.map((a) => a.id));
+      for (const a of [...augRec.prismatic, ...augRec.gold, ...augRec.silver]) {
+        if (picked.length >= 9) break;
+        if (!seen.has(a.id)) {
+          seen.add(a.id);
+          picked.push(a);
+        }
+      }
+    }
+    return picked;
+  }, [augRec]);
   const trapAugments = [...augRec.traps, ...augRec.cautions];
-  const routes = buildRows(selectedChamp, true);
+  const champBuildPresets = useMemo(() => buildPresets(selectedChamp), [selectedChamp]);
+  const champRunePresets = useMemo(() => buildRunePresets(selectedChamp), [selectedChamp]);
+  useEffect(() => {
+    setBuildPresetId((prev) =>
+      champBuildPresets.some((b) => b.id === prev) ? prev : (champBuildPresets[0]?.id ?? ""),
+    );
+  }, [champBuildPresets]);
+  useEffect(() => {
+    setRunePresetId((prev) =>
+      champRunePresets.some((r) => r.id === prev) ? prev : (champRunePresets[0]?.id ?? ""),
+    );
+  }, [champRunePresets]);
+  const activeBuildPreset =
+    champBuildPresets.find((b) => b.id === buildPresetId) ?? champBuildPresets[0] ?? null;
+  const secondaryBuildPreset =
+    champBuildPresets.find((b) => b.id !== activeBuildPreset?.id) ?? null;
+  const activeRunePlan =
+    champRunePresets.find((r) => r.id === runePresetId) ?? champRunePresets[0] ?? null;
   const gradeClass = (grade?: string) =>
     grade === "S"
       ? "bg-[var(--sg-danger-soft)] text-[var(--sg-danger)]"
@@ -189,8 +230,6 @@ export const GuidesPage = ({
         description={`${STATIC_KNOWLEDGE_META.source} · 版本 ${STATIC_KNOWLEDGE_META.patch}`}
         headerAction={
           <div className="flex flex-wrap items-center gap-2">
-            <SeaLab hero={selectedChamp.id} />
-            <Archmage hero={selectedChamp.id} />
             <DataPatchBadge />
             {hideSectionSwitch ? null : (
               <SegmentedControl
@@ -320,6 +359,20 @@ export const GuidesPage = ({
                   </div>
                   <Button
                     size="sm"
+                    variant="primary"
+                    title="将当前所选出装方案与符文页一键应用到客户端"
+                    onClick={() =>
+                      void importLoadout(selectedChamp, {
+                        allowOutsideChampSelect: true,
+                        runePlan: activeRunePlan ?? undefined,
+                        buildPresetId: activeBuildPreset?.id,
+                      })
+                    }
+                  >
+                    <WandSparkles className="h-3.5 w-3.5" /> 一键应用
+                  </Button>
+                  <Button
+                    size="sm"
                     variant={isFav ? "primary" : "secondary"}
                     onClick={() => {
                       updateActiveAccount((a) => ({
@@ -372,80 +425,121 @@ export const GuidesPage = ({
               <div className="guide-build grid gap-3 md:grid-cols-2">
                 <div className="rounded-[14px] bg-[var(--sg-fill-1)] p-3">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="text-[13px] font-semibold">推荐出装</div>
-                    <Button size="sm" variant="secondary" onClick={() => void importShop(selectedChamp)}>
-                      <Download className="h-3.5 w-3.5" /> 导入到商店
+                    <div className="flex min-w-0 flex-1 items-center gap-2">
+                      <span className="shrink-0 text-[13px] font-semibold">推荐出装</span>
+                      {activeBuildPreset ? (
+                        <PresetSelect
+                          ariaLabel="选择出装方案"
+                          className="max-w-[210px] flex-1"
+                          value={activeBuildPreset.id}
+                          onChange={setBuildPresetId}
+                          options={champBuildPresets.map((b) => ({
+                            id: b.id,
+                            label: b.label,
+                            tag: b.tag,
+                          }))}
+                        />
+                      ) : null}
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => void importShop(selectedChamp, activeBuildPreset?.id)}
+                    >
+                      <Download className="h-3.5 w-3.5" /> 导入
                     </Button>
                   </div>
-                  <div className="mt-2.5 space-y-2 text-[12px]">
-                    <div className="flex items-center gap-2">
-                      <span className="w-10 shrink-0 text-[var(--sg-ink-2)]">出门</span>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {selectedChamp.recommendedBuilds.starter.map((it) => (
-                          <div key={it} title={it} className="guide-item inline-flex items-center gap-1 rounded-[8px] bg-[var(--sg-glass-bg-strong)] px-1.5 py-1">
-                            <ItemIcon itemRef={it} size="xs" />
-                            <span className="text-[11px]">{it}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="w-10 shrink-0 text-[var(--sg-ink-2)]">核心</span>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {selectedChamp.recommendedBuilds.core.map((it, idx) => (
-                          <div key={it} title={it} className="guide-item inline-flex items-center gap-1">
-                            {idx > 0 ? <span className="text-[10px] text-[var(--sg-ink-2)]">→</span> : null}
-                            <div className="inline-flex items-center gap-1 rounded-[8px] border border-[var(--sg-blue)]/25 bg-[var(--sg-glass-bg-strong)] px-1.5 py-1">
-                              <ItemIcon itemRef={it} size="xs" />
-                              <span className="text-[11px] font-medium">{it}</span>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="w-10 shrink-0 text-[var(--sg-ink-2)]">备选</span>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {selectedChamp.recommendedBuilds.situational.map((it) => (
-                          <div key={it} title={it} className="guide-item inline-flex items-center gap-1 rounded-[8px] bg-[var(--sg-glass-bg-strong)] px-1.5 py-1">
-                            <ItemIcon itemRef={it} size="xs" />
-                            <span className="text-[11px]">{it}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
 
-                    {routes.map((route, index) => (
-                      <div key={route.type+index} className="flex items-center gap-2">
-                        <span className="w-10 shrink-0 text-[var(--sg-ink-2)]">海斗</span>
-                        <div>
-                          <div className="text-[11px] text-[var(--sg-ink-1)]">{route.type} · {index ? "虎牙攻略" : "16.24 实测"}</div>
-                          <div className="flex flex-wrap gap-1">
-                            {route.names.map((name) => (
-                              <ItemIcon key={name} itemRef={name} size="xs" />
-                            ))}
+                  <div className="mt-3 space-y-2.5">
+                    {activeBuildPreset ? (
+                      <div className="grid grid-cols-6 gap-2 rounded-[10px] bg-[var(--sg-glass-bg-strong)] px-2.5 py-2">
+                        {activeBuildPreset.items.slice(0, 6).map((it, idx) => (
+                          <div
+                            key={`${it}-${idx}`}
+                            title={it}
+                            className="flex flex-col items-center gap-1"
+                          >
+                            <ItemIcon itemRef={it.replace(/\s*[x×]\d+$/, "")} size="md" />
+                            <span className="w-full truncate text-center text-[10px] text-[var(--sg-ink-2)]">
+                              {it}
+                            </span>
                           </div>
-                        </div>
+                        ))}
                       </div>
-                    ))}
+                    ) : null}
+
+                    {secondaryBuildPreset ? (
+                      <button
+                        type="button"
+                        onClick={() => setBuildPresetId(secondaryBuildPreset.id)}
+                        title={`点击切换为「${secondaryBuildPreset.label}」`}
+                        className="flex w-full items-center justify-between gap-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] px-2.5 py-1.5 text-left transition-colors hover:bg-[var(--sg-row-hover)]"
+                      >
+                        <span className="shrink-0 truncate text-[11px] font-medium text-[var(--sg-ink-2)]">
+                          {secondaryBuildPreset.label}
+                        </span>
+                        <div className="grid shrink-0 grid-cols-6 gap-1.5">
+                          {secondaryBuildPreset.items.slice(0, 6).map((it, idx) => (
+                            <span key={`${it}-${idx}`} title={it}>
+                              <ItemIcon itemRef={it.replace(/\s*[x×]\d+$/, "")} size="xs" />
+                            </span>
+                          ))}
+                        </div>
+                      </button>
+                    ) : null}
                   </div>
                 </div>
 
                 <div className="rounded-[14px] bg-[var(--sg-fill-1)] p-3">
-                  <div className="text-[13px] font-semibold">推荐符文与克制搭档</div>
-                  <div className="mt-2.5 space-y-2 text-[12px]">
-                    <div className="flex items-center gap-2 rounded-[10px] bg-[var(--sg-glass-bg-strong)] px-2.5 py-1.5">
-                      <RuneBadge runeRef={selectedChamp.recommendedRunes.primaryTree} size="sm" />
-                      <RuneBadge runeRef={selectedChamp.recommendedRunes.keystone} size="md" />
-                      <div className="min-w-0">
-                        <div className="font-semibold text-[var(--sg-ink-0)]">
-                          {selectedChamp.recommendedRunes.primaryTree} · {selectedChamp.recommendedRunes.keystone}
-                        </div>
-                        <div className="truncate text-[11px] text-[var(--sg-ink-2)]">
-                          {selectedChamp.recommendedRunes.subRunes.join(" / ")} · 副系 {selectedChamp.recommendedRunes.secondaryTree}
-                        </div>
-                      </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex min-w-0 flex-1 items-center gap-2">
+                      <span className="shrink-0 text-[13px] font-semibold">推荐符文</span>
+                      {activeRunePlan ? (
+                        <PresetSelect
+                          ariaLabel="选择符文方案"
+                          className="max-w-[220px] flex-1"
+                          value={activeRunePlan.id}
+                          onChange={setRunePresetId}
+                          options={champRunePresets.map((r) => ({
+                            id: r.id,
+                            label: r.label,
+                            tag: r.styleTag,
+                          }))}
+                        />
+                      ) : null}
                     </div>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() =>
+                        void importRunes(selectedChamp, {
+                          allowOutsideChampSelect: true,
+                          plan: activeRunePlan ?? undefined,
+                        })
+                      }
+                    >
+                      <Download className="h-3.5 w-3.5" /> 导入
+                    </Button>
+                  </div>
+                  <div className="mt-2.5 space-y-2 text-[12px]">
+                    {activeRunePlan ? (
+                      <div className="flex items-center justify-between gap-2 rounded-[10px] bg-[var(--sg-glass-bg-strong)] px-2.5 py-2">
+                        <div className="flex items-center gap-1.5">
+                          {activeRunePlan.runes.map((r, idx) => (
+                            <span
+                              key={r.id}
+                              className={idx === 4 ? "ml-1 border-l border-[var(--sg-divider)] pl-2" : ""}
+                              title={`${r.name} · ${r.summary}`}
+                            >
+                              <RuneBadge runeRef={r.id} size={idx === 0 ? "md" : "sm"} />
+                            </span>
+                          ))}
+                        </div>
+                        <span className="truncate text-[11px] text-[var(--sg-ink-2)]">
+                          {activeRunePlan.shardText}
+                        </span>
+                      </div>
+                    ) : null}
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="text-[11px] text-[var(--sg-danger)]">难打克制：</span>
                       {selectedChamp.counters.map((cName) => (
@@ -470,17 +564,18 @@ export const GuidesPage = ({
               <div className="guide-aug mt-3 rounded-[14px] bg-[var(--sg-fill-1)] p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-[13px] font-semibold">海斗海克斯</span><BuildLab key={selectedChamp.id} hero={selectedChamp.id}/>
+                    <span className="text-[13px] font-semibold">海斗海克斯候选 ({topAugments.length})</span>
+                    <BuildLab key={selectedChamp.id} hero={selectedChamp.id} />
                     <span className="text-[11px] text-[var(--sg-ink-2)]">
                       {augRec.haidouBacked ? "英雄实测 · 阿伦海斗 16.24 × 虎牙攻略" : "按英雄定位推荐"}
                     </span>
                   </div>
                 </div>
-                <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                <div className="mt-2 grid gap-1.5 sm:grid-cols-3">
                   {topAugments.map((aug) => (
                     <div
                       key={aug.id}
-                      className="guide-top-aug flex items-center gap-2 rounded-[10px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] p-1.5"
+                      className="guide-top-aug flex items-center gap-2 rounded-[10px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-2 py-1.5"
                       title={aug.description + "\n" + insightText(selectedChamp.id, aug.name)}
                     >
                       <AugmentCrest
@@ -512,7 +607,6 @@ export const GuidesPage = ({
                 </div>
                 {trapAugments.length > 0 ? (
                   <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
-
                     {trapAugments.map((t) => (
                       <span
                         key={t.name}
@@ -526,32 +620,54 @@ export const GuidesPage = ({
                 ) : null}
               </div>
 
-              {/* 技能：图标 + 名称 + 一句话说明；用摘要而不是长文案 */}
-              <div className="guide-skills mt-3 grid min-h-0 flex-1 grid-cols-2 gap-1.5 sm:grid-cols-3 md:grid-cols-5">
-                {selectedChamp.spells.map((sp) => (
-                  <div
-                    key={sp.slot}
-                    title={sp.summary}
-                    className="flex min-h-0 flex-col items-center justify-center gap-1.5 rounded-[12px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-2 py-3 text-center"
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] bg-[var(--sg-blue-soft)] text-[10px] font-bold text-[var(--sg-blue-deep)]">
-                        {sp.slot}
-                      </span>
-                      <AbilityIcon champKey={selectedChamp.key} slot={sp.slot} name={sp.name} size="lg" />
-                    </div>
-                    <div className="w-full truncate text-[12px] font-semibold text-[var(--sg-ink-0)]">
-                      {sp.name}
-                    </div>
-                    {/* 只在标点处收尾，绝不把词切一半；完整原文放在 title 里 */}
-                    <p
-                      className="mt-0.5 w-full text-[11px] leading-[16px] text-[var(--sg-ink-1)]"
-                      title={sp.summary}
-                    >
-                      {briefText(sp.summary)}
-                    </p>
+              {/* 技能极简格：自适应撑满底部余留空间，默认仅展示大图图标与技能名，悬停弹出完整说明 */}
+              <div className="mt-3 flex min-h-[104px] flex-1 flex-col gap-2 rounded-[14px] bg-[var(--sg-fill-1)] p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-[var(--sg-ink-0)]">技能与加点</span>
+                    <span className="rounded-[6px] bg-[var(--sg-blue-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--sg-blue-deep)]">
+                      {selectedChamp.recommendedBuilds.skillOrder}
+                    </span>
                   </div>
-                ))}
+                  <span className="text-[11px] text-[var(--sg-ink-2)]">悬停技能图标查看完整详情</span>
+                </div>
+                <div className="grid min-h-0 flex-1 grid-cols-5 gap-2">
+                  {selectedChamp.spells.map((sp) => (
+                    <div
+                      key={sp.slot}
+                      onMouseEnter={(e) => {
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        setSkillHover({
+                          slot: sp.slot,
+                          name: sp.name,
+                          summary: sp.summary,
+                          rect: { left: rect.left, top: rect.top, bottom: rect.bottom },
+                          pointer: { x: e.clientX, y: e.clientY },
+                        });
+                      }}
+                      onMouseMove={(e) =>
+                        setSkillHover((prev) =>
+                          prev?.slot === sp.slot
+                            ? { ...prev, pointer: { x: e.clientX, y: e.clientY } }
+                            : prev,
+                        )
+                      }
+                      onMouseLeave={() => setSkillHover((prev) => (prev?.slot === sp.slot ? null : prev))}
+                      className="flex h-full cursor-help flex-col items-center justify-center gap-1.5 rounded-[12px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-2 py-2 text-center transition-[transform,border-color] hover:-translate-y-0.5 hover:border-[var(--sg-blue)]/45"
+                    >
+                      <AbilityIcon
+                        champKey={selectedChamp.key}
+                        slot={sp.slot}
+                        name={sp.name}
+                        size="xl"
+                        showTitle={false}
+                      />
+                      <div className="w-full truncate text-[12px] font-semibold text-[var(--sg-ink-0)]">
+                        {sp.name}
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </SectionCard>
 
@@ -584,49 +700,69 @@ export const GuidesPage = ({
           {filteredItems.length === 0 ? (
             <EmptyState title="没有匹配的装备" description="换个关键词，或切换上方的装备分类。" />
           ) : (
-            <div className="sg-scroll min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1">
-              {filteredItems.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex items-center gap-3 rounded-[12px] bg-[var(--sg-fill-1)] px-3 py-2"
-                >
-                  <ItemIcon itemRef={item.id} size="md" />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="truncate text-[13px] font-semibold text-[var(--sg-ink-0)]">
-                        {item.name}
-                      </span>
-                      <StatusPill tone="blue">{item.tier}</StatusPill>
-                      <span className="truncate text-[11px] text-[var(--sg-ink-2)]">
-                        {item.tags.join(" · ")}
-                      </span>
-                    </div>
-                    {item.stats ? (
-                      <div className="mt-0.5 truncate text-[11px] text-[var(--sg-blue-deep)]">{item.stats}</div>
-                    ) : null}
-                    <div className="mt-0.5 flex items-center gap-2 truncate text-[11px] text-[var(--sg-ink-2)]">
-                      {item.buildsFrom.length > 0 ? (
-                        <span className="truncate">
-                          合成：
-                          {groupItemIds(item.buildsFrom)
-                            .map(({ id: partId, count }) => `${getItemMeta(partId)?.name ?? `#${partId}`}${count > 1 ? `×${count}` : ""}`)
-                            .join(" + ")}
+            <div className="sg-scroll grid min-h-0 flex-1 grid-cols-1 content-start gap-2.5 overflow-y-auto pr-1 md:grid-cols-2">
+              {filteredItems.map((item) => {
+                const recipeParts = item.buildsFrom.length > 0 ? groupItemIds(item.buildsFrom) : [];
+                const fallbackDesc = item.buildsFrom.length === 0 ? (item.description?.split("\n")[0] ?? "") : "";
+                return (
+                  <div
+                    key={item.id}
+                    className="flex h-full items-start gap-3 rounded-[12px] border border-[var(--sg-hairline)] bg-[var(--sg-glass-bg-soft)] px-3 py-2.5 transition-colors hover:border-[var(--sg-blue)]/25 hover:bg-[var(--sg-glass-bg-strong)]"
+                  >
+                    <ItemIcon itemRef={item.id} size="md" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                          <span className="truncate text-[13px] font-semibold text-[var(--sg-ink-0)]">
+                            {item.name}
+                          </span>
+                          <StatusPill tone="blue">{item.tier}</StatusPill>
+                          {item.tags.length > 0 ? (
+                            <span className="truncate text-[11px] text-[var(--sg-ink-2)]">
+                              {item.tags.join(" · ")}
+                            </span>
+                          ) : null}
+                        </div>
+                        <span className="shrink-0 tabular-nums text-[12px] font-semibold text-[var(--sg-warning)]">
+                          {item.gold} 金
                         </span>
-                      ) : (
-                        <span className="truncate"><GameText text={item.description?.split("\n")[0] ?? ""}/></span>
-                      )}
+                      </div>
+                      {item.stats ? (
+                        <div className="mt-1 truncate text-[11px] text-[var(--sg-blue-deep)]" title={item.stats}>
+                          {item.stats}
+                        </div>
+                      ) : null}
+                      {recipeParts.length > 0 ? (
+                        <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-[var(--sg-ink-2)]">
+                          <span className="shrink-0">合成：</span>
+                          {recipeParts.map(({ id: partId, count }, idx) => {
+                            const partName = getItemMeta(partId)?.name ?? `#${partId}`;
+                            return (
+                              <span key={`${partId}-${idx}`} className="inline-flex items-center gap-1">
+                                {idx > 0 ? <span className="text-[var(--sg-ink-2)]/70">+</span> : null}
+                                <ItemIcon itemRef={partId} size="2xs" />
+                                <span className="text-[var(--sg-ink-1)]">
+                                  {partName}
+                                  {count > 1 ? `×${count}` : ""}
+                                </span>
+                              </span>
+                            );
+                          })}
+                        </div>
+                      ) : fallbackDesc ? (
+                        <div className="mt-0.5 truncate text-[11px] text-[var(--sg-ink-2)]" title={fallbackDesc}>
+                          <GameText text={fallbackDesc} />
+                        </div>
+                      ) : null}
+                      {item.note ? (
+                        <div className="mt-0.5 line-clamp-2 text-[11px] leading-[16px] text-[var(--sg-blue-deep)]" title={item.note}>
+                          实战：{item.note}
+                        </div>
+                      ) : null}
                     </div>
-                    {item.note ? (
-                      <div className="mt-0.5 truncate text-[11px] text-[var(--sg-blue-deep)]">实战：{item.note}</div>
-                    ) : null}
                   </div>
-                  <div className="shrink-0 text-right">
-                    <div className="tabular-nums text-[12px] font-semibold text-[var(--sg-warning)]">
-                      {item.gold} 金
-                    </div>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </SectionCard>
@@ -754,13 +890,30 @@ export const GuidesPage = ({
           </SectionCard>
         );
       })() : null}
+      {skillHover ? (
+        <FloatingHoverCard
+          rect={skillHover.rect}
+          pointer={skillHover.pointer}
+          width={330}
+          zIndexClass="z-[120]"
+        >
+          <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--sg-ink-0)]">
+            <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded bg-[var(--sg-blue-soft)] px-1 text-[10px] font-bold text-[var(--sg-blue-deep)]">
+              {skillHover.slot}
+            </span>
+            <span>{skillHover.name}</span>
+          </div>
+          <p className="mt-1.5 whitespace-pre-wrap break-words text-[12px] leading-relaxed text-[var(--sg-ink-1)]">
+            {skillHover.summary}
+          </p>
+        </FloatingHoverCard>
+      ) : null}
       {runeHover ? (
-        <div
-          className="pointer-events-none fixed z-[70] w-[264px] rounded-[10px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-content-surface)] p-2.5 shadow-[var(--sg-shadow-popover)]"
-          style={{
-            left: Math.min(runeHover.x + 14, window.innerWidth - 280),
-            top: runeHover.y + 14,
-          }}
+        <FloatingHoverCard
+          rect={{ left: runeHover.x, top: runeHover.y, bottom: runeHover.y + 1 }}
+          pointer={{ x: runeHover.x, y: runeHover.y }}
+          width={280}
+          zIndexClass="z-[120]"
         >
           <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--sg-ink-0)]">
             <span>{runeHover.name}</span>
@@ -769,8 +922,10 @@ export const GuidesPage = ({
               {runeHover.isKeystone ? " · 基石" : ""}
             </span>
           </div>
-          <p className="mt-1 text-[11px] leading-relaxed text-[var(--sg-ink-1)]">{runeHover.summary}</p>
-        </div>
+          <p className="mt-1.5 whitespace-pre-wrap break-words text-[11px] leading-relaxed text-[var(--sg-ink-1)]">
+            {runeHover.summary}
+          </p>
+        </FloatingHoverCard>
       ) : null}
     </div>
   );

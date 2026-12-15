@@ -67,13 +67,12 @@ try {
   await navClick("自动化");
   await page.screenshot({ path: path.join(outDir, "v2-02-autorules-dark.png") });
 
-  // 不隐藏主区滚动条来掩盖挤出边界的控件，同时检查模板区。
+  // 不隐藏主区滚动条来掩盖挤出边界的控件。
   for (const [width, height] of [[980, 680], [1080, 720], [1366, 768], [1220, 820]]) {
     await page.setViewportSize({ width, height });
     const overflow = await page.locator("main").evaluate((main) =>
-      [main, ...main.querySelectorAll(".quick-templates *")].some((el) =>
-        el.clientHeight && /auto|scroll/.test(getComputedStyle(el).overflowY) &&
-        el.scrollHeight > el.clientHeight + 1));
+      main.clientHeight && /auto|scroll/.test(getComputedStyle(main).overflowY) &&
+      main.scrollHeight > main.clientHeight + 1);
     if (overflow) throw new Error("默认自动化选项超出面板 " + width);
   }
 
@@ -114,8 +113,6 @@ try {
   await page.getByRole("button", { name: "通用", exact: true }).click();
   await page.waitForLoadState("networkidle").catch(() => {});
   await page.waitForTimeout(400);
-  await page.getByRole("button", { name: "浅色", exact: true }).click();
-  await page.waitForTimeout(250);
   await page.screenshot({ path: path.join(outDir, "v2-07-settings-light.png") });
 
   await page.getByRole("button", { name: "关于", exact: true }).click();

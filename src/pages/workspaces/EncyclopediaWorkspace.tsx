@@ -1,4 +1,6 @@
 import { SegmentedControl } from "@/design-system/components";
+import { Archmage } from "@/features/augments/Archmage";
+import { SeaLab } from "@/features/augments/SeaLab";
 import { GuidesPage } from "@/pages/GuidesPage";
 import { SpecialModesPage } from "@/pages/SpecialModesPage";
 import { useAppStore } from "@/stores/appStore";
@@ -13,13 +15,14 @@ import { useAppStore } from "@/stores/appStore";
  */
 export const EncyclopediaWorkspace = () => {
   const tab = useAppStore((s) => s.subTabs.guides);
+  const guideChampionId = useAppStore((s) => s.guideChampionId);
   const setPrimaryAndTab = useAppStore((s) => s.setPrimaryAndTab);
 
   const section = tab === "items" ? "items" : tab === "runes" ? "runes" : "champions";
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <SegmentedControl
           value={tab}
           onChange={(next) => setPrimaryAndTab("library", next)}
@@ -29,6 +32,10 @@ export const EncyclopediaWorkspace = () => {
             { value: "runes", label: "符文" },
           ]}
         />
+        <div className="flex shrink-0 items-center gap-2">
+          <SeaLab hero={guideChampionId} />
+          <Archmage hero={guideChampionId} />
+        </div>
       </div>
       {tab === "augments" ? (
         // 从全局搜索或英雄详情跳进来：只作为二级入口，不占一级标签位

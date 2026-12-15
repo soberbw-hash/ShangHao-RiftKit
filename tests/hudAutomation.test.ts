@@ -25,7 +25,7 @@ describe("对局提示和自动选禁", () => {
   it("旧单选字段不被默认列表覆盖，新列表去重且不追加旧值", () => {
     const cfg = { ...DEFAULT_ACCOUNT_CONFIG.prophetConfig, autoPickChampionId: 33, autoBanChampionId: 32,
       autoPickPriorityIds: [], autoBanPriorityIds: [111,111,0,82] };
-    const rules = automationRules(normalizeAccount({prophetConfig:cfg}, "local").prophetConfig);
+    const rules = automationRules(normalizeAccount({prophetConfig:cfg}).prophetConfig);
     expect(rules.pickCandidates).toEqual([33]);
     expect(rules.banCandidates).toEqual([111,82]);
   });

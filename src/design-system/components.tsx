@@ -1,8 +1,269 @@
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AlertCircle, CheckCircle2, ChevronDown, Info, Loader2, Sparkles, X } from "lucide-react";
+
+export interface PointerPoint {
+  x: number;
+  y: number;
+}
+
+interface FixedTooltipPos {
+  left: number;
+  top: number;
+  placeAbove: boolean;
+}
+
+const CURSOR_CLEAR_RIGHT = 48;
+const CURSOR_CLEAR_LEFT = 18;
+const CURSOR_CLEAR_BOTTOM = 54;
+const CURSOR_CLEAR_TOP = 14;
+
+interface TooltipRect {
+  left: number;
+  top: number;
+  bottom: number;
+}
+
+export function computeFixedTooltipPos(
+  rect: TooltipRect,
+  tipWidth: number,
+  contentHeight: number,
+  pointer?: PointerPoint,
+): FixedTooltipPos {
+  const vw = typeof window !== "undefined" ? window.innerWidth : 1220;
+  const vh = typeof window !== "undefined" ? window.innerHeight : 820;
+  const clampedWidth = Math.min(tipWidth, Math.max(180, vw - 24));
+  const safeTopAnchor = pointer ? Math.min(rect.top, pointer.y) : rect.top;
+
+  if (safeTopAnchor - CURSOR_CLEAR_TOP - contentHeight >= 8) {
+    const left = Math.max(12, Math.min(rect.left, vw - clampedWidth - 12));
+    return { left, top: safeTopAnchor - CURSOR_CLEAR_TOP, placeAbove: true };
+  }
+
+  const px = pointer?.x ?? rect.left;
+  const py = pointer?.y ?? rect.top;
+  const maxTop = Math.max(8, vh - contentHeight - 8);
+  const belowTop = Math.min(maxTop, Math.max(8, rect.bottom + 8));
+
+  const rightLeft = px + CURSOR_CLEAR_RIGHT;
+  if (rightLeft + clampedWidth <= vw - 12) {
+    return { left: Math.max(12, rightLeft), top: belowTop, placeAbove: false };
+  }
+
+  const leftLeft = px - clampedWidth - CURSOR_CLEAR_LEFT;
+  if (leftLeft >= 12) {
+    return { left: leftLeft, top: belowTop, placeAbove: false };
+  }
+
+  return {
+    left: Math.max(12, Math.min(rect.left, vw - clampedWidth - 12)),
+    top: Math.min(maxTop, Math.max(rect.bottom + 10, py + CURSOR_CLEAR_BOTTOM)),
+    placeAbove: false,
+  };
+}
+
+export function computePointerTooltipPos(
+  pointer: PointerPoint,
+  tipWidth: number,
+  contentHeight: number,
+): FixedTooltipPos {
+  return computeFixedTooltipPos(
+    { left: pointer.x, top: pointer.y, bottom: pointer.y + 1 },
+    tipWidth,
+    contentHeight,
+    pointer,
+  );
+}
+
+/** 挂载到 body 的通用悬停浮层：精确测量高度并避开光标，避免产生滚动条或被父容器裁切 */
+export const FloatingHoverCard = ({
+  rect,
+  pointer,
+  width = 320,
+  zIndexClass = "z-[120]",
+  children,
+}: {
+  rect: TooltipRect;
+  pointer?: PointerPoint;
+  width?: number;
+  zIndexClass?: string;
+  children: React.ReactNode;
+}) => {
+  const tipRef = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<FixedTooltipPos>(() =>
+    computeFixedTooltipPos(rect, width, 120, pointer),
+  );
+
+  useLayoutEffect(() => {
+    const h = tipRef.current?.offsetHeight || 120;
+    setPos(computeFixedTooltipPos(rect, width, h, pointer));
+  }, [rect, pointer, width, children]);
+
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
+    <div
+      ref={tipRef}
+      role="tooltip"
+      style={{
+        left: `${pos.left}px`,
+        top: `${pos.top}px`,
+        width: `${width}px`,
+        transform: pos.placeAbove ? "translateY(-100%)" : undefined,
+      }}
+      className={cn(
+        "sg-tooltip-surface pointer-events-none fixed max-w-[calc(100vw-24px)] rounded-[12px] p-3 text-left",
+        zIndexClass,
+      )}
+    >
+      {children}
+    </div>,
+    document.body,
+  );
+};
+
+function useHoverTooltipState<T extends HTMLElement>(delayMs: number) {
+  const [open, setOpen] = useState(false);
+  const timerRef = useRef<number | null>(null);
+  const anchorRef = useRef<T>(null);
+  const pointerRef = useRef<PointerPoint | undefined>(undefined);
+
+  const clearTimer = () => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  };
+
+  const trackPointer = (e: React.MouseEvent) => {
+    pointerRef.current = { x: e.clientX, y: e.clientY };
+  };
+
+  const clearPointer = () => {
+    pointerRef.current = undefined;
+  };
+
+  const show = (immediate = false, enabled = true) => {
+    if (!enabled) return;
+    clearTimer();
+    if (immediate) {
+      setOpen(true);
+    } else {
+      timerRef.current = window.setTimeout(() => setOpen(true), delayMs);
+    }
+  };
+
+  const hide = () => {
+    clearTimer();
+    setOpen(false);
+  };
+
+  useEffect(() => clearTimer, []);
+
+  useEffect(() => {
+    if (!open) return;
+    window.addEventListener("scroll", hide, true);
+    window.addEventListener("resize", hide);
+    return () => {
+      window.removeEventListener("scroll", hide, true);
+      window.removeEventListener("resize", hide);
+    };
+  }, [open]);
+
+  return { open, anchorRef, pointerRef, trackPointer, clearPointer, show, hide };
+}
+
+function FixedTooltipPortal({
+  open,
+  anchorRef,
+  pointerRef,
+  tipWidth,
+  reserveHeight,
+  id,
+  className,
+  as = "div",
+  children,
+}: {
+  open: boolean;
+  anchorRef: React.RefObject<HTMLElement | null>;
+  pointerRef: React.RefObject<PointerPoint | undefined>;
+  tipWidth: number;
+  reserveHeight: number;
+  id?: string;
+  className: string;
+  as?: "span" | "div";
+  children: React.ReactNode;
+}) {
+  const tipRef = useRef<HTMLElement>(null);
+  const [pos, setPos] = useState<FixedTooltipPos | null>(null);
+
+  useLayoutEffect(() => {
+    if (!open) {
+      setPos(null);
+      return;
+    }
+    const anchor = anchorRef.current;
+    if (!anchor) return;
+    const measuredH = tipRef.current?.offsetHeight || reserveHeight;
+    setPos(
+      computeFixedTooltipPos(
+        anchor.getBoundingClientRect(),
+        tipWidth,
+        measuredH,
+        pointerRef.current,
+      ),
+    );
+  }, [open, tipWidth, reserveHeight, anchorRef, pointerRef]);
+
+  if (!open || typeof document === "undefined") return null;
+
+  const current =
+    pos ??
+    (anchorRef.current
+      ? computeFixedTooltipPos(
+          anchorRef.current.getBoundingClientRect(),
+          tipWidth,
+          reserveHeight,
+          pointerRef.current,
+        )
+      : { left: 12, top: 12, placeAbove: false });
+
+  const Tag = as;
+  return createPortal(
+    <Tag
+      ref={tipRef as never}
+      id={id}
+      role="tooltip"
+      style={{
+        left: `${current.left}px`,
+        top: `${current.top}px`,
+        transform: current.placeAbove ? "translateY(-100%)" : undefined,
+      }}
+      className={className}
+    >
+      {children}
+    </Tag>,
+    document.body,
+  );
+}
 
 export function cn(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(" ");
+}
+
+export function trackLiquidSpecular(e: React.PointerEvent<HTMLElement>) {
+  const el = e.currentTarget;
+  const rect = el.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return;
+  const x = (((e.clientX - rect.left) / rect.width) * 100).toFixed(1);
+  const y = (((e.clientY - rect.top) / rect.height) * 100).toFixed(1);
+  el.style.setProperty("--sg-pointer-x", `${x}%`);
+  el.style.setProperty("--sg-pointer-y", `${y}%`);
+}
+
+export function resetLiquidSpecular(e: React.PointerEvent<HTMLElement>) {
+  e.currentTarget.style.removeProperty("--sg-pointer-x");
+  e.currentTarget.style.removeProperty("--sg-pointer-y");
 }
 
 export const BrandMark = ({ size = "sm" }: { size?: "sm" | "md" | "lg" }) => {
@@ -15,7 +276,7 @@ export const BrandMark = ({ size = "sm" }: { size?: "sm" | "md" | "lg" }) => {
   return (
     <div
       className={cn(
-        "relative flex shrink-0 items-center justify-center overflow-hidden border border-white/35 bg-[#09142c] shadow-[0_6px_16px_rgba(12,26,56,0.28)]",
+        "sg-liquid-rim relative flex shrink-0 items-center justify-center overflow-hidden bg-[var(--sg-surface-elevated)] shadow-[var(--sg-shadow-control)]",
         dim,
       )}
       aria-label="上号 · 峡谷工具箱"
@@ -38,13 +299,12 @@ export const GlassPanel = ({
   className?: string;
 }) => (
   /**
-   * 内容面板：实心表面 + 1px 发丝线，不做 backdrop blur、不加投影。
-   * 玻璃材质只留给窗口 chrome（标题栏 / 侧栏 / 悬浮窗），
-   * 否则每一层卡片都在"模糊+描边+投影"，界面会和内容抢注意力。
+   * 液态玻璃内容面板：半透微磨砂 + 菲涅尔顶部抓光，文字层与光学底材分离确保锐利度。
+   * 当切到「极简磨砂」时自动回退至传统实心卡片。
    */
   <div
     className={cn(
-      "rounded-[12px] border border-[var(--sg-hairline)] bg-[var(--sg-content-surface)] shadow-[var(--sg-content-shadow)] transition-colors duration-200",
+      "sg-liquid-card sg-liquid-rim rounded-[14px] transition-[background,border-color,box-shadow] duration-200",
       className,
     )}
   >
@@ -52,39 +312,35 @@ export const GlassPanel = ({
   </div>
 );
 
-export const InfoHint = ({ text, label = "详细说明" }: { text: string; label?: string }) => {
-  const [open, setOpen] = useState(false);
-  const [alignRight, setAlignRight] = useState(false);
-  const [placeAbove, setPlaceAbove] = useState(false);
-  const timerRef = useRef<number | null>(null);
-  const anchorRef = useRef<HTMLSpanElement>(null);
-  const show = (immediate = false) => {
-    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    const updateAndOpen = () => {
-      const rect = anchorRef.current?.getBoundingClientRect();
-      if (rect) {
-        setAlignRight(rect.left + 296 > window.innerWidth - 16);
-        setPlaceAbove(window.innerHeight - rect.bottom < 140);
-      }
-      setOpen(true);
-    };
-    if (immediate) updateAndOpen();
-    else timerRef.current = window.setTimeout(updateAndOpen, 220);
-  };
-  const hide = () => {
-    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    setOpen(false);
-  };
-  useEffect(() => () => { if (timerRef.current !== null) window.clearTimeout(timerRef.current); }, []);
+export const InfoHint = ({
+  text,
+  label = "详细说明",
+  children,
+}: {
+  text: string;
+  label?: string;
+  children?: React.ReactNode;
+}) => {
+  const { open, anchorRef, pointerRef, trackPointer, clearPointer, show, hide } =
+    useHoverTooltipState<HTMLSpanElement>(200);
+
   return (
     <span
       ref={anchorRef}
-      className="relative inline-flex items-center"
-      onMouseEnter={() => show(false)}
+      className="relative inline-flex items-center gap-1"
+      onMouseEnter={(e) => {
+        trackPointer(e);
+        show(false);
+      }}
+      onMouseMove={trackPointer}
       onMouseLeave={hide}
-      onFocus={() => show(true)}
+      onFocus={() => {
+        clearPointer();
+        show(true);
+      }}
       onBlur={hide}
     >
+      {children}
       <button
         type="button"
         aria-label={label}
@@ -92,19 +348,17 @@ export const InfoHint = ({ text, label = "详细说明" }: { text: string; label
       >
         <Info className="h-3.5 w-3.5" />
       </button>
-      {open ? (
-        <span
-          role="tooltip"
-          className={cn(
-            "sg-glass-panel-strong pointer-events-none absolute z-50 w-[280px] max-w-[calc(100vw-32px)] rounded-[12px] px-3 py-2 text-[12px] font-normal leading-relaxed text-[var(--sg-ink-1)]",
-            // 往右让开一个图标宽度，避免鼠标压在气泡首字上
-            alignRight ? "right-[26px]" : "left-[26px]",
-            placeAbove ? "bottom-[calc(100%+6px)]" : "top-[calc(100%+6px)]",
-          )}
-        >
-          {text}
-        </span>
-      ) : null}
+      <FixedTooltipPortal
+        open={open}
+        anchorRef={anchorRef}
+        pointerRef={pointerRef}
+        tipWidth={280}
+        reserveHeight={88}
+        as="span"
+        className="sg-tooltip-surface pointer-events-none fixed z-[120] w-[280px] max-w-[calc(100vw-24px)] rounded-[12px] px-3 py-2 text-[12px] font-normal leading-relaxed text-[var(--sg-ink-1)]"
+      >
+        {text}
+      </FixedTooltipPortal>
     </span>
   );
 };
@@ -124,12 +378,9 @@ export const ClampText = ({
   className?: string;
 }) => {
   const [overflows, setOverflows] = useState(false);
-  const [open, setOpen] = useState(false);
-  const [alignRight, setAlignRight] = useState(false);
-  const [placeAbove, setPlaceAbove] = useState(false);
-  const anchorRef = useRef<HTMLSpanElement>(null);
+  const { open, anchorRef, pointerRef, trackPointer, clearPointer, show, hide } =
+    useHoverTooltipState<HTMLSpanElement>(180);
   const clampRef = useRef<HTMLSpanElement>(null);
-  const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const el = clampRef.current;
@@ -142,38 +393,20 @@ export const ClampText = ({
     return () => ro.disconnect();
   }, [text, lines]);
 
-  useEffect(
-    () => () => {
-      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    },
-    [],
-  );
-
-  const show = () => {
-    if (!overflows) return;
-    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    timerRef.current = window.setTimeout(() => {
-      const rect = anchorRef.current?.getBoundingClientRect();
-      if (rect) {
-        setAlignRight(rect.left + 320 > window.innerWidth - 16);
-        setPlaceAbove(window.innerHeight - rect.bottom < 110);
-      }
-      setOpen(true);
-    }, 180);
-  };
-
-  const hide = () => {
-    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    setOpen(false);
-  };
-
   return (
     <span
       ref={anchorRef}
       className="relative block min-w-0"
-      onMouseEnter={show}
+      onMouseEnter={(e) => {
+        trackPointer(e);
+        show(false, overflows);
+      }}
+      onMouseMove={trackPointer}
       onMouseLeave={hide}
-      onFocus={show}
+      onFocus={() => {
+        clearPointer();
+        show(false, overflows);
+      }}
       onBlur={hide}
       tabIndex={overflows ? 0 : -1}
     >
@@ -188,18 +421,17 @@ export const ClampText = ({
       >
         {text}
       </span>
-      {open && overflows ? (
-        <span
-          role="tooltip"
-          className={cn(
-            "sg-glass-panel-strong pointer-events-none absolute z-50 w-[300px] max-w-[calc(100vw-32px)] rounded-[12px] px-3 py-2 text-[12px] font-normal leading-relaxed text-[var(--sg-ink-1)]",
-            alignRight ? "right-0" : "left-0",
-            placeAbove ? "bottom-[calc(100%+6px)]" : "top-[calc(100%+6px)]",
-          )}
-        >
-          {text}
-        </span>
-      ) : null}
+      <FixedTooltipPortal
+        open={open && overflows}
+        anchorRef={anchorRef}
+        pointerRef={pointerRef}
+        tipWidth={300}
+        reserveHeight={84}
+        as="span"
+        className="sg-tooltip-surface pointer-events-none fixed z-[120] w-[300px] max-w-[calc(100vw-24px)] rounded-[12px] px-3 py-2 text-[12px] font-normal leading-relaxed text-[var(--sg-ink-1)]"
+      >
+        {text}
+      </FixedTooltipPortal>
     </span>
   );
 };
@@ -307,13 +539,13 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    "border border-[#4A96EE] bg-[linear-gradient(180deg,#62B1FF_0%,#438FEA_100%)] text-white shadow-[0_7px_18px_rgba(47,111,204,.2),inset_0_1px_0_rgba(255,255,255,.38)] hover:brightness-[1.03]",
+    "sg-btn-primary-surface text-white hover:brightness-[1.04]",
   secondary:
-    "border border-transparent bg-[var(--sg-fill-1)] text-[var(--sg-ink-0)] hover:bg-[var(--sg-fill-2)]",
+    "sg-btn-secondary-glass text-[var(--sg-ink-0)]",
   ghost:
     "border border-transparent bg-transparent text-[var(--sg-ink-1)] hover:border-[var(--sg-glass-stroke)] hover:bg-[var(--sg-row-hover)] hover:text-[var(--sg-ink-0)]",
   danger:
-    "border border-[#E85252] bg-[linear-gradient(180deg,#FF7070,#E94B4B)] text-white shadow-[0_7px_18px_rgba(220,38,38,.18),inset_0_1px_0_rgba(255,255,255,.36)] hover:brightness-[1.03]",
+    "sg-btn-danger-surface text-white hover:brightness-[1.04]",
 };
 
 export const Button = ({
@@ -390,13 +622,13 @@ export const Switch = ({
     className={cn(
       "relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-[background,border-color,opacity] duration-150 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sg-blue)]/45",
       checked
-        ? "border-[#4A96EE] bg-[linear-gradient(180deg,#62B3FF,#3D8FEE)] shadow-[inset_0_1px_2px_rgba(255,255,255,0.28),0_2px_8px_rgba(61,143,238,0.25)]"
+        ? "sg-btn-primary-surface"
         : "sg-switch-off border-[var(--sg-glass-stroke)]",
     )}
   >
     <span
       className={cn(
-        "absolute left-1 h-5 w-5 rounded-full border border-white bg-[linear-gradient(180deg,#fff,#f3f7fb)] shadow-[0_3px_8px_rgba(17,24,39,0.2)] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
+        "sg-switch-thumb-surface absolute left-1 h-5 w-5 rounded-full border border-white/80 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
         checked ? "translate-x-5" : "translate-x-0",
       )}
     />
@@ -479,7 +711,7 @@ export function SegmentedControl<T extends string>({
   return (
     <div
       className={cn(
-        "inline-flex flex-wrap items-center gap-0.5 rounded-[14px] bg-[var(--sg-fill-1)] p-1",
+        "inline-flex flex-wrap items-center gap-0.5 rounded-[14px] border border-[var(--sg-hairline)] bg-[var(--sg-fill-1)] p-1 shadow-[inset_0_1px_2px_var(--sg-glass-rim-bottom)]",
         disabled && "opacity-55",
       )}
       title={title}
@@ -492,12 +724,14 @@ export function SegmentedControl<T extends string>({
             key={opt.value}
             type="button"
             disabled={disabled}
+            onPointerMove={active && !disabled ? trackLiquidSpecular : undefined}
+            onPointerLeave={active ? resetLiquidSpecular : undefined}
             onClick={() => onChange(opt.value)}
             className={cn(
               "inline-flex items-center gap-1.5 whitespace-nowrap rounded-[10px] px-3 py-1.5 text-[12px] font-medium transition-[background,color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sg-blue)]/40",
               disabled ? "cursor-not-allowed" : "active:scale-[0.97]",
               active
-                ? "bg-[var(--sg-glass-bg-strong)] text-[var(--sg-blue-deep)] shadow-[0_2px_8px_rgba(63,102,160,0.12)] ring-1 ring-[var(--sg-blue)]/15"
+                ? "sg-liquid-pill-active font-semibold text-[var(--sg-blue-deep)]"
                 : "text-[var(--sg-ink-1)] hover:bg-[var(--sg-row-hover)] hover:text-[var(--sg-ink-0)]",
             )}
           >
@@ -603,82 +837,53 @@ export const FeatureHoverPopover = ({
   sections: RichTooltipSection[];
   children: React.ReactNode;
 }) => {
-  const [open, setOpen] = useState(false);
-  const [placeAbove, setPlaceAbove] = useState(false);
-  const [alignRight, setAlignRight] = useState(false);
-  const timerRef = useRef<number | null>(null);
-  const anchorRef = useRef<HTMLDivElement>(null);
+  const { open, anchorRef, pointerRef, trackPointer, clearPointer, show, hide } =
+    useHoverTooltipState<HTMLDivElement>(360);
   const tooltipId = useId();
-
-  const clearTimer = () => {
-    if (timerRef.current !== null) {
-      window.clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-  };
-
-  const openWithDelay = (immediate = false) => {
-    clearTimer();
-    const updatePosition = () => {
-      const rect = anchorRef.current?.getBoundingClientRect();
-      if (rect) {
-        setPlaceAbove(window.innerHeight - rect.bottom < 220);
-        setAlignRight(rect.left + 356 > window.innerWidth - 16);
-      }
-      setOpen(true);
-    };
-    if (immediate) {
-      updatePosition();
-    } else {
-      timerRef.current = window.setTimeout(updatePosition, 360);
-    }
-  };
-
-  const closeNow = () => {
-    clearTimer();
-    setOpen(false);
-  };
-
-  useEffect(() => () => clearTimer(), []);
 
   return (
     <div
       ref={anchorRef}
       className="relative min-w-0 flex-1"
-      onMouseEnter={() => openWithDelay(false)}
-      onMouseLeave={closeNow}
-      onFocus={() => openWithDelay(true)}
-      onBlur={closeNow}
+      onMouseEnter={(e) => {
+        trackPointer(e);
+        show(false);
+      }}
+      onMouseMove={trackPointer}
+      onMouseLeave={hide}
+      onFocus={() => {
+        clearPointer();
+        show(true);
+      }}
+      onBlur={hide}
       aria-describedby={open ? tooltipId : undefined}
     >
       {children}
-      {open ? (
-        <div
-          id={tooltipId}
-          role="tooltip"
-          className={cn(
-            "sg-glass-panel-strong pointer-events-none absolute z-50 w-[340px] max-w-[calc(100vw-32px)] rounded-[16px] p-3 text-left",
-            alignRight ? "right-0" : "left-0",
-            placeAbove ? "bottom-[calc(100%+8px)]" : "top-[calc(100%+8px)]",
-          )}
-        >
-          <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--sg-ink-0)]">
-            <Info className="h-3.5 w-3.5 shrink-0 text-[var(--sg-blue)]" />
-            <span>{title}</span>
-          </div>
-          <p className="mt-1 text-[12px] leading-relaxed text-[var(--sg-ink-1)]">{summary}</p>
-          <div className="mt-2.5 grid gap-1.5 border-t border-[var(--sg-divider)] pt-2">
-            {sections.map((sec) => (
-              <div key={sec.label} className="flex gap-2 text-[11px] leading-snug">
-                <span className="w-[74px] shrink-0 font-medium text-[var(--sg-ink-2)]">
-                  {sec.label}
-                </span>
-                <span className="min-w-0 flex-1 text-[var(--sg-ink-1)]">{sec.value}</span>
-              </div>
-            ))}
-          </div>
+      <FixedTooltipPortal
+        open={open}
+        anchorRef={anchorRef}
+        pointerRef={pointerRef}
+        tipWidth={340}
+        reserveHeight={210}
+        id={tooltipId}
+        className="sg-tooltip-surface pointer-events-none fixed z-[120] w-[340px] max-w-[calc(100vw-24px)] rounded-[16px] p-3 text-left"
+      >
+        <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--sg-ink-0)]">
+          <Info className="h-3.5 w-3.5 shrink-0 text-[var(--sg-blue)]" />
+          <span>{title}</span>
         </div>
-      ) : null}
+        <p className="mt-1 text-[12px] leading-relaxed text-[var(--sg-ink-1)]">{summary}</p>
+        <div className="mt-2.5 grid gap-1.5 border-t border-[var(--sg-divider)] pt-2">
+          {sections.map((sec) => (
+            <div key={sec.label} className="flex gap-2 text-[11px] leading-snug">
+              <span className="w-[74px] shrink-0 font-medium text-[var(--sg-ink-2)]">
+                {sec.label}
+              </span>
+              <span className="min-w-0 flex-1 text-[var(--sg-ink-1)]">{sec.value}</span>
+            </div>
+          ))}
+        </div>
+      </FixedTooltipPortal>
     </div>
   );
 };

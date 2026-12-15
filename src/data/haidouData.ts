@@ -205,10 +205,11 @@ interface HaidouComboPick {
   exact: boolean;
 }
 
-export function getHaidouComboForHero(champion: string | number): HaidouComboPick | null {
+export function getHaidouCombosForHero(champion: string | number): HaidouComboPick[] {
   const name = resolveHaidouHeroName(champion);
-  if (!name) return null;
+  if (!name) return [];
 
+  const picks: HaidouComboPick[] = [];
   const combos: HaidouCombination[] = HAIDOU_COMBINATIONS;
   for (const combo of combos) {
     const variants = combo.combinations as Array<{
@@ -216,18 +217,19 @@ export function getHaidouComboForHero(champion: string | number): HaidouComboPic
       items?: Array<{ name: string }>;
       heros?: string[];
     }>;
-    const withItems = variants.filter((v) => (v.items?.length ?? 0) > 0);
-
-    const own = withItems.find((v) => v.heros?.includes(name));
-    const pick = own;
-    if (!pick) continue;
-
-    return {
-      comboName: combo.name.replace(/推荐玩法$/, ""),
-      variantName: pick.name ?? "",
-      items: (pick.items ?? []).map((i) => i.name),
-      exact: Boolean(own),
-    };
+    for (const pick of variants) {
+      if (!(pick.items?.length ?? 0) || !pick.heros?.includes(name)) continue;
+      picks.push({
+        comboName: combo.name.replace(/推荐玩法$/, ""),
+        variantName: pick.name ?? "",
+        items: (pick.items ?? []).map((i) => i.name),
+        exact: true,
+      });
+    }
   }
-  return null;
+  return picks;
+}
+
+export function getHaidouComboForHero(champion: string | number): HaidouComboPick | null {
+  return getHaidouCombosForHero(champion)[0] ?? null;
 }

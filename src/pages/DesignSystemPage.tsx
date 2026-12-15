@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button, EmptyState, IconButton, Input, SectionCard, SegmentedControl, StatusPill, Switch } from "@/design-system/components";
+import { LiquidGlassDefs } from "@/design-system/LiquidGlassFilter";
 import { RefreshCw } from "lucide-react";
 
 /**
@@ -30,7 +31,10 @@ export const DesignSystemPage = () => {
   const [loading, setLoading] = useState(false);
 
   return (
-    <div className="h-screen w-screen overflow-y-auto bg-[var(--sg-bg-0)] p-6 text-[var(--sg-ink-0)]">
+    <div className="relative h-screen w-screen overflow-y-auto bg-[var(--sg-bg-0)] p-6 text-[var(--sg-ink-0)]">
+      <LiquidGlassDefs />
+      <div className="sg-ambient-mesh" aria-hidden="true" />
+      <div className="relative z-10">
       <h1 className="text-[22px] font-semibold">设计系统检查</h1>
       <p className="mt-1 text-[12px] text-[var(--sg-ink-2)]">
         仅开发环境可见。切主题请用系统设置或 URL 参数，这里只验证组件状态。
@@ -101,6 +105,7 @@ export const DesignSystemPage = () => {
             </div>
           </div>
         </SectionCard>
+      </div>
       </div>
     </div>
   );

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import fc from "fast-check";
 import { briefText } from "@/lib/text";
+import { isLaneMode } from "@/data/modeLabels";
+import { matchContextLabel, roleShort } from "@/data/roleLabels";
+import { formatRankTier } from "@/data/lolAssets";
 
 /**
  * 截断规则的不变量：宁可短，也不能在词中间断开。
@@ -46,5 +49,24 @@ describe("briefText：只在标点处收尾", () => {
     const out = briefText(noPunct, 20, 30);
     expect(out.endsWith("…")).toBe(true);
     expect([...out].length).toBeLessThanOrEqual(21);
+  });
+});
+
+describe("非峡谷模式分路与段位中文化", () => {
+  it("大乱斗/海克斯大乱斗等无分路模式显示模式名而不是分路", () => {
+    expect(isLaneMode("aram_hex")).toBe(false);
+    expect(isLaneMode("aram")).toBe(false);
+    expect(isLaneMode("ranked_solo")).toBe(true);
+    expect(matchContextLabel("aram_hex", "MID")).toBe("海克斯大乱斗");
+    expect(matchContextLabel("aram", "TOP")).toBe("极地大乱斗");
+    expect(matchContextLabel("ranked_solo", "MID")).toBe("中单");
+    expect(matchContextLabel("ranked_solo", "FLEX")).toBe("单双排");
+    expect(roleShort("FLEX")).toBe("");
+  });
+
+  it("英文段位自动中文化", () => {
+    expect(formatRankTier("EMERALD IV")).toBe("翡翠 IV");
+    expect(formatRankTier("MASTER I")).toBe("大师");
+    expect(formatRankTier("翡翠 II")).toBe("翡翠 II");
   });
 });

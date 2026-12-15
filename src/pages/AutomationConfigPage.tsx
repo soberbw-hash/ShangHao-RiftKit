@@ -1,9 +1,8 @@
 import { PowerNote } from "@/features/scoring/PowerNote";
-import { useEffect, useState } from "react";
-import { Button, InfoHint, Input, SectionCard, Select, Switch } from "@/design-system/components";
+import { useState } from "react";
+import { Button, InfoHint, Input, SectionCard, Switch } from "@/design-system/components";
 import { ChampionPicker } from "@/components/ChampionPicker";
 import { PickBanQuickConfig } from "@/features/automation/PickBanQuickConfig";
-import { AutomationPage } from "@/pages/AutomationPage";
 import { DEFAULT_HORSE_TIERS } from "@/features/scoring/engine";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 
@@ -17,8 +16,6 @@ export const AutomationConfigPage = () => {
   const pushToast = useAppStore((s) => s.pushToast);
 
   const cfg = account.prophetConfig;
-  const [greeting, setGreeting] = useState(cfg.lobbyGreeting ?? "");
-  useEffect(() => setGreeting(cfg.lobbyGreeting ?? ""), [account.accountKey, cfg.lobbyGreeting]);
   const [tierDrafts, setTierDrafts] = useState(account.horseTiers);
   const updateProphetCfg = (patch: Partial<typeof cfg>) => {
     updateActiveAccount((a) => ({
@@ -35,7 +32,8 @@ export const AutomationConfigPage = () => {
       | "haidouHud"
       | "rankLookupEnabled"
       | "autoOpenOverview"
-      | "aramAutoGrab",
+      | "aramAutoGrab"
+      | "autoApplyLoadout",
     next: boolean,
     label: string,
   ) => {
@@ -72,7 +70,7 @@ export const AutomationConfigPage = () => {
           <div className="flex items-center justify-between gap-3">
             <span className="inline-flex items-center gap-1">
               自动接受对局
-              <InfoHint text="仅通过允许接口准备触发，绝不模拟键鼠点击。" />
+              <InfoHint text="检测到对局就绪后，随机延迟 1.2s–2.9s 自动确认，避免固定秒接特征，绝不模拟键鼠点击。" />
             </span>
             <Switch
               checked={cfg.autoAccept}
@@ -111,6 +109,18 @@ export const AutomationConfigPage = () => {
             />
           </div>
 
+          <div className="flex items-center justify-between gap-3">
+            <span className="inline-flex items-center gap-1">
+              选定自动导入装备与符文
+              <InfoHint text="选人阶段检测到你选中或锁定英雄后，自动导入推荐商店配装与符文页。" />
+            </span>
+            <Switch
+              checked={cfg.autoApplyLoadout}
+              onChange={(v) => handleToggle("autoApplyLoadout", v, "选定自动导入")}
+              ariaLabel="选定自动导入装备与符文"
+            />
+          </div>
+
         </div>
 
         {cfg.autoSendLobbyMsg && !cfg.rankLookupEnabled && (
@@ -121,13 +131,23 @@ export const AutomationConfigPage = () => {
         </SectionCard>
 
       <SectionCard title="游戏内提示">
-        <div className="divide-y divide-[var(--sg-divider)]">
+        <div className="grid gap-x-4 gap-y-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] p-3 text-[13px] md:grid-cols-2">
           {([
-            ["teamHud", "选人战绩", "仅选人时显示双胜率，点头像看最近 30 场。进入对局自动隐藏。"],
-            ["haidouHud", "海斗 · 选人和强化", "自动识别海斗选人和强化卡，卡片消失后隐藏。建议无边框模式。"],
+            [
+              "teamHud",
+              "选人界面战绩",
+              "仅选人阶段显示队友近期双胜率，点击头像可看近 30 场战绩；进入对局自动隐藏。",
+            ],
+            [
+              "haidouHud",
+              "海克斯强化推荐",
+              "海克斯大乱斗选人或局内弹出三选一卡片时，自动识别并标注评级与胜率（建议无边框模式）。",
+            ],
           ] as const).map(([key, label, hint]) => (
-            <div key={key} className="flex items-center justify-between gap-3 py-1.5">
-              <div><div className="text-[13px] font-medium">{label}</div><p className="mt-1 text-[11px] text-[var(--sg-ink-2)]">{hint}</p></div>
+            <div key={key} className="flex items-center justify-between gap-3">
+              <InfoHint text={hint} label={`${label}说明`}>
+                <span className="cursor-default font-medium text-[var(--sg-ink-0)]">{label}</span>
+              </InfoHint>
               <Switch checked={cfg[key]} onChange={(v) => handleToggle(key, v, label)} ariaLabel={label} />
             </div>
           ))}
@@ -171,20 +191,6 @@ export const AutomationConfigPage = () => {
                 </div>
               ))}
             </div>
-          </div>
-          <div className="mt-1.5 flex items-center gap-2">
-            <span className="shrink-0 text-[12px] text-[var(--sg-ink-1)]">换人延迟</span>
-            <Select
-              aria-label="大乱斗换人延迟"
-              value={String(cfg.aramSwapDelayMs)}
-              onChange={(e) => updateProphetCfg({ aramSwapDelayMs: Number(e.target.value) })}
-              className="h-8 w-28 text-[12px]"
-            >
-              <option value="200">200 ms</option>
-              <option value="350">350 ms</option>
-              <option value="600">600 ms</option>
-            </Select>
-            <span className="text-[11px] text-[var(--sg-ink-2)]">按 1 → 2 → 3 顺序尝试</span>
           </div>
         </div>
 
@@ -268,24 +274,6 @@ export const AutomationConfigPage = () => {
         </div>
 
       </SectionCard>
-
-      <SectionCard title="选人消息">
-        <div className="flex items-center gap-2">
-          <Input className="min-w-0 flex-1" aria-label="自定义选人消息" maxLength={100}
-            value={greeting} placeholder="留空自动生成队伍战报"
-            onChange={(e) => setGreeting(e.target.value)} />
-          <Button size="sm" disabled={greeting.trim() === (cfg.lobbyGreeting ?? "")}
-            onClick={() => updateProphetCfg({ lobbyGreeting: greeting.trim() })}>保存</Button>
-        </div>
-        <p className="mt-1.5 text-[11px] text-[var(--sg-ink-2)]">
-          {cfg.autoSendLobbyMsg ? "每局选人发送一次" : "自动播报已关闭"} · {cfg.lobbyGreeting?.trim() ? "仅发送自定义内容" : "队伍齐全后发送近期战报"}
-        </p>
-      </SectionCard>
-
-      {/* 话术与 BP 预设：原先单独占「工具箱 → BP 与话术」一个入口，现并入本页 */}
-      <div className="quick-templates min-w-0">
-        <AutomationPage />
-      </div>
       </div>
     </div>
   );

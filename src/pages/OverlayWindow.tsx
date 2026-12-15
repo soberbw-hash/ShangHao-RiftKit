@@ -19,6 +19,7 @@ import {
   ChampionAvatar,
 } from "@/components/LoLAssets";
 import { LoadoutPanel } from "@/features/augments/LoadoutPanel";
+import { AutoLoadoutToggle } from "@/features/augments/AutoLoadoutToggle";
 import { insightText, mayhem, haidouHeroTier } from "@/data/haidouData";
 import { CHAMPIONS_DB } from "@/data/knowledgeBase";
 import { BrandMark, Button, IconButton, SegmentedControl, StatusPill, ToastStack } from "@/design-system/components";
@@ -80,7 +81,16 @@ function AugmentGroup({ label, items, hero }: { label: string; items: Aug[]; her
     const el = popup.current;
     if (!el || !tip) return;
     const h = el.offsetHeight;
-    const y = tip.y + 39 + h <= window.innerHeight - 6 ? tip.y + 39 : tip.y - h - 5;
+    // 优先放在卡片上方以避开下方延伸的鼠标指针；贴近顶部时再放到光标下方
+    const canPlaceAbove = tip.y - h - 10 >= 6;
+    const canPlaceBelow = tip.y + 52 + h <= window.innerHeight - 6;
+    const y = canPlaceAbove
+      ? tip.y - h - 10
+      : canPlaceBelow
+        ? tip.y + 52
+        : tip.y - 10 >= window.innerHeight - tip.y - 32
+          ? Math.max(6, tip.y - h - 10)
+          : Math.min(window.innerHeight - h - 6, tip.y + 52);
     el.style.top = Math.max(6, Math.min(y, window.innerHeight - h - 6)) + "px";
   }, [tip]);
   if (!items.length) return null;
@@ -129,33 +139,32 @@ export const OverlayWindow = () => {
   const dismissToast = useAppStore((s) => s.dismissToast);
   const pushToast = useAppStore((s) => s.pushToast);
 
-  // 主题与主窗口同源：读同一份 store 配置，再跟随 Rust 广播的实时变化
-  const themeMode = useAppStore((s) => s.themeMode);
-  const accentHex = useAppStore((s) => s.accentHex);
-  const glassOpacity = useAppStore((s) => s.glassOpacity);
+  // 固定采用浅色液态玻璃质感
   useHostContext();
-  const hostContextTheme = useAppStore((s) => s.hostContext?.theme);
 
   useEffect(() => {
-    applyThemeToDocument(themeMode, hostContextTheme ?? "dark", accentHex, glassOpacity);
-  }, [themeMode, hostContextTheme, accentHex, glassOpacity]);
+    applyThemeToDocument();
+  }, []);
 
   useEffect(() => {
     setTab("team");
     setInspectSlotId(null);
   }, [clientStatus.lobbySessionId]);
 
-  // 主题与账号配置统一来自 Rust 真源：先载入，再跟随广播
+  // 主题与账号配置统一来自 Rust 真源：先订阅广播再载入，避免竞态丢变更
   useEffect(() => {
     if (!isTauriRuntime()) return;
     let unlisten: (() => void) | null = null;
     let disposed = false;
     void (async () => {
-      await useAppStore.getState().hydrateSharedConfig();
       unlisten = await onConfigChange((key, value) => {
         useAppStore.getState().applySharedConfig(key, value);
       });
-      if (disposed) unlisten?.();
+      if (disposed) {
+        unlisten?.();
+        return;
+      }
+      await useAppStore.getState().hydrateSharedConfig();
     })();
     return () => {
       disposed = true;
@@ -225,6 +234,7 @@ export const OverlayWindow = () => {
       }));
       offs.push(await win.listen("riftkit://panel-open", () => {
         setCollapsed(false);
+        void useAppStore.getState().hydrateSharedConfig();
         void useAppStore.getState().restoreLobbySlots();
         schedule();
       }));
@@ -376,7 +386,7 @@ export const OverlayWindow = () => {
             </div>
   ), [augMode, augRec, hero, sample, selectedChampId]);
   const self = rawSlots.find((s) => s.isSelf);
-  const selected = clientStatus.phase === "champ-select" && clientStatus.currentChampionId === champMeta.id && ![450,2400,1700].includes(clientStatus.currentQueueId ?? 0);
+  const selected = clientStatus.phase === "champ-select" && clientStatus.currentChampionId === champMeta.id && clientStatus.currentQueueId !== 1700;
   const lane = self?.championId === champMeta.id ? self.roleLabel : undefined;
   const buildPage = useMemo(() => (<>
             <div className="flex items-center gap-2">
@@ -475,9 +485,13 @@ export const OverlayWindow = () => {
                 {computedSlots.length === 0 ? (
                   <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-[10px] bg-[var(--sg-fill-1)] p-4 text-center">
                     <Users className="h-5 w-5 text-[var(--sg-blue)]" />
-                    <div className="text-[12px] font-semibold">选人/对局中展示双方战力</div>
+                    <div className="text-[12px] font-semibold">
+                      {clientStatus.phase === "post-game" ? "本局已结束 · 等待下一局开局" : "选人/对局中展示双方战力"}
+                    </div>
                     <div className="text-[11px] text-[var(--sg-ink-2)]">
-                      进入选人后自动更新，点击队员可查看近期战绩
+                      {clientStatus.phase === "post-game"
+                        ? "下一局进入选人后自动更新队伍战绩"
+                        : "进入选人后自动更新，点击队员可查看近期战绩"}
                     </div>
                   </div>
                 ) : (
@@ -522,6 +536,9 @@ export const OverlayWindow = () => {
 
           <div className="rift-tab" hidden={tab !== "augments"}>{augmentPage}</div>
           <div className="rift-tab" hidden={tab !== "build"}>{buildPage}</div>
+          <div className="border-t border-[var(--sg-divider)] pt-2">
+            <AutoLoadoutToggle />
+          </div>
         </div>
       ) : null}
       </div>

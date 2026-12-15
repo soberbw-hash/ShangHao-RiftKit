@@ -34,7 +34,7 @@ export function Archmage({ hero }: { hero:number }) {
   const base = skills.map((spell,i) => spell.cd[(ranks[i] ?? spell.cd.length)-1] ?? 0);
   const plan = cooldownPlan(base, haste, gap);
   return <>
-    <button className="power-note" onClick={() => { if (id !== hero) { setId(hero); setRanks([]); } dialog.current?.showModal(); }}>
+    <button className="rk-tool-btn" onClick={() => { if (id !== hero) { setId(hero); setRanks([]); } dialog.current?.showModal(); }}>
       <Calculator size={14} />大法师计算器
     </button>
     <dialog ref={dialog} className="archmage" aria-label="大法师计算器">

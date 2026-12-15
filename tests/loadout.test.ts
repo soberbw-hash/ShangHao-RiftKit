@@ -1,6 +1,13 @@
 import { expect, it } from "vitest";
 import { CHAMPIONS_DB } from "@/data/knowledgeBase";
-import { buildRunes, spellPair } from "@/features/augments/loadout";
+import {
+  buildRunePresets,
+  buildRunes,
+  dedupeRunePresetsByKeystone,
+  spellPair,
+} from "@/features/augments/loadout";
+import { buildPresets, dedupeBuildPresets, shopBlocks } from "@/features/augments/shop";
+import { DEFAULT_ACCOUNT_CONFIG } from "@/stores/slices/automationSlice";
 import { existsSync } from "node:fs";
 
 it("全部英雄可组装两个不同符文系、九个槽位和有效技能图标", () => {
@@ -13,4 +20,96 @@ it("全部英雄可组装两个不同符文系、九个槽位和有效技能图�
     for (const id of [...spellPair(hero), ...spellPair(hero, "", true)]) expect(existsSync("public/lol-assets/spells/" + id + ".png")).toBe(true);
     expect(spellPair(hero, "JUNGLE")).toEqual([4, 11]);
   }
+});
+
+it("全部英雄的多套符文与多套出装方案均可合法装配且不重复", () => {
+  for (const hero of CHAMPIONS_DB) {
+    const runePlans = buildRunePresets(hero);
+    expect(runePlans.length, hero.name).toBeGreaterThanOrEqual(1);
+    const keystones = runePlans.map((r) => r.keystone);
+    expect(new Set(keystones).size, hero.name).toBe(keystones.length);
+    for (const rp of runePlans) {
+      expect(rp.perks).toHaveLength(9);
+      expect(rp.primary).not.toBe(rp.secondary);
+      for (const perk of rp.runes) {
+        expect(existsSync("public/lol-assets/runes/" + perk.id + ".png"), `${hero.name}-${perk.name}`).toBe(true);
+      }
+    }
+
+    const builds = buildPresets(hero);
+    expect(builds.length, hero.name).toBeGreaterThanOrEqual(1);
+    for (const bp of builds) {
+      expect(bp.items.length, `${hero.name}-${bp.label}`).toBeGreaterThanOrEqual(1);
+      expect(bp.items.length, `${hero.name}-${bp.label}`).toBeLessThanOrEqual(6);
+      const blocks = shopBlocks(hero, bp.id);
+      expect(blocks.length, `${hero.name}-${bp.label}`).toBeGreaterThanOrEqual(1);
+    }
+  }
+});
+
+it("同名基石符文（如多套电刑）会自动合并，卡特保留电刑与征服者及 AD/AP 分支", () => {
+  const merged = dedupeRunePresetsByKeystone([
+    {
+      id: "elec-1",
+      primaryTree: "主宰",
+      keystone: "电刑",
+      subRunes: ["血之滋味", "可怖纪念品", "终极猎人"],
+      secondaryTree: "巫术",
+      shards: ["适应之力", "适应之力", "固定生命"],
+    },
+    {
+      id: "elec-2",
+      primaryTree: "主宰",
+      keystone: "电刑",
+      subRunes: ["猛然冲击", "可怖纪念品", "无情猎手"],
+      secondaryTree: "精密",
+      shards: ["适应之力", "适应之力", "固定生命"],
+    },
+    {
+      id: "conq",
+      primaryTree: "精密",
+      keystone: "征服者",
+      subRunes: ["凯旋", "传说：欢欣", "坚毅不倒"],
+      secondaryTree: "主宰",
+      shards: ["攻速", "适应之力", "固定生命"],
+    },
+  ]);
+  expect(merged.map((m) => m.keystone)).toEqual(["电刑", "征服者"]);
+
+  const dedupedBuilds = dedupeBuildPresets([
+    {
+      id: "a",
+      label: "法爆A",
+      tag: "AP",
+      items: ["巫妖之祸", "纳什之牙", "影焰", "灭世者的死亡之帽", "中娅沙漏", "法师之靴"],
+      isSea: false,
+    },
+    {
+      id: "b",
+      label: "法爆B（重复）",
+      tag: "AP",
+      items: ["巫妖之祸", "纳什之牙", "影焰", "灭世者的死亡之帽", "中娅沙漏", "明朗之靴"],
+      isSea: false,
+    },
+    {
+      id: "c",
+      label: "AD流",
+      tag: "AD",
+      items: ["破败王者之刃", "海妖杀手", "智慧末刃", "界弓", "死亡之舞", "铁板靴"],
+      isSea: false,
+    },
+  ]);
+  expect(dedupedBuilds.map((b) => b.id)).toEqual(["a", "c"]);
+
+  const kata = CHAMPIONS_DB.find((c) => c.id === 55);
+  expect(kata).toBeTruthy();
+  const kataRunes = buildRunePresets(kata!).map((r) => r.keystone);
+  expect(kataRunes).toContain("电刑");
+  expect(kataRunes).toContain("征服者");
+  const kataBuildTags = buildPresets(kata!).map((b) => b.tag);
+  expect(kataBuildTags).toContain("AD");
+});
+
+it("自动导入出装与符文默认关闭，避免未授权修改玩家赛前配置", () => {
+  expect(DEFAULT_ACCOUNT_CONFIG.prophetConfig.autoApplyLoadout).toBe(false);
 });

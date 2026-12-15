@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import { DEFAULT_ACCENT_HEX, LEGACY_ACCENT_HEX, type ThemeMode } from "@/design-system/tokens";
 import {
   createAutomationSlice,
   DEFAULT_ACCOUNT_CONFIG,
@@ -22,7 +21,7 @@ export type PrimaryNavId = "prophet" | "records" | "library" | "autoRules" | "se
 export type RecordsTabId = "matches" | "players" | "analysis" | "squad";
 /** 攻略：英雄 / 装备 / 符文 / 海克斯 */
 export type GuidesTabId = "heroes" | "items" | "runes" | "augments";
-export type SettingsTabId = "general" | "connection" | "host" | "data" | "about";
+export type SettingsTabId = "general" | "host" | "data" | "about";
 
 export type AppState = UiSlice & LcuSlice & AutomationSlice & ScoutSlice & SquadSlice;
 
@@ -64,9 +63,6 @@ function persistMigrations(migrations: Record<string, boolean>) {
 }
 
 function loadInitialPersisted(): {
-  themeMode: ThemeMode;
-  accentHex: string;
-  glassOpacity: number;
   minimalMode: boolean;
   wallpaperUrl: string;
   wallpaperKind: "none" | "image" | "video";
@@ -76,8 +72,7 @@ function loadInitialPersisted(): {
   closeBehavior: CloseBehavior;
   alwaysOnTop: boolean;
   customClientPath: string;
-  activeAccountKey: string;
-  accounts: Record<string, AccountProfileConfig>;
+  profile: AccountProfileConfig;
   profilePreset: ProfilePresetId;
   pinnedFeatures: string[];
 } {
@@ -86,11 +81,14 @@ function loadInitialPersisted(): {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && parsed.schemaVersion === 1) {
-        const rawAccounts = (parsed.accounts ?? {}) as Record<string, Partial<AccountProfileConfig>>;
-        const normalizedAccounts: Record<string, AccountProfileConfig> = {};
-        for (const [k, v] of Object.entries(rawAccounts)) {
-          normalizedAccounts[k] = normalizeAccount(v, k);
-        }
+        const legacyAccounts = (parsed.accounts ?? {}) as Record<string, Partial<AccountProfileConfig>>;
+        const legacyKey = typeof parsed.activeAccountKey === "string" ? parsed.activeAccountKey : "";
+        const rawProfile =
+          (parsed.profile as Partial<AccountProfileConfig> | undefined) ??
+          (legacyKey && legacyAccounts[legacyKey] ? legacyAccounts[legacyKey] : undefined) ??
+          Object.values(legacyAccounts)[0];
+        const profile = normalizeAccount(rawProfile);
+
         // 旧版本把 [阿狸, 盲僧, 卡莎] 当作默认收藏写进了配置。这是一次性迁移：
         // 只清空「完全等于旧默认值」的那一组，已执行过就跳过，绝不每次启动都动用户数据。
         const migrations: Record<string, boolean> = {
@@ -98,31 +96,20 @@ function loadInitialPersisted(): {
         };
         if (!migrations[MIGRATION_FAVORITE_CLEANUP]) {
           const LEGACY_DEFAULT_FAV = [103, 64, 145];
-          for (const acc of Object.values(normalizedAccounts)) {
-            const fav = acc.favoriteChampions;
-            if (
-              Array.isArray(fav) &&
-              fav.length === LEGACY_DEFAULT_FAV.length &&
-              LEGACY_DEFAULT_FAV.every((id) => fav.includes(id))
-            ) {
-              acc.favoriteChampions = [];
-            }
+          const fav = profile.favoriteChampions;
+          if (
+            Array.isArray(fav) &&
+            fav.length === LEGACY_DEFAULT_FAV.length &&
+            LEGACY_DEFAULT_FAV.every((id) => fav.includes(id))
+          ) {
+            profile.favoriteChampions = [];
           }
           migrations[MIGRATION_FAVORITE_CLEANUP] = true;
           persistMigrations(migrations);
         }
         appliedMigrations = migrations;
 
-        const activeKey = parsed.activeAccountKey ?? "default-standalone";
-        if (!normalizedAccounts[activeKey]) {
-          normalizedAccounts[activeKey] = normalizeAccount(undefined, activeKey);
-        }
         return {
-          themeMode: parsed.themeMode ?? "dark",
-          // 自定义强调色 / 玻璃透明度 / 壁纸 / 粒子 / 流光已移除：
-          // 旧配置一律不再生效，统一回落到设计 Token 的中性默认值
-          accentHex: DEFAULT_ACCENT_HEX,
-          glassOpacity: 90,
           minimalMode: true,
           wallpaperUrl: "",
           wallpaperKind: "none",
@@ -132,8 +119,7 @@ function loadInitialPersisted(): {
           closeBehavior: readCloseBehavior(parsed),
           alwaysOnTop: Boolean(parsed.alwaysOnTop),
           customClientPath: parsed.customClientPath ?? "",
-          activeAccountKey: activeKey,
-          accounts: normalizedAccounts,
+          profile,
           profilePreset: parsed.profilePreset ?? "balanced",
           pinnedFeatures: Array.isArray(parsed.pinnedFeatures) ? parsed.pinnedFeatures : [],
         };
@@ -143,10 +129,6 @@ function loadInitialPersisted(): {
     // 损坏本地缓存回退默认
   }
   return {
-    themeMode: "dark",
-    // 全新安装沿用旧默认值，保持与历史截图/文档一致的观感
-    accentHex: LEGACY_ACCENT_HEX,
-    glassOpacity: 90,
     minimalMode: true,
     wallpaperUrl: "",
     wallpaperKind: "none",
@@ -156,8 +138,7 @@ function loadInitialPersisted(): {
     closeBehavior: "exit",
     alwaysOnTop: false,
     customClientPath: "",
-    activeAccountKey: "default-standalone",
-    accounts: { "default-standalone": DEFAULT_ACCOUNT_CONFIG },
+    profile: normalizeAccount(undefined),
     profilePreset: "balanced",
     pinnedFeatures: [],
   };
@@ -170,9 +151,6 @@ function persistSnapshot(state: AppState) {
       JSON.stringify({
         schemaVersion: 1,
         migrations: appliedMigrations,
-        themeMode: state.themeMode,
-        accentHex: state.accentHex,
-        glassOpacity: state.glassOpacity,
         minimalMode: state.minimalMode,
         wallpaperUrl: state.wallpaperUrl,
         wallpaperKind: state.wallpaperKind,
@@ -182,8 +160,7 @@ function persistSnapshot(state: AppState) {
         closeBehavior: state.closeBehavior,
         alwaysOnTop: state.alwaysOnTop,
         customClientPath: state.customClientPath,
-        activeAccountKey: state.activeAccountKey,
-        accounts: state.accounts,
+        profile: state.profile,
         profilePreset: state.profilePreset,
         pinnedFeatures: state.pinnedFeatures,
       }),
@@ -204,5 +181,5 @@ export const useAppStore = create<AppState>()((...a) => ({
 }));
 
 export function getActiveAccount(state: AppState): AccountProfileConfig {
-  return state.accounts[state.activeAccountKey] ?? DEFAULT_ACCOUNT_CONFIG;
+  return state.profile ?? DEFAULT_ACCOUNT_CONFIG;
 }

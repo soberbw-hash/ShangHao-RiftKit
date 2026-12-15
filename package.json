@@ -1,6 +1,6 @@
 {
   "name": "shanghao-riftkit",
-  "version": "0.8.10",
+  "version": "0.8.11",
   "private": true,
   "type": "module",
   "scripts": {
@@ -29,6 +29,7 @@
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-sc": "^5.2.5",
+    "@lobehub/webfont-harmony-sans-sc": "^1.0.0",
     "@shanghao-lol/host-sdk": "workspace:*",
     "@tauri-apps/api": "^2.2.0",
     "lucide-react": "^0.475.0",

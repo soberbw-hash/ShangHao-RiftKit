@@ -32,8 +32,7 @@ const PAGE_TARGETS: Array<{ title: string; keywords: string; page: NavPageId }> 
 
 /** 直达具体设置分类（避免只落到「通用」） */
 const SETTING_TARGETS: Array<{ title: string; keywords: string; tab: string }> = [
-  { title: "连接设置", keywords: "连接 客户端 路径 区域 lcu", tab: "connection" },
-  { title: "主题与外观", keywords: "外观 主题 深浅色 关闭 托盘", tab: "general" },
+  { title: "通用与客户端连接", keywords: "连接 客户端 路径 区域 lcu 窗口 关闭 托盘", tab: "general" },
   { title: "数据与 AI 模型", keywords: "数据 ai 模型 密钥 endpoint 游戏资料", tab: "data" },
   { title: "上号联动", keywords: "上号 宿主 联动 语音房 授权", tab: "host" },
   { title: "关于与更新", keywords: "关于 更新 版本", tab: "about" },
@@ -208,11 +207,11 @@ export const GlobalSearch = () => {
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-start justify-center bg-black/45 pt-[12vh]"
+      className="fixed inset-0 z-[80] flex items-start justify-center bg-black/45 pt-[12vh] backdrop-blur-[3px]"
       onClick={() => setOpen(false)}
     >
       <div
-        className="w-[min(720px,92vw)] overflow-hidden rounded-[12px] border border-[var(--sg-hairline)] bg-[var(--sg-surface-elevated)] shadow-[var(--sg-shadow-popover)]"
+        className="sg-glass-panel-strong sg-liquid-rim sg-liquid-refract-soft w-[min(720px,92vw)] overflow-hidden rounded-[16px]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2 border-b border-[var(--sg-divider)] px-3 py-2.5">

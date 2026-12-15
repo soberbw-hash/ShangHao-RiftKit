@@ -1,12 +1,11 @@
 import { SegmentedControl } from "@/design-system/components";
 import { AboutUpdatePage } from "@/pages/AboutUpdatePage";
-import { ConnectionSettingsPage } from "@/pages/ConnectionSettingsPage";
 import { DataSettingsPage } from "@/pages/DataSettingsPage";
 import { HostLinkPage } from "@/pages/HostLinkPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { useAppStore } from "@/stores/appStore";
 
-/** 设置：通用（窗口+主题）/ 连接 / 上号联动 / 数据 / 关于 */
+/** 设置：通用（窗口 + 客户端连接 + 路径）/ 上号联动 / 数据 / 关于 */
 export const SettingsWorkspace = () => {
   const section = useAppStore((s) => s.subTabs.settings);
   const setPrimaryAndTab = useAppStore((s) => s.setPrimaryAndTab);
@@ -19,7 +18,6 @@ export const SettingsWorkspace = () => {
           onChange={(next) => setPrimaryAndTab("settings", next)}
           options={[
             { value: "general", label: "通用" },
-            { value: "connection", label: "连接" },
             { value: "host", label: "上号联动" },
             { value: "data", label: "数据" },
             { value: "about", label: "关于" },
@@ -27,9 +25,7 @@ export const SettingsWorkspace = () => {
         />
       </div>
 
-      {section === "connection" ? (
-        <ConnectionSettingsPage />
-      ) : section === "host" ? (
+      {section === "host" ? (
         <HostLinkPage />
       ) : section === "data" ? (
         <DataSettingsPage />

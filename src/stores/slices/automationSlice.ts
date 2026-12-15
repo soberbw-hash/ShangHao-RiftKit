@@ -25,7 +25,6 @@ export interface ProphetOptionsConfig {
   autoBanChampionId: number;
   autoBanPriorityIds: number[];
   autoSendLobbyMsg: boolean;
-  lobbyGreeting: string;
   teamHud: boolean;
   haidouHud: boolean;
   includeSelfHorse: boolean;
@@ -34,12 +33,13 @@ export interface ProphetOptionsConfig {
   aramWishlist: number[];
   aramAutoGrab: boolean;
   aramSwapDelayMs: number;
+  /** 选人阶段选中/锁定英雄后自动导入推荐装备与符文页 */
+  autoApplyLoadout: boolean;
   /** 是否允许向客户端查询队友段位；关闭时后端不会请求 /lol-ranked/v1/ranked-stats */
   rankLookupEnabled: boolean;
 }
 
 export interface AccountProfileConfig {
-  accountKey: string;
   region: string;
   featureToggles: Record<string, boolean>;
   horseTiers: HorseTierRule[];
@@ -72,7 +72,6 @@ const DEFAULT_PROPHET_CONFIG: ProphetOptionsConfig = {
   autoBanChampionId: 777,
   autoBanPriorityIds: [777, 157, 238],
   autoSendLobbyMsg: true,
-  lobbyGreeting: "",
   teamHud: true,
   haidouHud: true,
   includeSelfHorse: true,
@@ -81,11 +80,11 @@ const DEFAULT_PROPHET_CONFIG: ProphetOptionsConfig = {
   aramWishlist: [103, 145, 222, 81],
   aramAutoGrab: false,
   aramSwapDelayMs: 350,
+  autoApplyLoadout: false,
   rankLookupEnabled: true,
 };
 
 export const DEFAULT_ACCOUNT_CONFIG: AccountProfileConfig = {
-  accountKey: "default-standalone",
   region: "HN1",
   featureToggles: { ...DEFAULT_FEATURE_TOGGLES },
   horseTiers: DEFAULT_HORSE_TIERS,
@@ -120,7 +119,7 @@ const DEFAULT_AI_REVIEW: AiReviewConfig = {
   consentAccepted: false,
 };
 
-export function normalizeAccount(raw: Partial<AccountProfileConfig> | undefined, key: string): AccountProfileConfig {
+export function normalizeAccount(raw: Partial<AccountProfileConfig> | undefined): AccountProfileConfig {
   const old = raw?.prophetConfig;
   const cfg = { ...DEFAULT_PROPHET_CONFIG, ...old };
   if (old) {
@@ -131,7 +130,6 @@ export function normalizeAccount(raw: Partial<AccountProfileConfig> | undefined,
   return {
     ...DEFAULT_ACCOUNT_CONFIG,
     ...(raw ?? {}),
-    accountKey: key,
     featureToggles: { ...DEFAULT_FEATURE_TOGGLES, ...(raw?.featureToggles ?? {}) },
     horseTiers: raw?.horseTiers?.length === 6 ? raw.horseTiers : DEFAULT_HORSE_TIERS,
     prophetConfig: cfg,
@@ -142,8 +140,7 @@ export function normalizeAccount(raw: Partial<AccountProfileConfig> | undefined,
 
 export interface AutomationSlice {
   profilePreset: ProfilePresetId;
-  activeAccountKey: string;
-  accounts: Record<string, AccountProfileConfig>;
+  profile: AccountProfileConfig;
   pinnedFeatures: string[];
   toggleFeature: (featureId: string, nextValue: boolean) => void;
   applyPresetScheme: (scheme: "light" | "balanced" | "rich") => void;
@@ -151,7 +148,6 @@ export interface AutomationSlice {
   resetAllFeatures: () => void;
   togglePinFeature: (featureId: string) => void;
   updateActiveAccount: (updater: (acc: AccountProfileConfig) => AccountProfileConfig) => void;
-  switchAccount: (accountKey: string) => void;
 }
 
 function priorityIds(ids: number[] | undefined, legacy: number | undefined) {
@@ -164,7 +160,6 @@ export function automationRules(cfg: ProphetOptionsConfig) {
   return {
     autoAccept: cfg.autoAccept,
     autoChatEnabled: cfg.autoSendLobbyMsg,
-    lobbyGreeting: cfg.lobbyGreeting?.trim().slice(0, 100) ?? "",
     teamHud: cfg.teamHud,
     haidouHud: cfg.haidouHud,
     autoPick: cfg.autoPick,
@@ -181,15 +176,13 @@ export function automationRules(cfg: ProphetOptionsConfig) {
 export const createAutomationSlice = (
   initial: {
     profilePreset: ProfilePresetId;
-    activeAccountKey: string;
-    accounts: Record<string, AccountProfileConfig>;
+    profile: AccountProfileConfig;
     pinnedFeatures?: string[];
   },
   persist: (state: AppState) => void,
 ): StateCreator<AppState, [], [], AutomationSlice> => (set) => ({
   profilePreset: initial.profilePreset,
-  activeAccountKey: initial.activeAccountKey,
-  accounts: initial.accounts,
+  profile: initial.profile,
   pinnedFeatures: initial.pinnedFeatures ?? [
     "prophet.panel",
     "matches.center",
@@ -199,24 +192,22 @@ export const createAutomationSlice = (
 
   toggleFeature: (featureId, nextValue) =>
     set((s) => {
-      const acc = s.accounts[s.activeAccountKey] ?? DEFAULT_ACCOUNT_CONFIG;
       // 由 prophetConfig 驱动的功能会写进真实配置，而不是只改 UI 开关
-      const updated = setFeatureEnabled(acc, featureId, nextValue);
+      const updated = setFeatureEnabled(s.profile, featureId, nextValue);
       const next: AppState = {
         ...s,
         profilePreset: "custom",
-        accounts: { ...s.accounts, [s.activeAccountKey]: updated },
+        profile: updated,
       };
       persist(next);
       if (!isApplyingRemoteConfig()) {
-        void saveConfig(CONFIG_KEYS.accounts, { activeAccountKey: next.activeAccountKey, accounts: next.accounts });
+        void saveConfig(CONFIG_KEYS.accounts, { profile: next.profile });
       }
       return next;
     }),
 
   applyPresetScheme: (scheme) =>
     set((s) => {
-      const acc = s.accounts[s.activeAccountKey] ?? DEFAULT_ACCOUNT_CONFIG;
       const toggles: Record<string, boolean> = {};
       for (const f of FEATURE_REGISTRY) {
         if (f.requiresConfirmationToEnable) {
@@ -229,53 +220,51 @@ export const createAutomationSlice = (
           toggles[f.id] = !f.requiresNetwork && !f.requiresConfirmationToEnable;
         }
       }
-      const updated = setFeaturesEnabled(acc, toggles);
+      const updated = setFeaturesEnabled(s.profile, toggles);
       const next: AppState = {
         ...s,
         profilePreset: scheme,
-        accounts: { ...s.accounts, [s.activeAccountKey]: updated },
+        profile: updated,
       };
       persist(next);
       if (!isApplyingRemoteConfig()) {
-        void saveConfig(CONFIG_KEYS.accounts, { activeAccountKey: next.activeAccountKey, accounts: next.accounts });
+        void saveConfig(CONFIG_KEYS.accounts, { profile: next.profile });
       }
       return next;
     }),
 
   disableAllFeatures: () =>
     set((s) => {
-      const acc = s.accounts[s.activeAccountKey] ?? DEFAULT_ACCOUNT_CONFIG;
       // 「全部关闭」必须让后端真正停下来：自动化项会被写成 false 并推给 Rust
       const toggles = Object.fromEntries(FEATURE_REGISTRY.map((f) => [f.id, false]));
-      const updated = setFeaturesEnabled(acc, toggles);
+      const updated = setFeaturesEnabled(s.profile, toggles);
       updated.prophetConfig = { ...updated.prophetConfig, teamHud: false, haidouHud: false, autoOpenOverview: false };
       const next: AppState = {
         ...s,
         profilePreset: "custom",
-        accounts: { ...s.accounts, [s.activeAccountKey]: updated },
+        profile: updated,
       };
       persist(next);
       if (!isApplyingRemoteConfig()) {
-        void saveConfig(CONFIG_KEYS.accounts, { activeAccountKey: next.activeAccountKey, accounts: next.accounts });
+        void saveConfig(CONFIG_KEYS.accounts, { profile: next.profile });
       }
       return next;
     }),
 
   resetAllFeatures: () =>
     set((s) => {
-      const acc = s.accounts[s.activeAccountKey] ?? DEFAULT_ACCOUNT_CONFIG;
       const updated = setFeaturesEnabled(
-        { ...acc, featureToggles: { ...acc.featureToggles } },
+        { ...s.profile, featureToggles: { ...s.profile.featureToggles } },
         { ...DEFAULT_FEATURE_TOGGLES },
       );
       const next: AppState = {
         ...s,
         profilePreset: "balanced",
-        accounts: { ...s.accounts, [s.activeAccountKey]: updated },
+        profile: updated,
       };
       persist(next);
       if (!isApplyingRemoteConfig()) {
-        void saveConfig(CONFIG_KEYS.accounts, { activeAccountKey: next.activeAccountKey, accounts: next.accounts });
+        void saveConfig(CONFIG_KEYS.accounts, { profile: next.profile });
       }
       return next;
     }),
@@ -293,43 +282,16 @@ export const createAutomationSlice = (
 
   updateActiveAccount: (updater) =>
     set((s) => {
-      const acc = s.accounts[s.activeAccountKey] ?? DEFAULT_ACCOUNT_CONFIG;
-      const updated = updater(acc);
+      const updated = updater(s.profile);
       const next: AppState = {
         ...s,
-        accounts: { ...s.accounts, [s.activeAccountKey]: updated },
+        profile: updated,
       };
       persist(next);
       // 业务配置进 Rust 真源：悬浮窗与主窗口不会再各用一份
       if (!isApplyingRemoteConfig()) {
-        void saveConfig(CONFIG_KEYS.accounts, {
-          activeAccountKey: next.activeAccountKey,
-          accounts: next.accounts,
-        });
+        void saveConfig(CONFIG_KEYS.accounts, { profile: next.profile });
       }
       return next;
     }),
-
-  switchAccount: (accountKey) =>
-    set((s) => {
-      const existing = s.accounts[accountKey] ?? {
-        ...DEFAULT_ACCOUNT_CONFIG,
-        accountKey,
-        featureToggles: { ...DEFAULT_FEATURE_TOGGLES },
-      };
-      const next: AppState = {
-        ...s,
-        activeAccountKey: accountKey,
-        accounts: { ...s.accounts, [accountKey]: existing },
-      };
-      persist(next);
-      if (!isApplyingRemoteConfig()) {
-        void saveConfig(CONFIG_KEYS.accounts, {
-          activeAccountKey: next.activeAccountKey,
-          accounts: next.accounts,
-        });
-      }
-      return next;
-    }),
-
 });

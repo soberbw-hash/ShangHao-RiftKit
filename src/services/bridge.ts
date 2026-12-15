@@ -1,5 +1,6 @@
 import type { LobbySlotAnalysis } from "@/features/prophet/types";
 import { CHAMPIONS_DB } from "@/data/knowledgeBase";
+import { isLaneMode } from "@/data/modeLabels";
 import type { ChampionMeta } from "@/types/domain";
 import type {
   ClientStatusSnapshot,
@@ -11,6 +12,7 @@ import type {
 
 /** 开黑档案一行：聚合后的同队玩家 */
 export interface TeammateRecord {
+  puuid?: string;
   displayName: string;
   encounters: number;
   lastSeen: string;
@@ -104,16 +106,22 @@ const CHAMP_BY_ID = new Map<number, ChampionMeta>(CHAMPIONS_DB.map((c) => [c.id,
 /**
  * 用本地静态英雄库补全后端未提供的字段。
  * 后端只给 championId，archetype / damageType / 英雄名都在前端静态库里；
- * role 为 FLEX 时用英雄主定位兜底（启发式），避免评分引擎 6 档角色权重全部失效。
+ * 仅对召唤师峡谷分路模式（单双排/灵活/匹配）做主定位兜底，
+ * 大乱斗、海克斯大乱斗、斗魂竞技场等无分路模式保持 FLEX，绝不强行标「中单」。
  */
 function enrichMatch(m: MatchParticipantStats): MatchParticipantStats {
   const meta = CHAMP_BY_ID.get(m.championId);
-  if (!meta) return m;
+  const laneMode = isLaneMode(m.mode);
+  if (!meta) {
+    return laneMode ? m : { ...m, role: "FLEX" };
+  }
   return {
     ...m,
     championName: meta.name,
     archetype: meta.archetype,
-    role: m.role === "FLEX" && meta.roles.length > 0 ? meta.roles[0] : m.role,
+    role: laneMode
+      ? (m.role === "FLEX" && meta.roles.length > 0 ? meta.roles[0] : m.role)
+      : "FLEX",
   };
 }
 
@@ -207,9 +215,15 @@ export const desktopBridge = {
    * 把推荐出装写进客户端「配装方案」。
    * blocks 结构：[{ type: "核心出装", items: [{ id: "6655", count: 1 }] }]
    */
-  async applyRunes(championId: number, primary: number, secondary: number, perks: number[]): Promise<void> {
-    if (!isTauriRuntime()) throw new Error("请在桌面版选人阶段使用");
-    await tauriInvoke("apply_runes", { championId, primary, secondary, perks });
+  async applyRunes(
+    championId: number,
+    primary: number,
+    secondary: number,
+    perks: number[],
+    allowOutsideChampSelect = false,
+  ): Promise<void> {
+    if (!isTauriRuntime()) throw new Error("请在桌面版连接客户端后使用");
+    await tauriInvoke("apply_runes", { championId, primary, secondary, perks, allowOutsideChampSelect });
   },
 
   async applyItemSet(
@@ -545,9 +559,11 @@ export const desktopBridge = {
     return { ok: false, message: "需要桌面客户端连接游戏后才能设置生涯背景" };
   },
 
-  async getFriendsLiveStatus(): Promise<FriendLiveStatus[]> {
+  async getFriendsLiveStatus(watchedPuuids?: string[]): Promise<FriendLiveStatus[]> {
     if (isTauriRuntime()) {
-      return tauriInvoke<FriendLiveStatus[]>("get_lcu_friends_live");
+      return tauriInvoke<FriendLiveStatus[]>("get_lcu_friends_live", {
+        watchedPuuids: watchedPuuids ?? [],
+      });
     }
     return [];
   },
@@ -694,7 +710,6 @@ export const desktopBridge = {
   async syncAutomationRules(config: {
     autoAccept: boolean;
     autoChatEnabled: boolean;
-    lobbyGreeting: string;
     teamHud: boolean;
     haidouHud: boolean;
     autoPick: boolean;

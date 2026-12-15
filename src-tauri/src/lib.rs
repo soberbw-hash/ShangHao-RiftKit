@@ -400,8 +400,10 @@ async fn sync_self_matches(
 #[tauri::command]
 async fn get_lcu_friends_live(
     state: State<'_, AppRuntime>,
+    watched_puuids: Option<Vec<String>>,
 ) -> Result<Vec<FriendLiveStatus>, String> {
-    Ok(state.lcu.get_friends_live(None).await)
+    let watched = watched_puuids.unwrap_or_default();
+    Ok(state.lcu.get_friends_live(None, &watched).await)
 }
 
 #[tauri::command]

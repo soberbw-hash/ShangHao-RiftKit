@@ -1,4 +1,4 @@
-import { getHaidouComboForHero, mayhem } from "@/data/haidouData";
+import { getHaidouCombosForHero, mayhem } from "@/data/haidouData";
 import { resolveItemIdByName } from "@/data/knowledgeBase";
 import snapshot from "@/data/generatedMayhem.json";
 import { desktopBridge } from "@/services/bridge";
@@ -7,38 +7,251 @@ import type { ChampionMeta } from "@/types/domain";
 
 const seaIds: Record<string, number> = snapshot.shop;
 
-export function buildRows(champ: ChampionMeta, sea: boolean) {
-  const { starter, core, situational } = champ.recommendedBuilds;
-  if (!sea) return [
-    { type: "出门", names: starter }, { type: "核心", names: core }, { type: "备选", names: situational },
-  ];
-  const sample = mayhem(champ.id);
-  const variant = getHaidouComboForHero(champ.id);
-  const rows = sample ? [{ type: sample.route, names: sample.items }] : [];
-  if (variant && variant.items.every((n) => seaIds[n])) {
-    rows.push({ type: variant.variantName || variant.comboName, names: variant.items });
-  }
-  return rows;
+interface BuildPreset {
+  id: string;
+  label: string;
+  tag: string;
+  items: string[];
+  isSea: boolean;
 }
 
-export function shopBlocks(champ: ChampionMeta) {
-  return [true, false].flatMap((sea) => buildRows(champ, sea).map(({ type, names }) => ({
-    type: (sea ? "海斗 · " : "峡谷 · ") + type,
-    items: names.map((name) => {
+const CURATED_ALT_BUILDS: Record<
+  number,
+  Array<{ id: string; label: string; tag: string; items: string[] }>
+> = {
+  // 卡特琳娜：区分 AP 法爆流 与 AD 特效流
+  55: [
+    {
+      id: "kata-ad",
+      label: "AD 特效收割流",
+      tag: "AD",
+      items: ["破败王者之刃", "海妖杀手", "智慧末刃", "界弓", "死亡之舞", "铁板靴"],
+    },
+    {
+      id: "kata-ap",
+      label: "AP 爆发秒杀流",
+      tag: "AP",
+      items: ["巫妖之祸", "纳什之牙", "影焰", "灭世者的死亡之帽", "中娅沙漏", "法师之靴"],
+    },
+  ],
+  145: [
+    {
+      id: "kaisa-ap",
+      label: "AP 远程 Poke 流",
+      tag: "AP",
+      items: ["卢登的回声", "魔宗", "纳什之牙", "影焰", "灭世者的死亡之帽", "法师之靴"],
+    },
+  ],
+  54: [
+    {
+      id: "malph-ap",
+      label: "AP 核爆大招流",
+      tag: "AP",
+      items: ["残疫", "风暴狂涌", "影焰", "灭世者的死亡之帽", "中娅沙漏", "法师之靴"],
+    },
+  ],
+  110: [
+    {
+      id: "varus-poke",
+      label: "穿甲 Q 消耗流",
+      tag: "穿甲",
+      items: ["幽梦之灵", "魔宗", "赛瑞尔达的怨恨", "公理圆弧", "夜之锋刃", "明朗之靴"],
+    },
+  ],
+  64: [
+    {
+      id: "leesin-lethality",
+      label: "穿甲爆发秒杀流",
+      tag: "穿甲",
+      items: ["幽梦之灵", "星蚀", "夜之锋刃", "赛瑞尔达的怨恨", "守护天使", "明朗之靴"],
+    },
+  ],
+  103: [
+    {
+      id: "ahri-burst",
+      label: "高爆法刺秒人流",
+      tag: "爆发",
+      items: ["残疫", "巫妖之祸", "影焰", "灭世者的死亡之帽", "中娅沙漏", "法师之靴"],
+    },
+  ],
+  99: [
+    {
+      id: "lux-support",
+      label: "软辅功能保排流",
+      tag: "软辅",
+      items: ["月石再生器", "帝国指令", "炽热香炉", "舒瑞娅的战歌", "米凯尔的祝福", "明朗之靴"],
+    },
+  ],
+  43: [
+    {
+      id: "karma-support",
+      label: "团队盾奶保排流",
+      tag: "软辅",
+      items: ["月石再生器", "舒瑞娅的战歌", "炽热香炉", "帝国指令", "米凯尔的祝福", "明朗之靴"],
+    },
+  ],
+  18: [
+    {
+      id: "trist-crit",
+      label: "暴击秒杀收割流",
+      tag: "爆发",
+      items: ["收集者", "无尽之刃", "多米尼克领主的致意", "守护天使", "夜之锋刃", "狂战士胫甲"],
+    },
+  ],
+  21: [
+    {
+      id: "mf-crit",
+      label: "穿甲暴击大招流",
+      tag: "穿甲",
+      items: ["幽梦之灵", "收集者", "无尽之刃", "赛瑞尔达的怨恨", "夜之锋刃", "明朗之靴"],
+    },
+  ],
+  32: [
+    {
+      id: "amumu-ap",
+      label: "AP 半肉灼烧流",
+      tag: "AP",
+      items: ["残疫", "日炎圣盾", "影焰", "中娅沙漏", "灭世者的死亡之帽", "法师之靴"],
+    },
+  ],
+};
+
+function resolveItemId(name: string, isSea: boolean): number {
+  const base = name.replace(/\s*[xX×]\s*\d+$/, "");
+  return (isSea ? seaIds[base] ?? resolveItemIdByName(base) : resolveItemIdByName(base)) ?? 0;
+}
+
+/** 合并重复出装方案：同一模式下如果 6 件装里已有 >= 5 件相同，则合并保留更具代表性的一套 */
+export function dedupeBuildPresets(presets: BuildPreset[]): BuildPreset[] {
+  const kept: BuildPreset[] = [];
+  for (const preset of presets) {
+    const clean = preset.items.filter((name) => Boolean(resolveItemId(name, preset.isSea))).slice(0, 6);
+    if (clean.length === 0) continue;
+    const baseSet = new Set(clean.map((n) => n.replace(/\s*[xX×]\s*\d+$/, "")));
+    const dup = kept.some((existing) => {
+      if (existing.isSea !== preset.isSea) return false;
+      const otherSet = new Set(existing.items.map((n) => n.replace(/\s*[xX×]\s*\d+$/, "")));
+      let overlap = 0;
+      for (const item of baseSet) {
+        if (otherSet.has(item)) overlap += 1;
+      }
+      const threshold = Math.max(1, Math.min(baseSet.size, otherSet.size) - 1);
+      return overlap >= threshold && Math.abs(baseSet.size - otherSet.size) <= 1;
+    });
+    if (!dup) {
+      kept.push({ ...preset, items: clean });
+    }
+  }
+  return kept;
+}
+
+/**
+ * 为任意英雄汇总可供选择的出装方案（海斗 16.24 实测 / 虎牙流派 / 峡谷常规 / 特色双修方案），
+ * 并自动合并高度重复的出装方案，每套直接以「最多 6 枚核心装备图标」呈现。
+ */
+export function buildPresets(champ: ChampionMeta, preferSea = false): BuildPreset[] {
+  const seaList: BuildPreset[] = [];
+  const sample = mayhem(champ.id);
+  if (sample?.items?.length) {
+    seaList.push({
+      id: "sea-main",
+      label: `海斗 · ${sample.route || "实测推荐"}`,
+      tag: "海斗 16.24",
+      items: sample.items.slice(0, 6),
+      isSea: true,
+    });
+  }
+  for (const [idx, combo] of getHaidouCombosForHero(champ.id).entries()) {
+    const labelName = combo.variantName || combo.comboName;
+    seaList.push({
+      id: `sea-combo-${idx}`,
+      label: `海斗 · ${labelName}`,
+      tag: "流派",
+      items: combo.items.slice(0, 6),
+      isSea: true,
+    });
+  }
+
+  const { core, situational } = champ.recommendedBuilds;
+  const srCoreItems = [...core, ...situational].slice(0, 6);
+  const srList: BuildPreset[] = [
+    {
+      id: "sr-core",
+      label: "峡谷 · 常规六神",
+      tag: "常规",
+      items: srCoreItems,
+      isSea: false,
+    },
+  ];
+
+  const curated = CURATED_ALT_BUILDS[champ.id] ?? [];
+  for (const alt of curated) {
+    srList.push({
+      id: alt.id,
+      label: `峡谷 · ${alt.label}`,
+      tag: alt.tag,
+      items: alt.items.slice(0, 6),
+      isSea: false,
+    });
+  }
+
+  const combined = preferSea ? [...seaList, ...srList] : [...srList, ...seaList];
+  return dedupeBuildPresets(combined);
+}
+
+export function shopBlocks(champ: ChampionMeta, selectedPresetId?: string) {
+  const presets = buildPresets(champ);
+  const picked = selectedPresetId ? presets.find((p) => p.id === selectedPresetId) : presets[0];
+
+  const toShopItems = (names: string[], isSea: boolean) =>
+    names.map((name) => {
       const [, base, qty] = name.match(/^(.*?)(?:\s*[xX×]\s*(\d+))?$/)!;
-      const id = sea ? seaIds[base] : resolveItemIdByName(base);
+      const id = resolveItemId(base, isSea);
       if (!id) throw new Error("未知装备 " + base);
       return { id: String(id), count: Number(qty ?? 1) };
-    }),
-  }))).filter((b) => b.items.length);
+    });
+
+  const blocks: Array<{ type: string; items: Array<{ id: string; count: number }> }> = [];
+  if (picked) {
+    blocks.push({
+      type: "精选方案 · " + picked.label,
+      items: toShopItems(picked.items, picked.isSea),
+    });
+  }
+  if (champ.recommendedBuilds.starter.length) {
+    blocks.push({
+      type: "出门装",
+      items: toShopItems(champ.recommendedBuilds.starter, false),
+    });
+  }
+  for (const preset of presets) {
+    if (picked && preset.id === picked.id) continue;
+    blocks.push({
+      type: preset.label,
+      items: toShopItems(preset.items, preset.isSea),
+    });
+  }
+  return blocks.filter((b) => b.items.length);
 }
 
-export async function importShop(champ: ChampionMeta) {
+export async function importShop(champ: ChampionMeta, selectedPresetId?: string) {
   const notify = useAppStore.getState().pushToast;
+  const picked = buildPresets(champ).find((p) => p.id === selectedPresetId);
   try {
-    const result = await desktopBridge.applyItemSet("上号 · " + champ.name, champ.id, shopBlocks(champ));
-    if (result) notify({ tone: "success", title: "已导入配装方案", detail: "商店 → 配装方案 → " + result.title });
-    else notify({ tone: "info", title: "浏览器预览无法写入客户端" });
+    const result = await desktopBridge.applyItemSet(
+      "上号 · " + champ.name,
+      champ.id,
+      shopBlocks(champ, selectedPresetId),
+    );
+    if (result) {
+      notify({
+        tone: "success",
+        title: picked ? `已导入「${picked.label}」` : "已导入配装方案",
+        detail: "商店 → 配装方案 → " + result.title,
+      });
+    } else {
+      notify({ tone: "info", title: "浏览器预览无法写入客户端" });
+    }
   } catch (error) {
     notify({ tone: "warning", title: "未确认配装写入", detail: String(error) });
   }

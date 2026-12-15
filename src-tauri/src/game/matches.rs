@@ -84,7 +84,45 @@ impl LcuService {
                 let sp2 = p.get("spell2Id").and_then(|v| v.as_u64()).unwrap_or(0);
                 let keystone = st.get("perk0").and_then(|v| v.as_u64()).unwrap_or(8112);
                 let champ_id = p.get("championId").and_then(|v| v.as_i64()).unwrap_or(0);
-                let role = if fallback_role.is_empty() { "FLEX" } else { fallback_role };
+                let mode = Self::map_game_to_mode(g);
+                // 仅召唤师峡谷分路模式解析/兜底分路；大乱斗/海斗/斗魂/无限火力统一为 FLEX（无分路）
+                let role = if matches!(mode, "ranked_solo" | "ranked_flex" | "normal") {
+                    let timeline_lane = p
+                        .pointer("/timeline/lane")
+                        .and_then(|v| v.as_str())
+                        .or_else(|| p.get("teamPosition").and_then(|v| v.as_str()))
+                        .unwrap_or("")
+                        .trim()
+                        .to_ascii_uppercase();
+                    let timeline_role = p
+                        .pointer("/timeline/role")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("")
+                        .trim()
+                        .to_ascii_uppercase();
+                    match timeline_lane.as_str() {
+                        "TOP" => "TOP",
+                        "JUNGLE" => "JUNGLE",
+                        "MID" | "MIDDLE" => "MID",
+                        "BOTTOM" | "BOT" => {
+                            if timeline_role == "DUO_SUPPORT" || timeline_role == "SUPPORT" {
+                                "SUPPORT"
+                            } else {
+                                "ADC"
+                            }
+                        }
+                        "SUPPORT" | "UTILITY" => "SUPPORT",
+                        _ => {
+                            if fallback_role.is_empty() {
+                                "FLEX"
+                            } else {
+                                fallback_role
+                            }
+                        }
+                    }
+                } else {
+                    "FLEX"
+                };
                 Some(json!({
                     "matchId": g.get("gameId").map(|id|id.to_string().trim_matches('"').to_owned()).unwrap_or_default(),
                     "puuid": puuid,
@@ -95,7 +133,7 @@ impl LcuService {
                     "championName": format!("英雄#{champ_id}"),
                     "role": role,
                     "archetype": "fighter",
-                    "mode": Self::map_game_to_mode(g),
+                    "mode": mode,
                     "win": target_win?,
                     "durationSec": g.get("gameDuration").and_then(|v| v.as_u64()).unwrap_or(1800),
                     "kills": st.get("kills").and_then(|v| v.as_u64()).unwrap_or(0),

@@ -37,11 +37,11 @@ export const GrowthAnalysisPage = () => {
     });
   }, [cachedMatches]);
 
-  /** 最近 20 场：既给折线，也给悬停卡（英雄、胜负、KDA、时间） */
+  /** 最近 30 场：既给折线，也给悬停卡（英雄、胜负、KDA、时间） */
   const trendPoints = useMemo(() => {
     const ordered = [...cachedMatches]
       .sort((a, b) => (a.playedAt ?? "").localeCompare(b.playedAt ?? ""))
-      .slice(-20);
+      .slice(-30);
     return ordered.map((m) => ({ match: m, score: scoreSingleMatch(m, account.horseTiers).score }));
   }, [cachedMatches, account.horseTiers]);
   const trend = useMemo(() => trendPoints.map((p) => p.score), [trendPoints]);

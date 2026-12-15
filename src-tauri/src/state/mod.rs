@@ -358,6 +358,10 @@ impl GameStateService {
                     previous = Some(context);
                 }
 
+                if phase != ClientPhase::ReadyCheck {
+                    features::reset_ready_check_state();
+                }
+
                 if matches!(phase, ClientPhase::ReadyCheck | ClientPhase::ChampSelect)
                     && !snap.status.need_admin
                 {
@@ -376,7 +380,7 @@ impl GameStateService {
                         if let Some((_dir, cred)) = cred_opt {
                             match phase {
                                 ClientPhase::ReadyCheck if cfg.auto_accept => {
-                                    let _ = features::accept_ready_check(&self.lcu, &cred).await;
+                                    features::schedule_ready_check_accept(self.lcu.clone(), cred);
                                 }
                                 ClientPhase::ChampSelect => {
                                     let (report_id, mut lines) = broadcast.read().await.clone();

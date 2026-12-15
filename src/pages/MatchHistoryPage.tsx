@@ -15,7 +15,7 @@ import {
 import { CompactFeatureControl } from "@/components/FeatureToggleRow";
 import { formatPlayedAt } from "@/lib/format";
 import { MODE_LABELS } from "@/data/modeLabels";
-import { roleLabel } from "@/data/roleLabels";
+import { matchContextLabel } from "@/data/roleLabels";
 import {
   ChampionAvatar,
   ItemSlotRow,
@@ -101,7 +101,7 @@ export const MatchHistoryPage = () => {
   );
 
   const segments = host.connected && host.authorizedCapabilities.transcriptAlignment &&
-    localStorage.getItem("rk.alignTranscript")==="true" && selectedMatch?.matchId && selectedMatch.puuid===clientStatus.puuid
+    localStorage.getItem("rk.alignTranscript") !== "false" && selectedMatch?.matchId && selectedMatch.puuid===clientStatus.puuid
     ? host.transcript?.filter(s=>s.matchId===selectedMatch.matchId && s.offsetSec<=selectedMatch.durationSec) ?? [] : [];
   const selectedScore = useMemo(
     () => (selectedMatch ? scoreSingleMatch(selectedMatch, account.horseTiers) : null),
@@ -184,7 +184,7 @@ export const MatchHistoryPage = () => {
             ) : (
               <div className="sg-scroll min-h-0 flex-1 space-y-2 overflow-y-auto pb-3 pr-1 [scrollbar-gutter:auto]">
                 {/* 列头：与下方每一行使用同一套网格列宽，保证纵向对齐 */}
-                <div className="grid grid-cols-[76px_minmax(84px,1fr)_44px_116px_140px_70px] items-center gap-x-2 px-3 text-[11px] font-semibold text-[var(--sg-ink-2)]">
+                <div className="grid grid-cols-[76px_minmax(84px,1fr)_44px_116px_140px_70px] items-center gap-x-2 pl-4 pr-3 text-[11px] font-semibold text-[var(--sg-ink-2)]">
                   <span>英雄</span>
                   <span>对局</span>
                   <span>结果</span>
@@ -206,23 +206,26 @@ export const MatchHistoryPage = () => {
                         setSelectedMatchId(matchKey(m));
                         setShowReview(false);
                       }}
-                      className={`grid w-full grid-cols-[76px_minmax(84px,1fr)_44px_116px_140px_70px] items-center gap-x-2 gap-y-0.5 rounded-[14px] border border-l-4 px-3 py-2.5 text-left transition ${
-                        m.win ? "border-l-[#3b82f6]" : "border-l-[#ef4444]"
-                      } ${
+                      className={`group relative grid w-full grid-cols-[76px_minmax(84px,1fr)_44px_116px_140px_70px] items-center gap-x-2 gap-y-0.5 overflow-hidden rounded-[14px] border pl-4 pr-3 py-2.5 text-left transition-[background,border-color,box-shadow] duration-150 ${
                         active
-                          ? "border-[var(--sg-blue)] bg-[var(--sg-blue-soft)] shadow-xs"
+                          ? "sg-liquid-pill-active border-[var(--sg-blue)]/40"
                           : m.win
-                            ? "border-[var(--sg-glass-stroke)] bg-[#3b82f6]/[0.05] hover:bg-[#3b82f6]/[0.10]"
-                            : "border-[var(--sg-glass-stroke)] bg-[#ef4444]/[0.05] hover:bg-[#ef4444]/[0.10]"
+                            ? "border-[var(--sg-hairline)] bg-[linear-gradient(90deg,var(--sg-success-soft)_0%,var(--sg-glass-bg-soft)_26%)] hover:border-[var(--sg-blue)]/25 hover:bg-[var(--sg-glass-bg-strong)]"
+                            : "border-[var(--sg-hairline)] bg-[linear-gradient(90deg,var(--sg-danger-soft)_0%,var(--sg-glass-bg-soft)_26%)] hover:border-[var(--sg-danger)]/25 hover:bg-[var(--sg-glass-bg-strong)]"
                       }`}
                     >
+                      <span
+                        aria-hidden="true"
+                        className={`absolute left-1.5 top-3 bottom-3 w-[3px] rounded-full transition-opacity ${
+                          m.win ? "bg-[var(--sg-success)]/80" : "bg-[var(--sg-danger)]/75"
+                        }`}
+                      />
                       {/* 第 1 列：头像 + 技能符文（跨两行） */}
                       <div className="col-start-1 row-span-2 row-start-1 flex items-center gap-1.5">
                         <ChampionAvatar
                           champRef={m.championId}
                           name={m.championName}
                           size="lg"
-                          teamBorder={m.win ? "blue" : "red"}
                         />
                         <SpellRuneCluster spells={m.summonerSpells} keystoneRune={m.keystoneRune} size="xs" />
                       </div>
@@ -286,46 +289,59 @@ export const MatchHistoryPage = () => {
               {selectedMatch && selectedScore ? (
                 // 内容（含 AI 报告）允许在详情内部滚动，但不撑破卡片
                 <div className="sg-scroll min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
-                  <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[12px] bg-[var(--sg-fill-2)] p-2.5">
-                    <div className="flex items-center gap-2.5">
-                      <ChampionAvatar
-                        champRef={selectedMatch.championId}
-                        name={selectedMatch.championName}
-                        size="lg"
-                        teamBorder={selectedMatch.win ? "blue" : "red"}
-                      />
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-[16px] font-semibold">
-                            {selectedMatch.championName} · {roleLabel(selectedMatch.role)}
-                          </span>
-                          {clientStatus.rankedTier ? (
-                            <RankCrestBadge tierText={clientStatus.rankedTier} compact />
-                          ) : null}
-                        </div>
-                        <div className="mt-0.5 text-[12px] text-[var(--sg-ink-2)]">
-                          经济 {selectedMatch.gold} · 视野 {selectedMatch.visionScore} · 承伤 {selectedMatch.damageTaken}
-                        </div>
-                        {selectedScore.missingFields && selectedScore.missingFields.length > 0 ? (
-                          <div className="mt-0.5 whitespace-nowrap text-[11px] text-[var(--sg-ink-2)]">
-                            缺少：{selectedScore.missingFields.join(" / ")}（已按可用字段重算）
+                  <div className="rk-hero-inset flex h-[138px] shrink-0 flex-col justify-between rounded-[14px] p-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                        <ChampionAvatar
+                          champRef={selectedMatch.championId}
+                          name={selectedMatch.championName}
+                          size="lg"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex h-[24px] min-w-0 flex-nowrap items-center gap-2">
+                            <span
+                              className="min-w-0 truncate text-[15px] font-semibold text-[var(--sg-ink-0)]"
+                              title={`${selectedMatch.championName} · ${matchContextLabel(selectedMatch.mode, selectedMatch.role)}`}
+                            >
+                              {selectedMatch.championName} · {matchContextLabel(selectedMatch.mode, selectedMatch.role)}
+                            </span>
+                            {clientStatus.rankedTier ? (
+                              <RankCrestBadge tierText={clientStatus.rankedTier} compact />
+                            ) : null}
                           </div>
-                        ) : null}
-                        <div className="mt-1.5 flex items-center gap-2">
-                          <SpellRuneCluster
-                            spells={selectedMatch.summonerSpells}
-                            keystoneRune={selectedMatch.keystoneRune}
-                            size="xs"
-                          />
-                          <ItemSlotRow items={selectedMatch.items} maxSlots={6} size="sm" />
+                          <div className="mt-1 truncate text-[12px] tabular-nums text-[var(--sg-ink-2)]">
+                            经济 {selectedMatch.gold} · 视野 {selectedMatch.visionScore} · 承伤 {selectedMatch.damageTaken}
+                          </div>
                         </div>
+                      </div>
+                      <div className="flex shrink-0 flex-col items-end gap-1">
+                        <div className="tabular-nums text-[22px] font-bold leading-none text-[var(--sg-blue-deep)]">
+                          {selectedScore.score}
+                        </div>
+                        <StatusPill tone="blue">{selectedScore.tierLabel}</StatusPill>
                       </div>
                     </div>
-                    <div className="text-right">
-                      <div className="tabular-nums text-[20px] font-bold text-[var(--sg-blue-deep)]">
-                        {selectedScore.score}
-                      </div>
-                      <StatusPill tone="blue">{selectedScore.tierLabel}</StatusPill>
+
+                    <div className="flex items-center justify-between gap-2 rounded-[10px] border border-[var(--sg-divider)] bg-[var(--sg-fill-1)]/85 px-2.5 py-1.5">
+                      <SpellRuneCluster
+                        spells={selectedMatch.summonerSpells}
+                        keystoneRune={selectedMatch.keystoneRune}
+                        size="xs"
+                      />
+                      <ItemSlotRow items={selectedMatch.items} maxSlots={6} size="sm" />
+                    </div>
+
+                    <div
+                      className="h-[16px] truncate text-[11px] leading-[16px] text-[var(--sg-ink-2)]"
+                      title={
+                        selectedScore.missingFields && selectedScore.missingFields.length > 0
+                          ? `缺少：${selectedScore.missingFields.join(" / ")}（已按可用字段重算）`
+                          : "全字段评分 · 数据完整"
+                      }
+                    >
+                      {selectedScore.missingFields && selectedScore.missingFields.length > 0
+                        ? `缺少：${selectedScore.missingFields.join(" / ")}（已按可用字段重算）`
+                        : "全字段评分 · 数据完整"}
                     </div>
                   </div>
 

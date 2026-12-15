@@ -231,14 +231,18 @@ export interface FriendLiveStatus {
   puuid: string;
   name: string;
   availability: "chat" | "away" | "dnd" | "offline" | "mobile";
-  /** inGame / championSelect */
+  /** inGame / championSelect / outOfGame */
   gameStatus: string;
+  /** 原始队列枚举（如 ARAM / RANKED_SOLO_5x5） */
+  gameQueueType?: string;
   /** 队列中文名：单双排 / 灵活组排 / 大乱斗 … */
   queueLabel: string;
   /** 段位中文：黄金 I；未定级为空串 */
   rankLabel: string;
   championId?: number;
   level?: number;
+  /** 对局/选人开始时间戳（毫秒 Epoch） */
+  startedAtMs?: number;
   isObservable: boolean;
 }
 

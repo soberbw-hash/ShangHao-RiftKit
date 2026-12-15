@@ -28,6 +28,7 @@ pub(crate) async fn apply_runes(
     primary: i64,
     secondary: i64,
     perks: Vec<i64>,
+    allow_outside_champ_select: Option<bool>,
 ) -> Result<(), String> {
     static LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
     let _guard = LOCK.lock().await;
@@ -49,7 +50,15 @@ pub(crate) async fn apply_runes(
         return Err("符文配置不完整".into());
     }
     let status = state.state.snapshot().status;
-    if status.phase != ClientPhase::ChampSelect
+    let outside_ok = allow_outside_champ_select.unwrap_or(false);
+    if outside_ok {
+        if matches!(
+            status.phase,
+            ClientPhase::NotInstalled | ClientPhase::Stopped | ClientPhase::InGame | ClientPhase::Loading
+        ) {
+            return Err("请先连接客户端（对局中无法修改符文）".into());
+        }
+    } else if status.phase != ClientPhase::ChampSelect
         || champion_id <= 0
         || status.current_champion_id != Some(champion_id)
     {
@@ -63,18 +72,22 @@ pub(crate) async fn apply_runes(
         .ok_or("客户端未连接")?;
     let pages = lcu.lcu_request(&cred, Method::GET, PAGES, None).await?;
     let id = managed_page(&pages)?;
-    let session = lcu
-        .lcu_request(&cred, Method::GET, "/lol-champ-select/v1/session", None)
-        .await?;
-    let cell = session["localPlayerCellId"]
-        .as_i64()
-        .filter(|x| *x >= 0)
-        .ok_or("选人位置不可用")?;
-    if !session["myTeam"].as_array().is_some_and(|team| {
-        team.iter()
-            .any(|m| m["cellId"] == cell && m["championId"] == champion_id)
-    }) {
-        return Err("当前英雄已变更或仅为预选，未改符文".into());
+    if !outside_ok {
+        let session = lcu
+            .lcu_request(&cred, Method::GET, "/lol-champ-select/v1/session", None)
+            .await?;
+        let cell = session["localPlayerCellId"]
+            .as_i64()
+            .filter(|x| *x >= 0)
+            .ok_or("选人位置不可用")?;
+        if !session["myTeam"].as_array().is_some_and(|team| {
+            team.iter().any(|m| {
+                m["cellId"] == cell
+                    && (m["championId"] == champion_id || m["championPickIntent"] == champion_id)
+            })
+        }) {
+            return Err("当前英雄已变更，未改符文".into());
+        }
     }
     let mut page = json!({"name":NAME,"primaryStyleId":primary,"subStyleId":secondary,"selectedPerkIds":perks,"current":true});
     if let Some(id) = id {

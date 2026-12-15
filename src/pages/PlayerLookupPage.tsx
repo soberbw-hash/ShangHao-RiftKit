@@ -2,12 +2,12 @@ import { useState, type ClipboardEvent } from "react";
 import { Search } from "lucide-react";
 import { Button, EmptyState, SectionCard } from "@/design-system/components";
 import { ChampionAvatar } from "@/components/LoLAssets";
+import { formatRankTier } from "@/data/lolAssets";
+import { modeLabel } from "@/data/modeLabels";
 import { aggregatePlayerScore } from "@/features/scoring/engine";
 import { desktopBridge } from "@/services/bridge";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 import type { LobbySlotAnalysis } from "@/features/prophet/types";
-
-const modeLabel = (mode: string) => mode.replace(/_/g, " ");
 
 /**
  * 玩家查询。
@@ -66,9 +66,12 @@ export const PlayerLookupPage = () => {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <SectionCard title="玩家查询">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex h-9 min-w-[280px] flex-1 items-center rounded-[8px] border border-[var(--sg-hairline)] bg-[var(--sg-bg-0)] px-3 focus-within:border-[var(--sg-blue)]">
+      <SectionCard
+        title="玩家查询"
+        description="支持直接粘贴「名称#编号」自动拆分，结果仅作临时查询展示，不写入当前对局队伍。"
+      >
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex h-9 w-full max-w-[420px] items-center rounded-[10px] border border-[var(--sg-hairline)] bg-[var(--sg-glass-bg-soft)] px-3 transition-colors focus-within:border-[var(--sg-blue)] focus-within:bg-[var(--sg-surface-elevated)]">
             <input
               aria-label="玩家名称"
               value={namePart}
@@ -80,7 +83,8 @@ export const PlayerLookupPage = () => {
               placeholder="玩家名称"
               className="h-8 min-w-0 flex-1 bg-transparent text-[13px] text-[var(--sg-ink-0)] outline-none placeholder:text-[var(--sg-ink-2)]"
             />
-            <span className="px-1.5 text-[13px] text-[var(--sg-ink-2)]">#</span>
+            <span className="mx-1.5 h-3.5 w-px shrink-0 bg-[var(--sg-divider)]" aria-hidden="true" />
+            <span className="pr-1 text-[13px] text-[var(--sg-ink-2)]">#</span>
             <input
               aria-label="编号"
               value={tagPart}
@@ -90,7 +94,7 @@ export const PlayerLookupPage = () => {
                 if (e.key === "Enter") submit();
               }}
               placeholder="编号"
-              className="h-8 w-[84px] shrink-0 bg-transparent text-[13px] tabular-nums text-[var(--sg-ink-0)] outline-none placeholder:text-[var(--sg-ink-2)]"
+              className="h-8 w-[96px] shrink-0 bg-transparent text-[13px] tabular-nums text-[var(--sg-ink-0)] outline-none placeholder:text-[var(--sg-ink-2)]"
             />
           </div>
           <Button size="sm" variant="primary" disabled={busy} onClick={submit}>
@@ -128,7 +132,7 @@ export const PlayerLookupPage = () => {
                 <div>
                   <div className="text-[15px] font-semibold text-[var(--sg-ink-0)]">{slot.displayName}</div>
                   <div className="text-[12px] text-[var(--sg-ink-2)]">
-                    {slot.rankTier} · 近 {slot.matches.length} 场
+                    {formatRankTier(slot.rankTier)} · 近 {slot.matches.length} 场
                   </div>
                 </div>
               </div>

@@ -9,20 +9,8 @@ import { isTauriRuntime, desktopBridge } from "@/services/bridge";
  * - 收到广播时把「正在应用远端值」标记置位，避免回环写入。
  */
 
-const THEME_KEY = "theme";
 const ACCOUNTS_KEY = "accounts";
 const OVERLAY_KEY = "overlay";
-
-export interface ThemeConfigPayload {
-  themeMode: string;
-  accentHex: string;
-  glassOpacity: number;
-}
-
-export interface AccountsConfigPayload {
-  activeAccountKey: string;
-  accounts: unknown;
-}
 
 /** 正在应用远端值：此时不触发回写 */
 let applyingRemote = false;
@@ -85,7 +73,6 @@ export async function onConfigChange(listener: ConfigListener): Promise<() => vo
 }
 
 export const CONFIG_KEYS = {
-  theme: THEME_KEY,
   accounts: ACCOUNTS_KEY,
   overlay: OVERLAY_KEY,
 } as const;

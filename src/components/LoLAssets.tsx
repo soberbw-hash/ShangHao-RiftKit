@@ -11,6 +11,7 @@ import {
   getItemCdnFallbackUrl,
   getItemDisplayName,
   getItemIconUrl,
+  formatRankTier,
   getRankCrestUrl,
   getRuneCdnFallbackUrl,
   getRuneDisplayName,
@@ -124,7 +125,7 @@ export const ChampionAvatar = ({
       ? "ring-2 ring-[#3b82f6]/75"
       : teamBorder === "red"
         ? "ring-2 ring-[#ef4444]/75"
-        : "border border-white/75 dark:border-white/20";
+        : "border border-white/75";
 
   const label = name ?? String(champRef);
 
@@ -155,23 +156,32 @@ export const AbilityIcon = ({
   slot,
   name,
   size = "sm",
+  showTitle = true,
 }: {
   champKey: string;
   slot: "P" | "Q" | "W" | "E" | "R";
   name: string;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
+  showTitle?: boolean;
 }) => {
-  const dim = size === "lg" ? "h-10 w-10" : size === "md" ? "h-8 w-8" : "h-6 w-6";
+  const dim =
+    size === "xl"
+      ? "h-12 w-12"
+      : size === "lg"
+        ? "h-10 w-10"
+        : size === "md"
+          ? "h-8 w-8"
+          : "h-6 w-6";
   return (
-    <div className={cn("relative shrink-0 overflow-hidden rounded-[7px] border border-white/50 bg-[#0d192b] shadow-xs", dim)}>
+    <div className={cn("relative shrink-0 overflow-hidden rounded-[8px] border border-white/50 bg-[#0d192b] shadow-xs", dim)}>
       <AssetImage
         primarySrc={getAbilityIconUrl(champKey, slot)}
         fallbackSrc={getAbilityCdnFallbackUrl(champKey, slot)}
         alt={`${slot} · ${name}`}
-        title={`${slot} · ${name}`}
+        title={showTitle ? `${slot} · ${name}` : ""}
         className="h-full w-full object-cover"
       />
-      <span className="absolute bottom-0 right-0 rounded-tl-[4px] bg-black/75 px-1 text-[10px] font-bold leading-tight text-[#f4d786]">
+      <span className="absolute bottom-0 right-0 rounded-tl-[5px] bg-black/75 px-1 text-[10px] font-bold leading-tight text-[#f4d786]">
         {slot}
       </span>
     </div>
@@ -184,10 +194,11 @@ export const ItemIcon = ({
   className,
 }: {
   itemRef: number | string;
-  size?: "xs" | "sm" | "md" | "lg";
+  size?: "2xs" | "xs" | "sm" | "md" | "lg";
   className?: string;
 }) => {
   const dimMap = {
+    "2xs": "h-4 w-4 rounded-[4px]",
     xs: "h-5 w-5 rounded-[5px]",
     sm: "h-6 w-6 rounded-[6px]",
     md: "h-8 w-8 rounded-[8px]",
@@ -339,15 +350,23 @@ export const RankCrestBadge = ({
   tierText,
   lp,
   compact = false,
+  className,
 }: {
   tierText?: string | null;
   lp?: number | null;
   compact?: boolean;
+  className?: string;
 }) => {
-  const label = tierText ?? "翡翠 II";
+  const label = formatRankTier(tierText ?? "翡翠 II");
   const src = getRankCrestUrl(label);
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-2 py-0.5 text-[11px] font-medium text-[var(--sg-ink-1)]">
+    <span
+      title={label}
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-2 py-0.5 text-[11px] font-medium text-[var(--sg-ink-1)]",
+        className,
+      )}
+    >
       <AssetImage
         primarySrc={src}
         alt={label}

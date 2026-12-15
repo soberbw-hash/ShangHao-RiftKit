@@ -621,6 +621,36 @@ function resolveRankTierKey(text?: string | null): RankTierKey {
   return "emerald";
 }
 
+const RANK_TIER_CN: Record<string, string> = {
+  CHALLENGER: "王者",
+  GRANDMASTER: "宗师",
+  MASTER: "大师",
+  DIAMOND: "钻石",
+  EMERALD: "翡翠",
+  PLATINUM: "铂金",
+  GOLD: "黄金",
+  SILVER: "白银",
+  BRONZE: "青铜",
+  IRON: "黑铁",
+  UNRANKED: "未定级",
+  NONE: "未定级",
+};
+
+/** 将 LCU 英文段位（如 "EMERALD IV"、"MASTER I"）本地化为中文显示 */
+export function formatRankTier(tierText?: string | null): string {
+  const raw = (tierText ?? "").trim();
+  if (!raw) return "未定级";
+  const parts = raw.split(/\s+/);
+  const head = parts[0]?.toUpperCase() ?? "";
+  const cnTier = RANK_TIER_CN[head];
+  if (!cnTier) return raw;
+  if (head === "CHALLENGER" || head === "GRANDMASTER" || head === "MASTER" || head === "UNRANKED" || head === "NONE") {
+    return cnTier;
+  }
+  const div = parts[1] ?? "";
+  return div ? `${cnTier} ${div}` : cnTier;
+}
+
 export function getRankCrestUrl(tierText?: string | null): string {
   return `/lol-assets/ranks/${resolveRankTierKey(tierText)}.svg`;
 }

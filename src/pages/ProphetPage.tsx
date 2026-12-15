@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { isFeatureEnabled } from "@/features/registry/featureState";
-import { FolderSearch, PanelLeft, PowerOff, RefreshCw, ShieldCheck, Sparkles, Users } from "lucide-react";
+import { FolderSearch, PowerOff, RefreshCw, ShieldCheck, Sparkles } from "lucide-react";
 import {
   Button,
   EmptyState,
@@ -11,7 +11,6 @@ import {
 } from "@/design-system/components";
 import { OnboardingGuide } from "@/components/OnboardingGuide";
 import { AugmentCrest, ChampionAvatar } from "@/components/LoLAssets";
-import { getChampionDisplayName } from "@/data/lolAssets";
 import { recommendAugmentsForChampion } from "@/features/augments/championAugmentRecommender";
 import { buildTidyLobbyReport, type ComputedScoutSlot } from "@/features/prophet/chatReportFormatter";
 import { DamageMixBar } from "@/features/prophet/DamageMixBar";
@@ -27,6 +26,21 @@ import { getActiveAccount, useAppStore } from "@/stores/appStore";
 
 const ACTIVE_LOBBY_PHASES = new Set(["champ-select", "loading", "in-game", "post-game"]);
 
+function emptyLobbyHeadline(phase: string): string {
+  switch (phase) {
+    case "post-game":
+      return "本局已结束 · 等待下一把开局";
+    case "champ-select":
+    case "loading":
+    case "in-game":
+      return "正在读取队伍数据";
+    case "matchmaking":
+      return "正在匹配中 · 进入选人后自动显示双方阵容";
+    default:
+      return "进入选人后自动显示双方阵容";
+  }
+}
+
 
 
 export const ProphetPage = () => {
@@ -39,7 +53,6 @@ export const ProphetPage = () => {
 
   const account = useAppStore(getActiveAccount);
   const clientStatus = useAppStore((s) => s.clientStatus);
-  const friendsLive = useAppStore((s) => s.friendsLive);
   const hostContext = useAppStore((s) => s.hostContext);
   const customClientPath = useAppStore((s) => s.customClientPath);
   const liveLobbySlots = useAppStore((s) => s.liveLobbySlots);
@@ -176,18 +189,6 @@ export const ProphetPage = () => {
             // 这里只说明状态，后台会静默重试，可读时自动连上。
             <span className="text-[11px] text-[var(--sg-ink-2)]">正在等待客户端可读取</span>
           ) : null}
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={() => {
-              void (async () => {
-                const res = await desktopBridge.toggleOverlayWindow(true);
-                pushToast({ tone: res.ok ? "info" : "warning", title: res.message });
-              })();
-            }}
-          >
-            <PanelLeft className="h-3.5 w-3.5 text-[var(--sg-blue)]" /> 悬浮窗
-          </Button>
           <IconButton
             size="sm"
             title="重新探测客户端"
@@ -246,11 +247,8 @@ export const ProphetPage = () => {
         ) : sourceSlots.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 py-10 text-center">
             <ShieldCheck className="h-4 w-4 text-[var(--sg-ink-2)]" />
-            <div>
-              <div className="text-[13px] font-medium text-[var(--sg-ink-1)]">
-                {isRealLobbyActive ? "正在读取队伍数据" : "进入选人后自动显示双方阵容"}
-              </div>
-              <p className="mt-1 text-[11px] text-[var(--sg-ink-2)]">没有数据时保持空白，不显示任何示例对局。</p>
+            <div className="text-[13px] font-medium text-[var(--sg-ink-1)]">
+              {emptyLobbyHeadline(clientStatus.phase)}
             </div>
             {/* 未连接时给两条真实可用的出口，而不是留一大片空白 */}
             <div className="flex items-center gap-2">
@@ -347,7 +345,7 @@ export const ProphetPage = () => {
             </div>
 
             {teamTab === "all" ? (
-              <div className="grid min-h-0 flex-1 gap-4 md:grid-cols-2">
+              <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-2">
                 <TeamSideColumn
                   team="blue"
                   items={blueSlots}
@@ -377,52 +375,6 @@ export const ProphetPage = () => {
       </SectionCard>
 
 
-
-      {friendsLive.length > 0 ? (
-        // 不做成大卡片：这里只解决「现在谁能一起排、谁段位够带」，
-        // 一条细栏＋头像胶囊就够，占版面反而挤掉真正的战局信息。
-        <div className="flex flex-wrap items-center gap-2 rounded-[12px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg)] px-3 py-2">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--sg-ink-2)]">
-            <Users className="h-3.5 w-3.5" />
-            在打 {friendsLive.length}
-          </span>
-          <span className="h-3 w-px bg-[var(--sg-glass-stroke)]" />
-          {friendsLive.slice(0, 5).map((f) => (
-            <span
-              key={f.puuid}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--sg-fill-1)] py-0.5 pl-0.5 pr-2.5"
-              title={[
-                f.championId ? getChampionDisplayName(f.championId) : "",
-                f.queueLabel,
-                f.gameStatus === "championSelect" ? "选人中，刚开" : "对局中",
-                f.isObservable ? "可观战" : "",
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            >
-              <ChampionAvatar champRef={f.championId ?? 0} name={f.name} size="xs" />
-              <span className="max-w-[84px] truncate text-[11px] font-medium text-[var(--sg-ink-0)]">
-                {f.name}
-              </span>
-              {f.rankLabel ? (
-                <span className="shrink-0 text-[10px] text-[var(--sg-ink-2)]">{f.rankLabel}</span>
-              ) : null}
-              {f.queueLabel ? (
-                <span className="shrink-0 text-[10px] text-[var(--sg-blue-deep)]">{f.queueLabel}</span>
-              ) : null}
-              {f.gameStatus === "championSelect" ? (
-                <span
-                  className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--sg-warning)]"
-                  title="选人中：刚开一局，等的时间更长"
-                />
-              ) : null}
-            </span>
-          ))}
-          {friendsLive.length > 5 ? (
-            <span className="text-[10px] text-[var(--sg-ink-2)]">+{friendsLive.length - 5}</span>
-          ) : null}
-        </div>
-      ) : null}
 
       {selectedItem ? (
         <PlayerDetailDrawer

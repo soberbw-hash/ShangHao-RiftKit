@@ -53,6 +53,8 @@ export const PlayerScoutCard = ({
   const hasAceNote = Boolean(note?.tags.includes("大腿"));
 
 
+  const shortRole = roleShort(slot.roleLabel);
+
   return (
     <button
       type="button"
@@ -70,9 +72,9 @@ export const PlayerScoutCard = ({
         <span className={`absolute inset-y-1.5 left-0 w-[3px] rounded-r ${premadeStyle.bar}`} />
       ) : null}
 
-      <div className="flex items-center justify-between gap-2.5">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_84px_162px] items-center gap-2">
         {/* 左侧：英雄头像 + 分路角标 + 技能符文 */}
-        <div className="flex min-w-0 items-center gap-2.5">
+        <div className="flex shrink-0 items-center gap-2">
           <div className="relative shrink-0">
             <ChampionAvatar
               champRef={slot.championId}
@@ -80,9 +82,11 @@ export const PlayerScoutCard = ({
               size="md"
               teamBorder={slot.team}
             />
-            <span className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--sg-glass-bg-strong)] text-[11px] font-bold text-[var(--sg-ink-0)] shadow-xs">
-              {roleShort(slot.roleLabel)}
-            </span>
+            {shortRole ? (
+              <span className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--sg-glass-bg-strong)] text-[11px] font-bold text-[var(--sg-ink-0)] shadow-xs">
+                {shortRole}
+              </span>
+            ) : null}
           </div>
 
           <SpellRuneCluster
@@ -90,48 +94,64 @@ export const PlayerScoutCard = ({
             keystoneRune={slot.keystoneRune ?? 8112}
             size="xs"
           />
+        </div>
 
-          {/* 中部：单行召唤师名 + 段位 + 开黑/上号车队徽章 */}
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
-              <span
-                className="truncate text-[13px] font-semibold text-[var(--sg-ink-0)]"
-                title={slot.displayName}
-              >
-                {slot.displayName}
+        {/* 中部：单行召唤师名 + 英雄与本英雄胜率 */}
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5">
+            <span
+              className="truncate text-[13px] font-semibold text-[var(--sg-ink-0)]"
+              title={slot.displayName}
+            >
+              {slot.displayName}
+            </span>
+            {slot.isSelf ? (
+              <span className="inline-flex h-[18px] shrink-0 items-center rounded bg-[var(--sg-blue-soft)] px-1.5 text-[10px] font-semibold text-[var(--sg-blue-deep)]">
+                我
               </span>
-              {slot.isSelf ? (
-                <span className="inline-flex h-[18px] shrink-0 items-center rounded bg-[var(--sg-blue-soft)] px-1.5 text-[10px] font-semibold text-[var(--sg-blue-deep)]">
-                  我
-                </span>
-              ) : null}
-              <PremadeBadge duoGroup={slot.duoGroup} isShangHaoMate={slot.isShangHaoMate} />
-            </div>
-            <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[var(--sg-ink-2)]">
-              <span className="font-medium text-[var(--sg-ink-1)]">{slot.championName}</span>
-              {personal.validCount > 0 && <span className="text-[var(--sg-blue)]">{personal.validCount}场 {personal.winRate}%</span>}
-              {!slot.isAnonymous ? <RankCrestBadge tierText={slot.rankTier} compact /> : null}
-            </div>
+            ) : null}
+            <PremadeBadge duoGroup={slot.duoGroup} isShangHaoMate={slot.isShangHaoMate} />
+          </div>
+          <div className="mt-0.5 flex items-center gap-1.5 truncate text-[11px] text-[var(--sg-ink-2)]">
+            <span className="truncate font-medium text-[var(--sg-ink-1)]">{slot.championName}</span>
+            {personal.validCount > 0 && (
+              <span className="shrink-0 tabular-nums text-[var(--sg-blue)]">
+                {personal.validCount}场 {personal.winRate}%
+              </span>
+            )}
           </div>
         </div>
 
-        {/* 右侧：醒目综合战力 + 等宽胜率与 KDA */}
+        {/* 独立定宽段位列：保证 5 名玩家段位纵向对齐，不因名字或胜率长短左右飘移 */}
+        <div className="flex w-[84px] shrink-0 items-center justify-center">
+          {!slot.isAnonymous ? (
+            <RankCrestBadge
+              tierText={slot.rankTier}
+              compact
+              className="w-full justify-center px-1.5"
+            />
+          ) : null}
+        </div>
+
+        {/* 右侧定宽：醒目综合战力 + 等宽胜率与 KDA + 评价档位 */}
         {slot.isAnonymous || agg.validCount === 0 ? (
-          <span className="inline-flex shrink-0 items-center gap-1 rounded px-2 py-0.5 text-[11px] text-[var(--sg-ink-2)]">
-            <ShieldCheck className="h-3.5 w-3.5" /> {slot.isAnonymous ? "匿名保护" : "暂无战绩"}
-          </span>
+          <div className="flex w-[162px] shrink-0 items-center justify-end">
+            <span className="inline-flex items-center gap-1 whitespace-nowrap rounded px-2 py-0.5 text-[11px] text-[var(--sg-ink-2)]">
+              <ShieldCheck className="h-3.5 w-3.5" /> {slot.isAnonymous ? "匿名保护" : "暂无战绩"}
+            </span>
+          </div>
         ) : (
-          <div className="flex shrink-0 items-center gap-2.5">
-            <div className="text-right">
-              <div className="tabular-nums text-[12px] font-semibold text-[var(--sg-ink-0)]">
+          <div className="flex w-[162px] shrink-0 items-center justify-end gap-2">
+            <div className="min-w-0 text-right">
+              <div className="tabular-nums whitespace-nowrap text-[12px] font-semibold text-[var(--sg-ink-0)]">
                 战力 {agg.power} <span className="font-normal text-[var(--sg-ink-2)]">· 胜率 {agg.winRate}%</span>
               </div>
-              <div className="tabular-nums text-[11px] text-[var(--sg-ink-2)]">
+              <div className="tabular-nums whitespace-nowrap text-[11px] text-[var(--sg-ink-2)]">
                 KDA {agg.kdaRatio.toFixed(1)} · 近 {agg.validCount} 场
               </div>
             </div>
             <span
-              className="inline-flex h-6 min-w-[54px] items-center justify-center rounded-[8px] px-2 text-[11px] font-semibold text-white"
+              className="inline-flex h-6 min-w-[52px] shrink-0 items-center justify-center rounded-[8px] px-1.5 text-[11px] font-semibold text-white"
               style={{ backgroundColor: agg.tier.color }}
             >
               {agg.tier.label}

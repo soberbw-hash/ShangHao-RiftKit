@@ -137,16 +137,127 @@ pub struct FriendLiveStatus {
     pub puuid: String,
     pub name: String,
     pub availability: String,
-    /// inGame / championSelect 等，来自 LCU 原始值
+    /// inGame / championSelect / outOfGame 等，来自 LCU 原始值
     pub game_status: String,
-    /// 队列中文名（单双排 / 灵活组排 / 大乱斗 …）；认不出时回退原值
+    /// 原始队列枚举（如 ARAM / RANKED_SOLO_5x5 / KIWI），用于判断常见局内时长
+    pub game_queue_type: String,
+    /// 队列中文名（单双排 / 灵活组排 / 大乱斗 …）；认不出时回退空串
     pub queue_label: String,
     /// 段位中文（黄金 I）；未定级给空串
     pub rank_label: String,
     pub champion_id: Option<i64>,
     pub level: Option<i64>,
+    /// 对局/选人开始时间戳（毫秒 Epoch）
+    pub started_at_ms: Option<i64>,
     /// 是否允许观战（客户端里要右键菜单才看得到，这里直接暴露）
     pub is_observable: bool,
+}
+
+fn parse_friend_timestamp_ms(raw: Option<&Value>) -> Option<i64> {
+    let val = match raw? {
+        Value::Number(n) => n.as_i64()?,
+        Value::String(s) => s.trim().parse::<i64>().ok()?,
+        _ => return None,
+    };
+    if val <= 0 {
+        return None;
+    }
+    if val < 10_000_000_000 {
+        Some(val * 1000)
+    } else {
+        Some(val)
+    }
+}
+
+fn parse_friend_live_entries(arr: &[Value], watched_puuids: &[String]) -> Vec<FriendLiveStatus> {
+    arr.iter()
+        .filter_map(|f| {
+            let avail = f
+                .get("availability")
+                .and_then(|v| v.as_str())
+                .unwrap_or("offline");
+            if avail == "offline" || avail == "mobile" {
+                return None;
+            }
+            let status = f
+                .pointer("/lol/gameStatus")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            let puuid = f
+                .get("puuid")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string();
+            let is_watched = !puuid.is_empty() && watched_puuids.iter().any(|w| w == &puuid);
+            let is_active_match = status == "inGame" || status == "championSelect";
+            // 未设「等他打完」的好友只返回正在选人或对局中的；
+            // 被关注的好友回到大厅（outOfGame）时返回一次以便前端弹窗提醒
+            if !is_active_match && !(is_watched && status == "outOfGame") {
+                return None;
+            }
+            let queue = f
+                .pointer("/lol/gameQueueType")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            let name = f
+                .get("gameName")
+                .or_else(|| f.get("name"))
+                .and_then(|v| v.as_str())
+                .unwrap_or("好友")
+                .to_string();
+            let champion_id = f
+                .pointer("/lol/championId")
+                .and_then(|v| v.as_str())
+                .and_then(|s| s.parse::<i64>().ok())
+                .filter(|id| *id > 0);
+            let level = f
+                .pointer("/lol/level")
+                .and_then(|v| v.as_str())
+                .and_then(|s| s.parse::<i64>().ok());
+            // 当前赛季段位优先，没有就用经典队列的旧字段兜底
+            let tier = f
+                .pointer("/lol/rankedLeagueTier")
+                .and_then(|v| v.as_str())
+                .filter(|s| !s.is_empty())
+                .or_else(|| {
+                    f.pointer("/lol/classicRankedLeagueTier")
+                        .and_then(|v| v.as_str())
+                })
+                .unwrap_or("");
+            let division = f
+                .pointer("/lol/rankedLeagueDivision")
+                .and_then(|v| v.as_str())
+                .filter(|s| !s.is_empty())
+                .or_else(|| {
+                    f.pointer("/lol/classicRankedLeagueDivision")
+                        .and_then(|v| v.as_str())
+                })
+                .unwrap_or("");
+            let is_observable = f
+                .pointer("/lol/isObservable")
+                .and_then(|v| v.as_str())
+                .map(|s| !s.eq_ignore_ascii_case("NONE") && !s.is_empty())
+                .unwrap_or(false);
+            let started_at_ms = if is_active_match {
+                parse_friend_timestamp_ms(f.pointer("/lol/timeStamp"))
+            } else {
+                None
+            };
+            Some(FriendLiveStatus {
+                puuid,
+                name,
+                availability: avail.to_string(),
+                game_status: status.to_string(),
+                game_queue_type: queue.to_string(),
+                queue_label: queue_label_cn(queue),
+                rank_label: rank_label_cn(tier, division),
+                champion_id,
+                level,
+                started_at_ms,
+                is_observable,
+            })
+        })
+        .collect()
 }
 
 /// LCU 的队列是英文枚举，直接丢给界面会变成 RANKED_SOLO_5x5 这种毛坯。
@@ -164,6 +275,76 @@ fn queue_label_cn(raw: &str) -> String {
         _ => "",
     }
     .to_string()
+}
+
+/// 将腾讯国服内部大区代号（HN1 / WT2 / BGP1 等）映射为中文大区名
+fn cn_region_name(raw: &str) -> Option<&'static str> {
+    match raw.trim().to_ascii_uppercase().as_str() {
+        "HN1" => Some("艾欧尼亚"),
+        "HN2" => Some("祖安"),
+        "HN3" => Some("诺克萨斯"),
+        "HN4" => Some("班德尔城"),
+        "HN5" => Some("皮尔特沃夫"),
+        "HN6" => Some("战争学院"),
+        "HN7" => Some("巨神峰"),
+        "HN8" => Some("雷瑟守备"),
+        "HN9" => Some("裁决之地"),
+        "HN10" => Some("黑色玫瑰"),
+        "HN11" => Some("暗影岛"),
+        "HN12" => Some("钢铁烈阳"),
+        "HN13" => Some("水晶之痕"),
+        "HN14" => Some("均衡教派"),
+        "HN15" => Some("影流"),
+        "HN16" => Some("守望之海"),
+        "HN17" => Some("征服之海"),
+        "HN18" => Some("卡拉曼达"),
+        "HN19" => Some("皮城警备"),
+        "WT1" => Some("比尔吉沃特"),
+        "WT2" => Some("德玛西亚"),
+        "WT3" => Some("弗雷尔卓德"),
+        "WT4" => Some("无畏先锋"),
+        "WT5" => Some("恕瑞玛"),
+        "WT6" => Some("扭曲丛林"),
+        "WT7" => Some("巨龙之巢"),
+        "EDU1" => Some("教育网专区"),
+        "BGP1" => Some("峡谷之巅"),
+        "BGP2" => Some("男爵领域"),
+        _ => None,
+    }
+}
+
+/// 从 `/lol-chat/v1/me`、`/lol-login/v1/session` 或 `platformId` JSON 中提取国服大区中文名
+fn extract_cn_region(val: &Value) -> Option<&'static str> {
+    if let Some(raw) = val.as_str() {
+        if let Some(name) = cn_region_name(raw) {
+            return Some(name);
+        }
+    }
+    if let Some(pid) = val.get("platformId").and_then(|v| v.as_str()) {
+        if let Some(name) = cn_region_name(pid) {
+            return Some(name);
+        }
+    }
+    for key in ["id", "pid"] {
+        if let Some(jid) = val.get(key).and_then(|v| v.as_str()) {
+            if let Some(after_at) = jid.split('@').nth(1) {
+                let code = after_at.split('.').next().unwrap_or("");
+                if let Some(name) = cn_region_name(code) {
+                    return Some(name);
+                }
+            }
+        }
+    }
+    if let Some(reg) = val
+        .get("webRegion")
+        .or_else(|| val.get("region"))
+        .and_then(|v| v.as_str())
+    {
+        if let Some(name) = cn_region_name(reg) {
+            return Some(name);
+        }
+    }
+    None
 }
 
 /// 段位中文：GOLD + I → 黄金 I；大师以上没有小段位
@@ -349,6 +530,8 @@ pub struct LcuService {
     session_tracker: Arc<Mutex<SessionTracker>>,
     cached_cred: Mutex<Option<LcuLockfile>>,
     last_cim_probe: Mutex<Option<Instant>>,
+    last_self_rank: Mutex<Option<(String, Option<String>, Option<u32>)>>,
+    last_self_region: Mutex<Option<(String, String)>>,
 }
 
 fn merge_live_stats(slots: &mut [Value], players: &[Value]) {
@@ -413,6 +596,8 @@ impl LcuService {
             session_tracker: Arc::new(Mutex::new(SessionTracker::new())),
             cached_cred: Mutex::new(None),
             last_cim_probe: Mutex::new(None),
+            last_self_rank: Mutex::new(None),
+            last_self_region: Mutex::new(None),
         }
     }
 
@@ -620,24 +805,100 @@ impl LcuService {
             .filter(|x| !x.is_empty())
             .map(|x| x.to_string());
 
-        let solo_entry = ranked
-            .as_ref()
-            .and_then(|r| r.pointer("/queueMap/RANKED_SOLO_5x5"));
-        let ranked_tier = solo_entry.and_then(|q| {
+        let parse_queue_rank = |q: &Value| -> Option<(String, Option<u32>)> {
             let tier = q.get("tier")?.as_str()?;
             if tier == "NONE" || tier.is_empty() {
                 return None;
             }
             let div = q.get("division").and_then(|d| d.as_str()).unwrap_or("");
-            Some(format!("{tier} {div}").trim().to_string())
-        });
-        let ranked_lp = solo_entry
-            .and_then(|q| q.get("leaguePoints")?.as_u64())
-            .map(|v| v as u32);
+            let lp = q.get("leaguePoints").and_then(|v| v.as_u64()).map(|v| v as u32);
+            Some((format!("{tier} {div}").trim().to_string(), lp))
+        };
+
+        let (ranked_tier, ranked_lp) = match (&ranked, &puuid) {
+            (Some(r), Some(p)) => {
+                let resolved = r
+                    .pointer("/queueMap/RANKED_SOLO_5x5")
+                    .and_then(parse_queue_rank)
+                    .or_else(|| r.pointer("/queueMap/RANKED_FLEX_SR").and_then(parse_queue_rank));
+                let tier = resolved.as_ref().map(|(t, _)| t.clone());
+                let lp = resolved.and_then(|(_, l)| l);
+                *self.last_self_rank.lock().await = Some((p.clone(), tier.clone(), lp));
+                (tier, lp)
+            }
+            (Some(r), None) => {
+                let resolved = r
+                    .pointer("/queueMap/RANKED_SOLO_5x5")
+                    .and_then(parse_queue_rank)
+                    .or_else(|| r.pointer("/queueMap/RANKED_FLEX_SR").and_then(parse_queue_rank));
+                (
+                    resolved.as_ref().map(|(t, _)| t.clone()),
+                    resolved.and_then(|(_, l)| l),
+                )
+            }
+            // /lol-ranked/v1/current-ranked-stats 偶发超时/波动返回失败时，同账号沿用上次已取得的段位，避免徽章时有时无
+            (None, Some(p)) => {
+                let cached = self.last_self_rank.lock().await;
+                match cached.as_ref() {
+                    Some((prev_p, prev_tier, prev_lp)) if prev_p == p => {
+                        (prev_tier.clone(), *prev_lp)
+                    }
+                    _ => (None, None),
+                }
+            }
+            (None, None) => (None, None),
+        };
         let availability = chat_me
             .as_ref()
             .and_then(|m| m.get("availability")?.as_str())
             .map(|s| s.to_string());
+
+        let detected_region = chat_me.as_ref().and_then(extract_cn_region);
+        let region = match (detected_region, &puuid) {
+            (Some(name), Some(p)) => {
+                *self.last_self_region.lock().await = Some((p.clone(), name.to_string()));
+                name.to_string()
+            }
+            (Some(name), None) => name.to_string(),
+            (None, Some(p)) => {
+                let cached = self
+                    .last_self_region
+                    .lock()
+                    .await
+                    .as_ref()
+                    .filter(|(prev_p, _)| prev_p == p)
+                    .map(|(_, reg)| reg.clone());
+                if let Some(reg) = cached {
+                    reg
+                } else {
+                    let from_login = self
+                        .lcu_request(&cred, reqwest::Method::GET, "/lol-login/v1/session", None)
+                        .await
+                        .ok()
+                        .and_then(|v| extract_cn_region(&v));
+                    let resolved = if from_login.is_some() {
+                        from_login
+                    } else {
+                        self.lcu_request(
+                            &cred,
+                            reqwest::Method::GET,
+                            "/lol-platform-config/v1/namespaces/LoginDataPacket/platformId",
+                            None,
+                        )
+                        .await
+                        .ok()
+                        .and_then(|v| extract_cn_region(&v))
+                    };
+                    if let Some(name) = resolved {
+                        *self.last_self_region.lock().await = Some((p.clone(), name.to_string()));
+                        name.to_string()
+                    } else {
+                        basic.region
+                    }
+                }
+            }
+            (None, None) => basic.region,
+        };
 
         let patch = patch_val
             .as_ref()
@@ -768,7 +1029,7 @@ impl LcuService {
             summoner_name,
             summoner_tag,
             puuid,
-            region: basic.region,
+            region,
             patch,
             ranked_tier,
             ranked_lp,
@@ -1527,7 +1788,11 @@ impl LcuService {
         }))
     }
 
-    pub async fn get_friends_live(&self, custom_path: Option<&str>) -> Vec<FriendLiveStatus> {
+    pub async fn get_friends_live(
+        &self,
+        custom_path: Option<&str>,
+        watched_puuids: &[String],
+    ) -> Vec<FriendLiveStatus> {
         let (cred_opt, _, _) = self.discover_credentials_with_diag(custom_path).await;
         let Some((_dir, cred)) = cred_opt else {
             return Vec::new();
@@ -1538,80 +1803,7 @@ impl LcuService {
         else {
             return Vec::new();
         };
-        arr.into_iter()
-            .filter_map(|f| {
-                let avail = f
-                    .get("availability")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("offline");
-                let status = f
-                    .pointer("/lol/gameStatus")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("");
-                if avail == "offline" || status.is_empty() || status == "outOfGame" {
-                    return None;
-                }
-                let queue = f
-                    .pointer("/lol/gameQueueType")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("");
-                let name = f
-                    .get("gameName")
-                    .or_else(|| f.get("name"))
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("好友")
-                    .to_string();
-                let puuid = f
-                    .get("puuid")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("")
-                    .to_string();
-                let champion_id = f
-                    .pointer("/lol/championId")
-                    .and_then(|v| v.as_str())
-                    .and_then(|s| s.parse::<i64>().ok())
-                    .filter(|id| *id > 0);
-                let level = f
-                    .pointer("/lol/level")
-                    .and_then(|v| v.as_str())
-                    .and_then(|s| s.parse::<i64>().ok());
-                // 当前赛季段位优先，没有就用经典队列的旧字段兜底
-                let tier = f
-                    .pointer("/lol/rankedLeagueTier")
-                    .and_then(|v| v.as_str())
-                    .filter(|s| !s.is_empty())
-                    .or_else(|| {
-                        f.pointer("/lol/classicRankedLeagueTier")
-                            .and_then(|v| v.as_str())
-                    })
-                    .unwrap_or("");
-                let division = f
-                    .pointer("/lol/rankedLeagueDivision")
-                    .and_then(|v| v.as_str())
-                    .filter(|s| !s.is_empty())
-                    .or_else(|| {
-                        f.pointer("/lol/classicRankedLeagueDivision")
-                            .and_then(|v| v.as_str())
-                    })
-                    .unwrap_or("");
-                let is_observable = f
-                    .pointer("/lol/isObservable")
-                    .and_then(|v| v.as_str())
-                    .map(|s| !s.eq_ignore_ascii_case("NONE") && !s.is_empty())
-                    .unwrap_or(false);
-                Some(FriendLiveStatus {
-                    puuid,
-                    name,
-                    availability: avail.to_string(),
-                    game_status: status.to_string(),
-                    queue_label: queue_label_cn(queue),
-                    rank_label: rank_label_cn(tier, division),
-                    champion_id,
-                    level,
-                    is_observable,
-                })
-            })
-            .collect()
+        parse_friend_live_entries(&arr, watched_puuids)
     }
 
     pub async fn set_availability(
@@ -2002,6 +2194,72 @@ mod tests {
         assert_eq!(rank_label_cn("MASTER", "I"), "大师");
         // 未定级不显示
         assert_eq!(rank_label_cn("", ""), "");
+
+        assert_eq!(
+            extract_cn_region(&json!({ "platformId": "HN10" })),
+            Some("黑色玫瑰")
+        );
+        assert_eq!(
+            extract_cn_region(&json!("HN8")),
+            Some("雷瑟守备")
+        );
+        assert_eq!(
+            extract_cn_region(&json!({ "platformId": "NJ100" })),
+            None
+        );
+        assert_eq!(
+            extract_cn_region(&json!({ "id": "abc@wt2.pvp.net" })),
+            Some("德玛西亚")
+        );
+        assert_eq!(
+            extract_cn_region(&json!({ "platformId": "TENCENT" })),
+            None
+        );
+    }
+
+    #[test]
+    fn parses_friend_timestamps_and_watched_out_of_game() {
+        assert_eq!(parse_friend_timestamp_ms(Some(&serde_json::json!("1734224000000"))), Some(1_734_224_000_000));
+        assert_eq!(parse_friend_timestamp_ms(Some(&serde_json::json!(1734224000))), Some(1_734_224_000_000));
+        assert_eq!(parse_friend_timestamp_ms(Some(&serde_json::json!("0"))), None);
+        assert_eq!(parse_friend_timestamp_ms(Some(&serde_json::json!(""))), None);
+
+        let arr = vec![
+            serde_json::json!({
+                "puuid": "p-playing",
+                "gameName": "在打兄弟",
+                "availability": "dnd",
+                "lol": {
+                    "gameStatus": "inGame",
+                    "gameQueueType": "ARAM",
+                    "championId": "103",
+                    "timeStamp": "1734224000000"
+                }
+            }),
+            serde_json::json!({
+                "puuid": "p-watched-finished",
+                "gameName": "刚打完兄弟",
+                "availability": "chat",
+                "lol": {
+                    "gameStatus": "outOfGame",
+                    "timeStamp": "1734224000000"
+                }
+            }),
+            serde_json::json!({
+                "puuid": "p-unwatched-idle",
+                "gameName": "普通空闲好友",
+                "availability": "chat",
+                "lol": { "gameStatus": "outOfGame" }
+            }),
+        ];
+        let parsed = parse_friend_live_entries(&arr, &["p-watched-finished".to_string()]);
+        assert_eq!(parsed.len(), 2);
+        assert_eq!(parsed[0].puuid, "p-playing");
+        assert_eq!(parsed[0].game_queue_type, "ARAM");
+        assert_eq!(parsed[0].started_at_ms, Some(1_734_224_000_000));
+        assert_eq!(parsed[1].puuid, "p-watched-finished");
+        assert_eq!(parsed[1].game_status, "outOfGame");
+        assert_eq!(parsed[1].started_at_ms, None);
     }
 
     #[test]
@@ -2223,4 +2481,42 @@ async fn history_handles_capped_pages_and_ignores_repeats() {
             .len(),
         20
     );
+}
+
+#[test]
+fn non_lane_modes_never_receive_lane_role() {
+    let raw = vec![
+        json!({
+            "gameId": 1001,
+            "queueId": 2400,
+            "gameMode": "KIWI",
+            "gameDuration": 1200,
+            "participantIdentities": [{ "participantId": 1, "player": { "puuid": "me" } }],
+            "participants": [{
+                "participantId": 1,
+                "championId": 9,
+                "timeline": { "lane": "MIDDLE", "role": "SOLO" },
+                "stats": { "win": false, "kills": 18, "deaths": 9, "assists": 19 }
+            }]
+        }),
+        json!({
+            "gameId": 1002,
+            "queueId": 420,
+            "gameMode": "CLASSIC",
+            "gameDuration": 1620,
+            "participantIdentities": [{ "participantId": 1, "player": { "puuid": "me" } }],
+            "participants": [{
+                "participantId": 1,
+                "championId": 55,
+                "timeline": { "lane": "MIDDLE", "role": "SOLO" },
+                "stats": { "win": true, "kills": 13, "deaths": 0, "assists": 2 }
+            }]
+        }),
+    ];
+    let parsed = LcuService::parse_lcu_match_list(&raw, "me", "Me", "MID", 100, 10);
+    assert_eq!(parsed.len(), 2);
+    assert_eq!(parsed[0]["mode"], "aram_hex");
+    assert_eq!(parsed[0]["role"], "FLEX");
+    assert_eq!(parsed[1]["mode"], "ranked_solo");
+    assert_eq!(parsed[1]["role"], "MID");
 }

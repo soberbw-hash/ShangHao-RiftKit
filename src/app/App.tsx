@@ -16,14 +16,15 @@ import { desktopBridge, isTauriRuntime } from "@/services/bridge";
 import { onConfigChange } from "@/services/configStore";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 import { buildAutoBroadcastLines } from "@/features/prophet/autoBroadcast";
+import { CHAMPIONS_DB } from "@/data/knowledgeBase";
+import { importLoadout } from "@/features/augments/loadout";
 
 export const App = () => {
   const activePrimaryNav = useAppStore((s) => s.activePrimaryNav);
-  const themeMode = useAppStore((s) => s.themeMode);
-  const accentHex = useAppStore((s) => s.accentHex);
-  const glassOpacity = useAppStore((s) => s.glassOpacity);
   const closeBehavior = useAppStore((s) => s.closeBehavior);
   const clientPhase = useAppStore((s) => s.clientStatus.phase);
+  const currentChampionId = useAppStore((s) => s.clientStatus.currentChampionId ?? 0);
+  const watchedFriendCount = useAppStore((s) => Object.keys(s.watchedFriends).length);
   const sessionId = useAppStore((s) => s.sessionId);
   const liveLobbySlots = useAppStore((s) => s.liveLobbySlots);
   const customClientPath = useAppStore((s) => s.customClientPath);
@@ -33,6 +34,7 @@ export const App = () => {
   const autoOpenOverview = prophetConfig.autoOpenOverview;
   const [configured, setConfigured] = useState(false);
   const waitingSince = useRef({ lobbyId: "", time: 0 });
+  const lastAutoLoadoutRef = useRef("");
   const lobbyId = useAppStore((s) => s.clientStatus.lobbySessionId);
   const slotsId = useAppStore((s) => s.slotsSessionId);
   const refreshClientStatus = useAppStore((s) => s.refreshClientStatus);
@@ -43,12 +45,10 @@ export const App = () => {
   const setPrimaryAndTab = useAppStore((s) => s.setPrimaryAndTab);
 
   useHostContext(true);
-  const hostTheme = useAppStore((s) => s.hostContext?.theme);
 
   useEffect(() => {
-    applyThemeToDocument(themeMode, hostTheme ?? "dark", accentHex, glassOpacity);
-    // 主题通过「共享配置」通道广播（setThemeConfig 里写入 Rust 真源）
-  }, [accentHex, glassOpacity, themeMode, hostTheme]);
+    applyThemeToDocument();
+  }, []);
 
   useEffect(() => {
     // 启动时把前端的关闭行为同步给 Rust，避免「点 X」与「任务栏关闭窗口」两套逻辑不一致
@@ -83,6 +83,17 @@ export const App = () => {
     }
     void desktopBridge.setAutoBroadcast(lines, lobbyId);
   }, [liveLobbySlots, activeAccount.horseTiers, prophetConfig.includeSelfHorse, prophetConfig.sendTierIds, configured, clientPhase, lobbyId, slotsId]);
+
+  useEffect(() => {
+    if (!configured || !prophetConfig.autoApplyLoadout) return;
+    if (clientPhase !== "champ-select" || !lobbyId || currentChampionId <= 0) return;
+    const key = `${lobbyId}:${currentChampionId}`;
+    if (lastAutoLoadoutRef.current === key) return;
+    const hero = CHAMPIONS_DB.find((c) => c.id === currentChampionId);
+    if (!hero) return;
+    lastAutoLoadoutRef.current = key;
+    void importLoadout(hero, { silentPrefix: "已自动导入" });
+  }, [configured, prophetConfig.autoApplyLoadout, clientPhase, lobbyId, currentChampionId]);
 
   // 初始化：先订阅状态事件，再拉一次快照。版本号会丢弃初始化期间乱序到达的事件。
   useEffect(() => {
@@ -154,6 +165,23 @@ export const App = () => {
     }
   }, [clientPhase, refreshFriendsLive, syncSelfMatches]);
 
+  // 仅当用户主动开启「等他打完」提醒且客户端在线时，每 20 秒温和检测是否回到大厅
+  useEffect(() => {
+    if (!isTauriRuntime() || watchedFriendCount === 0 || clientPhase === "stopped") return;
+    const poll = () => {
+      if (!document.hidden) void refreshFriendsLive();
+    };
+    const timer = window.setInterval(poll, 20_000);
+    const onVisible = () => {
+      if (!document.hidden) void refreshFriendsLive();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [watchedFriendCount, clientPhase, refreshFriendsLive]);
+
   useEffect(() => {
     if (!isTauriRuntime()) return;
     if (!configured) return;
@@ -180,23 +208,12 @@ export const App = () => {
         // 宿主传来的 pageId 已由 Rust 侧白名单校验，这里只做类型收窄
         useAppStore.getState().navigate(pageId as NavPageId);
       });
-      const offTheme = await listen<{ theme: "light" | "dark" | "system"; accent: string | null }>(
-        "riftkit://theme",
-        (event) => {
-          const { theme, accent } = event.payload ?? {};
-          if (!theme) return;
-          const store = useAppStore.getState();
-          store.setHostContext({...store.hostContext, theme});
-          if (accent && store.themeMode === "host") store.setThemeConfig({ accentHex: accent });
-        },
-      );
 
       if (disposed) {
         offNavigate();
-        offTheme();
         return;
       }
-      unlisteners.push(offNavigate, offTheme);
+      unlisteners.push(offNavigate);
     })();
 
     return () => {

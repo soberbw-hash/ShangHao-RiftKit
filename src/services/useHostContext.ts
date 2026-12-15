@@ -17,7 +17,10 @@ export function useHostContext(main=false) {
       } catch { /* 下一轮重试 */ }
       finally { pending = false; }
     };
-    if (main && localStorage.getItem("rk.alignTranscript") === "true") void desktopBridge.setTranscriptAlignment(true).catch(() => undefined);
+    if (main) {
+      const enabled = localStorage.getItem("rk.alignTranscript") !== "false";
+      void desktopBridge.setTranscriptAlignment(enabled).catch(() => undefined);
+    }
     void probeHost();
     const id = window.setInterval(probeHost, 3500);
     window.addEventListener("focus", probeHost);

@@ -181,7 +181,7 @@ export function SeaLab({hero}:{hero:number}) {
   const ref=useRef<HTMLDialogElement>(null);
   const [open,setOpen]=useState(false);
   return <>
-    <button className="power-note" onClick={()=>{setOpen(true);ref.current?.showModal();}}><ChartNoAxesColumn size={15}/>海斗图鉴</button>
+    <button className="rk-tool-btn" onClick={()=>{setOpen(true);ref.current?.showModal();}}><ChartNoAxesColumn size={14}/>海斗图鉴</button>
     <dialog ref={ref} className="sea-lab" aria-label="海斗图鉴" onClose={()=>setOpen(false)}>
       <header><strong>海斗图鉴</strong><small>{sourceLine}</small><button aria-label="关闭海斗图鉴" onClick={()=>ref.current?.close()}><X size={18}/></button></header>
       {open && <Explorer initial={hero}/>}

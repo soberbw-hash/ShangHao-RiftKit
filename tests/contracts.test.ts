@@ -83,6 +83,7 @@ describe("首次启动默认值（产品定义，改这里等于改产品承诺�
     expect(cfg.autoPick).toBe(false);
     expect(cfg.autoBan).toBe(false);
     expect(cfg.aramAutoGrab).toBe(false);
+    expect(cfg.autoApplyLoadout).toBe(false);
   });
 
   it("注册表里的自动接受功能与默认配置口径一致", () => {

@@ -70,7 +70,7 @@ export const AiModelSettingsCard = () => {
     if (key) {
       const res = await desktopBridge.saveAiApiKey(AI_PROVIDER, key, ep);
       if (!res.ok) {
-        pushToast({ tone: "warning", title: "密钥没存进去", detail: "需要桌面客户端才能写入系统凭据管理器" });
+        pushToast({ tone: "warning", title: "保存失败", detail: "请在桌面客户端中保存密钥" });
         return;
       }
       setKeyState({ configured: true, masked: res.masked });
@@ -91,14 +91,14 @@ export const AiModelSettingsCard = () => {
     pushToast({
       tone: "success",
       title: "已保存",
-      detail: key ? `密钥已加密存入系统凭据管理器（${keyState.masked || "已保存"}）` : "复盘会使用这份配置",
+      detail: key ? `密钥已保存（${keyState.masked || "已就绪"}），可去战绩页使用 AI 复盘` : "复盘配置已更新",
     });
   };
 
   return (
     <SectionCard
       title="AI 复盘模型"
-      description="只影响单局复盘。密钥进系统凭据管理器，不写进配置文件、不进日志。"
+      description="配置后，可在「战绩」页对单局对局进行 AI 智能复盘。"
       headerAction={
         <StatusPill tone={keyReady ? "success" : "warning"}>
           {loopback ? "本地模型 · 无需 Key" : keyState.configured ? `Key ${keyState.masked}` : "缺少 Key"}
@@ -175,11 +175,6 @@ export const AiModelSettingsCard = () => {
           {canSave ? "保存" : "已保存"}
         </Button>
       </div>
-
-      <p className="mt-1.5 text-[11px] leading-[17px] text-[var(--sg-ink-2)]">
-        点「保存」时：地址与模型名写进本机配置，Key 加密存进 Windows 凭据管理器。
-        两者都不上传，卸载本程序即一并清除。
-      </p>
     </SectionCard>
   );
 };

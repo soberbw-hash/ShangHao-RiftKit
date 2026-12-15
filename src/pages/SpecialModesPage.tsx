@@ -1,7 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Search, Star } from "lucide-react";
-import { Button, Input, SectionCard, SegmentedControl, StatusPill } from "@/design-system/components";
+import {
+  Button,
+  computeFixedTooltipPos,
+  Input,
+  type PointerPoint,
+  SectionCard,
+  SegmentedControl,
+  StatusPill,
+} from "@/design-system/components";
 import { DataPatchBadge } from "@/features/gamedata/DataPatchBadge";
 import { CompactFeatureControl } from "@/components/FeatureToggleRow";
 import { AugmentCrest } from "@/components/LoLAssets";
@@ -19,8 +27,8 @@ export const SpecialModesPage = ({
   const [tierFilter, setTierFilter] = useState<"全部" | "银色" | "金色" | "棱彩">("全部");
   const [favOnly, setFavOnly] = useState(false);
   const [search, setSearch] = useState("");
-  /** 悬停提示：用 portal 定位，避免被滚动容器裁掉 */
-  const [hovered, setHovered] = useState<{ aug: AugmentMeta; rect: DOMRect } | null>(null);
+  /** 悬停提示：用 portal 定位，避免被滚动容器裁掉或被放大鼠标遮挡 */
+  const [hovered, setHovered] = useState<{ aug: AugmentMeta; rect: DOMRect; pointer: PointerPoint } | null>(null);
 
   useEffect(() => {
     setAugmentModeFilter(initialMode);
@@ -137,7 +145,20 @@ export const SpecialModesPage = ({
                 key={aug.id}
                 data-augment-card="1"
                 className="relative flex items-center gap-2.5 rounded-[12px] bg-[var(--sg-fill-1)] px-2.5 py-2 transition-colors hover:border-[var(--sg-blue)]/45 hover:bg-[var(--sg-row-hover)]"
-                onMouseEnter={(e) => setHovered({ aug, rect: e.currentTarget.getBoundingClientRect() })}
+                onMouseEnter={(e) =>
+                  setHovered({
+                    aug,
+                    rect: e.currentTarget.getBoundingClientRect(),
+                    pointer: { x: e.clientX, y: e.clientY },
+                  })
+                }
+                onMouseMove={(e) =>
+                  setHovered((prev) =>
+                    prev?.aug.id === aug.id
+                      ? { ...prev, pointer: { x: e.clientX, y: e.clientY } }
+                      : prev,
+                  )
+                }
                 onMouseLeave={() => setHovered((prev) => (prev?.aug.id === aug.id ? null : prev))}
               >
                 <AugmentCrest
@@ -180,34 +201,35 @@ export const SpecialModesPage = ({
         </div>
         {hovered
           ? createPortal(
-              <div
-                className="sg-glass-panel-strong pointer-events-none fixed z-[95] w-[300px] max-w-[calc(100vw-24px)] rounded-[12px] px-3 py-2.5 text-[12px] leading-relaxed text-[var(--sg-ink-1)]"
-                style={(() => {
-                  const r = hovered.rect;
-                  const placeAbove = window.innerHeight - r.bottom < 150;
-                  return {
-                    left: Math.min(Math.max(12, r.left), window.innerWidth - 312),
-                    top: placeAbove ? undefined : r.bottom + 8,
-                    bottom: placeAbove ? window.innerHeight - r.top + 8 : undefined,
-                  };
-                })()}
-              >
-                <div className="flex items-center gap-1.5 font-semibold text-[var(--sg-ink-0)]">
-                  {hovered.aug.name}
-                  <StatusPill
-                    tone={
-                      hovered.aug.tier === "棱彩" ? "danger" : hovered.aug.tier === "金色" ? "warning" : "neutral"
-                    }
+              (() => {
+                const pos = computeFixedTooltipPos(hovered.rect, 300, 140, hovered.pointer);
+                return (
+                  <div
+                    className="sg-tooltip-surface pointer-events-none fixed z-[95] w-[300px] max-w-[calc(100vw-24px)] rounded-[12px] px-3 py-2.5 text-[12px] leading-relaxed text-[var(--sg-ink-1)]"
+                    style={{
+                      left: `${pos.left}px`,
+                      top: `${pos.top}px`,
+                      transform: pos.placeAbove ? "translateY(-100%)" : undefined,
+                    }}
                   >
-                    {hovered.aug.tier}
-                  </StatusPill>
-                  <StatusPill tone="blue">{hovered.aug.mode}</StatusPill>
-                </div>
-                <p className="mt-1.5">{hovered.aug.description}</p>
-                <div className="mt-1.5 text-[11px] text-[var(--sg-ink-2)]">
-                  类别：{hovered.aug.category} · 适配：{hovered.aug.fitRoles}
-                </div>
-              </div>,
+                    <div className="flex items-center gap-1.5 font-semibold text-[var(--sg-ink-0)]">
+                      {hovered.aug.name}
+                      <StatusPill
+                        tone={
+                          hovered.aug.tier === "棱彩" ? "danger" : hovered.aug.tier === "金色" ? "warning" : "neutral"
+                        }
+                      >
+                        {hovered.aug.tier}
+                      </StatusPill>
+                      <StatusPill tone="blue">{hovered.aug.mode}</StatusPill>
+                    </div>
+                    <p className="mt-1.5">{hovered.aug.description}</p>
+                    <div className="mt-1.5 text-[11px] text-[var(--sg-ink-2)]">
+                      类别：{hovered.aug.category} · 适配：{hovered.aug.fitRoles}
+                    </div>
+                  </div>
+                );
+              })(),
               document.body,
             )
           : null}

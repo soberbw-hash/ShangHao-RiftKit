@@ -27,7 +27,7 @@ pub struct HostSessionInfo {
     shared: Option<(std::time::Instant, SharedContext)>,
 }
 
-static ALIGNMENT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static ALIGNMENT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
 
 #[tauri::command]
 pub fn set_transcript_alignment(enabled: bool) {

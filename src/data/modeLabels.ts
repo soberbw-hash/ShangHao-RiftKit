@@ -11,6 +11,13 @@ export const MODE_LABELS: Record<GameModeId, string> = {
   urf: "无限火力",
 };
 
+const LANE_MODES = new Set<string>(["ranked_solo", "ranked_flex", "normal"]);
+
+/** 判断该模式是否存在召唤师峡谷分路（上/野/中/下/辅）；大乱斗/海斗/斗魂/无限火力无分路 */
+export function isLaneMode(mode: string): boolean {
+  return LANE_MODES.has(mode);
+}
+
 export function modeLabel(mode: string): string {
   return MODE_LABELS[mode as GameModeId] ?? mode;
 }

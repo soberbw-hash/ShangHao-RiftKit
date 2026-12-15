@@ -87,7 +87,7 @@ export const DataUpdateBlock = () => {
         {remote ? (
           <Button size="sm" variant="primary" onClick={() => void apply()} disabled={busy === "applying" || busy === "done"}>
             <Download className="h-3.5 w-3.5" />
-            {busy === "applying" ? "正在下载校验…" : busy === "done" ? "已安装" : "下载并应用"}
+            {busy === "applying" ? "正在更新…" : busy === "done" ? "已安装" : "下载并应用"}
           </Button>
         ) : null}
       </div>

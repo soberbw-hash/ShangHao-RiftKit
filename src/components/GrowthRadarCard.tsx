@@ -1,18 +1,16 @@
 import { Sparkles } from "lucide-react";
 import { ChampionAvatar } from "@/components/LoLAssets";
-import { cn } from "@/design-system/components";
+import { cn, GlassPanel } from "@/design-system/components";
 import type { ChampionGrowthProfile } from "@/features/growth/profile";
 
 /**
- * 个人英雄表现雷达图。
+ * 个人英雄表现 / 综合能力雷达图。
  *
- * 形态参考产品设计稿：左侧英雄 + 标题，右上角综合评分，中间六维雷达，
- * 底部样本量 / 胜率 / KDA，最下方说明数据口径。
- * 颜色全部走设计系统变量，深色与浅色主题都成立。
+ * 左侧英雄 + 标题，右上角综合评分，中间六维雷达（含各维度单项分与详情提示）。
  */
-const CENTER = { x: 150, y: 108 };
-const RADIUS = 73;
-const LABEL_RADIUS = 97;
+const CENTER = { x: 160, y: 114 };
+const RADIUS = 66;
+const LABEL_RADIUS = 90;
 
 const axisPoint = (index: number, radius: number) => {
   const angle = (Math.PI * 2 * index) / 6 - Math.PI / 2;
@@ -51,14 +49,11 @@ export const GrowthRadarCard = ({
 }) => {
   const ratios = profile.dims.map((d) => d.ratio);
   const isAccount = profile.scope === "account";
+  const labelSize = variant === "fill" ? 8.5 : 10.5;
+  const scoreSize = variant === "fill" ? 9 : 11;
 
   return (
-    <div
-      className={cn(
-        "flex flex-col rounded-[12px] border border-[var(--sg-hairline)] bg-[var(--sg-content-surface)] px-3.5 py-2.5 shadow-[var(--sg-content-shadow)]",
-        className,
-      )}
-    >
+    <GlassPanel className={cn("flex flex-col px-3.5 py-2.5", className)}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
           {isAccount ? (
@@ -90,11 +85,11 @@ export const GrowthRadarCard = ({
       {/* compact 限高是为了不把下面的评分拆解挤到需要滚动；
           fill 时交给容器撑开，让六边形占满卡片。 */}
       <svg
-        viewBox="0 0 300 216"
+        viewBox="0 0 320 228"
         preserveAspectRatio="xMidYMid meet"
         className={cn(
           "mt-1 w-full",
-          variant === "fill" ? "min-h-0 flex-1" : "h-[clamp(156px,20vh,208px)]",
+          variant === "fill" ? "min-h-0 flex-1" : "h-[clamp(160px,21vh,212px)]",
         )}
         role="img"
         aria-label={`${isAccount ? "账号" : profile.championName} 六维表现：${profile.dims
@@ -135,33 +130,53 @@ export const GrowthRadarCard = ({
           strokeWidth={2}
           strokeLinejoin="round"
         />
-        {ratios.map((ratio, i) => {
-          const p = axisPoint(i, RADIUS * Math.max(0.06, ratio));
-          return <circle key={i} cx={p.x} cy={p.y} r={2.6} fill="var(--sg-blue)" />;
+        {profile.dims.map((dim, i) => {
+          const p = axisPoint(i, RADIUS * Math.max(0.06, dim.ratio));
+          const score = Math.round(dim.ratio * 100);
+          return (
+            <circle key={dim.key} cx={p.x} cy={p.y} r={3} fill="var(--sg-blue)">
+              <title>{`${dim.label}：${score} 分（${dim.detail}）`}</title>
+            </circle>
+          );
         })}
 
-        {/* 轴标签 */}
+        {/* 各维度标题 + 单项分 */}
         {profile.dims.map((dim, i) => {
           const p = axisPoint(i, LABEL_RADIUS);
           const anchor =
             Math.abs(p.x - CENTER.x) < 6 ? "middle" : p.x > CENTER.x ? "start" : "end";
+          const score = Math.round(dim.ratio * 100);
+          const labelY = i === 0 ? p.y - 9 : i === 3 ? p.y - 4 : p.y - 6;
+          const scoreY = labelY + (variant === "fill" ? 11 : 13);
           return (
-            <text
-              key={dim.key}
-              x={p.x}
-              y={p.y}
-              textAnchor={anchor}
-              dominantBaseline="middle"
-              fontSize={12}
-              fill="var(--sg-ink-1)"
-            >
-              {dim.label}
-            </text>
+            <g key={dim.key} className="cursor-default">
+              <title>{`${dim.label}：${score} 分（${dim.detail}）`}</title>
+              <text
+                x={p.x}
+                y={labelY}
+                textAnchor={anchor}
+                dominantBaseline="middle"
+                fontSize={labelSize}
+                fill="var(--sg-ink-1)"
+              >
+                {dim.label}
+              </text>
+              <text
+                x={p.x}
+                y={scoreY}
+                textAnchor={anchor}
+                dominantBaseline="middle"
+                fontSize={scoreSize}
+                fontWeight={700}
+                fill="var(--sg-blue-deep)"
+                style={{ fontVariantNumeric: "tabular-nums" }}
+              >
+                {score} 分
+              </text>
+            </g>
           );
         })}
       </svg>
-
-
-    </div>
+    </GlassPanel>
   );
 };

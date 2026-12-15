@@ -3,6 +3,7 @@ import { Bot, Play, Settings2, ShieldCheck } from "lucide-react";
 import { Button, StatusPill } from "@/design-system/components";
 import { aggregatePlayerScore } from "@/features/scoring/engine";
 import { isFeatureEnabled } from "@/features/registry/featureState";
+import { matchContextLabel } from "@/data/roleLabels";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 import type { MatchParticipantStats } from "@/types/domain";
@@ -172,7 +173,7 @@ export const MatchReviewPanel = ({ match }: { match: MatchParticipantStats }) =>
     // 事实部分完全由本地计算，不经过模型
     const minutes = Math.max(1, Math.round(match.durationSec / 60));
     const facts = [
-      `单局：${match.championName} · ${match.role ?? ""} · ${match.win ? "胜" : "负"} · ${minutes} 分钟。`,
+      `单局：${match.championName} · ${matchContextLabel(match.mode, match.role)} · ${match.win ? "胜" : "负"} · ${minutes} 分钟。`,
       `数据：${match.kills}/${match.deaths}/${match.assists}，补刀 ${match.cs}，经济 ${match.gold}，伤害 ${match.damageDealt}，承伤 ${match.damageTaken}。`,
       `评分：${aggregatePlayerScore([match], account.horseTiers).adjustedScore}（本地启发式，规则 sh-lol-score-v1.2.0）。`,
       `模式：${match.mode}；对局标识 ${matchId}。`,
