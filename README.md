@@ -1,112 +1,63 @@
-<div align="center">
-  <img src="assets/brand/riftkit-icon-1024.png" width="128" height="128" alt="上号 · 峡谷工具箱 (ShangHao RiftKit)" />
-  <h1>上号 · 峡谷工具箱 (ShangHao RiftKit)</h1>
-  <p><strong>你的英雄联盟国服对局工具箱</strong></p>
-  <p>一款独立、模块化、可持续迭代的英雄联盟国服桌面工具（零 DLL 注入 · 零前置 Loader · 深色桌面美学）</p>
-  <p>
-    <code>简洁</code> · <code>实用</code> · <code>自由配置</code> · <code>独立更新</code>
-  </p>
-</div>
+<p align="center"><img src="assets/brand/riftkit-icon-1024.png" width="76" alt="上号 · 峡谷工具箱"></p>
 
----
+<h1 align="center">上号 · 峡谷工具箱</h1>
 
-## 下载
+<p align="center">玩英雄联盟国服时，选人看阵容，打完查战绩，想换打法就翻攻略。</p>
 
-**[⬇ 前往 Releases 下载](https://github.com/soberbw-hash/ShangHao-RiftKit/releases/latest)**
+<p align="center"><a href="https://github.com/soberbw-hash/ShangHao-RiftKit/releases/latest">下载 Windows 版</a>　·　<a href="docs/KNOWN_LIMITATIONS.md">已知限制</a>　·　<a href="https://github.com/soberbw-hash/ShangHao-RiftKit/releases">更新记录</a></p>
 
-两种形态，同一份用户数据（`%LOCALAPPDATA%\ShangHao-LoL`）：
+## 先选一种打开方式
 
-- **安装版**：`ShangHao-RiftKit-<版本>-x64-setup.exe`，每用户安装到
-  `%LOCALAPPDATA%\Programs\ShangHao-RiftKit`，不需要管理员权限，带开始菜单与桌面快捷方式
-- **便携版**：解压即用，适合放 U 盘或临时试用
+- **经常用**：下载文件名以 `x64-setup.exe` 结尾的安装版，按提示安装。
+- **先试试**：下载以 `portable.zip` 结尾的便携版，完整解压后启动。
+- **已经在用上号**：也能从上号工具箱打开。插件可以独立运行、单独更新，不用为它重装上号。
 
-其他说明：
+需要 Windows 10 / 11 64 位和 WebView2。安装版与便携版共用 `%LOCALAPPDATA%\ShangHao-LoL` 下的用户数据。程序默认用普通权限运行。当前未做 Authenticode 代码签名；请核对发行来源和校验文件，遵守设备安全策略。
 
-- Windows 10 / 11 64 位，需要 WebView2 运行时（Win11 自带）
-- 默认以普通权限启动；需要提权的操作会在界面里明确提示「以管理员身份重启」
-- 首次运行若提示「未知发布者」，点「更多信息 → 仍要运行」（当前没有 Authenticode 证书）
-- 正式版内置签名清单与公钥，启动后自动检查更新，退出或点「重启峡谷工具箱」时完成替换
-- 完整更新记录见 [Releases](https://github.com/soberbw-hash/ShangHao-RiftKit/releases)
+## 打一局，什么时候看什么
 
-> 当前源码版本 v0.6.0。正式发布只由版本标签触发，已发布的版本不可变。
+| 什么时候 | 打开哪里 | 你能看到什么 |
+| --- | --- | --- |
+| 选人时 | 战局洞察 | 客户端当前提供的阵容、分路、符文、段位、近期表现和伤害构成 |
+| 想看某个玩家 | 战绩 → 玩家查询 | 粘贴 `名字#编号` 查询可见战绩，点进单局看装备、输出、承伤和视野 |
+| 这一局打完 | 单局详情 | 看表现拆解；配置自己的模型后可做 AI 复盘 |
+| 换英雄或换模式 | 攻略 | 翻出装、加点、强化图鉴；海斗图鉴可比较双强化和装备组合 |
 
----
+没有连上客户端时，请认准「演示」和「实况」标记。可查到的场次取决于客户端提供的记录，本地历史会随使用累积，不等于完整生涯战绩。组队信息还需要上号授权，不能把同队记录直接当作一起开黑的证据。
 
-## 核心定位与设计原则
+## 看看攻略怎么用
 
-- **纯合规零注入架构**：不依赖 Pengu Loader，不修改/注入游戏客户端进程或 DOM；全部实战功能基于本地官方 **LCU API** 与 **Live Client Data API**（严格限制 `127.0.0.1` 回环），并内置自动置顶/贴靠工作区体验。
-- **聚焦 5 个高频工作区 + 底层设置**：收敛为 **战局洞察 / 选禁自动化 / 战绩 / 资料 / 客户端** 与底部 **设置**，默认采用中性炭黑分层深色界面（支持切换浅色与跟随系统），关键数据统一等宽数字对齐（`tabular-nums`）。
-- **诚实隔离实况与演示**：未启动游戏或未进对局时保持干净状态并清晰标注「演示 / 实况」，绝不将离线演示样本伪装为真实对局数据。
-- **开黑与独立双模式**：支持独立完整运行；从「上号」工具箱打开可配对并接收主题。语音房和转录需上号另行授权推送，3.5.2 尚未提供。
+使用浏览器预览与项目自带静态资料。没有连接国服客户端、读取账号或测试自动化。
 
----
+**按英雄查出装和符文**
 
-## 核心功能矩阵
+![峡谷工具箱攻略页的英雄列表、推荐出装、符文和技能加点](docs/readme/champion-guide.jpg)
 
-### 1. 战局洞察（5v5 Scout）
-- **高信噪比对称 5v5 面板**：英雄头像 + 分路角标 + 召唤师技能/基石符文 + 段位徽章 + 等宽胜率/KDA + 综合战力评分与自定义 6 档趣味标签。
-- **伤害构成对比栏**：顶部实时展示己方与敌方 **AD / AP / 混合伤害比例**，辅助一秒判断出装与抗性选择。
-- **开黑同车与上号联动**：自动识别共同对局小队并用同色左侧竖条标注，上号授权推送房间成员后可高亮同房队友。
-- **独有整齐选人战报（`1楼~5楼`）**：一键复制或通过 LCU 选人聊天通道发送对齐排版的中性战力摘要（支持过滤自身与自定义档位），也可在进入选人后自动发送一次。
-- **查人（名称 / # / 编号）**：三段式输入，粘贴 `名字#1234` 整串会自动识别并填好两边；可在「战绩 → 玩家查询」查看。
+**用海斗图鉴对比双强化**
 
-- **逐场详情**　对局概览每人最多 30 场，点击己方或敌方卡片查看公开战绩，按需扩展到 100 场。点击任意一局查看装备、伤害、承伤和视野。
-- **海斗图鉴**　在「攻略」按英雄查看双强化与强化装备联动的胜率和场次、反查强化、比较英雄及试算属性互转。图鉴采用 [ARAMKit 16.24 全分段快照](https://aramkit.cn/zh-CN/champions/ryze)。局内提示在卡名上方显示评级、胜率与选取率。
+![海斗图鉴中可切换组合胜率、装备联动与样本场次](docs/readme/arena-codex.jpg)
 
-### 2. 实战自动化与准备（Rust 后端 + 防误 Ban 保护）
-- **智能自动接受对局**：进入 `ReadyCheck` 时通过标准 LCU 接口自动确认，随时一键关停。
-- **防内讧自动选禁（1–3 顺位候选）**：自动读取队友已预选（Hover）英雄，若目标命中队友预选则**自动跳过并顺延安全目标**，绝不误 Ban 队友。
-- **大乱斗（ARAM）替补席秒抢**：支持配置预设优先级列表与自定义延迟，替补席出现目标英雄时自动换入。
-- **选人聊天快捷消息**：常用沟通短语一键发送到选人聊天通道，大厅外自动复制到剪贴板。
+## 选人、快捷沟通和提醒
 
-### 3. 战绩、资料百科与海克斯图标库
-- **个人战绩与单局复盘**：本机对局明细、模式 / 胜负筛选、单局评分拆解；接入自己的模型后可对本局生成战术复盘。
-- **峡谷 / 大乱斗 / 斗魂竞技场**：展示英雄 **T 级徽章（T1/T2）**、推荐出装路径、技能加点、大乱斗平衡修正，以及完整匹配 **海克斯强化真实图标** 的图鉴检索与收藏。
-- **三级资源兜底链**：本地静态资源（经量化压缩） → Data Dragon / CommunityDragon 官方 CDN 回退 → 精致矢量兜底图标，确保实战无碎裂图。
+可以准备多顺位选禁候选、队友预选避让和大乱斗替补席偏好。常用短语、阵容摘要用于选人阶段；进游戏后不能据此往局内聊天里发消息。
 
----
+自动接受、自动选禁等行为在不同客户端上的表现需要实机核验。按需开启，先看[自动化说明](docs/AUTOMATION.md)和[使用边界](docs/COMPLIANCE.md)。程序不读取游戏内存，不注入客户端；这不代表获得官方背书。
 
-## 技术栈与目录结构
+[战绩如何保存](docs/SESSIONS.md) · [数据来源](docs/DATA_SOURCES.md) · [上号联动](docs/HOST_PROTOCOL.md) · [更新校验](docs/UPDATE_PROTOCOL.md)
 
-| 层级 | 核心实现 |
-| --- | --- |
-| **桌面内核 & 后端** | Tauri v2 + Rust（`tokio` / `reqwest` / `rustls` / `rusqlite` SQLite WAL + Windows DPAPI 安全存储） |
-| **前端架构** | React 19 + TypeScript + Vite 6 + Tailwind CSS 4 + Zustand（按 `lcu / automation / scout / squad / ui` 切片订阅） |
-| **宿主联动协议** | Windows Named Pipe `\\.\pipe\ShangHao.Toolbox.LoL.v1` + [packages/host-sdk](packages/host-sdk/src/index.ts) |
-| **合规台账** | [docs/COMPLIANCE.md](docs/COMPLIANCE.md) · [docs/HOST_PROTOCOL.md](docs/HOST_PROTOCOL.md) · [docs/SECURITY.md](docs/SECURITY.md) |
+<details>
+<summary>本地开发与验证</summary>
 
----
-
-## 本地开发与验证
+使用 Rust、Tauri 与前端工具链。克隆后在仓库根目录执行：
 
 ```powershell
-# 安装依赖
 pnpm install
-
-# 类型检查、单元测试与前端生产构建
-pnpm run typecheck
-pnpm test
-pnpm run build
-
-# Rust 后端检查、单测与桌面端打包
-cargo check --offline --manifest-path src-tauri/Cargo.toml
-cargo test --offline --manifest-path src-tauri/Cargo.toml
-cargo build --offline --release --features custom-protocol --manifest-path src-tauri/Cargo.toml
-```
-
-### 一条命令出包 / 发版
-
-```powershell
-# 构建 release（会先关掉运行中的实例，再校验 exe 里嵌的确实是本轮前端）
-pnpm run rebuild
-
-# 版本一致性（package.json 是唯一真源，不一致会中止）
+pnpm run verify
 pnpm run version:check
-
-# 构建 + 提交 + 打标签 + 推送 + 建 GitHub Release（已存在的标签/Release 会中止）
-powershell -ExecutionPolicy Bypass -File scripts/publish-release.ps1 -Version 0.4.0
+cargo check --manifest-path src-tauri/Cargo.toml
+cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
-> 程序以管理员权限运行时无法被普通权限结束，`rebuild-release.ps1 -AllowRunning` 会把被占用的 exe 改名让路，从而在不退出程序的情况下完成构建。
+版本以 [package.json](package.json) 为准。`pnpm run verify:visual` 用于检查界面，不能替代国服实机验证。构建和发布请分开操作，见[开发说明](docs/DEVELOPMENT.md)、[架构](docs/ARCHITECTURE.md)和[发布流程](docs/RELEASE.md)。
 
-> 说明：如运行在无网络离线环境，可参考 `package.json` 中的 `assets:fetch` 在线同步静态资源；本地 LCU 测试与 UI 自动化回归可通过 `pnpm run verify:visual` 验证。
+</details>
