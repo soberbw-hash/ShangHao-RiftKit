@@ -42,11 +42,11 @@ export function buildLocalChampionStats(
     const wins = list.filter((m) => m.win).length;
     const winRate = Math.round((wins / games) * 100);
     const agg = aggregatePlayerScore(list);
-    // 档位口径：综合均分 + 胜率双向校正，样本不足时不给档位
+    // 档位口径：3000 分制综合战力 + 胜率双向校正，样本不足时不给档位
     const tier: ChampionTier =
-      agg.adjustedScore >= 75 && winRate >= 55
+      agg.adjustedScore >= 1800 && winRate >= 55
         ? "T1"
-        : agg.adjustedScore >= 60 && winRate >= 45
+        : agg.adjustedScore >= 1480 && winRate >= 45
           ? "T2"
           : "T3";
     out.set(championId, {

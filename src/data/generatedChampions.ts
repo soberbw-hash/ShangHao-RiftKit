@@ -1397,10 +1397,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Lissandra",
     "name": "丽桑卓",
     "title": "冰霜女巫",
-    "tier": "T3",
+    "tier": "T2",
     "roles": [
-      "MID",
-      "SUPPORT"
+      "MID"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -1443,39 +1442,45 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "超然",
         "焦灼"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "主宰",
+      "secondaryRunes": [
+        "终极猎人",
+        "恶意中伤"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
         "多兰之戒",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "残疫",
+        "影焰",
+        "中娅沙漏"
       ],
       "situational": [
-        "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "法师之靴",
+        "黯炎火炬",
+        "海克斯科技火箭腰带"
       ],
-      "skillOrder": "主Q副E，有R点R"
+      "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "安妮",
+      "阿萝拉",
+      "黛安娜"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "雷克顿",
+      "普朗克",
+      "纳亚菲利"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "127000",
@@ -1490,13 +1495,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Udyr",
     "name": "乌迪尔",
     "title": "兽灵行者",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "TOP",
       "JUNGLE"
     ],
     "archetype": "fighter",
-    "damageType": "AD",
+    "damageType": "MIXED",
     "aramModifier": {
       "damageDealtPct": 100,
       "damageTakenPct": 100
@@ -1530,45 +1534,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "精密",
-      "keystone": "征服者",
+      "keystone": "强攻",
       "subRunes": [
         "凯旋",
-        "传说：欢欣",
-        "坚毅不倒"
+        "传说：急速",
+        "恩赐解脱"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "神奇之鞋",
+        "行近速率"
+      ],
       "shards": [
-        "攻速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "风行狐幼体",
         "生命药水"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "朔极之矛",
+        "海克斯注力刚壁",
+        "死亡之舞"
       ],
       "situational": [
-        "死亡之舞",
+        "轻灵之靴",
         "黑色切割者",
-        "守护天使"
+        "挺进破坏者"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "盲僧",
+      "蔚",
+      "杰斯"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "库奇",
+      "维克托",
+      "崔斯特"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "77000",
@@ -1583,10 +1593,10 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Leblanc",
     "name": "乐芙兰",
     "title": "诡术妖姬",
-    "tier": "T3",
+    "tier": "T2",
     "roles": [
       "MID",
-      "JUNGLE"
+      "SUPPORT"
     ],
     "archetype": "assassin",
     "damageType": "AP",
@@ -1625,43 +1635,49 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "primaryTree": "主宰",
       "keystone": "电刑",
       "subRunes": [
-        "血之滋味",
+        "猛然冲击",
         "可怖纪念品",
-        "终极猎人"
+        "无情猎手"
       ],
-      "secondaryTree": "精密",
+      "secondaryTree": "巫术",
+      "secondaryRunes": [
+        "超然",
+        "风暴聚集"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "多兰之戒",
+        "生命药水 x2"
       ],
       "core": [
-        "星蚀",
-        "铁板靴",
-        "死亡之舞"
+        "卢登的回声",
+        "影焰",
+        "中娅沙漏"
       ],
       "situational": [
-        "守护天使",
-        "黑色切割者",
-        "挺进破坏者"
+        "法师之靴",
+        "风暴狂涌",
+        "灭世者的死亡之帽"
       ],
-      "skillOrder": "主Q副E，有R点R"
+      "skillOrder": "主W副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "薇古丝",
+      "佐伊",
+      "洛克"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "泽丽",
+      "蕾欧娜",
+      "艾瑞莉娅"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "7000",
@@ -1676,7 +1692,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Zaahen",
     "name": "亚恒",
     "title": "不落魔锋",
-    "tier": "T1",
+    "tier": "T2",
     "roles": [
       "TOP",
       "JUNGLE"
@@ -1719,10 +1735,14 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "征服者",
       "subRunes": [
         "凯旋",
-        "传说：欢欣",
-        "坚毅不倒"
+        "传说：急速",
+        "恩赐解脱"
       ],
       "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "复苏",
+        "骸骨镀层"
+      ],
       "shards": [
         "攻速",
         "适应之力",
@@ -1736,25 +1756,27 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       ],
       "core": [
         "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "挺进破坏者",
+        "死亡之舞"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "铁板靴",
+        "玛莫提乌斯之噬",
+        "黑色切割者"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "提莫",
+      "贾克斯",
+      "墨菲特"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "泽丽",
+      "阿狸",
+      "崔斯特"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "904000",
@@ -1812,42 +1834,48 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "征服者",
       "subRunes": [
         "凯旋",
-        "传说：欢欣",
+        "传说：急速",
         "坚毅不倒"
       ],
       "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "复苏",
+        "骸骨镀层"
+      ],
       "shards": [
-        "攻速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "多兰之盾",
         "生命药水"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "朔极之矛",
+        "焚天",
+        "死亡之舞"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "铁板靴",
+        "星蚀",
+        "黑色切割者"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "沃里克",
+      "厄加特",
+      "艾瑞莉娅"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "蕾欧娜",
+      "霞",
+      "阿利斯塔"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "266000",
@@ -1862,10 +1890,10 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Yasuo",
     "name": "亚索",
     "title": "疾风剑豪",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "TOP",
-      "JUNGLE"
+      "MID",
+      "TOP"
     ],
     "archetype": "fighter",
     "damageType": "AD",
@@ -1902,45 +1930,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "精密",
-      "keystone": "征服者",
+      "keystone": "致命节奏",
       "subRunes": [
-        "凯旋",
+        "吸收生命力",
         "传说：欢欣",
         "坚毅不倒"
       ],
       "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "复苏之风",
+        "过度生长"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "多兰之弓",
+        "生命药水 x2"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "不朽盾弓",
+        "无尽之刃",
+        "死亡之舞"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "狂战士胫甲",
+        "破败王者之刃",
+        "多米尼克领主的致意"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "塔莉垭",
+      "弗拉基米尔",
+      "乐芙兰"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "巴德",
+      "布里茨",
+      "莉莉娅"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "157000",
@@ -1955,9 +1989,10 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Ezreal",
     "name": "伊泽瑞尔",
     "title": "探险家",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "ADC"
+      "ADC",
+      "MID"
     ],
     "archetype": "marksman",
     "damageType": "MIXED",
@@ -1997,42 +2032,48 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "致命节奏",
       "subRunes": [
         "气定神闲",
-        "传说：血统",
+        "传说：急速",
         "砍倒"
       ],
       "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "多面手",
+        "返现"
+      ],
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
         "固定生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "多兰之弓",
+        "生命药水 x2"
       ],
       "core": [
-        "海妖杀手",
-        "无尽之刃",
-        "狂战士胫甲"
+        "三相之力",
+        "魔切",
+        "朔极之矛"
       ],
       "situational": [
-        "卢安娜的飓风",
-        "多米尼克领主的致意",
-        "守护天使"
+        "明朗之靴",
+        "无穷饥渴",
+        "赛瑞尔达的怨恨"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "彗",
+      "斯维因",
+      "薇恩"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "蕾欧娜",
+      "崔斯特",
+      "纳亚菲利"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "81000",
@@ -2047,9 +2088,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Evelynn",
     "name": "伊芙琳",
     "title": "痛苦之拥",
-    "tier": "T1",
+    "tier": "T3",
     "roles": [
-      "MID",
       "JUNGLE"
     ],
     "archetype": "assassin",
@@ -2089,43 +2129,49 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "primaryTree": "主宰",
       "keystone": "电刑",
       "subRunes": [
-        "血之滋味",
-        "可怖纪念品",
-        "终极猎人"
+        "猛然冲击",
+        "第六感",
+        "无情猎手"
       ],
       "secondaryTree": "精密",
+      "secondaryRunes": [
+        "恩赐解脱",
+        "凯旋"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "风行狐幼体",
         "生命药水"
       ],
       "core": [
-        "星蚀",
-        "铁板靴",
-        "死亡之舞"
+        "巫妖之祸",
+        "影焰",
+        "灭世者的死亡之帽"
       ],
       "situational": [
-        "守护天使",
-        "黑色切割者",
-        "挺进破坏者"
+        "法师之靴",
+        "虚空之杖",
+        "女妖面纱"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "赵信",
+      "盲僧",
+      "纳亚菲利"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "厄斐琉斯",
+      "洛",
+      "布里茨"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "28000",
@@ -2140,13 +2186,13 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Elise",
     "name": "伊莉丝",
     "title": "蜘蛛女皇",
-    "tier": "T1",
+    "tier": "T2",
     "roles": [
-      "MID",
-      "JUNGLE"
+      "JUNGLE",
+      "SUPPORT"
     ],
     "archetype": "assassin",
-    "damageType": "MIXED",
+    "damageType": "AP",
     "aramModifier": {
       "damageDealtPct": 100,
       "damageTakenPct": 100
@@ -2180,45 +2226,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "主宰",
-      "keystone": "电刑",
+      "keystone": "黑暗收割",
       "subRunes": [
-        "血之滋味",
+        "恶意中伤",
         "可怖纪念品",
-        "终极猎人"
+        "无情猎手"
       ],
       "secondaryTree": "精密",
+      "secondaryRunes": [
+        "恩赐解脱",
+        "凯旋"
+      ],
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "焰爪猫幼崽",
         "生命药水"
       ],
       "core": [
-        "星蚀",
-        "铁板靴",
-        "死亡之舞"
+        "巫妖之祸",
+        "影焰",
+        "中娅沙漏"
       ],
       "situational": [
-        "守护天使",
-        "黑色切割者",
-        "挺进破坏者"
+        "法师之靴",
+        "风暴狂涌",
+        "虚空之杖"
       ],
-      "skillOrder": "主Q副E，有R点R"
+      "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "赵信",
+      "孙悟空",
+      "纳亚菲利"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "劫",
+      "亚索",
+      "布里茨"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "60000",
@@ -2272,16 +2324,20 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "巫术",
-      "keystone": "奥术彗星",
+      "primaryTree": "主宰",
+      "keystone": "电刑",
       "subRunes": [
-        "法力流系带",
-        "超然",
-        "焦灼"
+        "血之滋味",
+        "可怖纪念品",
+        "无情猎手"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "巫术",
+      "secondaryRunes": [
+        "焦灼",
+        "灵光披风"
+      ],
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
         "固定生命"
       ]
@@ -2289,29 +2345,31 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "recommendedBuilds": {
       "starter": [
         "多兰之戒",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
         "卢登的回声",
-        "法师之靴",
+        "巫妖之祸",
         "影焰"
       ],
       "situational": [
+        "法师之靴",
         "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "灭世者的死亡之帽"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "卡特琳娜",
+      "玛尔扎哈",
+      "丽桑卓"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "奥拉夫",
+      "锤石",
+      "泽丽"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "142000",
@@ -2326,10 +2384,10 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Viego",
     "name": "佛耶戈",
     "title": "破败之王",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "TOP",
-      "JUNGLE"
+      "JUNGLE",
+      "MID"
     ],
     "archetype": "fighter",
     "damageType": "AD",
@@ -2370,41 +2428,47 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "subRunes": [
         "凯旋",
         "传说：欢欣",
-        "坚毅不倒"
+        "恩赐解脱"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "神奇之鞋",
+        "星界洞悉"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "风行狐幼体",
         "生命药水"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "海妖杀手",
+        "收集者",
+        "不朽盾弓"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "铁板靴",
+        "多米尼克领主的致意",
+        "无尽之刃"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "纳亚菲利",
+      "婕拉",
+      "莉莉娅"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "普朗克",
+      "布里茨",
+      "墨菲特"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "234000",
@@ -2419,10 +2483,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Illaoi",
     "name": "俄洛伊",
     "title": "海兽祭司",
-    "tier": "T1",
+    "tier": "T3",
     "roles": [
-      "TOP",
-      "JUNGLE"
+      "TOP"
     ],
     "archetype": "fighter",
     "damageType": "AD",
@@ -2458,18 +2521,22 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "精密",
-      "keystone": "征服者",
+      "primaryTree": "坚决",
+      "keystone": "不灭之握",
       "subRunes": [
-        "凯旋",
-        "传说：欢欣",
+        "爆破",
+        "骸骨镀层",
+        "过度生长"
+      ],
+      "secondaryTree": "精密",
+      "secondaryRunes": [
+        "气定神闲",
         "坚毅不倒"
       ],
-      "secondaryTree": "坚决",
       "shards": [
-        "攻速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
@@ -2478,26 +2545,28 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "黑色切割者",
+        "冰脉护手",
+        "斯特拉克的挑战护手"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "铁板靴",
+        "振奋盔甲",
+        "死亡之舞"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主E副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "莫德凯撒",
+      "贾克斯",
+      "永恩"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "劫",
+      "布里茨",
+      "阿利斯塔"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "420000",
@@ -2512,7 +2581,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "KogMaw",
     "name": "克格莫",
     "title": "深渊巨口",
-    "tier": "T1",
+    "tier": "T3",
     "roles": [
       "ADC"
     ],
@@ -2553,43 +2622,49 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "primaryTree": "精密",
       "keystone": "致命节奏",
       "subRunes": [
-        "气定神闲",
+        "凯旋",
         "传说：血统",
-        "砍倒"
+        "坚毅不倒"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "调节",
+        "过度生长"
+      ],
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "多兰之弓",
+        "生命药水 x2"
       ],
       "core": [
-        "海妖杀手",
-        "无尽之刃",
-        "狂战士胫甲"
+        "鬼索的狂暴之刃",
+        "纳沃利烁刃",
+        "界弓"
       ],
       "situational": [
+        "狂战士胫甲",
         "卢安娜的飓风",
-        "多米尼克领主的致意",
-        "守护天使"
+        "千变者贾修"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主W副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "芸阿娜",
+      "烬",
+      "伊泽瑞尔"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "嘉文四世",
+      "加里奥",
+      "奎桑提"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "96000",
@@ -2604,10 +2679,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Kled",
     "name": "克烈",
     "title": "暴怒骑士",
-    "tier": "T1",
+    "tier": "T2",
     "roles": [
-      "TOP",
-      "JUNGLE"
+      "TOP"
     ],
     "archetype": "fighter",
     "damageType": "AD",
@@ -2651,10 +2725,14 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "坚毅不倒"
       ],
       "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "爆破",
+        "骸骨镀层"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
@@ -2663,26 +2741,28 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "巨型九头蛇",
+        "黑色切割者",
+        "斯特拉克的挑战护手"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "铁板靴",
+        "亵渎九头蛇",
+        "霸王血铠"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "亚托克斯",
+      "贾克斯",
+      "奥拉夫"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "巴德",
+      "卡尔玛",
+      "塞拉斯"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "240000",
@@ -2697,10 +2777,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Rumble",
     "name": "兰博",
     "title": "机械公敌",
-    "tier": "T1",
+    "tier": "T3",
     "roles": [
-      "TOP",
-      "JUNGLE"
+      "TOP"
     ],
     "archetype": "fighter",
     "damageType": "AP",
@@ -2736,46 +2815,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "精密",
-      "keystone": "征服者",
+      "primaryTree": "巫术",
+      "keystone": "冥火之触",
       "subRunes": [
-        "凯旋",
-        "传说：欢欣",
-        "坚毅不倒"
+        "灵光披风",
+        "绝对专注",
+        "焦灼"
       ],
       "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "坚定",
+        "骸骨镀层"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "多兰之戒",
+        "生命药水 x2"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "兰德里的折磨",
+        "放血者的诅咒",
+        "中娅沙漏"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "法师之靴",
+        "影焰",
+        "裂隙制造者"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "莫德凯撒",
+      "沃利贝尔",
+      "提莫"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "塞拉斯",
+      "布里茨",
+      "洛"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "68000",
@@ -2792,8 +2877,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "沙漠死神",
     "tier": "T3",
     "roles": [
-      "TOP",
-      "JUNGLE"
+      "TOP"
     ],
     "archetype": "fighter",
     "damageType": "MIXED",
@@ -2830,45 +2914,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "精密",
-      "keystone": "征服者",
+      "keystone": "迅捷步法",
       "subRunes": [
         "凯旋",
-        "传说：欢欣",
+        "传说：急速",
         "坚毅不倒"
       ],
       "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "坚定",
+        "复苏之风"
+      ],
       "shards": [
         "技能急速",
-        "适应之力",
-        "固定生命"
+        "成长生命",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "多兰之盾",
         "生命药水"
       ],
       "core": [
         "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "冰霜之心",
+        "振奋盔甲"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "明朗之靴",
+        "冰脉护手",
+        "荆棘之甲"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "亚托克斯",
+      "盖伦",
+      "贾克斯"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "加里奥",
+      "卡尔玛",
+      "布里茨"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "75000",
@@ -2883,13 +2973,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Kennen",
     "name": "凯南",
     "title": "狂暴之心",
-    "tier": "T2",
+    "tier": "T1",
     "roles": [
-      "MID",
-      "SUPPORT"
+      "TOP"
     ],
     "archetype": "mage",
-    "damageType": "MIXED",
+    "damageType": "AP",
     "aramModifier": {
       "damageDealtPct": 100,
       "damageTakenPct": 100
@@ -2922,46 +3011,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "巫术",
-      "keystone": "奥术彗星",
+      "primaryTree": "主宰",
+      "keystone": "电刑",
       "subRunes": [
-        "法力流系带",
-        "超然",
+        "血之滋味",
+        "可怖纪念品",
+        "终极猎人"
+      ],
+      "secondaryTree": "巫术",
+      "secondaryRunes": [
+        "绝对专注",
         "焦灼"
       ],
-      "secondaryTree": "启迪",
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之戒",
+        "多兰之刃",
         "生命药水"
       ],
       "core": [
-        "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "海克斯科技火箭腰带",
+        "影焰",
+        "中娅沙漏"
       ],
       "situational": [
-        "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "法师之靴",
+        "海克斯科技枪刃",
+        "灭世者的死亡之帽"
       ],
-      "skillOrder": "主Q副E，有R点R"
+      "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "蒙多医生",
+      "提莫",
+      "兰博"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "塞拉斯",
+      "加里奥",
+      "纳亚菲利"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "85000",
@@ -2976,9 +3071,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Kayle",
     "name": "凯尔",
     "title": "正义天使",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "ADC"
+      "TOP"
     ],
     "archetype": "marksman",
     "damageType": "MIXED",
@@ -3015,17 +3110,21 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "精密",
-      "keystone": "致命节奏",
+      "keystone": "强攻",
       "subRunes": [
-        "气定神闲",
-        "传说：血统",
-        "砍倒"
+        "吸收生命力",
+        "传说：欢欣",
+        "坚毅不倒"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "巫术",
+      "secondaryRunes": [
+        "迅捷",
+        "风暴聚集"
+      ],
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
@@ -3034,26 +3133,28 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "海妖杀手",
-        "无尽之刃",
-        "狂战士胫甲"
+        "纳什之牙",
+        "黄昏与黎明",
+        "灭世者的死亡之帽"
       ],
       "situational": [
-        "卢安娜的飓风",
-        "多米尼克领主的致意",
-        "守护天使"
+        "轻灵之靴",
+        "影焰",
+        "鬼索的狂暴之刃"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "艾瑞莉娅",
+      "潘森",
+      "贾克斯"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "布里茨",
+      "阿卡丽",
+      "厄斐琉斯"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "10000",
@@ -3111,41 +3212,47 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "subRunes": [
         "气定神闲",
         "传说：血统",
-        "砍倒"
+        "恩赐解脱"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "巫术",
+      "secondaryRunes": [
+        "绝对专注",
+        "风暴聚集"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "多兰之弓",
+        "生命药水 x2"
       ],
       "core": [
-        "海妖杀手",
+        "海克斯镜片 C44",
         "无尽之刃",
-        "狂战士胫甲"
+        "疾射火炮"
       ],
       "situational": [
-        "卢安娜的飓风",
-        "多米尼克领主的致意",
-        "守护天使"
+        "狂战士胫甲",
+        "收集者",
+        "多米尼克领主的致意"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "克格莫",
+      "薇恩",
+      "吉格斯"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "锤石",
+      "阿狸",
+      "布里茨"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "51000",
@@ -3162,7 +3269,6 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "影流之镰",
     "tier": "T2",
     "roles": [
-      "TOP",
       "JUNGLE"
     ],
     "archetype": "fighter",
@@ -3199,46 +3305,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "精密",
-      "keystone": "征服者",
+      "primaryTree": "主宰",
+      "keystone": "黑暗收割",
       "subRunes": [
-        "凯旋",
-        "传说：欢欣",
-        "坚毅不倒"
+        "猛然冲击",
+        "可怖纪念品",
+        "寻宝猎人"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "神奇之鞋",
+        "星界洞悉"
+      ],
       "shards": [
-        "攻速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "焰爪猫幼崽",
         "生命药水"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "电震涡流剑",
+        "黑色切割者",
+        "死亡之舞"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "明朗之靴",
+        "公理圆弧",
+        "夜之锋刃"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "婕拉",
+      "孙悟空",
+      "嘉文四世"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "永恩",
+      "阿利斯塔",
+      "布里茨"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "141000",
@@ -3253,9 +3365,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Galio",
     "name": "加里奥",
     "title": "正义巨像",
-    "tier": "T3",
+    "tier": "T2",
     "roles": [
-      "TOP",
+      "MID",
       "SUPPORT"
     ],
     "archetype": "tank",
@@ -3292,46 +3404,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "坚决",
-      "keystone": "不灭之握",
+      "primaryTree": "巫术",
+      "keystone": "风暴掠袭者的狂涌",
       "subRunes": [
-        "爆破",
-        "骸骨镀层",
-        "过度生长"
+        "法力流系带",
+        "超然",
+        "焦灼"
       ],
-      "secondaryTree": "精密",
+      "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "坚定",
+        "复苏之风"
+      ],
       "shards": [
-        "技能急速",
+        "适应之力",
         "适应之力",
         "固定生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之盾",
-        "生命药水"
+        "多兰之戒",
+        "生命药水 x2"
       ],
       "core": [
-        "心之钢",
-        "铁板靴",
-        "无终恨意"
+        "海克斯科技火箭腰带",
+        "帝国指令",
+        "中娅沙漏"
       ],
       "situational": [
-        "自然之力",
-        "兰顿之兆",
-        "亡者的板甲"
+        "水银之靴",
+        "璀璨回响",
+        "败魔"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "泰隆",
+      "玛尔扎哈",
+      "彗"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "巴德",
+      "塞拉斯",
+      "泽丽"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "3000",
@@ -3346,10 +3464,10 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Nunu",
     "name": "努努和威朗普",
     "title": "雪原双子",
-    "tier": "T1",
+    "tier": "T3",
     "roles": [
-      "TOP",
-      "SUPPORT"
+      "JUNGLE",
+      "MID"
     ],
     "archetype": "tank",
     "damageType": "AP",
@@ -3385,46 +3503,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "坚决",
-      "keystone": "不灭之握",
+      "primaryTree": "巫术",
+      "keystone": "风暴掠袭者的狂涌",
       "subRunes": [
-        "爆破",
-        "骸骨镀层",
-        "过度生长"
+        "灵光披风",
+        "迅捷",
+        "水上行走"
       ],
       "secondaryTree": "精密",
+      "secondaryRunes": [
+        "传说：急速",
+        "凯旋"
+      ],
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之盾",
-        "生命药水"
+        "风行狐幼体"
       ],
       "core": [
-        "心之钢",
-        "铁板靴",
-        "无终恨意"
+        "兰德里的折磨",
+        "亡者的板甲",
+        "振奋盔甲"
       ],
       "situational": [
-        "自然之力",
-        "兰顿之兆",
-        "亡者的板甲"
+        "水银之靴",
+        "海克斯科技火箭腰带",
+        "中娅沙漏"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "蔚",
+      "佛耶戈",
+      "盲僧"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "阿狸",
+      "厄斐琉斯",
+      "璐璐"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "20000",
@@ -3478,18 +3601,22 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "主宰",
-      "keystone": "电刑",
+      "primaryTree": "启迪",
+      "keystone": "先攻",
       "subRunes": [
-        "血之滋味",
-        "可怖纪念品",
-        "终极猎人"
+        "返现",
+        "三重补药",
+        "多面手"
       ],
       "secondaryTree": "精密",
+      "secondaryRunes": [
+        "砍倒",
+        "传说：急速"
+      ],
       "shards": [
-        "攻速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
@@ -3498,26 +3625,28 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "星蚀",
-        "铁板靴",
-        "死亡之舞"
+        "电震涡流剑",
+        "破垒者",
+        "多米尼克领主的致意"
       ],
       "situational": [
-        "守护天使",
-        "黑色切割者",
-        "挺进破坏者"
+        "明朗之靴",
+        "公理圆弧",
+        "夜之锋刃"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "安妮",
+      "奇亚娜",
+      "卡特琳娜"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "伊莉丝",
+      "雷克顿",
+      "莉莉娅"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "238000",
@@ -3534,7 +3663,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "永猎双子",
     "tier": "T3",
     "roles": [
-      "ADC"
+      "JUNGLE"
     ],
     "archetype": "marksman",
     "damageType": "AD",
@@ -3571,45 +3700,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "精密",
-      "keystone": "致命节奏",
+      "keystone": "强攻",
       "subRunes": [
-        "气定神闲",
-        "传说：血统",
-        "砍倒"
+        "凯旋",
+        "传说：欢欣",
+        "恩赐解脱"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "主宰",
+      "secondaryRunes": [
+        "寻宝猎人",
+        "猛然冲击"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "焰爪猫幼崽",
         "生命药水"
       ],
       "core": [
         "海妖杀手",
-        "无尽之刃",
-        "狂战士胫甲"
+        "收集者",
+        "多米尼克领主的致意"
       ],
       "situational": [
-        "卢安娜的飓风",
-        "多米尼克领主的致意",
-        "守护天使"
+        "铁板靴",
+        "三相之力",
+        "无尽之刃"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "莉莉娅",
+      "纳亚菲利",
+      "蔚"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "布里茨",
+      "阿利斯塔",
+      "亚托克斯"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "203000",
@@ -3624,13 +3759,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Belveth",
     "name": "卑尔维斯",
     "title": "虚空女皇",
-    "tier": "T1",
+    "tier": "T3",
     "roles": [
-      "TOP",
       "JUNGLE"
     ],
     "archetype": "fighter",
-    "damageType": "AP",
+    "damageType": "AD",
     "aramModifier": {
       "damageDealtPct": 100,
       "damageTakenPct": 100
@@ -3664,45 +3798,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "精密",
-      "keystone": "征服者",
+      "keystone": "致命节奏",
       "subRunes": [
         "凯旋",
         "传说：欢欣",
-        "坚毅不倒"
+        "恩赐解脱"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "三重补药",
+        "返现"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "风行狐幼体",
         "生命药水"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "海妖杀手",
+        "破败王者之刃",
+        "死亡之舞"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "铁板靴",
+        "鬼索的狂暴之刃",
+        "不朽盾弓"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "千珏",
+      "凯隐",
+      "扎克"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "奥拉夫",
+      "巴德",
+      "乐芙兰"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "200000",
@@ -3717,9 +3857,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Khazix",
     "name": "卡兹克",
     "title": "虚空掠夺者",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "MID",
       "JUNGLE"
     ],
     "archetype": "assassin",
@@ -3756,46 +3895,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "主宰",
-      "keystone": "电刑",
+      "primaryTree": "启迪",
+      "keystone": "先攻",
       "subRunes": [
-        "血之滋味",
-        "可怖纪念品",
-        "终极猎人"
+        "返现",
+        "三重补药",
+        "星界洞悉"
       ],
-      "secondaryTree": "精密",
+      "secondaryTree": "主宰",
+      "secondaryRunes": [
+        "寻宝猎人",
+        "猛然冲击"
+      ],
       "shards": [
-        "攻速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "风行狐幼体",
         "生命药水"
       ],
       "core": [
-        "星蚀",
-        "铁板靴",
-        "死亡之舞"
+        "黯影阔剑",
+        "电震涡流剑",
+        "夜之锋刃"
       ],
       "situational": [
-        "守护天使",
-        "黑色切割者",
-        "挺进破坏者"
+        "明朗之靴",
+        "破垒者",
+        "赛瑞尔达的怨恨"
       ],
-      "skillOrder": "主Q副E，有R点R"
+      "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "魔腾",
+      "奈德丽",
+      "盲僧"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "霞",
+      "布里茨",
+      "墨菲特"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "121000",
@@ -3812,7 +3957,6 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "天启者",
     "tier": "T3",
     "roles": [
-      "MID",
       "SUPPORT"
     ],
     "archetype": "mage",
@@ -3850,13 +3994,17 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "巫术",
-      "keystone": "奥术彗星",
+      "keystone": "召唤：艾黎",
       "subRunes": [
         "法力流系带",
         "超然",
-        "焦灼"
+        "风暴聚集"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "复苏",
+        "生命源泉"
+      ],
       "shards": [
         "技能急速",
         "适应之力",
@@ -3865,30 +4013,31 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之戒",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "海力亚的回响",
+        "月石再生器",
+        "救赎"
       ],
       "situational": [
-        "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "明朗之靴",
+        "米凯尔的祝福",
+        "舒瑞娅的战歌"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "婕拉",
+      "洛",
+      "茂凯"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "艾瑞莉娅",
+      "霞",
+      "崔斯特"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "43000",
@@ -3903,13 +4052,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Karthus",
     "name": "卡尔萨斯",
     "title": "死亡颂唱者",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "MID",
-      "SUPPORT"
+      "JUNGLE"
     ],
     "archetype": "mage",
-    "damageType": "AP",
+    "damageType": "MIXED",
     "aramModifier": {
       "damageDealtPct": 100,
       "damageTakenPct": 100
@@ -3942,46 +4090,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "巫术",
-      "keystone": "奥术彗星",
+      "primaryTree": "主宰",
+      "keystone": "黑暗收割",
       "subRunes": [
-        "法力流系带",
-        "超然",
-        "焦灼"
+        "恶意中伤",
+        "可怖纪念品",
+        "寻宝猎人"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "精密",
+      "secondaryRunes": [
+        "气定神闲",
+        "恩赐解脱"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之戒",
+        "焰爪猫幼崽",
         "生命药水"
       ],
       "core": [
-        "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "黯炎火炬",
+        "影焰",
+        "中娅沙漏"
       ],
       "situational": [
-        "中娅沙漏",
+        "法师之靴",
         "灭世者的死亡之帽",
-        "虚空之杖"
+        "兰德里的折磨"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "易",
+      "蔚",
+      "孙悟空"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "布里茨",
+      "菲奥娜",
+      "阿克尚"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "30000",
@@ -3996,13 +4150,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Katarina",
     "name": "卡特琳娜",
     "title": "不祥之刃",
-    "tier": "T3",
+    "tier": "T1",
     "roles": [
-      "MID",
-      "JUNGLE"
+      "MID"
     ],
     "archetype": "assassin",
-    "damageType": "AP",
+    "damageType": "MIXED",
     "aramModifier": {
       "damageDealtPct": 100,
       "damageTakenPct": 100
@@ -4038,43 +4191,49 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "primaryTree": "主宰",
       "keystone": "电刑",
       "subRunes": [
-        "血之滋味",
+        "猛然冲击",
         "可怖纪念品",
-        "终极猎人"
+        "无情猎手"
       ],
       "secondaryTree": "精密",
+      "secondaryRunes": [
+        "恩赐解脱",
+        "凯旋"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "黑暗封印",
+        "复用型药水"
       ],
       "core": [
-        "星蚀",
-        "铁板靴",
-        "死亡之舞"
+        "巫妖之祸",
+        "影焰",
+        "中娅沙漏"
       ],
       "situational": [
-        "守护天使",
-        "黑色切割者",
-        "挺进破坏者"
+        "法师之靴",
+        "灭世者的死亡之帽",
+        "海妖杀手"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "黛安娜",
+      "瑞兹",
+      "薇古丝"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "塞拉斯",
+      "泽丽",
+      "艾瑞莉娅"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "55000",
@@ -4089,7 +4248,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Kalista",
     "name": "卡莉丝塔",
     "title": "复仇之矛",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
       "ADC"
     ],
@@ -4130,11 +4289,15 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "primaryTree": "精密",
       "keystone": "致命节奏",
       "subRunes": [
-        "气定神闲",
-        "传说：血统",
-        "砍倒"
+        "凯旋",
+        "传说：欢欣",
+        "坚毅不倒"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "主宰",
+      "secondaryRunes": [
+        "寻宝猎人",
+        "猛然冲击"
+      ],
       "shards": [
         "攻速",
         "适应之力",
@@ -4143,30 +4306,32 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "多兰之弓",
+        "生命药水 x2"
       ],
       "core": [
-        "海妖杀手",
-        "无尽之刃",
-        "狂战士胫甲"
+        "斯塔缇克电刃",
+        "鬼索的狂暴之刃",
+        "界弓"
       ],
       "situational": [
-        "卢安娜的飓风",
-        "多米尼克领主的致意",
-        "守护天使"
+        "暴食胫甲",
+        "千变者贾修",
+        "智慧末刃"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主E副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "韦鲁斯",
+      "塔莉垭",
+      "斯莫德"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "墨菲特",
+      "孙悟空",
+      "布里茨"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "429000",
@@ -4181,10 +4346,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Kassadin",
     "name": "卡萨丁",
     "title": "虚空行者",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "MID",
-      "JUNGLE"
+      "MID"
     ],
     "archetype": "assassin",
     "damageType": "AP",
@@ -4223,43 +4387,49 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "primaryTree": "主宰",
       "keystone": "电刑",
       "subRunes": [
-        "血之滋味",
+        "猛然冲击",
         "可怖纪念品",
         "终极猎人"
       ],
       "secondaryTree": "精密",
+      "secondaryRunes": [
+        "气定神闲",
+        "坚毅不倒"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "成长生命",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "黑暗封印",
+        "复用型药水"
       ],
       "core": [
-        "星蚀",
-        "铁板靴",
-        "死亡之舞"
+        "残疫",
+        "炽天使之拥",
+        "中娅沙漏"
       ],
       "situational": [
-        "守护天使",
-        "黑色切割者",
-        "挺进破坏者"
+        "法师之靴",
+        "时光之杖",
+        "灭世者的死亡之帽"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "阿卡丽",
+      "塞拉斯",
+      "劫"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "奎桑提",
+      "库奇",
+      "纳亚菲利"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "38000",
@@ -4274,10 +4444,10 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Camille",
     "name": "卡蜜尔",
     "title": "青钢影",
-    "tier": "T1",
+    "tier": "T2",
     "roles": [
       "TOP",
-      "JUNGLE"
+      "SUPPORT"
     ],
     "archetype": "fighter",
     "damageType": "AD",
@@ -4313,18 +4483,22 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "精密",
-      "keystone": "征服者",
+      "primaryTree": "坚决",
+      "keystone": "不灭之握",
       "subRunes": [
-        "凯旋",
-        "传说：欢欣",
-        "坚毅不倒"
+        "护盾猛击",
+        "骸骨镀层",
+        "坚定"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "神奇之鞋",
+        "饼干配送"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
@@ -4334,25 +4508,27 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       ],
       "core": [
         "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "贪欲九头蛇",
+        "死亡之舞"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "铁板靴",
+        "斯特拉克的挑战护手",
+        "朔极之矛"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "赛恩",
+      "格温",
+      "墨菲特"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "阿利斯塔",
+      "孙悟空",
+      "派克"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "164000",
@@ -4367,10 +4543,10 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Cassiopeia",
     "name": "卡西奥佩娅",
     "title": "魔蛇之拥",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
       "MID",
-      "SUPPORT"
+      "ADC"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -4407,45 +4583,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "巫术",
-      "keystone": "奥术彗星",
+      "keystone": "冥火之触",
       "subRunes": [
         "法力流系带",
         "超然",
         "焦灼"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "精密",
+      "secondaryRunes": [
+        "气定神闲",
+        "恩赐解脱"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
         "多兰之戒",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "时光之杖",
+        "炽天使之拥",
+        "瑞莱的冰晶节杖"
       ],
       "situational": [
-        "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "轻灵之靴",
+        "兰德里的折磨",
+        "中娅沙漏"
       ],
-      "skillOrder": "主Q副E，有R点R"
+      "skillOrder": "主E副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "崔斯特",
+      "维克托",
+      "阿狸"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "奎桑提",
+      "塞拉斯",
+      "贾克斯"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "69000",
@@ -4460,7 +4642,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Lucian",
     "name": "卢锡安",
     "title": "圣枪游侠",
-    "tier": "T1",
+    "tier": "T3",
     "roles": [
       "ADC"
     ],
@@ -4499,45 +4681,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "精密",
-      "keystone": "致命节奏",
+      "keystone": "强攻",
       "subRunes": [
         "气定神闲",
         "传说：血统",
-        "砍倒"
+        "恩赐解脱"
       ],
       "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "神奇之鞋",
+        "饼干配送"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "多兰之弓",
+        "生命药水 x2"
       ],
       "core": [
-        "海妖杀手",
-        "无尽之刃",
-        "狂战士胫甲"
+        "夺萃之镰",
+        "纳沃利烁刃",
+        "无尽之刃"
       ],
       "situational": [
-        "卢安娜的飓风",
+        "暴食胫甲",
         "多米尼克领主的致意",
-        "守护天使"
+        "黑色切割者"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "亚索",
+      "莎弥拉",
+      "斯莫德"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "普朗克",
+      "布里茨",
+      "贾克斯"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "236000",
@@ -4552,10 +4740,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Urgot",
     "name": "厄加特",
     "title": "无畏战车",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "TOP",
-      "JUNGLE"
+      "TOP"
     ],
     "archetype": "fighter",
     "damageType": "AD",
@@ -4592,17 +4779,21 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "精密",
-      "keystone": "征服者",
+      "keystone": "强攻",
       "subRunes": [
         "凯旋",
-        "传说：欢欣",
+        "传说：急速",
         "坚毅不倒"
       ],
       "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "过度生长",
+        "骸骨镀层"
+      ],
       "shards": [
-        "攻速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
@@ -4611,26 +4802,28 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "三相之力",
+        "黑色切割者",
         "斯特拉克的挑战护手",
-        "铁板靴"
+        "千变者贾修"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "铁板靴",
+        "破舰者",
+        "荆棘之甲"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主W副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "古拉加斯",
+      "瑟提",
+      "亚恒"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "奥莉安娜",
+      "巴德",
+      "塞拉斯"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "6000",
@@ -4684,13 +4877,17 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "精密",
-      "keystone": "致命节奏",
+      "keystone": "强攻",
       "subRunes": [
-        "气定神闲",
+        "凯旋",
         "传说：血统",
         "砍倒"
       ],
       "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "三重补药",
+        "返现"
+      ],
       "shards": [
         "攻速",
         "适应之力",
@@ -4699,30 +4896,32 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "多兰之弓",
+        "生命药水 x2"
       ],
       "core": [
-        "海妖杀手",
-        "无尽之刃",
-        "狂战士胫甲"
+        "海克斯镜片 C44",
+        "幻影之舞",
+        "无尽之刃"
       ],
       "situational": [
-        "卢安娜的飓风",
-        "多米尼克领主的致意",
-        "守护天使"
+        "狂战士胫甲",
+        "收集者",
+        "多米尼克领主的致意"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "吉格斯",
+      "崔丝塔娜",
+      "莎弥拉"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "布隆",
+      "墨菲特",
+      "纳亚菲利"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "523000",
@@ -4742,7 +4941,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "ADC"
     ],
     "archetype": "marksman",
-    "damageType": "MIXED",
+    "damageType": "AD",
     "aramModifier": {
       "damageDealtPct": 100,
       "damageTakenPct": 100
@@ -4776,17 +4975,21 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "精密",
-      "keystone": "致命节奏",
+      "keystone": "强攻",
       "subRunes": [
         "气定神闲",
         "传说：血统",
-        "砍倒"
+        "恩赐解脱"
       ],
       "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "神奇之鞋",
+        "饼干配送"
+      ],
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
@@ -4795,26 +4998,28 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "海妖杀手",
-        "无尽之刃",
-        "狂战士胫甲"
+        "饮血剑",
+        "收集者",
+        "无尽之刃"
       ],
       "situational": [
-        "卢安娜的飓风",
+        "轻灵之靴",
         "多米尼克领主的致意",
-        "守护天使"
+        "幽梦之灵"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "希维尔",
+      "芸阿娜",
+      "斯莫德"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "蕾欧娜",
+      "芮尔",
+      "普朗克"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "21000",
@@ -4868,46 +5073,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "精密",
-      "keystone": "征服者",
+      "primaryTree": "巫术",
+      "keystone": "风暴掠袭者的狂涌",
       "subRunes": [
-        "凯旋",
-        "传说：欢欣",
-        "坚毅不倒"
+        "法力流系带",
+        "超然",
+        "焦灼"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "饼干配送",
+        "星界洞悉"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "多兰之戒",
+        "生命药水 x2"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "时光之杖",
+        "末日寒冬",
+        "星界驱驰"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "明朗之靴",
+        "炽天使之拥",
+        "巫妖之祸"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "雷克顿",
+      "奥拉夫",
+      "亚托克斯"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "厄斐琉斯",
+      "佛耶戈",
+      "阿卡丽"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "79000",
@@ -4924,8 +5135,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "爆破鬼才",
     "tier": "T3",
     "roles": [
-      "MID",
-      "SUPPORT"
+      "ADC"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -4968,39 +5178,45 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "超然",
         "焦灼"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "精密",
+      "secondaryRunes": [
+        "气定神闲",
+        "恩赐解脱"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
         "多兰之戒",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
         "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "影焰",
+        "灭世者的死亡之帽"
       ],
       "situational": [
-        "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "法师之靴",
+        "黯炎火炬",
+        "中娅沙漏"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "泽丽",
+      "卡莎",
+      "伊泽瑞尔"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "孙悟空",
+      "赛娜",
+      "亚托克斯"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "115000",
@@ -5015,9 +5231,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "JarvanIV",
     "name": "嘉文四世",
     "title": "德玛西亚皇子",
-    "tier": "T3",
+    "tier": "T2",
     "roles": [
-      "TOP",
       "JUNGLE"
     ],
     "archetype": "fighter",
@@ -5059,41 +5274,47 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "subRunes": [
         "凯旋",
         "传说：欢欣",
-        "坚毅不倒"
+        "恩赐解脱"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "神奇之鞋",
+        "星界洞悉"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "焰爪猫幼崽",
         "生命药水"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
-      ],
-      "situational": [
-        "死亡之舞",
         "黑色切割者",
+        "死亡之舞",
         "守护天使"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "situational": [
+        "铁板靴",
+        "亵渎九头蛇",
+        "电震涡流剑"
+      ],
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "亚恒",
+      "努努和威朗普",
+      "塔莉垭"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "墨菲特",
+      "金克丝",
+      "贾克斯"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "59000",
@@ -5108,7 +5329,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Twitch",
     "name": "图奇",
     "title": "瘟疫之源",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
       "ADC"
     ],
@@ -5149,11 +5370,15 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "primaryTree": "精密",
       "keystone": "致命节奏",
       "subRunes": [
-        "气定神闲",
-        "传说：血统",
+        "凯旋",
+        "传说：欢欣",
         "砍倒"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "巫术",
+      "secondaryRunes": [
+        "公理秘术",
+        "风暴聚集"
+      ],
       "shards": [
         "攻速",
         "适应之力",
@@ -5162,30 +5387,32 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "多兰之弓",
+        "生命药水 x2"
       ],
       "core": [
-        "海妖杀手",
-        "无尽之刃",
-        "狂战士胫甲"
+        "收集者",
+        "猎魔人弩箭",
+        "无尽之刃"
       ],
       "situational": [
-        "卢安娜的飓风",
+        "狂战士胫甲",
         "多米尼克领主的致意",
-        "守护天使"
+        "卢安娜的飓风"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主E副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "卢锡安",
+      "卡莎",
+      "库奇"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "墨菲特",
+      "卡尔玛",
+      "纳亚菲利"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "29000",
@@ -5200,7 +5427,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Zilean",
     "name": "基兰",
     "title": "时光守护者",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
       "SUPPORT"
     ],
@@ -5238,46 +5465,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "坚决",
-      "keystone": "守护者",
+      "primaryTree": "巫术",
+      "keystone": "召唤：艾黎",
       "subRunes": [
-        "生命源泉",
-        "骸骨镀层",
-        "坚定"
+        "法力流系带",
+        "超然",
+        "水上行走"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "主宰",
+      "secondaryRunes": [
+        "无情猎手",
+        "恶意中伤"
+      ],
       "shards": [
         "技能急速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "云游图鉴",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "钢铁烈阳之匣",
-        "救赎",
-        "明朗之靴"
+        "舒瑞娅的战歌",
+        "班德尔音管",
+        "帝国指令"
       ],
       "situational": [
-        "骑士之誓",
-        "炽热香炉",
-        "米凯尔的祝福"
+        "明朗之靴",
+        "米凯尔的祝福",
+        "钢铁烈阳之匣"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "娜美",
+      "拉克丝",
+      "诺提勒斯"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "劫",
+      "凯特琳",
+      "库奇"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "26000",
@@ -5294,8 +5526,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "河流之王",
     "tier": "T3",
     "roles": [
-      "TOP",
-      "SUPPORT"
+      "SUPPORT",
+      "TOP"
     ],
     "archetype": "tank",
     "damageType": "AP",
@@ -5334,43 +5566,48 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "primaryTree": "坚决",
       "keystone": "不灭之握",
       "subRunes": [
-        "爆破",
-        "骸骨镀层",
-        "过度生长"
+        "护盾猛击",
+        "复苏之风",
+        "坚定"
       ],
       "secondaryTree": "精密",
+      "secondaryRunes": [
+        "传说：欢欣",
+        "凯旋"
+      ],
       "shards": [
-        "技能急速",
-        "适应之力",
-        "固定生命"
+        "攻速",
+        "成长生命",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之盾",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
         "心之钢",
-        "铁板靴",
-        "无终恨意"
+        "荆棘之甲",
+        "振奋盔甲"
       ],
       "situational": [
-        "自然之力",
-        "兰顿之兆",
-        "亡者的板甲"
+        "铁板靴",
+        "钢铁烈阳之匣",
+        "骑士之誓"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "蕾欧娜",
+      "璐璐",
+      "巴德"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "亚托克斯",
+      "崔斯特",
+      "孙悟空"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "223000",
@@ -5385,10 +5622,10 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Taliyah",
     "name": "塔莉垭",
     "title": "岩雀",
-    "tier": "T3",
+    "tier": "T2",
     "roles": [
-      "MID",
-      "SUPPORT"
+      "JUNGLE",
+      "MID"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -5424,46 +5661,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "巫术",
-      "keystone": "奥术彗星",
+      "primaryTree": "主宰",
+      "keystone": "黑暗收割",
       "subRunes": [
-        "法力流系带",
-        "超然",
-        "焦灼"
+        "恶意中伤",
+        "第六感",
+        "寻宝猎人"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "精密",
+      "secondaryRunes": [
+        "恩赐解脱",
+        "传说：急速"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之戒",
+        "焰爪猫幼崽",
         "生命药水"
       ],
       "core": [
-        "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "黯炎火炬",
+        "影焰",
+        "中娅沙漏"
       ],
       "situational": [
-        "中娅沙漏",
+        "法师之靴",
         "灭世者的死亡之帽",
-        "虚空之杖"
+        "瑞莱的冰晶节杖"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "婕拉",
+      "凯隐",
+      "艾克"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "加里奥",
+      "派克",
+      "阿利斯塔"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "163000",
@@ -5478,7 +5721,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Taric",
     "name": "塔里克",
     "title": "瓦洛兰之盾",
-    "tier": "T1",
+    "tier": "T2",
     "roles": [
       "SUPPORT"
     ],
@@ -5516,46 +5759,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "坚决",
-      "keystone": "守护者",
+      "primaryTree": "启迪",
+      "keystone": "冰川增幅",
       "subRunes": [
-        "生命源泉",
-        "骸骨镀层",
-        "坚定"
+        "神奇之鞋",
+        "饼干配送",
+        "星界洞悉"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "调节",
+        "复苏"
+      ],
       "shards": [
-        "技能急速",
-        "适应之力",
-        "固定生命"
+        "攻速",
+        "成长生命",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "云游图鉴",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
         "钢铁烈阳之匣",
-        "救赎",
-        "明朗之靴"
+        "末日寒冬",
+        "骑士之誓"
       ],
       "situational": [
-        "骑士之誓",
-        "炽热香炉",
+        "明朗之靴",
+        "基克的聚合",
         "米凯尔的祝福"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主E副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "娜美",
+      "芮尔",
+      "巴德"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "阿狸",
+      "阿卡丽",
+      "嘉文四世"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "44000",
@@ -5570,10 +5818,10 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Sylas",
     "name": "塞拉斯",
     "title": "解脱者",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
       "MID",
-      "SUPPORT"
+      "JUNGLE"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -5609,46 +5857,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "巫术",
-      "keystone": "奥术彗星",
+      "primaryTree": "精密",
+      "keystone": "征服者",
       "subRunes": [
-        "法力流系带",
-        "超然",
-        "焦灼"
+        "气定神闲",
+        "传说：急速",
+        "坚毅不倒"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "坚定",
+        "复苏之风"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
         "多兰之戒",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "海克斯科技火箭腰带",
+        "裂隙制造者",
+        "中娅沙漏"
       ],
       "situational": [
-        "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "法师之靴",
+        "影焰",
+        "灭世者的死亡之帽"
       ],
-      "skillOrder": "主Q副E，有R点R"
+      "skillOrder": "主W副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "佐伊",
+      "阿克尚",
+      "瑞兹"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "普朗克",
+      "墨菲特",
+      "巴德"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "517000",
@@ -5663,10 +5917,10 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Malphite",
     "name": "墨菲特",
     "title": "熔岩巨兽",
-    "tier": "T2",
+    "tier": "T1",
     "roles": [
       "TOP",
-      "SUPPORT"
+      "MID"
     ],
     "archetype": "tank",
     "damageType": "MIXED",
@@ -5702,46 +5956,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "坚决",
-      "keystone": "不灭之握",
+      "primaryTree": "巫术",
+      "keystone": "奥术彗星",
       "subRunes": [
-        "爆破",
-        "骸骨镀层",
+        "法力流系带",
+        "超然",
+        "焦灼"
+      ],
+      "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "复苏之风",
         "过度生长"
       ],
-      "secondaryTree": "精密",
       "shards": [
-        "技能急速",
-        "适应之力",
-        "固定生命"
+        "攻速",
+        "成长生命",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之盾",
-        "生命药水"
+        "多兰之戒",
+        "生命药水 x2"
       ],
       "core": [
-        "心之钢",
-        "铁板靴",
-        "无终恨意"
+        "日炎圣盾",
+        "荆棘之甲",
+        "冰霜之心"
       ],
       "situational": [
-        "自然之力",
-        "兰顿之兆",
-        "亡者的板甲"
+        "铁板靴",
+        "败魔",
+        "璀璨回响"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "内瑟斯",
+      "蒙多医生",
+      "德莱厄斯"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "库奇",
+      "巴德",
+      "嘉文四世"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "54000",
@@ -5756,10 +6016,10 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Qiyana",
     "name": "奇亚娜",
     "title": "元素女皇",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "MID",
-      "JUNGLE"
+      "JUNGLE",
+      "MID"
     ],
     "archetype": "assassin",
     "damageType": "AP",
@@ -5795,46 +6055,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "主宰",
-      "keystone": "电刑",
+      "primaryTree": "启迪",
+      "keystone": "先攻",
       "subRunes": [
-        "血之滋味",
-        "可怖纪念品",
-        "终极猎人"
+        "返现",
+        "三重补药",
+        "星界洞悉"
       ],
-      "secondaryTree": "精密",
+      "secondaryTree": "主宰",
+      "secondaryRunes": [
+        "寻宝猎人",
+        "猛然冲击"
+      ],
       "shards": [
-        "技能急速",
+        "适应之力",
         "适应之力",
         "固定生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "焰爪猫幼崽",
         "生命药水"
       ],
       "core": [
-        "星蚀",
-        "铁板靴",
-        "死亡之舞"
+        "电震涡流剑",
+        "破垒者",
+        "夜之锋刃"
       ],
       "situational": [
-        "守护天使",
-        "黑色切割者",
-        "挺进破坏者"
+        "明朗之靴",
+        "多米尼克领主的致意",
+        "巨蛇之牙"
       ],
-      "skillOrder": "主Q副E，有R点R"
+      "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "沃里克",
+      "千珏",
+      "塔莉垭"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "阿利斯塔",
+      "奥拉夫",
+      "布里茨"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "246000",
@@ -5849,13 +6115,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Nidalee",
     "name": "奈德丽",
     "title": "狂野女猎手",
-    "tier": "T1",
+    "tier": "T2",
     "roles": [
-      "MID",
       "JUNGLE"
     ],
     "archetype": "assassin",
-    "damageType": "MIXED",
+    "damageType": "AP",
     "aramModifier": {
       "damageDealtPct": 100,
       "damageTakenPct": 100
@@ -5889,45 +6154,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "主宰",
-      "keystone": "电刑",
+      "keystone": "黑暗收割",
       "subRunes": [
-        "血之滋味",
+        "猛然冲击",
         "可怖纪念品",
-        "终极猎人"
+        "寻宝猎人"
       ],
-      "secondaryTree": "精密",
+      "secondaryTree": "巫术",
+      "secondaryRunes": [
+        "超然",
+        "水上行走"
+      ],
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "焰爪猫幼崽",
         "生命药水"
       ],
       "core": [
-        "星蚀",
-        "铁板靴",
-        "死亡之舞"
+        "巫妖之祸",
+        "海克斯科技火箭腰带",
+        "中娅沙漏"
       ],
       "situational": [
-        "守护天使",
-        "黑色切割者",
-        "挺进破坏者"
+        "法师之靴",
+        "影焰",
+        "灭世者的死亡之帽"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "黛安娜",
+      "魔腾",
+      "嘉文四世"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "艾瑞莉娅",
+      "蕾欧娜",
+      "卡尔玛"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "76000",
@@ -5942,9 +6213,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Quinn",
     "name": "奎因",
     "title": "德玛西亚之翼",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "ADC"
+      "TOP"
     ],
     "archetype": "marksman",
     "damageType": "AD",
@@ -5980,18 +6251,22 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "精密",
-      "keystone": "致命节奏",
+      "primaryTree": "主宰",
+      "keystone": "电刑",
       "subRunes": [
-        "气定神闲",
-        "传说：血统",
-        "砍倒"
+        "猛然冲击",
+        "可怖纪念品",
+        "寻宝猎人"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "巫术",
+      "secondaryRunes": [
+        "绝对专注",
+        "风暴聚集"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
@@ -6000,26 +6275,28 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "海妖杀手",
-        "无尽之刃",
-        "狂战士胫甲"
+        "亵渎九头蛇",
+        "收集者",
+        "多米尼克领主的致意"
       ],
       "situational": [
-        "卢安娜的飓风",
-        "多米尼克领主的致意",
-        "守护天使"
+        "狂战士胫甲",
+        "海妖杀手",
+        "夜之锋刃"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主W副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "墨菲特",
+      "赛恩",
+      "凯南"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "崔斯特",
+      "布里茨",
+      "卡尔玛"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "133000",
@@ -6034,10 +6311,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "KSante",
     "name": "奎桑提",
     "title": "纳祖芒荣耀",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "TOP",
-      "SUPPORT"
+      "TOP"
     ],
     "archetype": "tank",
     "damageType": "MIXED",
@@ -6076,43 +6352,49 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "primaryTree": "坚决",
       "keystone": "不灭之握",
       "subRunes": [
-        "爆破",
-        "骸骨镀层",
+        "护盾猛击",
+        "复苏之风",
         "过度生长"
       ],
       "secondaryTree": "精密",
+      "secondaryRunes": [
+        "坚毅不倒",
+        "凯旋"
+      ],
       "shards": [
-        "技能急速",
-        "适应之力",
-        "固定生命"
+        "攻速",
+        "成长生命",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之盾",
+        "多兰之盔",
         "生命药水"
       ],
       "core": [
-        "心之钢",
-        "铁板靴",
-        "无终恨意"
+        "冰脉护手",
+        "无终恨意",
+        "千变者贾修"
       ],
       "situational": [
-        "自然之力",
-        "兰顿之兆",
-        "亡者的板甲"
+        "铁板靴",
+        "荆棘之甲",
+        "败魔"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "俄洛伊",
+      "兰博",
+      "赛恩"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "崔斯特",
+      "布里茨",
+      "佛耶戈"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "897000",
@@ -6127,10 +6409,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Ornn",
     "name": "奥恩",
     "title": "山隐之焰",
-    "tier": "T1",
+    "tier": "T3",
     "roles": [
-      "TOP",
-      "SUPPORT"
+      "TOP"
     ],
     "archetype": "tank",
     "damageType": "AD",
@@ -6173,11 +6454,15 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "骸骨镀层",
         "过度生长"
       ],
-      "secondaryTree": "精密",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "神奇之鞋",
+        "饼干配送"
+      ],
       "shards": [
         "攻速",
-        "适应之力",
-        "固定生命"
+        "成长生命",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
@@ -6186,26 +6471,28 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "心之钢",
-        "铁板靴",
-        "无终恨意"
+        "日炎圣盾",
+        "荆棘之甲",
+        "千变者贾修"
       ],
       "situational": [
-        "自然之力",
-        "兰顿之兆",
-        "亡者的板甲"
+        "铁板靴",
+        "璀璨回响",
+        "无终恨意"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主W副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "普朗克",
+      "亚恒",
+      "安蓓萨"
     ],
     "synergies": [
-      "盲僧",
+      "诺提勒斯",
+      "泽丽",
       "锤石"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "516000",
@@ -6220,10 +6507,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Olaf",
     "name": "奥拉夫",
     "title": "狂战士",
-    "tier": "T2",
+    "tier": "T1",
     "roles": [
-      "TOP",
-      "JUNGLE"
+      "TOP"
     ],
     "archetype": "fighter",
     "damageType": "AD",
@@ -6266,11 +6552,15 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "传说：欢欣",
         "坚毅不倒"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "饼干配送",
+        "行近速率"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
@@ -6279,26 +6569,28 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "挺进破坏者",
+        "海克斯注力刚壁",
+        "死亡之舞"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "铁板靴",
+        "玛莫提乌斯之噬",
+        "贪欲九头蛇"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "赛恩",
+      "普朗克",
+      "德莱厄斯"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "泽丽",
+      "卢锡安",
+      "洛"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "2000",
@@ -6313,10 +6605,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "AurelionSol",
     "name": "奥瑞利安·索尔",
     "title": "铸星龙王",
-    "tier": "T1",
+    "tier": "T2",
     "roles": [
-      "MID",
-      "SUPPORT"
+      "MID"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -6353,45 +6644,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "巫术",
-      "keystone": "奥术彗星",
+      "keystone": "冥火之触",
       "subRunes": [
         "法力流系带",
-        "超然",
+        "绝对专注",
         "焦灼"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "过度生长",
+        "骸骨镀层"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
         "多兰之戒",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "黯炎火炬",
+        "瑞莱的冰晶节杖",
+        "兰德里的折磨"
       ],
       "situational": [
+        "法师之靴",
         "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "放血者的诅咒"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "阿萝拉",
+      "卡萨丁",
+      "亚索"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "永恩",
+      "布里茨",
+      "蕾欧娜"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "136000",
@@ -6406,10 +6703,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Orianna",
     "name": "奥莉安娜",
     "title": "发条魔灵",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "MID",
-      "SUPPORT"
+      "MID"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -6446,45 +6742,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "巫术",
-      "keystone": "奥术彗星",
+      "keystone": "召唤：艾黎",
       "subRunes": [
         "法力流系带",
         "超然",
         "焦灼"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "精密",
+      "secondaryRunes": [
+        "气定神闲",
+        "恩赐解脱"
+      ],
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
         "多兰之戒",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "黯炎火炬",
+        "海克斯科技火箭腰带",
+        "中娅沙漏"
       ],
       "situational": [
-        "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "明朗之靴",
+        "影焰",
+        "卢登的回声"
       ],
-      "skillOrder": "主Q副E，有R点R"
+      "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "奇亚娜",
+      "卡特琳娜",
+      "彗"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "墨菲特",
+      "蕾欧娜",
+      "佛耶戈"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "61000",
@@ -6499,9 +6801,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Neeko",
     "name": "妮蔻",
     "title": "万花通灵",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "MID",
       "SUPPORT"
     ],
     "archetype": "mage",
@@ -6546,38 +6847,43 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "焦灼"
       ],
       "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "饼干配送",
+        "星界洞悉"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之戒",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "海克斯科技火箭腰带",
+        "中娅沙漏",
+        "莫雷洛秘典"
       ],
       "situational": [
-        "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "明朗之靴",
+        "冰霜之心",
+        "帝国指令"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "拉克丝",
+      "巴德",
+      "悠米"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "崔斯特",
+      "佛耶戈",
+      "雷克顿"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "518000",
@@ -6592,12 +6898,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Sona",
     "name": "娑娜",
     "title": "琴瑟仙女",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
       "SUPPORT"
     ],
     "archetype": "support",
-    "damageType": "MIXED",
+    "damageType": "AP",
     "aramModifier": {
       "damageDealtPct": 100,
       "damageTakenPct": 100
@@ -6630,46 +6936,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "坚决",
-      "keystone": "守护者",
+      "primaryTree": "巫术",
+      "keystone": "召唤：艾黎",
       "subRunes": [
-        "生命源泉",
-        "骸骨镀层",
-        "坚定"
+        "法力流系带",
+        "超然",
+        "风暴聚集"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "调节",
+        "复苏"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "云游图鉴",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "钢铁烈阳之匣",
-        "救赎",
-        "明朗之靴"
+        "海力亚的回响",
+        "歌之权冠",
+        "月石再生器"
       ],
       "situational": [
-        "骑士之誓",
-        "炽热香炉",
-        "米凯尔的祝福"
+        "轻灵之靴",
+        "流水法杖",
+        "炽热香炉"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主W副Q，有R点R"
     },
     "counters": [
+      "卡尔玛",
       "锤石",
-      "璐璐"
+      "布里茨"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "墨菲特",
+      "芸阿娜",
+      "奥拉夫"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "37000",
@@ -6722,46 +7033,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "坚决",
-      "keystone": "守护者",
+      "primaryTree": "巫术",
+      "keystone": "召唤：艾黎",
       "subRunes": [
-        "生命源泉",
-        "骸骨镀层",
-        "坚定"
+        "法力流系带",
+        "超然",
+        "焦灼"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "复苏",
+        "骸骨镀层"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "云游图鉴",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "钢铁烈阳之匣",
-        "救赎",
-        "明朗之靴"
+        "海力亚的回响",
+        "月石再生器",
+        "炽热香炉"
       ],
       "situational": [
-        "骑士之誓",
-        "炽热香炉",
-        "米凯尔的祝福"
+        "明朗之靴",
+        "米凯尔的祝福",
+        "舒瑞娅的战歌"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主W副E，有R点R"
     },
     "counters": [
+      "布隆",
       "锤石",
-      "璐璐"
+      "索拉卡"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "崔斯特",
+      "墨菲特",
+      "安蓓萨"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "267000",
@@ -6776,9 +7092,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Zyra",
     "name": "婕拉",
     "title": "荆棘之兴",
-    "tier": "T3",
+    "tier": "T1",
     "roles": [
-      "MID",
+      "JUNGLE",
       "SUPPORT"
     ],
     "archetype": "mage",
@@ -6815,46 +7131,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "巫术",
-      "keystone": "奥术彗星",
+      "primaryTree": "主宰",
+      "keystone": "电刑",
       "subRunes": [
-        "法力流系带",
-        "超然",
-        "焦灼"
+        "恶意中伤",
+        "第六感",
+        "寻宝猎人"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "精密",
+      "secondaryRunes": [
+        "砍倒",
+        "传说：急速"
+      ],
       "shards": [
         "技能急速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之戒",
+        "焰爪猫幼崽",
         "生命药水"
       ],
       "core": [
-        "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "兰德里的折磨",
+        "影焰",
+        "中娅沙漏"
       ],
       "situational": [
-        "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "法师之靴",
+        "瑞莱的冰晶节杖",
+        "灭世者的死亡之帽"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "魔腾",
+      "奈德丽",
+      "莉莉娅"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "卡蜜尔",
+      "布里茨",
+      "芮尔"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "143000",
@@ -6871,8 +7193,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "齐天大圣",
     "tier": "T2",
     "roles": [
-      "TOP",
-      "JUNGLE"
+      "JUNGLE",
+      "TOP"
     ],
     "archetype": "fighter",
     "damageType": "AD",
@@ -6915,39 +7237,45 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "传说：欢欣",
         "坚毅不倒"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "神奇之鞋",
+        "星界洞悉"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "焰爪猫幼崽",
         "生命药水"
       ],
       "core": [
         "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "黑色切割者",
+        "死亡之舞"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "铁板靴",
+        "守护天使",
+        "玛莫提乌斯之噬"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "奈德丽",
+      "伊芙琳",
+      "塔莉垭"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "奥拉夫",
+      "墨菲特",
+      "布里茨"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "62000",
@@ -6964,8 +7292,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "黑暗之女",
     "tier": "T2",
     "roles": [
-      "MID",
-      "SUPPORT"
+      "MID"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -7001,46 +7328,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "巫术",
-      "keystone": "奥术彗星",
+      "primaryTree": "主宰",
+      "keystone": "电刑",
       "subRunes": [
-        "法力流系带",
-        "超然",
-        "焦灼"
+        "恶意中伤",
+        "可怖纪念品",
+        "无情猎手"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "巫术",
+      "secondaryRunes": [
+        "公理秘术",
+        "绝对专注"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
         "多兰之戒",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "卢登的回声",
-        "法师之靴",
+        "残疫",
+        "海克斯科技火箭腰带",
         "影焰"
       ],
       "situational": [
-        "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "法师之靴",
+        "风暴狂涌",
+        "中娅沙漏"
       ],
-      "skillOrder": "主Q副E，有R点R"
+      "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "维克托",
+      "辛德拉",
+      "奥莉安娜"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "奎桑提",
+      "塞拉斯",
+      "嘉文四世"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "1000",
@@ -7094,46 +7427,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "精密",
-      "keystone": "征服者",
+      "primaryTree": "坚决",
+      "keystone": "不灭之握",
       "subRunes": [
-        "凯旋",
-        "传说：欢欣",
-        "坚毅不倒"
+        "护盾猛击",
+        "复苏之风",
+        "过度生长"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "主宰",
+      "secondaryRunes": [
+        "终极猎人",
+        "猛然冲击"
+      ],
       "shards": [
-        "攻速",
+        "适应之力",
         "适应之力",
         "固定生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "多兰之盾",
         "生命药水"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "星蚀",
+        "黑色切割者",
+        "死亡之舞"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "铁板靴",
+        "朔极之矛",
+        "电震涡流剑"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "沃里克",
+      "凯南",
+      "德莱厄斯"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "崔斯特",
+      "阿狸",
+      "孙悟空"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "799000",
@@ -7150,8 +7489,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "不羁之悦",
     "tier": "T3",
     "roles": [
-      "TOP",
-      "JUNGLE"
+      "ADC"
     ],
     "archetype": "fighter",
     "damageType": "AD",
@@ -7194,11 +7532,15 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "传说：欢欣",
         "坚毅不倒"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "返现",
+        "星界洞悉"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
@@ -7207,26 +7549,28 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "收集者",
+        "无尽之刃",
+        "多米尼克领主的致意"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "暴食胫甲",
+        "不朽盾弓",
+        "死亡之舞"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "烬",
+      "库奇",
+      "凯特琳"
     ],
     "synergies": [
+      "杰斯",
       "盲僧",
-      "锤石"
+      "悠米"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "895000",
@@ -7241,12 +7585,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Tristana",
     "name": "崔丝塔娜",
     "title": "麦林炮手",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
       "ADC"
     ],
     "archetype": "marksman",
-    "damageType": "MIXED",
+    "damageType": "AD",
     "aramModifier": {
       "damageDealtPct": 100,
       "damageTakenPct": 100
@@ -7282,43 +7626,49 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "primaryTree": "精密",
       "keystone": "致命节奏",
       "subRunes": [
-        "气定神闲",
-        "传说：血统",
+        "凯旋",
+        "传说：欢欣",
         "砍倒"
       ],
       "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "神奇之鞋",
+        "饼干配送"
+      ],
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
         "固定生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "多兰之弓",
+        "生命药水 x2"
       ],
       "core": [
-        "海妖杀手",
-        "无尽之刃",
-        "狂战士胫甲"
+        "育恩塔尔荒野箭",
+        "纳沃利烁刃",
+        "无尽之刃"
       ],
       "situational": [
-        "卢安娜的飓风",
-        "多米尼克领主的致意",
-        "守护天使"
+        "狂战士胫甲",
+        "收集者",
+        "多米尼克领主的致意"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主E副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "厄运小姐",
+      "卢锡安",
+      "烬"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "崔斯特",
+      "艾瑞莉娅",
+      "贾克斯"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "18000",
@@ -7335,11 +7685,10 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "卡牌大师",
     "tier": "T1",
     "roles": [
-      "MID",
-      "SUPPORT"
+      "MID"
     ],
     "archetype": "mage",
-    "damageType": "MIXED",
+    "damageType": "AP",
     "aramModifier": {
       "damageDealtPct": 100,
       "damageTakenPct": 100
@@ -7376,42 +7725,48 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "奥术彗星",
       "subRunes": [
         "法力流系带",
-        "超然",
+        "迅捷",
         "焦灼"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "坚定",
+        "骸骨镀层"
+      ],
       "shards": [
-        "技能急速",
-        "适应之力",
+        "攻速",
+        "移动速度",
         "固定生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
         "多兰之戒",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "时光之杖",
+        "巫妖之祸",
+        "疾射火炮"
       ],
       "situational": [
+        "轻灵之靴",
         "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "海克斯科技火箭腰带"
       ],
-      "skillOrder": "主Q副E，有R点R"
+      "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "薇古丝",
+      "安妮",
+      "泽拉斯"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "普朗克",
+      "库奇",
+      "安蓓萨"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "4000",
@@ -7426,7 +7781,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Bard",
     "name": "巴德",
     "title": "星界游神",
-    "tier": "T1",
+    "tier": "T3",
     "roles": [
       "SUPPORT"
     ],
@@ -7464,46 +7819,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "坚决",
-      "keystone": "守护者",
+      "primaryTree": "主宰",
+      "keystone": "电刑",
       "subRunes": [
-        "生命源泉",
-        "骸骨镀层",
-        "坚定"
+        "恶意中伤",
+        "深入守卫",
+        "无情猎手"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "巫术",
+      "secondaryRunes": [
+        "迅捷",
+        "焦灼"
+      ],
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
         "固定生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "云游图鉴",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
+        "亡者的板甲",
         "钢铁烈阳之匣",
-        "救赎",
-        "明朗之靴"
+        "米凯尔的祝福"
       ],
       "situational": [
-        "骑士之誓",
-        "炽热香炉",
-        "米凯尔的祝福"
+        "轻灵之靴",
+        "班德尔音管",
+        "骑士之誓"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
+      "波比",
       "锤石",
-      "璐璐"
+      "米利欧"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "墨菲特",
+      "希维尔",
+      "阿狸"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "432000",
@@ -7520,7 +7880,6 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "复仇焰魂",
     "tier": "T3",
     "roles": [
-      "MID",
       "SUPPORT"
     ],
     "archetype": "mage",
@@ -7558,45 +7917,50 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "巫术",
-      "keystone": "奥术彗星",
+      "keystone": "冥火之触",
       "subRunes": [
         "法力流系带",
         "超然",
         "焦灼"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "精密",
+      "secondaryRunes": [
+        "气定神闲",
+        "砍倒"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之戒",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "瑞莱的冰晶节杖",
+        "兰德里的折磨",
+        "中娅沙漏"
       ],
       "situational": [
-        "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "法师之靴",
+        "黯炎火炬",
+        "莫雷洛秘典"
       ],
-      "skillOrder": "主Q副E，有R点R"
+      "skillOrder": "主W副Q，有R点R"
     },
     "counters": [
+      "诺提勒斯",
       "锤石",
       "璐璐"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "嘉文四世",
+      "塞拉斯",
+      "库奇"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "63000",
@@ -7611,9 +7975,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Blitzcrank",
     "name": "布里茨",
     "title": "蒸汽机器人",
-    "tier": "T2",
+    "tier": "T1",
     "roles": [
-      "TOP",
       "SUPPORT"
     ],
     "archetype": "tank",
@@ -7650,46 +8013,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "坚决",
-      "keystone": "不灭之握",
+      "primaryTree": "启迪",
+      "keystone": "冰川增幅",
       "subRunes": [
-        "爆破",
-        "骸骨镀层",
-        "过度生长"
+        "海克斯科技闪现罗网",
+        "饼干配送",
+        "星界洞悉"
       ],
-      "secondaryTree": "精密",
+      "secondaryTree": "巫术",
+      "secondaryRunes": [
+        "迅捷",
+        "灵光披风"
+      ],
       "shards": [
         "技能急速",
-        "适应之力",
-        "固定生命"
+        "成长生命",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之盾",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "心之钢",
-        "铁板靴",
-        "无终恨意"
+        "钢铁烈阳之匣",
+        "基克的聚合",
+        "班德尔音管"
       ],
       "situational": [
-        "自然之力",
-        "兰顿之兆",
-        "亡者的板甲"
+        "轻灵之靴",
+        "骑士之誓",
+        "冰霜之心"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "茂凯",
+      "塔姆",
+      "芮尔"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "金克丝",
+      "霞",
+      "纳亚菲利"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "53000",
@@ -7706,7 +8074,6 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "弗雷尔卓德之心",
     "tier": "T2",
     "roles": [
-      "TOP",
       "SUPPORT"
     ],
     "archetype": "tank",
@@ -7744,45 +8111,50 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "坚决",
-      "keystone": "不灭之握",
+      "keystone": "守护者",
       "subRunes": [
-        "爆破",
+        "生命源泉",
         "骸骨镀层",
-        "过度生长"
+        "坚定"
       ],
-      "secondaryTree": "精密",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "饼干配送",
+        "星界洞悉"
+      ],
       "shards": [
-        "技能急速",
-        "适应之力",
-        "固定生命"
+        "攻速",
+        "成长生命",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之盾",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "心之钢",
-        "铁板靴",
-        "无终恨意"
+        "钢铁烈阳之匣",
+        "骑士之誓",
+        "班德尔音管"
       ],
       "situational": [
-        "自然之力",
-        "兰顿之兆",
-        "亡者的板甲"
+        "铁板靴",
+        "荆棘之甲",
+        "米凯尔的祝福"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "赛娜",
+      "芮尔",
+      "洛"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "芸阿娜",
+      "孙悟空",
+      "佛耶戈"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "201000",
@@ -7797,13 +8169,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Shyvana",
     "name": "希瓦娜",
     "title": "龙血武姬",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "TOP",
       "JUNGLE"
     ],
     "archetype": "fighter",
-    "damageType": "AD",
+    "damageType": "MIXED",
     "aramModifier": {
       "damageDealtPct": 100,
       "damageTakenPct": 100
@@ -7837,45 +8208,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "精密",
-      "keystone": "征服者",
+      "keystone": "强攻",
       "subRunes": [
         "凯旋",
-        "传说：欢欣",
+        "传说：急速",
         "坚毅不倒"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "神奇之鞋",
+        "星界洞悉"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "焰爪猫幼崽",
         "生命药水"
       ],
       "core": [
         "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "朔极之矛",
+        "死亡之舞"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "水银之靴",
+        "海妖杀手",
+        "黄昏与黎明"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "奇亚娜",
+      "凯隐",
+      "塞拉斯"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "锤石",
+      "诺提勒斯",
+      "永恩"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "102000",
@@ -7936,6 +8313,10 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "砍倒"
       ],
       "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "三重补药",
+        "返现"
+      ],
       "shards": [
         "攻速",
         "适应之力",
@@ -7944,30 +8325,32 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "多兰之弓",
+        "生命药水 x2"
       ],
       "core": [
-        "海妖杀手",
-        "无尽之刃",
-        "狂战士胫甲"
+        "育恩塔尔荒野箭",
+        "纳沃利烁刃",
+        "无尽之刃"
       ],
       "situational": [
-        "卢安娜的飓风",
-        "多米尼克领主的致意",
-        "守护天使"
+        "狂战士胫甲",
+        "夺萃之镰",
+        "多米尼克领主的致意"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "芸阿娜",
+      "金克丝",
+      "霞"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "蕾欧娜",
+      "墨菲特",
+      "卡蜜尔"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "15000",
@@ -7982,7 +8365,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Corki",
     "name": "库奇",
     "title": "英勇投弹手",
-    "tier": "T2",
+    "tier": "T1",
     "roles": [
       "ADC"
     ],
@@ -8021,45 +8404,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "精密",
-      "keystone": "致命节奏",
+      "keystone": "征服者",
       "subRunes": [
         "气定神闲",
-        "传说：血统",
+        "传说：欢欣",
         "砍倒"
       ],
       "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "三重补药",
+        "返现"
+      ],
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
         "固定生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "多兰之弓",
+        "生命药水 x2"
       ],
       "core": [
-        "海妖杀手",
-        "无尽之刃",
-        "狂战士胫甲"
+        "夺萃之镰",
+        "收集者",
+        "无尽之刃"
       ],
       "situational": [
-        "卢安娜的飓风",
-        "多米尼克领主的致意",
-        "守护天使"
+        "铁板靴",
+        "海克斯镜片 C44",
+        "多米尼克领主的致意"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "克格莫",
+      "亚索",
+      "彗"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "墨菲特",
+      "菲奥娜",
+      "崔斯特"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "42000",
@@ -8074,10 +8463,10 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Vladimir",
     "name": "弗拉基米尔",
     "title": "猩红收割者",
-    "tier": "T1",
+    "tier": "T3",
     "roles": [
       "MID",
-      "SUPPORT"
+      "TOP"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -8114,45 +8503,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "巫术",
-      "keystone": "奥术彗星",
+      "keystone": "风暴掠袭者的狂涌",
       "subRunes": [
-        "法力流系带",
+        "灵光披风",
         "超然",
-        "焦灼"
+        "风暴聚集"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "精密",
+      "secondaryRunes": [
+        "坚毅不倒",
+        "传说：急速"
+      ],
       "shards": [
         "技能急速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
         "多兰之戒",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "风暴狂涌",
+        "灭世者的死亡之帽",
+        "裂隙制造者"
       ],
       "situational": [
-        "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "法师之靴",
+        "星界驱驰",
+        "兰德里的折磨"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "瑞兹",
+      "维克托",
+      "乐芙兰"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "派克",
+      "阿利斯塔",
+      "库奇"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "8000",
@@ -8170,10 +8565,10 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "tier": "T2",
     "roles": [
       "MID",
-      "SUPPORT"
+      "ADC"
     ],
     "archetype": "mage",
-    "damageType": "MIXED",
+    "damageType": "AP",
     "aramModifier": {
       "damageDealtPct": 100,
       "damageTakenPct": 100
@@ -8213,39 +8608,45 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "超然",
         "焦灼"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "精密",
+      "secondaryRunes": [
+        "砍倒",
+        "传说：急速"
+      ],
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
         "多兰之戒",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "黯炎火炬",
+        "影焰",
+        "中娅沙漏"
       ],
       "situational": [
-        "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "明朗之靴",
+        "兰德里的折磨",
+        "海克斯科技火箭腰带"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "泽拉斯",
+      "卡特琳娜",
+      "菲兹"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "阿利斯塔",
+      "锤石",
+      "泽丽"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "910000",
@@ -8302,10 +8703,14 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "致命节奏",
       "subRunes": [
         "气定神闲",
-        "传说：血统",
+        "传说：欢欣",
         "砍倒"
       ],
       "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "三重补药",
+        "返现"
+      ],
       "shards": [
         "攻速",
         "适应之力",
@@ -8314,30 +8719,32 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "多兰之弓",
+        "生命药水 x2"
       ],
       "core": [
-        "海妖杀手",
-        "无尽之刃",
-        "狂战士胫甲"
+        "饮血剑",
+        "收集者",
+        "无尽之刃"
       ],
       "situational": [
-        "卢安娜的飓风",
+        "狂战士胫甲",
         "多米尼克领主的致意",
-        "守护天使"
+        "海克斯镜片 C44"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "卡莉丝塔",
+      "霞",
+      "卡莎"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "墨菲特",
+      "蕾欧娜",
+      "辛德拉"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "119000",
@@ -8352,7 +8759,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Yuumi",
     "name": "悠米",
     "title": "魔法猫咪",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
       "SUPPORT"
     ],
@@ -8390,46 +8797,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "坚决",
-      "keystone": "守护者",
+      "primaryTree": "巫术",
+      "keystone": "召唤：艾黎",
       "subRunes": [
-        "生命源泉",
-        "骸骨镀层",
-        "坚定"
+        "法力流系带",
+        "超然",
+        "焦灼"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "复苏",
+        "生命源泉"
+      ],
       "shards": [
         "技能急速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "云游图鉴",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "钢铁烈阳之匣",
-        "救赎",
-        "明朗之靴"
+        "米凯尔的祝福",
+        "炽热香炉",
+        "月石再生器"
       ],
       "situational": [
+        "明朗之靴",
         "骑士之誓",
-        "炽热香炉",
-        "米凯尔的祝福"
+        "歌之权冠"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "加里奥",
+      "塔姆",
+      "洛"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "崔丝塔娜",
+      "卢锡安",
+      "希维尔"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "350000",
@@ -8486,15 +8898,19 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "primaryTree": "坚决",
       "keystone": "不灭之握",
       "subRunes": [
-        "爆破",
-        "骸骨镀层",
+        "护盾猛击",
+        "复苏之风",
         "过度生长"
       ],
-      "secondaryTree": "精密",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "饼干配送",
+        "行近速率"
+      ],
       "shards": [
         "攻速",
-        "适应之力",
-        "固定生命"
+        "成长生命",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
@@ -8503,26 +8919,28 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "心之钢",
-        "铁板靴",
-        "无终恨意"
+        "巨型九头蛇",
+        "黄昏与黎明",
+        "荆棘之甲"
       ],
       "situational": [
-        "自然之力",
-        "兰顿之兆",
-        "亡者的板甲"
+        "铁板靴",
+        "日炎圣盾",
+        "璀璨回响"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "奎桑提",
+      "永恩",
+      "莫德凯撒"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "悠米",
+      "派克",
+      "芸阿娜"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "98000",
@@ -8539,8 +8957,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "生化魔人",
     "tier": "T2",
     "roles": [
-      "TOP",
-      "SUPPORT"
+      "JUNGLE",
+      "TOP"
     ],
     "archetype": "tank",
     "damageType": "AP",
@@ -8576,46 +8994,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "坚决",
-      "keystone": "不灭之握",
+      "primaryTree": "精密",
+      "keystone": "征服者",
       "subRunes": [
-        "爆破",
-        "骸骨镀层",
-        "过度生长"
+        "凯旋",
+        "传说：急速",
+        "坚毅不倒"
       ],
-      "secondaryTree": "精密",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "神奇之鞋",
+        "星界洞悉"
+      ],
       "shards": [
         "技能急速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之盾",
-        "生命药水"
+        "焰爪猫幼崽"
       ],
       "core": [
-        "心之钢",
-        "铁板靴",
-        "无终恨意"
+        "海克斯科技火箭腰带",
+        "日炎圣盾",
+        "振奋盔甲"
       ],
       "situational": [
-        "自然之力",
-        "兰顿之兆",
-        "亡者的板甲"
+        "明朗之靴",
+        "荆棘之甲",
+        "兰顿之兆"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主E副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "塔莉垭",
+      "莉莉娅",
+      "杰斯"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "贾克斯",
+      "诺提勒斯",
+      "奥莉安娜"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "154000",
@@ -8632,8 +9055,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "光辉女郎",
     "tier": "T3",
     "roles": [
-      "MID",
-      "SUPPORT"
+      "SUPPORT",
+      "MID"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -8676,39 +9099,44 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "超然",
         "焦灼"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "主宰",
+      "secondaryRunes": [
+        "终极猎人",
+        "恶意中伤"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之戒",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
         "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "风暴狂涌",
+        "中娅沙漏"
       ],
       "situational": [
-        "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "法师之靴",
+        "影焰",
+        "残疫"
       ],
-      "skillOrder": "主Q副E，有R点R"
+      "skillOrder": "主E副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "派克",
+      "维克兹",
+      "布隆"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "墨菲特",
+      "阿卡丽",
+      "阿狸"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "99000",
@@ -8725,8 +9153,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "披甲龙龟",
     "tier": "T2",
     "roles": [
-      "TOP",
-      "SUPPORT"
+      "JUNGLE"
     ],
     "archetype": "tank",
     "damageType": "AP",
@@ -8763,45 +9190,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "坚决",
-      "keystone": "不灭之握",
+      "keystone": "余震",
       "subRunes": [
-        "爆破",
-        "骸骨镀层",
-        "过度生长"
+        "生命源泉",
+        "调节",
+        "坚定"
       ],
       "secondaryTree": "精密",
+      "secondaryRunes": [
+        "传说：欢欣",
+        "凯旋"
+      ],
       "shards": [
-        "技能急速",
-        "适应之力",
-        "固定生命"
+        "攻速",
+        "成长生命",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之盾",
+        "风行狐幼体",
         "生命药水"
       ],
       "core": [
-        "心之钢",
-        "铁板靴",
-        "无终恨意"
+        "荆棘之甲",
+        "日炎圣盾",
+        "千变者贾修"
       ],
       "situational": [
-        "自然之力",
-        "兰顿之兆",
+        "铁板靴",
+        "璀璨回响",
         "亡者的板甲"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "塔莉垭",
+      "嘉文四世",
+      "塞拉斯"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "卡尔玛",
+      "永恩",
+      "阿狸"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "33000",
@@ -8816,8 +9249,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Teemo",
     "name": "提莫",
     "title": "迅捷斥候",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
+      "TOP",
       "ADC"
     ],
     "archetype": "marksman",
@@ -8855,45 +9289,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "精密",
-      "keystone": "致命节奏",
+      "keystone": "强攻",
       "subRunes": [
-        "气定神闲",
-        "传说：血统",
-        "砍倒"
+        "凯旋",
+        "传说：欢欣",
+        "坚毅不倒"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "过度生长",
+        "骸骨镀层"
+      ],
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "多兰之戒",
+        "生命药水 x2"
       ],
       "core": [
-        "海妖杀手",
-        "无尽之刃",
-        "狂战士胫甲"
+        "斯塔缇克电刃",
+        "兰德里的折磨",
+        "残疫"
       ],
       "situational": [
-        "卢安娜的飓风",
-        "多米尼克领主的致意",
-        "守护天使"
+        "轻灵之靴",
+        "影焰",
+        "灭世者的死亡之帽"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主E副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "瑞兹",
+      "墨菲特",
+      "亚托克斯"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "布里茨",
+      "卡尔玛",
+      "库奇"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "17000",
@@ -8908,10 +9348,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Skarner",
     "name": "斯卡纳",
     "title": "上古领主",
-    "tier": "T1",
+    "tier": "T3",
     "roles": [
-      "TOP",
-      "SUPPORT"
+      "JUNGLE"
     ],
     "archetype": "tank",
     "damageType": "MIXED",
@@ -8950,43 +9389,49 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "primaryTree": "坚决",
       "keystone": "不灭之握",
       "subRunes": [
-        "爆破",
-        "骸骨镀层",
+        "护盾猛击",
+        "调节",
         "过度生长"
       ],
-      "secondaryTree": "精密",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "神奇之鞋",
+        "行近速率"
+      ],
       "shards": [
         "技能急速",
-        "适应之力",
-        "固定生命"
+        "成长生命",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之盾",
+        "风行狐幼体",
         "生命药水"
       ],
       "core": [
         "心之钢",
-        "铁板靴",
-        "无终恨意"
+        "无终恨意",
+        "振奋盔甲"
       ],
       "situational": [
-        "自然之力",
-        "兰顿之兆",
-        "亡者的板甲"
+        "铁板靴",
+        "荆棘之甲",
+        "千变者贾修"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "嘉文四世",
+      "莉莉娅",
+      "易"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "璐璐",
+      "锤石",
+      "泽丽"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "72000",
@@ -9001,10 +9446,10 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Swain",
     "name": "斯维因",
     "title": "诺克萨斯统领",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "MID",
-      "SUPPORT"
+      "SUPPORT",
+      "ADC"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -9040,46 +9485,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "巫术",
-      "keystone": "奥术彗星",
+      "primaryTree": "精密",
+      "keystone": "征服者",
       "subRunes": [
-        "法力流系带",
-        "超然",
-        "焦灼"
+        "气定神闲",
+        "传说：急速",
+        "坚毅不倒"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "调节",
+        "过度生长"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之戒",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "瑞莱的冰晶节杖",
+        "兰德里的折磨",
+        "中娅沙漏"
       ],
       "situational": [
-        "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "铁板靴",
+        "残疫",
+        "振奋盔甲"
       ],
-      "skillOrder": "主Q副E，有R点R"
+      "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
+      "娜美",
       "锤石",
-      "璐璐"
+      "悠米"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "纳亚菲利",
+      "维克托",
+      "墨菲特"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "50000",
@@ -9094,12 +9544,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Smolder",
     "name": "斯莫德",
     "title": "炽炎雏龙",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
       "ADC"
     ],
     "archetype": "marksman",
-    "damageType": "MIXED",
+    "damageType": "AD",
     "aramModifier": {
       "damageDealtPct": 100,
       "damageTakenPct": 100
@@ -9132,46 +9582,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "精密",
-      "keystone": "致命节奏",
+      "primaryTree": "巫术",
+      "keystone": "冥火之触",
       "subRunes": [
-        "气定神闲",
-        "传说：血统",
-        "砍倒"
+        "灵光披风",
+        "迅捷",
+        "风暴聚集"
       ],
       "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "神奇之鞋",
+        "多面手"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "移动速度",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "多兰之盔",
         "生命药水"
       ],
       "core": [
-        "海妖杀手",
-        "无尽之刃",
-        "狂战士胫甲"
+        "夺萃之镰",
+        "黑色切割者",
+        "朔极之矛"
       ],
       "situational": [
-        "卢安娜的飓风",
-        "多米尼克领主的致意",
-        "守护天使"
+        "暴食胫甲",
+        "疾射火炮",
+        "无尽之刃"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "库奇",
+      "希维尔",
+      "金克丝"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "劫",
+      "阿利斯塔",
+      "布里茨"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "901000",
@@ -9188,7 +9644,6 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "无极剑圣",
     "tier": "T3",
     "roles": [
-      "TOP",
       "JUNGLE"
     ],
     "archetype": "fighter",
@@ -9225,46 +9680,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "精密",
-      "keystone": "征服者",
+      "primaryTree": "主宰",
+      "keystone": "丛刃",
       "subRunes": [
-        "凯旋",
-        "传说：欢欣",
-        "坚毅不倒"
+        "猛然冲击",
+        "可怖纪念品",
+        "寻宝猎人"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "精密",
+      "secondaryRunes": [
+        "传说：欢欣",
+        "凯旋"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "风行狐幼体"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "海妖杀手",
+        "鬼索的狂暴之刃",
+        "海克斯注力刚壁"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "狂战士胫甲",
+        "收集者",
+        "破败王者之刃"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "赵信",
+      "千珏",
+      "莉莉娅"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "阿利斯塔",
+      "加里奥",
+      "墨菲特"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "11000",
@@ -9279,10 +9739,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Gangplank",
     "name": "普朗克",
     "title": "海洋之灾",
-    "tier": "T2",
+    "tier": "T1",
     "roles": [
-      "TOP",
-      "JUNGLE"
+      "TOP"
     ],
     "archetype": "fighter",
     "damageType": "AD",
@@ -9318,16 +9777,20 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "精密",
-      "keystone": "征服者",
+      "primaryTree": "巫术",
+      "keystone": "冥火之触",
       "subRunes": [
-        "凯旋",
-        "传说：欢欣",
-        "坚毅不倒"
+        "灵光披风",
+        "超然",
+        "焦灼"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "精密",
+      "secondaryRunes": [
+        "砍倒",
+        "传说：急速"
+      ],
       "shards": [
-        "攻速",
+        "适应之力",
         "适应之力",
         "固定生命"
       ]
@@ -9338,26 +9801,28 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "夺萃之镰",
+        "收集者",
+        "无尽之刃"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "铁板靴",
+        "不朽盾弓",
+        "多米尼克领主的致意"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "瑞兹",
+      "蒙多医生",
+      "锐雯"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "阿利斯塔",
+      "塞拉斯",
+      "布里茨"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "41000",
@@ -9372,7 +9837,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Jayce",
     "name": "杰斯",
     "title": "未来守护者",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
       "TOP",
       "JUNGLE"
@@ -9411,18 +9876,22 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "精密",
-      "keystone": "征服者",
+      "primaryTree": "巫术",
+      "keystone": "风暴掠袭者的狂涌",
       "subRunes": [
-        "凯旋",
-        "传说：欢欣",
-        "坚毅不倒"
+        "法力流系带",
+        "绝对专注",
+        "风暴聚集"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "神奇之鞋",
+        "饼干配送"
+      ],
       "shards": [
-        "攻速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
@@ -9431,26 +9900,28 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "幽梦之灵",
+        "魔切",
+        "电震涡流剑"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "明朗之靴",
+        "巨蛇之牙",
+        "星蚀"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "克烈",
+      "艾瑞莉娅",
+      "沃里克"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "阿狸",
+      "塞拉斯",
+      "蕾欧娜"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "126000",
@@ -9467,8 +9938,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "灵罗娃娃",
     "tier": "T3",
     "roles": [
-      "TOP",
-      "JUNGLE"
+      "TOP"
     ],
     "archetype": "fighter",
     "damageType": "MIXED",
@@ -9507,43 +9977,49 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "primaryTree": "精密",
       "keystone": "征服者",
       "subRunes": [
-        "凯旋",
+        "气定神闲",
         "传说：欢欣",
         "坚毅不倒"
       ],
       "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "坚定",
+        "骸骨镀层"
+      ],
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "多兰之戒",
+        "生命药水 x2"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "裂隙制造者",
+        "纳什之牙",
+        "影焰"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "铁板靴",
+        "黄昏与黎明",
+        "中娅沙漏"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "安蓓萨",
+      "奥恩",
+      "普朗克"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "崔斯特",
+      "阿利斯塔",
+      "纳亚菲利"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "887000",
@@ -9558,9 +10034,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Graves",
     "name": "格雷福斯",
     "title": "法外狂徒",
-    "tier": "T1",
+    "tier": "T3",
     "roles": [
-      "ADC"
+      "JUNGLE"
     ],
     "archetype": "marksman",
     "damageType": "AD",
@@ -9596,46 +10072,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "精密",
-      "keystone": "致命节奏",
+      "primaryTree": "主宰",
+      "keystone": "黑暗收割",
       "subRunes": [
-        "气定神闲",
-        "传说：血统",
-        "砍倒"
+        "猛然冲击",
+        "可怖纪念品",
+        "寻宝猎人"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "精密",
+      "secondaryRunes": [
+        "传说：欢欣",
+        "凯旋"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "焰爪猫幼崽",
         "生命药水"
       ],
       "core": [
-        "海妖杀手",
-        "无尽之刃",
-        "狂战士胫甲"
+        "幽梦之灵",
+        "收集者",
+        "多米尼克领主的致意"
       ],
       "situational": [
-        "卢安娜的飓风",
-        "多米尼克领主的致意",
-        "守护天使"
+        "铁板靴",
+        "不朽盾弓",
+        "狂妄"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "奈德丽",
+      "黛安娜",
+      "扎克"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "锤石",
+      "崔斯特",
+      "乐芙兰"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "104000",
@@ -9650,10 +10132,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Mel",
     "name": "梅尔",
     "title": "流光镜影",
-    "tier": "T1",
+    "tier": "T3",
     "roles": [
-      "MID",
-      "SUPPORT"
+      "MID"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -9696,39 +10177,45 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "超然",
         "焦灼"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "精密",
+      "secondaryRunes": [
+        "气定神闲",
+        "恩赐解脱"
+      ],
       "shards": [
         "技能急速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
         "多兰之戒",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
         "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "影焰",
+        "中娅沙漏"
       ],
       "situational": [
-        "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "法师之靴",
+        "黯炎火炬",
+        "灭世者的死亡之帽"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "辛德拉",
+      "彗",
+      "永恩"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "芸阿娜",
+      "贾克斯",
+      "嘉文四世"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "800000",
@@ -9745,8 +10232,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "不灭狂雷",
     "tier": "T2",
     "roles": [
-      "TOP",
-      "JUNGLE"
+      "TOP"
     ],
     "archetype": "fighter",
     "damageType": "AD",
@@ -9783,45 +10269,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "精密",
-      "keystone": "征服者",
+      "keystone": "致命节奏",
       "subRunes": [
         "凯旋",
-        "传说：欢欣",
+        "传说：急速",
         "坚毅不倒"
       ],
       "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "爆破",
+        "复苏"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "多兰之戒",
+        "生命药水 x2"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "斯塔缇克电刃",
+        "基克的聚合",
+        "死亡之舞"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "铁板靴",
+        "海克斯科技枪刃",
+        "振奋盔甲"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主W副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "贾克斯",
+      "墨菲特",
+      "潘森"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "纳亚菲利",
+      "阿利斯塔",
+      "阿狸"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "106000",
@@ -9836,10 +10328,10 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Warwick",
     "name": "沃里克",
     "title": "祖安怒兽",
-    "tier": "T3",
+    "tier": "T2",
     "roles": [
-      "TOP",
-      "JUNGLE"
+      "JUNGLE",
+      "TOP"
     ],
     "archetype": "fighter",
     "damageType": "AD",
@@ -9876,45 +10368,50 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "精密",
-      "keystone": "征服者",
+      "keystone": "致命节奏",
       "subRunes": [
         "凯旋",
         "传说：欢欣",
         "坚毅不倒"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "巫术",
+      "secondaryRunes": [
+        "水上行走",
+        "迅捷"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "风行狐幼体"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "挺进破坏者",
+        "破败王者之刃",
+        "死亡之舞"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "水银之靴",
+        "海妖杀手",
+        "荆棘之甲"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主W副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "纳亚菲利",
+      "塞拉斯",
+      "格雷福斯"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "劫",
+      "艾瑞莉娅",
+      "萨勒芬妮"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "19000",
@@ -9931,8 +10428,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "圣锤之毅",
     "tier": "T2",
     "roles": [
-      "TOP",
-      "SUPPORT"
+      "SUPPORT",
+      "TOP"
     ],
     "archetype": "tank",
     "damageType": "AD",
@@ -9969,45 +10466,50 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "坚决",
-      "keystone": "不灭之握",
+      "keystone": "余震",
       "subRunes": [
-        "爆破",
+        "生命源泉",
         "骸骨镀层",
-        "过度生长"
+        "坚定"
       ],
-      "secondaryTree": "精密",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "海克斯科技闪现罗网",
+        "星界洞悉"
+      ],
       "shards": [
-        "攻速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之盾",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "心之钢",
-        "铁板靴",
-        "无终恨意"
+        "亡者的板甲",
+        "钢铁烈阳之匣",
+        "班德尔音管"
       ],
       "situational": [
-        "自然之力",
-        "兰顿之兆",
-        "亡者的板甲"
+        "轻灵之靴",
+        "骑士之誓",
+        "荆棘之甲"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "洛",
+      "璐璐",
+      "卡蜜尔"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "加里奥",
+      "奥拉夫",
+      "墨菲特"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "78000",
@@ -10024,8 +10526,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "蛮族之王",
     "tier": "T3",
     "roles": [
-      "TOP",
-      "JUNGLE"
+      "TOP"
     ],
     "archetype": "fighter",
     "damageType": "AD",
@@ -10061,16 +10562,20 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "精密",
-      "keystone": "征服者",
+      "primaryTree": "主宰",
+      "keystone": "丛刃",
       "subRunes": [
-        "凯旋",
-        "传说：欢欣",
-        "坚毅不倒"
+        "猛然冲击",
+        "可怖纪念品",
+        "寻宝猎人"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "精密",
+      "secondaryRunes": [
+        "坚毅不倒",
+        "传说：欢欣"
+      ],
       "shards": [
-        "攻速",
+        "适应之力",
         "适应之力",
         "固定生命"
       ]
@@ -10081,26 +10586,28 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "贪欲九头蛇",
+        "幻影之舞",
+        "无尽之刃"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "狂战士胫甲",
+        "纳沃利烁刃",
+        "多米尼克领主的致意"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "贾克斯",
+      "墨菲特",
+      "安蓓萨"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "霞",
+      "布里茨",
+      "阿卡丽"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "23000",
@@ -10117,8 +10624,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "刀锋之影",
     "tier": "T3",
     "roles": [
-      "MID",
-      "JUNGLE"
+      "JUNGLE",
+      "MID"
     ],
     "archetype": "assassin",
     "damageType": "AD",
@@ -10154,46 +10661,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "主宰",
-      "keystone": "电刑",
+      "primaryTree": "启迪",
+      "keystone": "先攻",
       "subRunes": [
-        "血之滋味",
-        "可怖纪念品",
-        "终极猎人"
+        "返现",
+        "三重补药",
+        "星界洞悉"
       ],
-      "secondaryTree": "精密",
+      "secondaryTree": "主宰",
+      "secondaryRunes": [
+        "寻宝猎人",
+        "猛然冲击"
+      ],
       "shards": [
-        "攻速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "风行狐幼体",
         "生命药水"
       ],
       "core": [
-        "星蚀",
-        "铁板靴",
-        "死亡之舞"
+        "幽梦之灵",
+        "黯影阔剑",
+        "夜之锋刃"
       ],
       "situational": [
-        "守护天使",
-        "黑色切割者",
-        "挺进破坏者"
+        "明朗之靴",
+        "电震涡流剑",
+        "破垒者"
       ],
-      "skillOrder": "主Q副E，有R点R"
+      "skillOrder": "主W副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "婕拉",
+      "凯隐",
+      "千珏"
     ],
     "synergies": [
-      "盲僧",
+      "厄斐琉斯",
+      "崔斯特",
       "锤石"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "91000",
@@ -10208,7 +10721,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Zeri",
     "name": "泽丽",
     "title": "祖安花火",
-    "tier": "T2",
+    "tier": "T1",
     "roles": [
       "ADC"
     ],
@@ -10249,11 +10762,15 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "primaryTree": "精密",
       "keystone": "致命节奏",
       "subRunes": [
-        "气定神闲",
+        "凯旋",
         "传说：血统",
         "砍倒"
       ],
       "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "三重补药",
+        "返现"
+      ],
       "shards": [
         "攻速",
         "适应之力",
@@ -10262,30 +10779,32 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "多兰之弓",
+        "生命药水 x2"
       ],
       "core": [
-        "海妖杀手",
-        "无尽之刃",
-        "狂战士胫甲"
+        "育恩塔尔荒野箭",
+        "卢安娜的飓风",
+        "无尽之刃"
       ],
       "situational": [
-        "卢安娜的飓风",
-        "多米尼克领主的致意",
-        "守护天使"
+        "暴食胫甲",
+        "岚切",
+        "多米尼克领主的致意"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "图奇",
+      "卢锡安",
+      "德莱文"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "诺提勒斯",
+      "蕾欧娜",
+      "塞拉斯"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "221000",
@@ -10300,10 +10819,10 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Xerath",
     "name": "泽拉斯",
     "title": "远古巫灵",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "MID",
-      "SUPPORT"
+      "SUPPORT",
+      "MID"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -10346,39 +10865,44 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "超然",
         "焦灼"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "精密",
+      "secondaryRunes": [
+        "气定神闲",
+        "恩赐解脱"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之戒",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
         "卢登的回声",
-        "法师之靴",
+        "视界专注",
         "影焰"
       ],
       "situational": [
-        "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "法师之靴",
+        "风暴狂涌",
+        "中娅沙漏"
       ],
-      "skillOrder": "主Q副E，有R点R"
+      "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "派克",
+      "悠米",
+      "维克兹"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "希维尔",
+      "墨菲特",
+      "维克托"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "101000",
@@ -10393,7 +10917,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Rakan",
     "name": "洛",
     "title": "幻翎",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
       "SUPPORT"
     ],
@@ -10438,39 +10962,44 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "骸骨镀层",
         "坚定"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "主宰",
+      "secondaryRunes": [
+        "终极猎人",
+        "第六感"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "云游图鉴",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
+        "基克的聚合",
         "钢铁烈阳之匣",
-        "救赎",
-        "明朗之靴"
+        "骑士之誓"
       ],
       "situational": [
-        "骑士之誓",
-        "炽热香炉",
+        "明朗之靴",
+        "舒瑞娅的战歌",
         "米凯尔的祝福"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主W副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "基兰",
+      "芮尔",
+      "妮蔻"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "厄运小姐",
+      "贾克斯",
+      "奥拉夫"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "497000",
@@ -10485,13 +11014,13 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Locke",
     "name": "洛克",
     "title": "灰烬驱魔人",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
       "MID",
       "JUNGLE"
     ],
     "archetype": "assassin",
-    "damageType": "AD",
+    "damageType": "AP",
     "aramModifier": {
       "damageDealtPct": 100,
       "damageTakenPct": 100
@@ -10527,43 +11056,49 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "primaryTree": "主宰",
       "keystone": "电刑",
       "subRunes": [
-        "血之滋味",
-        "可怖纪念品",
+        "猛然冲击",
+        "第六感",
         "终极猎人"
       ],
-      "secondaryTree": "精密",
+      "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "复苏",
+        "骸骨镀层"
+      ],
       "shards": [
-        "攻速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "多兰之戒",
+        "生命药水 x2"
       ],
       "core": [
-        "星蚀",
-        "铁板靴",
-        "死亡之舞"
+        "巫妖之祸",
+        "影焰",
+        "中娅沙漏"
       ],
       "situational": [
-        "守护天使",
-        "黑色切割者",
-        "挺进破坏者"
+        "法师之靴",
+        "风暴狂涌",
+        "灭世者的死亡之帽"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "卡特琳娜",
+      "阿克尚",
+      "卡萨丁"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "泽丽",
+      "布里茨",
+      "芸阿娜"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "805000",
@@ -10616,46 +11151,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "坚决",
-      "keystone": "守护者",
+      "primaryTree": "主宰",
+      "keystone": "丛刃",
       "subRunes": [
-        "生命源泉",
-        "骸骨镀层",
-        "坚定"
+        "恶意中伤",
+        "第六感",
+        "终极猎人"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "坚定",
+        "骸骨镀层"
+      ],
       "shards": [
-        "攻速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "云游图鉴",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "钢铁烈阳之匣",
-        "救赎",
-        "明朗之靴"
+        "黯影阔剑",
+        "幽梦之灵",
+        "夜之锋刃"
       ],
       "situational": [
-        "骑士之誓",
-        "炽热香炉",
-        "米凯尔的祝福"
+        "轻灵之靴",
+        "电震涡流剑",
+        "公理圆弧"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "茂凯",
+      "塞拉斯",
+      "布里茨"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "芸阿娜",
+      "普朗克",
+      "嘉文四世"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "555000",
@@ -10670,10 +11210,10 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Pantheon",
     "name": "潘森",
     "title": "不屈之枪",
-    "tier": "T1",
+    "tier": "T3",
     "roles": [
-      "TOP",
-      "JUNGLE"
+      "SUPPORT",
+      "TOP"
     ],
     "archetype": "fighter",
     "damageType": "AD",
@@ -10710,45 +11250,50 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "精密",
-      "keystone": "征服者",
+      "keystone": "强攻",
       "subRunes": [
         "凯旋",
-        "传说：欢欣",
-        "坚毅不倒"
+        "传说：急速",
+        "恩赐解脱"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "主宰",
+      "secondaryRunes": [
+        "无情猎手",
+        "恶意中伤"
+      ],
       "shards": [
-        "攻速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "黯影阔剑",
+        "星蚀",
+        "黑色切割者"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "铁板靴",
+        "电震涡流剑",
+        "巨蛇之牙"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "波比",
+      "洛",
+      "赛娜"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "普朗克",
+      "劫",
+      "辛德拉"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "80000",
@@ -10763,7 +11308,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Renata",
     "name": "烈娜塔 · 戈拉斯克",
     "title": "炼金男爵",
-    "tier": "T1",
+    "tier": "T3",
     "roles": [
       "SUPPORT"
     ],
@@ -10804,43 +11349,48 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "primaryTree": "坚决",
       "keystone": "守护者",
       "subRunes": [
-        "生命源泉",
+        "护盾猛击",
         "骸骨镀层",
         "坚定"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "主宰",
+      "secondaryRunes": [
+        "无情猎手",
+        "第六感"
+      ],
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "云游图鉴",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
         "钢铁烈阳之匣",
-        "救赎",
-        "明朗之靴"
+        "骑士之誓",
+        "舒瑞娅的战歌"
       ],
       "situational": [
-        "骑士之誓",
-        "炽热香炉",
-        "米凯尔的祝福"
+        "明朗之靴",
+        "米凯尔的祝福",
+        "帝国指令"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主E副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "萨勒芬妮",
+      "卡尔玛",
+      "阿利斯塔"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "德莱文",
+      "孙悟空",
+      "烬"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "888000",
@@ -10855,12 +11405,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Jhin",
     "name": "烬",
     "title": "戏命师",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
       "ADC"
     ],
     "archetype": "marksman",
-    "damageType": "MIXED",
+    "damageType": "AD",
     "aramModifier": {
       "damageDealtPct": 100,
       "damageTakenPct": 100
@@ -10894,45 +11444,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "精密",
-      "keystone": "致命节奏",
+      "keystone": "迅捷步法",
       "subRunes": [
         "气定神闲",
         "传说：血统",
         "砍倒"
       ],
       "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "多面手",
+        "返现"
+      ],
       "shards": [
-        "技能急速",
+        "适应之力",
         "适应之力",
         "固定生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "多兰之盔",
         "生命药水"
       ],
       "core": [
-        "海妖杀手",
-        "无尽之刃",
-        "狂战士胫甲"
+        "狂妄",
+        "幻影之舞",
+        "无尽之刃"
       ],
       "situational": [
-        "卢安娜的飓风",
-        "多米尼克领主的致意",
-        "守护天使"
+        "轻灵之靴",
+        "疾射火炮",
+        "多米尼克领主的致意"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "斯维因",
+      "亚索",
+      "提莫"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "阿利斯塔",
+      "雷克顿",
+      "普朗克"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "202000",
@@ -10947,10 +11503,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Trundle",
     "name": "特朗德尔",
     "title": "巨魔之王",
-    "tier": "T1",
+    "tier": "T3",
     "roles": [
-      "TOP",
-      "JUNGLE"
+      "TOP"
     ],
     "archetype": "fighter",
     "damageType": "AD",
@@ -10987,17 +11542,21 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "精密",
-      "keystone": "征服者",
+      "keystone": "致命节奏",
       "subRunes": [
         "凯旋",
         "传说：欢欣",
         "坚毅不倒"
       ],
       "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "爆破",
+        "骸骨镀层"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
@@ -11006,26 +11565,28 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
+        "贪欲九头蛇",
         "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "破舰者"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "铁板靴",
+        "破败王者之刃",
+        "死亡之舞"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "奎桑提",
+      "卡蜜尔",
+      "奥拉夫"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "卢锡安",
+      "库奇",
+      "璐璐"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "48000",
@@ -11040,10 +11601,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Malzahar",
     "name": "玛尔扎哈",
     "title": "虚空先知",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "MID",
-      "SUPPORT"
+      "MID"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -11080,45 +11640,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "巫术",
-      "keystone": "奥术彗星",
+      "keystone": "冥火之触",
       "subRunes": [
         "法力流系带",
         "超然",
         "焦灼"
       ],
       "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "神奇之鞋",
+        "星界洞悉"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
         "多兰之戒",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "黯炎火炬",
+        "瑞莱的冰晶节杖",
+        "兰德里的折磨"
       ],
       "situational": [
+        "法师之靴",
         "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "影焰"
       ],
-      "skillOrder": "主Q副E，有R点R"
+      "skillOrder": "主E副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "彗",
+      "永恩",
+      "阿狸"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "孙悟空",
+      "蕾欧娜",
+      "凯特琳"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "90000",
@@ -11133,10 +11699,10 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Ryze",
     "name": "瑞兹",
     "title": "符文法师",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
       "MID",
-      "SUPPORT"
+      "TOP"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -11173,45 +11739,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "巫术",
-      "keystone": "奥术彗星",
+      "keystone": "冥火之触",
       "subRunes": [
         "法力流系带",
-        "超然",
+        "迅捷",
         "焦灼"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "过度生长",
+        "骸骨镀层"
+      ],
       "shards": [
-        "技能急速",
-        "适应之力",
+        "攻速",
+        "移动速度",
         "固定生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
         "多兰之戒",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "时光之杖",
+        "炽天使之拥",
+        "实现器"
       ],
       "situational": [
+        "水银之靴",
         "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "灭世者的死亡之帽"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "卡西奥佩娅",
+      "乐芙兰",
+      "艾瑞莉娅"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "阿利斯塔",
+      "嘉文四世",
+      "萨勒芬妮"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "13000",
@@ -11226,10 +11798,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Sejuani",
     "name": "瑟庄妮",
     "title": "北地之怒",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "TOP",
-      "SUPPORT"
+      "JUNGLE"
     ],
     "archetype": "tank",
     "damageType": "MIXED",
@@ -11266,45 +11837,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "坚决",
-      "keystone": "不灭之握",
+      "keystone": "余震",
       "subRunes": [
-        "爆破",
-        "骸骨镀层",
+        "生命源泉",
+        "调节",
         "过度生长"
       ],
       "secondaryTree": "精密",
+      "secondaryRunes": [
+        "传说：欢欣",
+        "凯旋"
+      ],
       "shards": [
-        "技能急速",
-        "适应之力",
-        "固定生命"
+        "攻速",
+        "成长生命",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之盾",
+        "踏苔蜥幼苗",
         "生命药水"
       ],
       "core": [
         "心之钢",
-        "铁板靴",
-        "无终恨意"
+        "无终恨意",
+        "荆棘之甲"
       ],
       "situational": [
-        "自然之力",
-        "兰顿之兆",
-        "亡者的板甲"
+        "铁板靴",
+        "败魔",
+        "日炎圣盾"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主W副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "塞拉斯",
+      "盲僧",
+      "嘉文四世"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "巴德",
+      "泽丽",
+      "阿狸"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "113000",
@@ -11321,8 +11898,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "腕豪",
     "tier": "T3",
     "roles": [
-      "TOP",
-      "JUNGLE"
+      "TOP"
     ],
     "archetype": "fighter",
     "damageType": "AD",
@@ -11366,10 +11942,14 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "坚毅不倒"
       ],
       "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "护盾猛击",
+        "复苏之风"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
@@ -11378,26 +11958,28 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "挺进破坏者",
+        "霸王血铠",
+        "斯特拉克的挑战护手"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "铁板靴",
+        "狂徒铠甲",
+        "破舰者"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "凯南",
+      "亚恒",
+      "潘森"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "蕾欧娜",
+      "锤石",
+      "崔斯特"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "875000",
@@ -11412,10 +11994,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Garen",
     "name": "盖伦",
     "title": "德玛西亚之力",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "TOP",
-      "JUNGLE"
+      "TOP"
     ],
     "archetype": "fighter",
     "damageType": "AD",
@@ -11455,42 +12036,48 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "征服者",
       "subRunes": [
         "凯旋",
-        "传说：欢欣",
+        "传说：急速",
         "坚毅不倒"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "巫术",
+      "secondaryRunes": [
+        "公理秘术",
+        "迅捷"
+      ],
       "shards": [
-        "攻速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "多兰之盾",
         "生命药水"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "挺进破坏者",
+        "幻影之舞",
+        "凡性的提醒"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "狂战士胫甲",
+        "亡者的板甲",
+        "幽梦之灵"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主E副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "奥拉夫",
+      "莫德凯撒",
+      "纳尔"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "孙悟空",
+      "巴德",
+      "崔斯特"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "86000",
@@ -11507,8 +12094,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "虚空恐惧",
     "tier": "T3",
     "roles": [
-      "TOP",
-      "SUPPORT"
+      "JUNGLE",
+      "TOP"
     ],
     "archetype": "tank",
     "damageType": "AP",
@@ -11544,46 +12131,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "坚决",
-      "keystone": "不灭之握",
+      "primaryTree": "主宰",
+      "keystone": "丛刃",
       "subRunes": [
-        "爆破",
-        "骸骨镀层",
-        "过度生长"
+        "恶意中伤",
+        "可怖纪念品",
+        "终极猎人"
       ],
-      "secondaryTree": "精密",
+      "secondaryTree": "巫术",
+      "secondaryRunes": [
+        "公理秘术",
+        "迅捷"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "移动速度",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之盾",
+        "风行狐幼体",
         "生命药水"
       ],
       "core": [
         "心之钢",
-        "铁板靴",
-        "无终恨意"
+        "亡者的板甲",
+        "自然之力"
       ],
       "situational": [
-        "自然之力",
-        "兰顿之兆",
-        "亡者的板甲"
+        "轻灵之靴",
+        "荆棘之甲",
+        "无终恨意"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主E副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "盲僧",
+      "纳亚菲利",
+      "佛耶戈"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "泽丽",
+      "布里茨",
+      "卢锡安"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "31000",
@@ -11598,7 +12191,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Milio",
     "name": "米利欧",
     "title": "明烛",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
       "SUPPORT"
     ],
@@ -11636,46 +12229,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "坚决",
-      "keystone": "守护者",
+      "primaryTree": "巫术",
+      "keystone": "召唤：艾黎",
       "subRunes": [
-        "生命源泉",
-        "骸骨镀层",
-        "坚定"
+        "法力流系带",
+        "超然",
+        "焦灼"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "复苏",
+        "骸骨镀层"
+      ],
       "shards": [
         "技能急速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "云游图鉴",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "钢铁烈阳之匣",
-        "救赎",
-        "明朗之靴"
+        "海力亚的回响",
+        "月石再生器",
+        "炽热香炉"
       ],
       "situational": [
-        "骑士之誓",
-        "炽热香炉",
-        "米凯尔的祝福"
+        "明朗之靴",
+        "米凯尔的祝福",
+        "舒瑞娅的战歌"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主E副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "布里茨",
+      "芮尔",
+      "赛娜"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "雷克顿",
+      "墨菲特",
+      "崔斯特"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "902000",
@@ -11690,7 +12288,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Soraka",
     "name": "索拉卡",
     "title": "众星之子",
-    "tier": "T1",
+    "tier": "T3",
     "roles": [
       "SUPPORT"
     ],
@@ -11728,46 +12326,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "坚决",
-      "keystone": "守护者",
+      "primaryTree": "巫术",
+      "keystone": "召唤：艾黎",
       "subRunes": [
-        "生命源泉",
-        "骸骨镀层",
-        "坚定"
+        "法力流系带",
+        "超然",
+        "焦灼"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "复苏",
+        "骸骨镀层"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "云游图鉴",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "钢铁烈阳之匣",
+        "月石再生器",
         "救赎",
-        "明朗之靴"
+        "黎明核心"
       ],
       "situational": [
-        "骑士之誓",
-        "炽热香炉",
-        "米凯尔的祝福"
+        "明朗之靴",
+        "米凯尔的祝福",
+        "炽热香炉"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主W副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "赛娜",
+      "蕾欧娜",
+      "布里茨"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "孙悟空",
+      "永恩",
+      "泽丽"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "16000",
@@ -11784,8 +12387,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "牧魂人",
     "tier": "T3",
     "roles": [
-      "TOP",
-      "JUNGLE"
+      "TOP"
     ],
     "archetype": "fighter",
     "damageType": "AD",
@@ -11821,46 +12423,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "精密",
-      "keystone": "征服者",
+      "primaryTree": "坚决",
+      "keystone": "不灭之握",
       "subRunes": [
-        "凯旋",
-        "传说：欢欣",
-        "坚毅不倒"
+        "爆破",
+        "骸骨镀层",
+        "过度生长"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "精密",
+      "secondaryRunes": [
+        "气定神闲",
+        "传说：血统"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "多兰之盾",
         "生命药水"
       ],
       "core": [
         "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "黑色切割者",
+        "朔极之矛"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "铁板靴",
+        "星蚀",
+        "电震涡流剑"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "艾瑞莉娅",
+      "永恩",
+      "普朗克"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "辛德拉",
+      "阿利斯塔",
+      "蕾欧娜"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "83000",
@@ -11877,7 +12485,6 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "百裂冥犬",
     "tier": "T2",
     "roles": [
-      "MID",
       "JUNGLE"
     ],
     "archetype": "assassin",
@@ -11914,46 +12521,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "主宰",
-      "keystone": "电刑",
+      "primaryTree": "精密",
+      "keystone": "征服者",
       "subRunes": [
-        "血之滋味",
-        "可怖纪念品",
-        "终极猎人"
+        "凯旋",
+        "传说：欢欣",
+        "恩赐解脱"
       ],
-      "secondaryTree": "精密",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "神奇之鞋",
+        "星界洞悉"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "焰爪猫幼崽",
         "生命药水"
       ],
       "core": [
-        "星蚀",
-        "铁板靴",
+        "电震涡流剑",
+        "黑色切割者",
         "死亡之舞"
       ],
       "situational": [
+        "明朗之靴",
         "守护天使",
-        "黑色切割者",
-        "挺进破坏者"
+        "巨蛇之牙"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "凯隐",
+      "魔腾",
+      "赵信"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "墨菲特",
+      "崔斯特",
+      "乐芙兰"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "950000",
@@ -11968,13 +12581,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Gnar",
     "name": "纳尔",
     "title": "迷失之牙",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "TOP",
-      "JUNGLE"
+      "TOP"
     ],
     "archetype": "fighter",
-    "damageType": "MIXED",
+    "damageType": "AD",
     "aramModifier": {
       "damageDealtPct": 100,
       "damageTakenPct": 100
@@ -12008,17 +12620,21 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "精密",
-      "keystone": "征服者",
+      "keystone": "致命节奏",
       "subRunes": [
         "凯旋",
         "传说：欢欣",
         "坚毅不倒"
       ],
       "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "过度生长",
+        "骸骨镀层"
+      ],
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
@@ -12028,25 +12644,27 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       ],
       "core": [
         "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "黑色切割者",
+        "斯特拉克的挑战护手"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "铁板靴",
+        "智慧末刃",
+        "兰顿之兆"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "约里克",
+      "普朗克",
+      "墨菲特"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "布里茨",
+      "崔斯特",
+      "格雷福斯"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "150000",
@@ -12061,10 +12679,10 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Velkoz",
     "name": "维克兹",
     "title": "虚空之眼",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "MID",
-      "SUPPORT"
+      "SUPPORT",
+      "ADC"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -12107,39 +12725,44 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "超然",
         "焦灼"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "主宰",
+      "secondaryRunes": [
+        "终极猎人",
+        "恶意中伤"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之戒",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "舒瑞娅的战歌",
+        "视界专注",
+        "中娅沙漏"
       ],
       "situational": [
-        "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "法师之靴",
+        "卢登的回声",
+        "影焰"
       ],
-      "skillOrder": "主Q副E，有R点R"
+      "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "阿利斯塔",
+      "蕾欧娜",
+      "巴德"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "墨菲特",
+      "崔斯特",
+      "塞拉斯"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "161000",
@@ -12154,10 +12777,10 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Viktor",
     "name": "维克托",
     "title": "奥术先驱",
-    "tier": "T1",
+    "tier": "T2",
     "roles": [
       "MID",
-      "SUPPORT"
+      "ADC"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -12194,45 +12817,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "巫术",
-      "keystone": "奥术彗星",
+      "keystone": "冥火之触",
       "subRunes": [
         "法力流系带",
         "超然",
         "焦灼"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "护盾猛击",
+        "骸骨镀层"
+      ],
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
         "多兰之戒",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "黯炎火炬",
+        "巫妖之祸",
+        "中娅沙漏"
       ],
       "situational": [
-        "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "法师之靴",
+        "海克斯科技火箭腰带",
+        "影焰"
       ],
-      "skillOrder": "主Q副E，有R点R"
+      "skillOrder": "主E副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "奥瑞利安·索尔",
+      "阿克尚",
+      "劫"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "布里茨",
+      "墨菲特",
+      "派克"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "112000",
@@ -12247,10 +12876,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Veigar",
     "name": "维迦",
     "title": "邪恶小法师",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "MID",
-      "SUPPORT"
+      "MID"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -12286,46 +12914,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "巫术",
-      "keystone": "奥术彗星",
+      "primaryTree": "启迪",
+      "keystone": "先攻",
       "subRunes": [
-        "法力流系带",
-        "超然",
-        "焦灼"
+        "神奇之鞋",
+        "饼干配送",
+        "星界洞悉"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "巫术",
+      "secondaryRunes": [
+        "超然",
+        "法力流系带"
+      ],
       "shards": [
         "技能急速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
         "多兰之戒",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
         "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "风暴狂涌",
+        "灭世者的死亡之帽"
       ],
       "situational": [
-        "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "法师之靴",
+        "时光之杖",
+        "炽天使之拥"
       ],
-      "skillOrder": "主Q副E，有R点R"
+      "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "奥莉安娜",
+      "乐芙兰",
+      "菲兹"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "巴德",
+      "阿利斯塔",
+      "布里茨"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "45000",
@@ -12340,13 +12974,13 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Ekko",
     "name": "艾克",
     "title": "时间刺客",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "MID",
-      "JUNGLE"
+      "JUNGLE",
+      "MID"
     ],
     "archetype": "assassin",
-    "damageType": "MIXED",
+    "damageType": "AP",
     "aramModifier": {
       "damageDealtPct": 100,
       "damageTakenPct": 100
@@ -12380,45 +13014,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "主宰",
-      "keystone": "电刑",
+      "keystone": "黑暗收割",
       "subRunes": [
-        "血之滋味",
+        "猛然冲击",
         "可怖纪念品",
-        "终极猎人"
+        "寻宝猎人"
       ],
-      "secondaryTree": "精密",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "神奇之鞋",
+        "星界洞悉"
+      ],
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "焰爪猫幼崽",
         "生命药水"
       ],
       "core": [
-        "星蚀",
-        "铁板靴",
-        "死亡之舞"
+        "黄昏与黎明",
+        "影焰",
+        "中娅沙漏"
       ],
       "situational": [
-        "守护天使",
-        "黑色切割者",
-        "挺进破坏者"
+        "法师之靴",
+        "灭世者的死亡之帽",
+        "纳什之牙"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "奈德丽",
+      "孙悟空",
+      "卡兹克"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "泰隆",
+      "艾瑞莉娅",
+      "贾克斯"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "245000",
@@ -12433,10 +13073,10 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Anivia",
     "name": "艾尼维亚",
     "title": "冰晶凤凰",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
       "MID",
-      "SUPPORT"
+      "TOP"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -12472,46 +13112,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "巫术",
-      "keystone": "奥术彗星",
+      "primaryTree": "主宰",
+      "keystone": "电刑",
       "subRunes": [
-        "法力流系带",
-        "超然",
-        "焦灼"
+        "恶意中伤",
+        "可怖纪念品",
+        "无情猎手"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "精密",
+      "secondaryRunes": [
+        "气定神闲",
+        "恩赐解脱"
+      ],
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
         "多兰之戒",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "时光之杖",
+        "炽天使之拥",
+        "中娅沙漏"
       ],
       "situational": [
-        "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "轻灵之靴",
+        "残疫",
+        "兰德里的折磨"
       ],
-      "skillOrder": "主Q副E，有R点R"
+      "skillOrder": "主E副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "崔斯特",
+      "阿狸",
+      "奥莉安娜"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "纳亚菲利",
+      "贾克斯",
+      "墨菲特"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "34000",
@@ -12526,7 +13172,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Ashe",
     "name": "艾希",
     "title": "寒冰射手",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
       "ADC"
     ],
@@ -12568,10 +13214,14 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "致命节奏",
       "subRunes": [
         "气定神闲",
-        "传说：血统",
+        "传说：欢欣",
         "砍倒"
       ],
       "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "饼干配送",
+        "行近速率"
+      ],
       "shards": [
         "攻速",
         "适应之力",
@@ -12580,30 +13230,32 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "多兰之弓",
+        "生命药水 x2"
       ],
       "core": [
-        "海妖杀手",
-        "无尽之刃",
-        "狂战士胫甲"
+        "海克斯镜片 C44",
+        "幻影之舞",
+        "无尽之刃"
       ],
       "situational": [
-        "卢安娜的飓风",
-        "多米尼克领主的致意",
-        "守护天使"
+        "狂战士胫甲",
+        "海妖杀手",
+        "多米尼克领主的致意"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主W副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "吉格斯",
+      "厄运小姐",
+      "崔丝塔娜"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "奥拉夫",
+      "墨菲特",
+      "纳亚菲利"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "22000",
@@ -12618,13 +13270,13 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Irelia",
     "name": "艾瑞莉娅",
     "title": "刀锋舞者",
-    "tier": "T3",
+    "tier": "T1",
     "roles": [
       "TOP",
-      "JUNGLE"
+      "MID"
     ],
     "archetype": "fighter",
-    "damageType": "MIXED",
+    "damageType": "AD",
     "aramModifier": {
       "damageDealtPct": 100,
       "damageTakenPct": 100
@@ -12664,9 +13316,13 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "传说：欢欣",
         "坚毅不倒"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "三重补药",
+        "多面手"
+      ],
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
         "固定生命"
       ]
@@ -12677,26 +13333,28 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "破败王者之刃",
+        "破舰者",
+        "智慧末刃"
       ],
       "situational": [
+        "铁板靴",
         "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "海妖杀手"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "墨菲特",
+      "盖伦",
+      "瑟提"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "崔斯特",
+      "阿利斯塔",
+      "库奇"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "39000",
@@ -12711,9 +13369,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Ivern",
     "name": "艾翁",
     "title": "翠神",
-    "tier": "T3",
+    "tier": "T2",
     "roles": [
-      "SUPPORT"
+      "JUNGLE"
     ],
     "archetype": "support",
     "damageType": "AP",
@@ -12749,46 +13407,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "坚决",
-      "keystone": "守护者",
+      "primaryTree": "巫术",
+      "keystone": "召唤：艾黎",
       "subRunes": [
-        "生命源泉",
-        "骸骨镀层",
-        "坚定"
+        "灵光披风",
+        "超然",
+        "水上行走"
       ],
       "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "返现",
+        "星界洞悉"
+      ],
       "shards": [
         "技能急速",
-        "适应之力",
-        "固定生命"
+        "移动速度",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "云游图鉴",
-        "生命药水"
+        "风行狐幼体"
       ],
       "core": [
-        "钢铁烈阳之匣",
-        "救赎",
-        "明朗之靴"
+        "残疫",
+        "海力亚的回响",
+        "月石再生器"
       ],
       "situational": [
-        "骑士之誓",
-        "炽热香炉",
-        "米凯尔的祝福"
+        "明朗之靴",
+        "救赎",
+        "炽热香炉"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主E副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "奇亚娜",
+      "婕拉",
+      "杰斯"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "厄斐琉斯",
+      "崔斯特",
+      "永恩"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "427000",
@@ -12805,7 +13468,6 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "镕铁少女",
     "tier": "T2",
     "roles": [
-      "TOP",
       "SUPPORT"
     ],
     "archetype": "tank",
@@ -12843,45 +13505,50 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "坚决",
-      "keystone": "不灭之握",
+      "keystone": "余震",
       "subRunes": [
-        "爆破",
+        "护盾猛击",
         "骸骨镀层",
-        "过度生长"
+        "坚定"
       ],
-      "secondaryTree": "精密",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "海克斯科技闪现罗网",
+        "星界洞悉"
+      ],
       "shards": [
-        "攻速",
-        "适应之力",
-        "固定生命"
+        "技能急速",
+        "成长生命",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之盾",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "心之钢",
-        "铁板靴",
-        "无终恨意"
+        "基克的聚合",
+        "钢铁烈阳之匣",
+        "骑士之誓"
       ],
       "situational": [
-        "自然之力",
-        "兰顿之兆",
-        "亡者的板甲"
+        "铁板靴",
+        "荆棘之甲",
+        "原生质护带"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主W副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "巴德",
+      "萨勒芬妮",
+      "派克"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "奈德丽",
+      "菲奥娜",
+      "泽丽"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "526000",
@@ -12896,7 +13563,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Yunara",
     "name": "芸阿娜",
     "title": "不破之誓",
-    "tier": "T1",
+    "tier": "T2",
     "roles": [
       "ADC"
     ],
@@ -12937,11 +13604,15 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "primaryTree": "精密",
       "keystone": "致命节奏",
       "subRunes": [
-        "气定神闲",
+        "凯旋",
         "传说：血统",
         "砍倒"
       ],
       "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "返现",
+        "星界洞悉"
+      ],
       "shards": [
         "攻速",
         "适应之力",
@@ -12950,30 +13621,32 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "多兰之弓",
+        "生命药水 x2"
       ],
       "core": [
         "海妖杀手",
-        "无尽之刃",
-        "狂战士胫甲"
+        "卢安娜的飓风",
+        "无尽之刃"
       ],
       "situational": [
-        "卢安娜的飓风",
-        "多米尼克领主的致意",
-        "守护天使"
+        "暴食胫甲",
+        "海克斯镜片 C44",
+        "多米尼克领主的致意"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "德莱文",
+      "泽丽",
+      "金克丝"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "布隆",
+      "纳亚菲利",
+      "蕾欧娜"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "804000",
@@ -12988,10 +13661,10 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Maokai",
     "name": "茂凯",
     "title": "扭曲树精",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "TOP",
-      "SUPPORT"
+      "SUPPORT",
+      "TOP"
     ],
     "archetype": "tank",
     "damageType": "AP",
@@ -13028,45 +13701,50 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "坚决",
-      "keystone": "不灭之握",
+      "keystone": "余震",
       "subRunes": [
-        "爆破",
+        "生命源泉",
         "骸骨镀层",
-        "过度生长"
+        "坚定"
       ],
-      "secondaryTree": "精密",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "饼干配送",
+        "星界洞悉"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "成长生命",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之盾",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "心之钢",
-        "铁板靴",
-        "无终恨意"
+        "钢铁烈阳之匣",
+        "班德尔音管",
+        "骑士之誓"
       ],
       "situational": [
-        "自然之力",
-        "兰顿之兆",
-        "亡者的板甲"
+        "轻灵之靴",
+        "亡者的板甲",
+        "荆棘之甲"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "阿利斯塔",
+      "诺提勒斯",
+      "巴德"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "菲奥娜",
+      "卢锡安",
+      "普朗克"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "57000",
@@ -13081,9 +13759,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Lillia",
     "name": "莉莉娅",
     "title": "含羞蓓蕾",
-    "tier": "T1",
+    "tier": "T2",
     "roles": [
-      "TOP",
       "JUNGLE"
     ],
     "archetype": "fighter",
@@ -13124,42 +13801,48 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "征服者",
       "subRunes": [
         "凯旋",
-        "传说：欢欣",
-        "坚毅不倒"
+        "传说：急速",
+        "恩赐解脱"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "神奇之鞋",
+        "星界洞悉"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "风行狐幼体",
         "生命药水"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "兰德里的折磨",
+        "裂隙制造者",
+        "中娅沙漏"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "法师之靴",
+        "瑞莱的冰晶节杖",
+        "灭世者的死亡之帽"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "伊芙琳",
+      "蔚",
+      "卡兹克"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "蕾欧娜",
+      "泰隆",
+      "阿利斯塔"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "876000",
@@ -13174,7 +13857,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Samira",
     "name": "莎弥拉",
     "title": "沙漠玫瑰",
-    "tier": "T1",
+    "tier": "T3",
     "roles": [
       "ADC"
     ],
@@ -13213,17 +13896,21 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "精密",
-      "keystone": "致命节奏",
+      "keystone": "征服者",
       "subRunes": [
-        "气定神闲",
+        "凯旋",
         "传说：血统",
-        "砍倒"
+        "坚毅不倒"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "主宰",
+      "secondaryRunes": [
+        "寻宝猎人",
+        "血之滋味"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
@@ -13232,26 +13919,28 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "海妖杀手",
+        "收集者",
         "无尽之刃",
-        "狂战士胫甲"
+        "多米尼克领主的致意"
       ],
       "situational": [
-        "卢安娜的飓风",
-        "多米尼克领主的致意",
+        "暴食胫甲",
+        "不朽盾弓",
         "守护天使"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "卡莉丝塔",
+      "泽丽",
+      "库奇"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "蔚",
+      "茂凯",
+      "诺提勒斯"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "360000",
@@ -13266,10 +13955,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Mordekaiser",
     "name": "莫德凯撒",
     "title": "铁铠冥魂",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "TOP",
-      "JUNGLE"
+      "TOP"
     ],
     "archetype": "fighter",
     "damageType": "AP",
@@ -13309,42 +13997,48 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "征服者",
       "subRunes": [
         "凯旋",
-        "传说：欢欣",
+        "传说：急速",
         "坚毅不倒"
       ],
       "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "复苏",
+        "骸骨镀层"
+      ],
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "多兰之戒",
+        "生命药水 x2"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "裂隙制造者",
+        "黄昏与黎明",
+        "海克斯科技火箭腰带"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "铁板靴",
+        "瑞莱的冰晶节杖",
+        "海克斯注力刚壁"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "沃利贝尔",
+      "普朗克",
+      "赛恩"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "阿狸",
+      "布里茨",
+      "霞"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "82000",
@@ -13359,7 +14053,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Morgana",
     "name": "莫甘娜",
     "title": "堕落天使",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
       "SUPPORT"
     ],
@@ -13397,46 +14091,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "坚决",
-      "keystone": "守护者",
+      "primaryTree": "巫术",
+      "keystone": "奥术彗星",
       "subRunes": [
-        "生命源泉",
-        "骸骨镀层",
-        "坚定"
+        "法力流系带",
+        "超然",
+        "焦灼"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "主宰",
+      "secondaryRunes": [
+        "终极猎人",
+        "恶意中伤"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "云游图鉴",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "钢铁烈阳之匣",
-        "救赎",
-        "明朗之靴"
+        "兰德里的折磨",
+        "中娅沙漏",
+        "瑞莱的冰晶节杖"
       ],
       "situational": [
-        "骑士之誓",
-        "炽热香炉",
-        "米凯尔的祝福"
+        "明朗之靴",
+        "黯炎火炬",
+        "帝国指令"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "芮尔",
+      "布隆",
+      "拉克丝"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "奇亚娜",
+      "孙悟空",
+      "阿狸"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "25000",
@@ -13451,13 +14150,13 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Fizz",
     "name": "菲兹",
     "title": "潮汐海灵",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
       "MID",
       "JUNGLE"
     ],
     "archetype": "assassin",
-    "damageType": "MIXED",
+    "damageType": "AP",
     "aramModifier": {
       "damageDealtPct": 100,
       "damageTakenPct": 100
@@ -13493,43 +14192,49 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "primaryTree": "主宰",
       "keystone": "电刑",
       "subRunes": [
-        "血之滋味",
+        "猛然冲击",
         "可怖纪念品",
-        "终极猎人"
+        "寻宝猎人"
       ],
-      "secondaryTree": "精密",
+      "secondaryTree": "巫术",
+      "secondaryRunes": [
+        "超然",
+        "焦灼"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "多兰之戒",
+        "生命药水 x2"
       ],
       "core": [
-        "星蚀",
-        "铁板靴",
-        "死亡之舞"
+        "黯炎火炬",
+        "中娅沙漏",
+        "巫妖之祸"
       ],
       "situational": [
-        "守护天使",
-        "黑色切割者",
-        "挺进破坏者"
+        "法师之靴",
+        "影焰",
+        "灭世者的死亡之帽"
       ],
-      "skillOrder": "主Q副E，有R点R"
+      "skillOrder": "主E副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "瑞兹",
+      "阿克尚",
+      "泰隆"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "亚托克斯",
+      "蕾欧娜",
+      "泽丽"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "105000",
@@ -13544,10 +14249,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Fiora",
     "name": "菲奥娜",
     "title": "无双剑姬",
-    "tier": "T2",
+    "tier": "T1",
     "roles": [
-      "TOP",
-      "JUNGLE"
+      "TOP"
     ],
     "archetype": "fighter",
     "damageType": "AD",
@@ -13584,15 +14288,19 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "精密",
-      "keystone": "征服者",
+      "keystone": "强攻",
       "subRunes": [
         "凯旋",
         "传说：欢欣",
         "坚毅不倒"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "多面手",
+        "饼干配送"
+      ],
       "shards": [
-        "攻速",
+        "适应之力",
         "适应之力",
         "固定生命"
       ]
@@ -13603,26 +14311,28 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
+        "贪欲九头蛇",
         "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "死亡之舞"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "铁板靴",
+        "破舰者",
+        "无穷饥渴"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "瑟提",
+      "莫德凯撒",
+      "辛吉德"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "阿利斯塔",
+      "库奇",
+      "阿卡丽"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "114000",
@@ -13642,7 +14352,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "SUPPORT"
     ],
     "archetype": "support",
-    "damageType": "AD",
+    "damageType": "AP",
     "aramModifier": {
       "damageDealtPct": 100,
       "damageTakenPct": 100
@@ -13675,46 +14385,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "坚决",
-      "keystone": "守护者",
+      "primaryTree": "巫术",
+      "keystone": "召唤：艾黎",
       "subRunes": [
-        "生命源泉",
-        "骸骨镀层",
-        "坚定"
+        "法力流系带",
+        "超然",
+        "风暴聚集"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "复苏",
+        "生命源泉"
+      ],
       "shards": [
-        "攻速",
+        "技能急速",
         "适应之力",
         "固定生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "云游图鉴",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "钢铁烈阳之匣",
-        "救赎",
-        "明朗之靴"
+        "海力亚的回响",
+        "歌之权冠",
+        "月石再生器"
       ],
       "situational": [
-        "骑士之誓",
-        "炽热香炉",
-        "米凯尔的祝福"
+        "明朗之靴",
+        "瑞莱的冰晶节杖",
+        "帝国指令"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "基兰",
+      "布里茨",
+      "莫甘娜"
     ],
     "synergies": [
       "盲僧",
-      "锤石"
+      "芸阿娜",
+      "厄运小姐"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "147000",
@@ -13731,11 +14446,11 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "恶魔小丑",
     "tier": "T3",
     "roles": [
-      "MID",
-      "JUNGLE"
+      "JUNGLE",
+      "SUPPORT"
     ],
     "archetype": "assassin",
-    "damageType": "MIXED",
+    "damageType": "AD",
     "aramModifier": {
       "damageDealtPct": 100,
       "damageTakenPct": 100
@@ -13769,45 +14484,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "主宰",
-      "keystone": "电刑",
+      "keystone": "丛刃",
       "subRunes": [
-        "血之滋味",
+        "猛然冲击",
         "可怖纪念品",
-        "终极猎人"
+        "无情猎手"
       ],
       "secondaryTree": "精密",
+      "secondaryRunes": [
+        "恩赐解脱",
+        "传说：欢欣"
+      ],
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "风行狐幼体",
         "生命药水"
       ],
       "core": [
-        "星蚀",
-        "铁板靴",
-        "死亡之舞"
+        "幽梦之灵",
+        "收集者",
+        "无尽之刃"
       ],
       "situational": [
-        "守护天使",
-        "黑色切割者",
-        "挺进破坏者"
+        "轻灵之靴",
+        "电震涡流剑",
+        "多米尼克领主的致意"
       ],
-      "skillOrder": "主Q副E，有R点R"
+      "skillOrder": "主E副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "奈德丽",
+      "莉莉娅",
+      "孙悟空"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "阿狸",
+      "崔斯特",
+      "阿利斯塔"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "35000",
@@ -13822,10 +14543,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "DrMundo",
     "name": "蒙多医生",
     "title": "祖安狂人",
-    "tier": "T1",
+    "tier": "T2",
     "roles": [
-      "TOP",
-      "SUPPORT"
+      "TOP"
     ],
     "archetype": "tank",
     "damageType": "MIXED",
@@ -13865,14 +14585,18 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "不灭之握",
       "subRunes": [
         "爆破",
-        "骸骨镀层",
+        "复苏之风",
         "过度生长"
       ],
-      "secondaryTree": "精密",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "神奇之鞋",
+        "行近速率"
+      ],
       "shards": [
-        "技能急速",
-        "适应之力",
-        "固定生命"
+        "攻速",
+        "成长生命",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
@@ -13882,25 +14606,27 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       ],
       "core": [
         "心之钢",
-        "铁板靴",
-        "无终恨意"
+        "狂徒铠甲",
+        "振奋盔甲"
       ],
       "situational": [
-        "自然之力",
-        "兰顿之兆",
-        "亡者的板甲"
+        "轻灵之靴",
+        "荆棘之甲",
+        "无终恨意"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "格温",
+      "内瑟斯",
+      "亚托克斯"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "塞拉斯",
+      "蕾欧娜",
+      "阿狸"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "36000",
@@ -13917,7 +14643,6 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "皮城执法官",
     "tier": "T2",
     "roles": [
-      "TOP",
       "JUNGLE"
     ],
     "archetype": "fighter",
@@ -13958,42 +14683,48 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "征服者",
       "subRunes": [
         "凯旋",
-        "传说：欢欣",
-        "坚毅不倒"
+        "传说：急速",
+        "恩赐解脱"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "神奇之鞋",
+        "星界洞悉"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "风行狐幼体",
         "生命药水"
       ],
       "core": [
         "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "黑色切割者",
+        "死亡之舞"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "铁板靴",
+        "守护天使",
+        "玛莫提乌斯之噬"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "雷克塞",
+      "亚恒",
+      "沃里克"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "雷克顿",
+      "阿狸",
+      "普朗克"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "254000",
@@ -14008,9 +14739,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Leona",
     "name": "蕾欧娜",
     "title": "曙光女神",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "TOP",
       "SUPPORT"
     ],
     "archetype": "tank",
@@ -14048,45 +14778,50 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "坚决",
-      "keystone": "不灭之握",
+      "keystone": "余震",
       "subRunes": [
-        "爆破",
+        "生命源泉",
         "骸骨镀层",
-        "过度生长"
+        "坚定"
       ],
-      "secondaryTree": "精密",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "饼干配送",
+        "星界洞悉"
+      ],
       "shards": [
-        "攻速",
-        "适应之力",
-        "固定生命"
+        "技能急速",
+        "成长生命",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之盾",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "心之钢",
-        "铁板靴",
-        "无终恨意"
+        "钢铁烈阳之匣",
+        "骑士之誓",
+        "班德尔音管"
       ],
       "situational": [
-        "自然之力",
-        "兰顿之兆",
-        "亡者的板甲"
+        "铁板靴",
+        "荆棘之甲",
+        "原生质护带"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主W副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "基兰",
+      "洛",
+      "莫甘娜"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "奈德丽",
+      "厄运小姐",
+      "纳亚菲利"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "89000",
@@ -14101,13 +14836,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Vex",
     "name": "薇古丝",
     "title": "愁云使者",
-    "tier": "T3",
+    "tier": "T2",
     "roles": [
-      "MID",
-      "SUPPORT"
+      "MID"
     ],
     "archetype": "mage",
-    "damageType": "AD",
+    "damageType": "AP",
     "aramModifier": {
       "damageDealtPct": 100,
       "damageTakenPct": 100
@@ -14140,46 +14874,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "巫术",
-      "keystone": "奥术彗星",
+      "primaryTree": "主宰",
+      "keystone": "电刑",
       "subRunes": [
-        "法力流系带",
-        "超然",
-        "焦灼"
+        "血之滋味",
+        "可怖纪念品",
+        "终极猎人"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "巫术",
+      "secondaryRunes": [
+        "超然",
+        "法力流系带"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
         "多兰之戒",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
         "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "影焰",
+        "中娅沙漏"
       ],
       "situational": [
-        "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "法师之靴",
+        "风暴狂涌",
+        "灭世者的死亡之帽"
       ],
-      "skillOrder": "主Q副E，有R点R"
+      "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "彗",
+      "维克托",
+      "阿克尚"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "厄斐琉斯",
+      "泽丽",
+      "悠米"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "711000",
@@ -14196,6 +14936,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "暗夜猎手",
     "tier": "T3",
     "roles": [
+      "TOP",
       "ADC"
     ],
     "archetype": "marksman",
@@ -14235,43 +14976,49 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "primaryTree": "精密",
       "keystone": "致命节奏",
       "subRunes": [
-        "气定神闲",
-        "传说：血统",
-        "砍倒"
+        "凯旋",
+        "传说：欢欣",
+        "恩赐解脱"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "调节",
+        "过度生长"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "多兰之弓",
+        "生命药水 x2"
       ],
       "core": [
-        "海妖杀手",
-        "无尽之刃",
-        "狂战士胫甲"
+        "海克斯注力刚壁",
+        "夺萃之镰",
+        "岚切"
       ],
       "situational": [
-        "卢安娜的飓风",
-        "多米尼克领主的致意",
-        "守护天使"
+        "狂战士胫甲",
+        "破败王者之刃",
+        "鬼索的狂暴之刃"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "墨菲特",
+      "提莫",
+      "奥拉夫"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "派克",
+      "纳亚菲利",
+      "奥莉安娜"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "67000",
@@ -14286,9 +15033,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Nautilus",
     "name": "诺提勒斯",
     "title": "深海泰坦",
-    "tier": "T3",
+    "tier": "T2",
     "roles": [
-      "TOP",
       "SUPPORT"
     ],
     "archetype": "tank",
@@ -14326,45 +15072,50 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "坚决",
-      "keystone": "不灭之握",
+      "keystone": "余震",
       "subRunes": [
-        "爆破",
+        "护盾猛击",
         "骸骨镀层",
-        "过度生长"
+        "坚定"
       ],
-      "secondaryTree": "精密",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "饼干配送",
+        "星界洞悉"
+      ],
       "shards": [
         "技能急速",
-        "适应之力",
-        "固定生命"
+        "成长生命",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之盾",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "心之钢",
-        "铁板靴",
-        "无终恨意"
+        "钢铁烈阳之匣",
+        "骑士之誓",
+        "班德尔音管"
       ],
       "situational": [
-        "自然之力",
-        "兰顿之兆",
-        "亡者的板甲"
+        "铁板靴",
+        "荆棘之甲",
+        "原生质护带"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "烈娜塔 · 戈拉斯克",
+      "莫甘娜",
+      "塔里克"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "莎弥拉",
+      "奈德丽",
+      "奥拉夫"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "111000",
@@ -14379,9 +15130,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Briar",
     "name": "贝蕾亚",
     "title": "狂厄蔷薇",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "TOP",
       "JUNGLE"
     ],
     "archetype": "fighter",
@@ -14419,45 +15169,50 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "精密",
-      "keystone": "征服者",
+      "keystone": "强攻",
       "subRunes": [
         "凯旋",
         "传说：欢欣",
-        "坚毅不倒"
+        "恩赐解脱"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "主宰",
+      "secondaryRunes": [
+        "寻宝猎人",
+        "猛然冲击"
+      ],
       "shards": [
-        "攻速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "焰爪猫幼崽"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "收集者",
+        "巨型九头蛇",
+        "多米尼克领主的致意"
       ],
       "situational": [
-        "死亡之舞",
+        "铁板靴",
         "黑色切割者",
-        "守护天使"
+        "死亡之舞"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主W副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "格雷福斯",
+      "纳亚菲利",
+      "佛耶戈"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "金克丝",
+      "蕾欧娜",
+      "派克"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "233000",
@@ -14472,10 +15227,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Fiddlesticks",
     "name": "费德提克",
     "title": "远古恐惧",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "MID",
-      "SUPPORT"
+      "JUNGLE"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -14511,46 +15265,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "巫术",
-      "keystone": "奥术彗星",
+      "primaryTree": "主宰",
+      "keystone": "电刑",
       "subRunes": [
-        "法力流系带",
-        "超然",
-        "焦灼"
+        "恶意中伤",
+        "可怖纪念品",
+        "终极猎人"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "巫术",
+      "secondaryRunes": [
+        "超然",
+        "公理秘术"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之戒",
-        "生命药水"
+        "风行狐幼体"
       ],
       "core": [
-        "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "残疫",
+        "影焰",
+        "中娅沙漏"
       ],
       "situational": [
-        "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "法师之靴",
+        "海克斯科技火箭腰带",
+        "兰德里的折磨"
       ],
-      "skillOrder": "主Q副E，有R点R"
+      "skillOrder": "主W副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "泰隆",
+      "塞拉斯",
+      "杰斯"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "贾克斯",
+      "塞拉斯",
+      "崔斯特"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "9000",
@@ -14567,8 +15326,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "武器大师",
     "tier": "T1",
     "roles": [
-      "TOP",
-      "JUNGLE"
+      "TOP"
     ],
     "archetype": "fighter",
     "damageType": "MIXED",
@@ -14605,17 +15363,21 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "精密",
-      "keystone": "征服者",
+      "keystone": "致命节奏",
       "subRunes": [
         "凯旋",
         "传说：欢欣",
         "坚毅不倒"
       ],
       "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "坚定",
+        "骸骨镀层"
+      ],
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
@@ -14625,25 +15387,27 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       ],
       "core": [
         "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "焚天",
+        "中娅沙漏"
       ],
       "situational": [
+        "铁板靴",
         "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "破败王者之刃"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主W副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "凯南",
+      "提莫",
+      "赛恩"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "泽丽",
+      "孙悟空",
+      "萨勒芬妮"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "24000",
@@ -14663,7 +15427,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "SUPPORT"
     ],
     "archetype": "support",
-    "damageType": "MIXED",
+    "damageType": "AD",
     "aramModifier": {
       "damageDealtPct": 100,
       "damageTakenPct": 100
@@ -14696,46 +15460,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "坚决",
-      "keystone": "守护者",
+      "primaryTree": "巫术",
+      "keystone": "冥火之触",
       "subRunes": [
-        "生命源泉",
-        "骸骨镀层",
-        "坚定"
+        "法力流系带",
+        "迅捷",
+        "风暴聚集"
       ],
       "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "神奇之鞋",
+        "多面手"
+      ],
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
         "固定生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "云游图鉴",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "钢铁烈阳之匣",
-        "救赎",
-        "明朗之靴"
+        "黑色切割者",
+        "斯塔缇克电刃",
+        "疾射火炮"
       ],
       "situational": [
-        "骑士之誓",
-        "炽热香炉",
-        "米凯尔的祝福"
+        "轻灵之靴",
+        "巨蛇之牙",
+        "无尽之刃"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "布里茨",
+      "派克",
+      "拉克丝"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "加里奥",
+      "孙悟空",
+      "崔斯特"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "235000",
@@ -14750,10 +15519,10 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Sion",
     "name": "赛恩",
     "title": "亡灵战神",
-    "tier": "T2",
+    "tier": "T1",
     "roles": [
       "TOP",
-      "SUPPORT"
+      "MID"
     ],
     "archetype": "tank",
     "damageType": "AD",
@@ -14793,14 +15562,18 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "不灭之握",
       "subRunes": [
         "爆破",
-        "骸骨镀层",
+        "调节",
         "过度生长"
       ],
-      "secondaryTree": "精密",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "返现",
+        "行近速率"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
@@ -14809,26 +15582,28 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "心之钢",
-        "铁板靴",
-        "无终恨意"
+        "璀璨回响",
+        "无终恨意",
+        "千变者贾修"
       ],
       "situational": [
-        "自然之力",
-        "兰顿之兆",
-        "亡者的板甲"
+        "铁板靴",
+        "心之钢",
+        "荆棘之甲"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "亚恒",
+      "约里克",
+      "安蓓萨"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "悠米",
+      "孙悟空",
+      "霞"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "14000",
@@ -14843,9 +15618,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Hecarim",
     "name": "赫卡里姆",
     "title": "战争之影",
-    "tier": "T1",
+    "tier": "T3",
     "roles": [
-      "TOP",
       "JUNGLE"
     ],
     "archetype": "fighter",
@@ -14882,46 +15656,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "精密",
-      "keystone": "征服者",
+      "primaryTree": "巫术",
+      "keystone": "风暴掠袭者的狂涌",
       "subRunes": [
-        "凯旋",
-        "传说：欢欣",
-        "坚毅不倒"
+        "灵光披风",
+        "迅捷",
+        "水上行走"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "精密",
+      "secondaryRunes": [
+        "传说：急速",
+        "凯旋"
+      ],
       "shards": [
-        "攻速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "风行狐幼体",
         "生命药水"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "朔极之矛",
+        "黑色切割者",
+        "死亡之舞"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "明朗之靴",
+        "无穷饥渴",
+        "玛莫提乌斯之噬"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "伊莉丝",
+      "塞拉斯",
+      "凯隐"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "墨菲特",
+      "洛克",
+      "加里奥"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "120000",
@@ -14938,7 +15718,6 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "德邦总管",
     "tier": "T2",
     "roles": [
-      "TOP",
       "JUNGLE"
     ],
     "archetype": "fighter",
@@ -14980,41 +15759,47 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "subRunes": [
         "凯旋",
         "传说：欢欣",
-        "坚毅不倒"
+        "恩赐解脱"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "神奇之鞋",
+        "星界洞悉"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "风行狐幼体",
         "生命药水"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "巨型九头蛇",
+        "黑色切割者",
+        "死亡之舞"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "铁板靴",
+        "守护天使",
+        "玛莫提乌斯之噬"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主W副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "佛耶戈",
+      "千珏",
+      "奇亚娜"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "萨勒芬妮",
+      "加里奥",
+      "布里茨"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "5000",
@@ -15029,10 +15814,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Singed",
     "name": "辛吉德",
     "title": "炼金术士",
-    "tier": "T3",
+    "tier": "T2",
     "roles": [
-      "TOP",
-      "SUPPORT"
+      "TOP"
     ],
     "archetype": "tank",
     "damageType": "AP",
@@ -15068,46 +15852,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "坚决",
-      "keystone": "不灭之握",
+      "primaryTree": "巫术",
+      "keystone": "冥火之触",
       "subRunes": [
-        "爆破",
-        "骸骨镀层",
-        "过度生长"
+        "灵光披风",
+        "迅捷",
+        "焦灼"
       ],
       "secondaryTree": "精密",
+      "secondaryRunes": [
+        "坚毅不倒",
+        "凯旋"
+      ],
       "shards": [
-        "技能急速",
+        "适应之力",
         "适应之力",
         "固定生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之盾",
-        "生命药水"
+        "多兰之戒",
+        "生命药水 x2"
       ],
       "core": [
-        "心之钢",
-        "铁板靴",
-        "无终恨意"
+        "兰德里的折磨",
+        "瑞莱的冰晶节杖",
+        "原生质护带"
       ],
       "situational": [
-        "自然之力",
-        "兰顿之兆",
-        "亡者的板甲"
+        "轻灵之靴",
+        "亡者的板甲",
+        "放血者的诅咒"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "普朗克",
+      "卡蜜尔",
+      "内瑟斯"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "阿利斯塔",
+      "劫",
+      "烬"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "27000",
@@ -15122,10 +15912,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Syndra",
     "name": "辛德拉",
     "title": "暗黑元首",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "MID",
-      "SUPPORT"
+      "MID"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -15169,8 +15958,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "焦灼"
       ],
       "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "三重补药",
+        "星界洞悉"
+      ],
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
         "固定生命"
       ]
@@ -15178,29 +15971,31 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "recommendedBuilds": {
       "starter": [
         "多兰之戒",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
         "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "影焰",
+        "中娅沙漏"
       ],
       "situational": [
-        "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "法师之靴",
+        "黯炎火炬",
+        "海克斯科技火箭腰带"
       ],
-      "skillOrder": "主Q副E，有R点R"
+      "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "卡特琳娜",
+      "黛安娜",
+      "泽拉斯"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "泽丽",
+      "奥拉夫",
+      "墨菲特"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "134000",
@@ -15215,7 +16010,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Janna",
     "name": "迦娜",
     "title": "风暴之怒",
-    "tier": "T1",
+    "tier": "T3",
     "roles": [
       "SUPPORT"
     ],
@@ -15253,46 +16048,51 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "坚决",
-      "keystone": "守护者",
+      "primaryTree": "巫术",
+      "keystone": "召唤：艾黎",
       "subRunes": [
-        "生命源泉",
-        "骸骨镀层",
-        "坚定"
+        "法力流系带",
+        "迅捷",
+        "风暴聚集"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "复苏",
+        "生命源泉"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "移动速度",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "云游图鉴",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "钢铁烈阳之匣",
+        "月石再生器",
         "救赎",
-        "明朗之靴"
+        "舒瑞娅的战歌"
       ],
       "situational": [
-        "骑士之誓",
-        "炽热香炉",
-        "米凯尔的祝福"
+        "轻灵之靴",
+        "米凯尔的祝福",
+        "炽热香炉"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主W副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "蕾欧娜",
+      "璐璐",
+      "巴德"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "安蓓萨",
+      "希维尔",
+      "库奇"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "40000",
@@ -15307,10 +16107,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Riven",
     "name": "锐雯",
     "title": "放逐之刃",
-    "tier": "T1",
+    "tier": "T3",
     "roles": [
-      "TOP",
-      "JUNGLE"
+      "TOP"
     ],
     "archetype": "fighter",
     "damageType": "AD",
@@ -15350,14 +16149,18 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "keystone": "征服者",
       "subRunes": [
         "凯旋",
-        "传说：欢欣",
+        "传说：急速",
         "坚毅不倒"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "多面手",
+        "返现"
+      ],
       "shards": [
-        "攻速",
+        "技能急速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
@@ -15366,26 +16169,28 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "死亡之舞",
+        "无穷饥渴",
+        "多米尼克领主的致意"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "明朗之靴",
+        "星蚀",
+        "黑色切割者"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "杰斯",
+      "菲奥娜",
+      "永恩"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "厄斐琉斯",
+      "巴德",
+      "崔斯特"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "92000",
@@ -15402,7 +16207,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "影哨",
     "tier": "T2",
     "roles": [
-      "ADC"
+      "MID"
     ],
     "archetype": "marksman",
     "damageType": "AD",
@@ -15439,13 +16244,17 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "精密",
-      "keystone": "致命节奏",
+      "keystone": "强攻",
       "subRunes": [
         "气定神闲",
-        "传说：血统",
+        "传说：欢欣",
         "砍倒"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "巫术",
+      "secondaryRunes": [
+        "绝对专注",
+        "风暴聚集"
+      ],
       "shards": [
         "攻速",
         "适应之力",
@@ -15459,25 +16268,27 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       ],
       "core": [
         "海妖杀手",
-        "无尽之刃",
-        "狂战士胫甲"
+        "收集者",
+        "无尽之刃"
       ],
       "situational": [
-        "卢安娜的飓风",
+        "狂战士胫甲",
         "多米尼克领主的致意",
-        "守护天使"
+        "疾射火炮"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "安妮",
+      "亚索",
+      "黛安娜"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "巴德",
+      "墨菲特",
+      "布里茨"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "166000",
@@ -15492,13 +16303,12 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Azir",
     "name": "阿兹尔",
     "title": "沙漠皇帝",
-    "tier": "T1",
+    "tier": "T3",
     "roles": [
-      "MID",
-      "SUPPORT"
+      "MID"
     ],
     "archetype": "mage",
-    "damageType": "MIXED",
+    "damageType": "AP",
     "aramModifier": {
       "damageDealtPct": 100,
       "damageTakenPct": 100
@@ -15531,46 +16341,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "巫术",
-      "keystone": "奥术彗星",
+      "primaryTree": "精密",
+      "keystone": "致命节奏",
       "subRunes": [
-        "法力流系带",
-        "超然",
-        "焦灼"
+        "气定神闲",
+        "传说：欢欣",
+        "砍倒"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "过度生长",
+        "骸骨镀层"
+      ],
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
         "多兰之戒",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "纳什之牙",
+        "影焰",
+        "中娅沙漏"
       ],
       "situational": [
-        "中娅沙漏",
+        "法师之靴",
         "灭世者的死亡之帽",
-        "虚空之杖"
+        "兰德里的折磨"
       ],
-      "skillOrder": "主Q副E，有R点R"
+      "skillOrder": "主W副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "崔斯特",
+      "阿卡丽",
+      "阿狸"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "锤石",
+      "塞拉斯",
+      "墨菲特"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "268000",
@@ -15585,9 +16401,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Alistar",
     "name": "阿利斯塔",
     "title": "牛头酋长",
-    "tier": "T1",
+    "tier": "T2",
     "roles": [
-      "TOP",
       "SUPPORT"
     ],
     "archetype": "tank",
@@ -15625,45 +16440,50 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "recommendedRunes": {
       "primaryTree": "坚决",
-      "keystone": "不灭之握",
+      "keystone": "余震",
       "subRunes": [
-        "爆破",
+        "生命源泉",
         "骸骨镀层",
-        "过度生长"
+        "坚定"
       ],
-      "secondaryTree": "精密",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "海克斯科技闪现罗网",
+        "星界洞悉"
+      ],
       "shards": [
         "技能急速",
-        "适应之力",
-        "固定生命"
+        "成长生命",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之盾",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "心之钢",
-        "铁板靴",
-        "无终恨意"
+        "基克的聚合",
+        "钢铁烈阳之匣",
+        "骑士之誓"
       ],
       "situational": [
-        "自然之力",
-        "兰顿之兆",
-        "亡者的板甲"
+        "轻灵之靴",
+        "荆棘之甲",
+        "班德尔音管"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "迦娜",
+      "赛娜",
+      "莫甘娜"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "普朗克",
+      "泽丽",
+      "菲奥娜"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "12000",
@@ -15678,13 +16498,13 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Akali",
     "name": "阿卡丽",
     "title": "离群之刺",
-    "tier": "T1",
+    "tier": "T2",
     "roles": [
       "MID",
-      "JUNGLE"
+      "TOP"
     ],
     "archetype": "assassin",
-    "damageType": "MIXED",
+    "damageType": "AP",
     "aramModifier": {
       "damageDealtPct": 100,
       "damageTakenPct": 100
@@ -15720,43 +16540,49 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "primaryTree": "主宰",
       "keystone": "电刑",
       "subRunes": [
-        "血之滋味",
+        "猛然冲击",
         "可怖纪念品",
         "终极猎人"
       ],
-      "secondaryTree": "精密",
+      "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "复苏之风",
+        "过度生长"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "多兰之戒",
+        "生命药水 x2"
       ],
       "core": [
-        "星蚀",
-        "铁板靴",
-        "死亡之舞"
+        "海克斯科技枪刃",
+        "影焰",
+        "中娅沙漏"
       ],
       "situational": [
-        "守护天使",
-        "黑色切割者",
-        "挺进破坏者"
+        "法师之靴",
+        "灭世者的死亡之帽",
+        "风暴狂涌"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "安妮",
+      "薇古丝",
+      "加里奥"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "霞",
+      "锤石",
+      "派克"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "84000",
@@ -15771,9 +16597,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Amumu",
     "name": "阿木木",
     "title": "殇之木乃伊",
-    "tier": "T1",
+    "tier": "T3",
     "roles": [
-      "TOP",
+      "JUNGLE",
       "SUPPORT"
     ],
     "archetype": "tank",
@@ -15810,46 +16636,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "坚决",
-      "keystone": "不灭之握",
+      "primaryTree": "精密",
+      "keystone": "征服者",
       "subRunes": [
-        "爆破",
-        "骸骨镀层",
-        "过度生长"
+        "凯旋",
+        "传说：急速",
+        "坚毅不倒"
       ],
-      "secondaryTree": "精密",
+      "secondaryTree": "主宰",
+      "secondaryRunes": [
+        "终极猎人",
+        "恶意中伤"
+      ],
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之盾",
+        "踏苔蜥幼苗",
         "生命药水"
       ],
       "core": [
-        "心之钢",
-        "铁板靴",
-        "无终恨意"
+        "兰德里的折磨",
+        "日炎圣盾",
+        "荆棘之甲"
       ],
       "situational": [
-        "自然之力",
-        "兰顿之兆",
-        "亡者的板甲"
+        "铁板靴",
+        "深渊面具",
+        "千变者贾修"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主E副Q，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "盲僧",
+      "孙悟空",
+      "塞拉斯"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "阿卡丽",
+      "劫",
+      "贾克斯"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "32000",
@@ -15864,10 +16696,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Aurora",
     "name": "阿萝拉",
     "title": "双界灵兔",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "MID",
-      "SUPPORT"
+      "MID"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -15903,16 +16734,20 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "巫术",
-      "keystone": "奥术彗星",
+      "primaryTree": "主宰",
+      "keystone": "电刑",
       "subRunes": [
+        "猛然冲击",
+        "第六感",
+        "终极猎人"
+      ],
+      "secondaryTree": "巫术",
+      "secondaryRunes": [
         "法力流系带",
-        "超然",
         "焦灼"
       ],
-      "secondaryTree": "启迪",
       "shards": [
-        "技能急速",
+        "攻速",
         "适应之力",
         "固定生命"
       ]
@@ -15920,29 +16755,31 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "recommendedBuilds": {
       "starter": [
         "多兰之戒",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "风暴狂涌",
+        "影焰",
+        "灭世者的死亡之帽"
       ],
       "situational": [
-        "中娅沙漏",
-        "灭世者的死亡之帽",
-        "虚空之杖"
+        "法师之靴",
+        "卢登的回声",
+        "中娅沙漏"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "卡特琳娜",
+      "乐芙兰",
+      "加里奥"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "贾克斯",
+      "布里茨",
+      "嘉文四世"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "893000",
@@ -15959,7 +16796,6 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "虚空遁地兽",
     "tier": "T2",
     "roles": [
-      "TOP",
       "JUNGLE"
     ],
     "archetype": "fighter",
@@ -16001,41 +16837,47 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "subRunes": [
         "凯旋",
         "传说：欢欣",
-        "坚毅不倒"
+        "恩赐解脱"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "神奇之鞋",
+        "星界洞悉"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "焰爪猫幼崽",
         "生命药水"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "挺进破坏者",
+        "朔极之矛",
+        "斯特拉克的挑战护手"
       ],
       "situational": [
+        "铁板靴",
         "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "黑色切割者"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "孙悟空",
+      "盲僧",
+      "嘉文四世"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "卡特琳娜",
+      "霞",
+      "辛德拉"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "421000",
@@ -16050,10 +16892,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Renekton",
     "name": "雷克顿",
     "title": "荒漠屠夫",
-    "tier": "T2",
+    "tier": "T1",
     "roles": [
-      "TOP",
-      "JUNGLE"
+      "TOP"
     ],
     "archetype": "fighter",
     "damageType": "AD",
@@ -16097,10 +16938,14 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "坚毅不倒"
       ],
       "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "坚定",
+        "骸骨镀层"
+      ],
       "shards": [
-        "攻速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
@@ -16109,26 +16954,28 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "生命药水"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "星蚀",
+        "黑色切割者",
+        "死亡之舞"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "铁板靴",
+        "斯特拉克的挑战护手",
+        "挺进破坏者"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "俄洛伊",
+      "盖伦",
+      "菲奥娜"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "泽丽",
+      "阿狸",
+      "嘉文四世"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "58000",
@@ -16145,7 +16992,6 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "傲之追猎者",
     "tier": "T3",
     "roles": [
-      "MID",
       "JUNGLE"
     ],
     "archetype": "assassin",
@@ -16182,46 +17028,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "主宰",
-      "keystone": "电刑",
+      "primaryTree": "精密",
+      "keystone": "迅捷步法",
       "subRunes": [
-        "血之滋味",
-        "可怖纪念品",
-        "终极猎人"
+        "凯旋",
+        "传说：欢欣",
+        "砍倒"
       ],
-      "secondaryTree": "精密",
+      "secondaryTree": "主宰",
+      "secondaryRunes": [
+        "终极猎人",
+        "猛然冲击"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "风行狐幼体",
         "生命药水"
       ],
       "core": [
-        "星蚀",
-        "铁板靴",
-        "死亡之舞"
+        "黯影阔剑",
+        "夜之锋刃",
+        "多米尼克领主的致意"
       ],
       "situational": [
-        "守护天使",
-        "黑色切割者",
-        "挺进破坏者"
+        "明朗之靴",
+        "亵渎九头蛇",
+        "巨蛇之牙"
       ],
       "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "盲僧",
+      "嘉文四世",
+      "蔚"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "维克托",
+      "布里茨",
+      "崔斯特"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "107000",
@@ -16279,41 +17131,47 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "subRunes": [
         "气定神闲",
         "传说：血统",
-        "砍倒"
+        "恩赐解脱"
       ],
       "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "神奇之鞋",
+        "饼干配送"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "多兰之弓",
+        "生命药水 x2"
       ],
       "core": [
-        "海妖杀手",
-        "无尽之刃",
-        "狂战士胫甲"
+        "育恩塔尔荒野箭",
+        "纳沃利烁刃",
+        "无尽之刃"
       ],
       "situational": [
-        "卢安娜的飓风",
+        "狂战士胫甲",
         "多米尼克领主的致意",
-        "守护天使"
+        "夺萃之镰"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主E副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "艾希",
+      "斯莫德",
+      "厄运小姐"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "布里茨",
+      "亚托克斯",
+      "崔斯特"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "498000",
@@ -16328,9 +17186,10 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Varus",
     "name": "韦鲁斯",
     "title": "惩戒之箭",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "ADC"
+      "ADC",
+      "TOP"
     ],
     "archetype": "marksman",
     "damageType": "AD",
@@ -16369,11 +17228,15 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "primaryTree": "精密",
       "keystone": "致命节奏",
       "subRunes": [
-        "气定神闲",
-        "传说：血统",
+        "吸收生命力",
+        "传说：欢欣",
         "砍倒"
       ],
       "secondaryTree": "启迪",
+      "secondaryRunes": [
+        "饼干配送",
+        "星界洞悉"
+      ],
       "shards": [
         "攻速",
         "适应之力",
@@ -16382,30 +17245,32 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "多兰之弓",
+        "生命药水 x2"
       ],
       "core": [
-        "海妖杀手",
-        "无尽之刃",
-        "狂战士胫甲"
+        "斯塔缇克电刃",
+        "鬼索的狂暴之刃",
+        "界弓"
       ],
       "situational": [
-        "卢安娜的飓风",
-        "多米尼克领主的致意",
-        "守护天使"
+        "暴食胫甲",
+        "千变者贾修",
+        "幽梦之灵"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "泽丽",
+      "厄运小姐",
+      "希维尔"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "布隆",
+      "孙悟空",
+      "菲奥娜"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "110000",
@@ -16420,9 +17285,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Nocturne",
     "name": "魔腾",
     "title": "永恒梦魇",
-    "tier": "T1",
+    "tier": "T3",
     "roles": [
-      "TOP",
       "JUNGLE"
     ],
     "archetype": "fighter",
@@ -16466,39 +17330,45 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
         "传说：欢欣",
         "坚毅不倒"
       ],
-      "secondaryTree": "坚决",
+      "secondaryTree": "主宰",
+      "secondaryRunes": [
+        "终极猎人",
+        "可怖纪念品"
+      ],
       "shards": [
         "攻速",
         "适应之力",
-        "固定生命"
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
+        "焰爪猫幼崽",
         "生命药水"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "海克斯注力刚壁",
+        "挺进破坏者",
+        "黑色切割者"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "铁板靴",
+        "公理圆弧",
+        "亵渎九头蛇"
       ],
-      "skillOrder": "主Q副W，有R点R"
+      "skillOrder": "主Q副E，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "扎克",
+      "泰隆",
+      "孙悟空"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "卡蜜尔",
+      "芸阿娜",
+      "墨菲特"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "56000",
@@ -16513,10 +17383,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "key": "Heimerdinger",
     "name": "黑默丁格",
     "title": "大发明家",
-    "tier": "T2",
+    "tier": "T3",
     "roles": [
-      "MID",
-      "SUPPORT"
+      "TOP"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -16552,46 +17421,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "巫术",
-      "keystone": "奥术彗星",
+      "primaryTree": "精密",
+      "keystone": "征服者",
       "subRunes": [
-        "法力流系带",
-        "超然",
-        "焦灼"
+        "气定神闲",
+        "传说：急速",
+        "砍倒"
       ],
-      "secondaryTree": "启迪",
+      "secondaryTree": "巫术",
+      "secondaryRunes": [
+        "绝对专注",
+        "风暴聚集"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
         "多兰之戒",
-        "生命药水"
+        "生命药水 x2"
       ],
       "core": [
-        "卢登的回声",
-        "法师之靴",
-        "影焰"
+        "黯炎火炬",
+        "兰德里的折磨",
+        "中娅沙漏"
       ],
       "situational": [
-        "中娅沙漏",
+        "法师之靴",
         "灭世者的死亡之帽",
-        "虚空之杖"
+        "瑞莱的冰晶节杖"
       ],
-      "skillOrder": "主Q副E，有R点R"
+      "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "内瑟斯",
+      "约里克",
+      "提莫"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "纳亚菲利",
+      "佛耶戈",
+      "诺提勒斯"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "74000",
@@ -16608,7 +17483,7 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "title": "皎月女神",
     "tier": "T3",
     "roles": [
-      "TOP",
+      "MID",
       "JUNGLE"
     ],
     "archetype": "fighter",
@@ -16645,46 +17520,52 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       }
     ],
     "recommendedRunes": {
-      "primaryTree": "精密",
-      "keystone": "征服者",
+      "primaryTree": "主宰",
+      "keystone": "电刑",
       "subRunes": [
-        "凯旋",
-        "传说：欢欣",
-        "坚毅不倒"
+        "猛然冲击",
+        "可怖纪念品",
+        "寻宝猎人"
       ],
       "secondaryTree": "坚决",
+      "secondaryRunes": [
+        "护盾猛击",
+        "骸骨镀层"
+      ],
       "shards": [
-        "技能急速",
         "适应之力",
-        "固定生命"
+        "适应之力",
+        "成长生命"
       ]
     },
     "recommendedBuilds": {
       "starter": [
-        "多兰之刃",
-        "生命药水"
+        "多兰之戒",
+        "生命药水 x2"
       ],
       "core": [
-        "三相之力",
-        "斯特拉克的挑战护手",
-        "铁板靴"
+        "风暴狂涌",
+        "影焰",
+        "中娅沙漏"
       ],
       "situational": [
-        "死亡之舞",
-        "黑色切割者",
-        "守护天使"
+        "法师之靴",
+        "巫妖之祸",
+        "海克斯科技火箭腰带"
       ],
       "skillOrder": "主Q副W，有R点R"
     },
     "counters": [
-      "锤石",
-      "璐璐"
+      "薇古丝",
+      "菲兹",
+      "亚索"
     ],
     "synergies": [
-      "盲僧",
-      "锤石"
+      "墨菲特",
+      "厄斐琉斯",
+      "安蓓萨"
     ],
-    "patchNotes": "技能来源 Data Dragon 16.24.1，峡谷符文与装备为通用参考。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
     "skins": [
       {
         "id": "131000",

@@ -27,6 +27,7 @@ export const AutomationConfigPage = () => {
   const handleToggle = (
     key:
       | "autoAccept"
+      | "autoSendLobbyMsg"
       | "includeSelfHorse"
       | "teamHud"
       | "haidouHud"
@@ -37,7 +38,10 @@ export const AutomationConfigPage = () => {
     next: boolean,
     label: string,
   ) => {
-    updateProphetCfg({ [key]: next });
+    updateProphetCfg({
+      [key]: next,
+      ...(key === "autoSendLobbyMsg" && next ? { rankLookupEnabled: true } : {}),
+    });
     pushToast({
       tone: next ? "success" : "info",
       title: `${label}已${next ? "开启" : "关闭"}`,
@@ -47,25 +51,7 @@ export const AutomationConfigPage = () => {
   return (
     <div className="automation-grid grid min-h-0 flex-1 content-start items-start gap-3">
       <div className="automation-column flex min-w-0 flex-col gap-3">
-      <SectionCard
-        title="选禁与自动化"
-        headerAction={
-          <div className="flex items-center gap-2">
-            <span className="text-[12px] font-medium text-[var(--sg-ink-0)]">自动播报</span>
-            <Switch
-              checked={cfg.autoSendLobbyMsg}
-              onChange={(v) =>
-                updateProphetCfg({
-                  autoSendLobbyMsg: v,
-                  ...(v ? { rankLookupEnabled: true } : {}),
-                })
-              }
-              ariaLabel="自动播报"
-            />
-          </div>
-        }
-      >
-
+      <SectionCard title="选禁与自动化">
         <div className="grid gap-x-4 gap-y-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] p-3 text-[13px] md:grid-cols-2">
           <div className="flex items-center justify-between gap-3">
             <span className="inline-flex items-center gap-1">
@@ -101,15 +87,6 @@ export const AutomationConfigPage = () => {
           </div>
 
           <div className="flex items-center justify-between gap-3">
-            <span>战报附带自身战力标签</span>
-            <Switch
-              checked={cfg.includeSelfHorse}
-              onChange={(v) => handleToggle("includeSelfHorse", v, "自身战力标签")}
-              ariaLabel="是否发送自身战力标签"
-            />
-          </div>
-
-          <div className="flex items-center justify-between gap-3">
             <span className="inline-flex items-center gap-1">
               选定自动导入装备与符文
               <InfoHint text="选人阶段检测到你选中或锁定英雄后，自动导入推荐商店配装与符文页。" />
@@ -120,15 +97,8 @@ export const AutomationConfigPage = () => {
               ariaLabel="选定自动导入装备与符文"
             />
           </div>
-
         </div>
-
-        {cfg.autoSendLobbyMsg && !cfg.rankLookupEnabled && (
-          <p role="status" className="mt-1 text-[11px] text-[var(--sg-warning)]">
-            自动播报已开启，需要「查询队友段位」取队友数据
-          </p>
-        )}
-        </SectionCard>
+      </SectionCard>
 
       <SectionCard title="游戏内提示">
         <div className="grid gap-x-4 gap-y-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] p-3 text-[13px] md:grid-cols-2">
@@ -245,10 +215,33 @@ export const AutomationConfigPage = () => {
           ))}
         </div>
 
-        <div className="mt-2 border-t border-[var(--sg-divider)] pt-2">
+        <div className="mt-2.5 border-t border-[var(--sg-divider)] pt-2.5">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <span className="text-[12px] font-semibold text-[var(--sg-ink-0)]">队内战报</span>
+            <span className="text-[11px] text-[var(--sg-ink-2)]">进入选人后向队伍聊天发送战力简报</span>
+          </div>
+          <div className="mb-2.5 grid gap-x-4 gap-y-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] px-3 py-2 text-[12px] md:grid-cols-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-medium text-[var(--sg-ink-0)]">自动播报</span>
+              <Switch
+                checked={cfg.autoSendLobbyMsg}
+                onChange={(v) => handleToggle("autoSendLobbyMsg", v, "自动播报")}
+                ariaLabel="自动播报"
+              />
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-medium text-[var(--sg-ink-0)]">战报附带自身战力标签</span>
+              <Switch
+                checked={cfg.includeSelfHorse}
+                onChange={(v) => handleToggle("includeSelfHorse", v, "自身战力标签")}
+                ariaLabel="是否发送自身战力标签"
+              />
+            </div>
+          </div>
+
           <div className="flex items-center justify-between gap-2">
             <span className="text-[12px] font-semibold text-[var(--sg-ink-0)]">发送哪些评价标签</span>
-            <span className="text-[11px] text-[var(--sg-ink-2)]">仅发送勾选档位的中性战绩摘要</span>
+            <span className="text-[11px] text-[var(--sg-ink-2)]">仅发送勾选档位</span>
           </div>
           <div className="mt-2 grid grid-cols-3 gap-x-2 gap-y-1.5 text-[12px]">
             {account.horseTiers.map((tier) => {

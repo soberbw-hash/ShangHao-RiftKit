@@ -26,20 +26,19 @@ export type SettingsTabId = "general" | "host" | "data" | "about";
 export type AppState = UiSlice & LcuSlice & AutomationSlice & ScoutSlice & SquadSlice;
 
 const STORAGE_KEY = "shanghao-lol-config-v1";
-/** 用户是否在设置里明确选过关闭行为；没选过就按「直接退出」处理 */
-const CLOSE_BEHAVIOR_EXPLICIT_KEY = "shanghao-close-behavior-explicit";
+/** 用户是否在设置里明确选过关闭行为；默认最小化到托盘 */
+const CLOSE_BEHAVIOR_EXPLICIT_KEY = "shanghao-close-behavior-explicit-v2";
 
 function readCloseBehavior(parsed: Record<string, unknown> | null): CloseBehavior {
   try {
     const explicit = localStorage.getItem(CLOSE_BEHAVIOR_EXPLICIT_KEY) === "1";
-    if (explicit && parsed?.closeBehavior === "minimize-to-tray") {
-      return "minimize-to-tray";
+    if (explicit && parsed?.closeBehavior === "exit") {
+      return "exit";
     }
   } catch {
     // 读不到就按默认处理
   }
-  // 默认：点关闭按钮直接退出，避免「点了 X 却还活着」的困惑
-  return "exit";
+  return "minimize-to-tray";
 }
 
 /**
@@ -135,7 +134,7 @@ function loadInitialPersisted(): {
     particlesEnabled: false,
     entertainmentRank: "冰蓝领航员",
     nicknameGlow: true,
-    closeBehavior: "exit",
+    closeBehavior: "minimize-to-tray",
     alwaysOnTop: false,
     customClientPath: "",
     profile: normalizeAccount(undefined),

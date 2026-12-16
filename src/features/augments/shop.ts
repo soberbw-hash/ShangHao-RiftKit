@@ -130,6 +130,7 @@ export function dedupeBuildPresets(presets: BuildPreset[]): BuildPreset[] {
     const baseSet = new Set(clean.map((n) => n.replace(/\s*[xX×]\s*\d+$/, "")));
     const dup = kept.some((existing) => {
       if (existing.isSea !== preset.isSea) return false;
+      if (existing.label === preset.label) return true;
       const otherSet = new Set(existing.items.map((n) => n.replace(/\s*[xX×]\s*\d+$/, "")));
       let overlap = 0;
       for (const item of baseSet) {

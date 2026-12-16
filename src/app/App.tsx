@@ -59,10 +59,12 @@ export const App = () => {
   useEffect(() => {
     if (!isTauriRuntime()) return;
     if (!configured) return;
-    void desktopBridge.syncAutomationRules(automationRules(prophetConfig)).catch(() => {
-      useAppStore.getState().pushToast({ tone: "warning", title: "自动化配置未同步，请检查客户端连接" });
-    });
-  }, [prophetConfig, configured]);
+    void desktopBridge
+      .syncAutomationRules(automationRules(prophetConfig, activeAccount.lanePresets))
+      .catch(() => {
+        useAppStore.getState().pushToast({ tone: "warning", title: "自动化配置未同步，请检查客户端连接" });
+      });
+  }, [prophetConfig, activeAccount.lanePresets, configured]);
 
   useEffect(() => {
     if (!configured || clientPhase !== "champ-select" || !lobbyId || slotsId !== lobbyId) return;

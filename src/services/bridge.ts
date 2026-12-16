@@ -720,6 +720,13 @@ export const desktopBridge = {
     aramAutoGrab: boolean;
     aramSwapDelayMs: number;
     scoutRankLookup?: boolean;
+    preferredLane?: string;
+    secondaryLane?: string;
+    autoSetLobbyPositions?: boolean;
+    lanePresets?: Record<
+      string,
+      { primary: number[]; backup: number[]; bans: number[]; autoPick?: boolean; autoBan?: boolean }
+    >;
   }): Promise<void> {
     if (isTauriRuntime()) {
       await tauriInvoke("sync_automation_rules", { config });

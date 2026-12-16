@@ -126,6 +126,8 @@ export const OverlayWindow = () => {
   const [enemy, setEnemy] = useState(false);
   const [buildMode, setBuildMode] = useState<"海斗" | "峡谷">("峡谷");
   const panel = useRef<HTMLDivElement>(null);
+  const manualTabRef = useRef(false);
+  const autoStageRef = useRef<string>("");
 
   useBuildSync();
   const clientStatus = useAppStore((s) => s.clientStatus);
@@ -147,6 +149,8 @@ export const OverlayWindow = () => {
   }, []);
 
   useEffect(() => {
+    manualTabRef.current = false;
+    autoStageRef.current = "";
     setTab("team");
     setInspectSlotId(null);
   }, [clientStatus.lobbySessionId]);
@@ -290,6 +294,55 @@ export const OverlayWindow = () => {
 
   const activeLobby = ["champ-select", "loading", "in-game", "post-game"].includes(clientStatus.phase);
   const rawSlots = activeLobby ? liveLobbySlots : [];
+  const selfSlot = rawSlots.find((s) => s.isSelf);
+
+  // 智能场景自动切页：
+  // 1) 刚进选人（未锁定英雄）默认看「队伍」；
+  // 2) 排位/匹配/海斗锁定确认英雄后自动切到「攻略」，方便直接一键应用符文与装备；
+  // 3) 进入海斗 / 斗魂载入或对局时自动切到「海克斯」；
+  // 若玩家在当前阶段主动手动切过标签，则不打断玩家操作。
+  useEffect(() => {
+    const phase = clientStatus.phase;
+    const queue = clientStatus.currentQueueId ?? 0;
+    const lockedChamp =
+      selfSlot?.championId && selfSlot.championId > 0
+        ? selfSlot.championId
+        : (queue === 450 || queue === 2400) && (clientStatus.currentChampionId ?? 0) > 0
+          ? clientStatus.currentChampionId!
+          : 0;
+    const isHexMode = queue === 2400 || queue === 1700;
+
+    let stageKey: string = phase;
+    let targetTab: "team" | "draft" | "augments" | "build" | null = null;
+
+    if (phase === "champ-select") {
+      if (lockedChamp > 0) {
+        stageKey = `locked:${lockedChamp}`;
+        targetTab = "build";
+      } else {
+        stageKey = "picking";
+        targetTab = "team";
+      }
+    } else if ((phase === "loading" || phase === "in-game") && isHexMode) {
+      stageKey = `hex:${phase}`;
+      targetTab = "augments";
+    }
+
+    if (targetTab && autoStageRef.current !== stageKey) {
+      const stageChanged = autoStageRef.current !== "";
+      autoStageRef.current = stageKey;
+      if (stageChanged) manualTabRef.current = false;
+      if (!manualTabRef.current) {
+        setTab(targetTab);
+        if (targetTab !== "team") setInspectSlotId(null);
+      }
+    }
+  }, [
+    clientStatus.phase,
+    clientStatus.currentQueueId,
+    clientStatus.currentChampionId,
+    selfSlot?.championId,
+  ]);
   const hostMembers = useMemo(
     () => (hostContext.connected ? hostContext.members.map((m) => m.nickname) : []),
     [hostContext.connected, hostContext.members],
@@ -456,6 +509,7 @@ export const OverlayWindow = () => {
             <SegmentedControl
               value={tab}
               onChange={(v) => {
+                manualTabRef.current = true;
                 setTab(v);
                 if (v !== "team") setInspectSlotId(null);
               }}

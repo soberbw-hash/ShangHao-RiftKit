@@ -20,6 +20,7 @@ interface RuneSpec {
   secondaryTree: string;
   keystone: string;
   subRunes: string[];
+  secondaryRunes?: string[];
   shards: string[];
 }
 
@@ -42,9 +43,20 @@ function compileRuneSpec(spec: RuneSpec): CompiledRunePlan | null {
   const main = [spec.keystone, ...spec.subRunes].map((name, slot) =>
     RUNES_DB.find((a) => a.name === name && a.tree === spec.primaryTree && a.slotIndex === slot),
   );
-  const sub = secondary[spec.secondaryTree]?.map((name) =>
-    RUNES_DB.find((a) => a.name === name && a.tree === spec.secondaryTree && !a.isKeystone),
-  );
+  const customSub = spec.secondaryRunes?.length === 2
+    ? spec.secondaryRunes.map((name) =>
+        RUNES_DB.find((a) => a.name === name && a.tree === spec.secondaryTree && !a.isKeystone),
+      )
+    : null;
+  const sub =
+    customSub &&
+    customSub.length === 2 &&
+    !customSub.some((a) => !a) &&
+    customSub[0]?.slotIndex !== customSub[1]?.slotIndex
+      ? customSub
+      : secondary[spec.secondaryTree]?.map((name) =>
+          RUNES_DB.find((a) => a.name === name && a.tree === spec.secondaryTree && !a.isKeystone),
+        );
   if (
     main.length !== 4 ||
     main.some((a) => !a) ||
@@ -59,8 +71,8 @@ function compileRuneSpec(spec: RuneSpec): CompiledRunePlan | null {
   const runes = [...main, ...sub].map((rune) => rune!);
   const shards = [
     spec.shards[0] === "攻速" ? 5005 : spec.shards[0] === "技能急速" ? 5007 : 5008,
-    spec.shards[1] === "适应之力" ? 5008 : 5001,
-    spec.shards[2] === "固定生命" ? 5011 : 5001,
+    spec.shards[1] === "适应之力" ? 5008 : spec.shards[1] === "移动速度" ? 5010 : 5001,
+    spec.shards[2] === "固定生命" ? 5011 : spec.shards[2] === "韧性" ? 5013 : 5001,
   ];
   return {
     id: spec.id,
@@ -362,6 +374,7 @@ export function buildRunePresets(champ: ChampionMeta): CompiledRunePlan[] {
       secondaryTree: r.secondaryTree,
       keystone: r.keystone,
       subRunes: r.subRunes,
+      secondaryRunes: r.secondaryRunes,
       shards: r.shards,
     },
   ];

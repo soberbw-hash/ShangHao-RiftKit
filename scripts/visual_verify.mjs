@@ -63,18 +63,70 @@ try {
   await page.screenshot({ path: path.join(outDir, "v2-01-prophet-dark.png") });
 
   await page.getByRole("button", { name: "开始使用", exact: true }).click();
-  // 2. 选禁自动化（独立主入口：自动接受 / 预置 / 战力档位 / 大乱斗秒抢）
+  // 2. 选禁自动化（独立主入口：2x2 对称面板 + 队内战报 + 按分路补位选禁）
   await navClick("自动化");
   await page.screenshot({ path: path.join(outDir, "v2-02-autorules-dark.png") });
 
-  // 不隐藏主区滚动条来掩盖挤出边界的控件。
-  for (const [width, height] of [[980, 680], [1080, 720], [1366, 768], [1220, 820]]) {
-    await page.setViewportSize({ width, height });
-    const overflow = await page.locator("main").evaluate((main) =>
-      main.clientHeight && /auto|scroll/.test(getComputedStyle(main).overflowY) &&
-      main.scrollHeight > main.clientHeight + 1);
-    if (overflow) throw new Error("默认自动化选项超出面板 " + width);
+  // 确认切换「默认/自动 / 上单 / 打野 / 中单 / 下路 / 辅助」时分路栏与自动选人卡片坐标 0px 位移
+  const getBox = () =>
+    page.locator('button[aria-label$="自动选人开关"]').evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return { x: Math.round(r.x), y: Math.round(r.y) };
+    });
+  const basePos = await getBox();
+  for (const laneName of ["上单", "打野", "中单", "下路", "辅助", "默认/自动"]) {
+    await page.getByRole("button", { name: laneName, exact: true }).click();
+    await page.waitForTimeout(80);
+    const pos = await getBox();
+    if (Math.abs(pos.y - basePos.y) > 0 || Math.abs(pos.x - basePos.x) > 0) {
+      throw new Error(`分路切换 ${laneName} 导致界面位移: ${JSON.stringify(basePos)} -> ${JSON.stringify(pos)}`);
+    }
   }
+
+  // 检查常见分辨率与 Windows DPI 等效逻辑窗口尺寸（1K 100%/125%/150%、1366x768、最小窗口、2K）下无微滚动溢出
+  const dpiViewports = [
+    [980, 680],
+    [1080, 720],
+    [1280, 720],
+    [1366, 768],
+    [1536, 864],
+    [1920, 1080],
+  ];
+  const microScrollIssues = [];
+  for (const [width, height] of dpiViewports) {
+    await page.setViewportSize({ width, height });
+    for (const label of ["对局", "战绩", "攻略", "自动化", "设置"]) {
+      await navClick(label);
+      await page.waitForTimeout(180);
+      const issue = await page.evaluate((tabLabel) => {
+        const main = document.querySelector("main");
+        if (!main) return null;
+        // 1) 主内容容器本身不得纵向溢出
+        if (main.scrollHeight > main.clientHeight + 2) {
+          return `${tabLabel} main +${main.scrollHeight - main.clientHeight}px`;
+        }
+        // 2) 非长列表的页面级容器若仅溢出 <= 64px（微滚动条），直接报错
+        const wrappers = Array.from(main.querySelectorAll("div")).filter((el) => {
+          const cs = getComputedStyle(el);
+          return /(auto|scroll)/.test(cs.overflowY) && el.clientHeight >= 320;
+        });
+        for (const el of wrappers) {
+          const delta = el.scrollHeight - el.clientHeight;
+          if (delta > 2 && delta <= 64) {
+            return `${tabLabel} 微溢出 +${delta}px`;
+          }
+        }
+        return null;
+      }, label);
+      if (issue) microScrollIssues.push(`${width}x${height} ${issue}`);
+    }
+  }
+  if (microScrollIssues.length > 0) {
+    throw new Error("检测到页面微滚动条溢出: " + microScrollIssues.join("; "));
+  }
+  await page.setViewportSize({ width: 1220, height: 820 });
+  await navClick("自动化");
+  await page.waitForTimeout(180);
 
   // 3. 战绩与车队（个人战绩 / 避坑名单）
   await navClick("战绩");
@@ -85,6 +137,18 @@ try {
   await navClick("攻略");
   await page.waitForTimeout(220);
   await page.screenshot({ path: path.join(outDir, "v2-05-guides-dark.png") });
+  await page.getByRole("button", { name: "大法师计算器", exact: true }).click();
+  await page.waitForTimeout(160);
+  await page.screenshot({ path: path.join(outDir, "v2-05e-archmage-modal.png") });
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(120);
+  const buildSelectBtn = page.getByRole("button", { name: "选择出装方案" });
+  if (await buildSelectBtn.isEnabled()) {
+    await buildSelectBtn.click();
+    await page.waitForTimeout(160);
+    await page.screenshot({ path: path.join(outDir, "v2-05d-guides-dropdown.png") });
+    await page.keyboard.press("Escape");
+  }
   await page.getByRole("button", { name: "装备", exact: true }).click();
   await page.waitForTimeout(260);
   await page.screenshot({ path: path.join(outDir, "v2-05i-items-dark.png") });
@@ -118,6 +182,11 @@ try {
   await page.getByRole("button", { name: "关于", exact: true }).click();
   await page.waitForTimeout(260);
   await page.screenshot({ path: path.join(outDir, "v2-07b-about-light.png") });
+  await page.getByRole("button", { name: /请作者喝一瓶红药水/ }).first().click();
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: path.join(outDir, "v2-07c-sponsor-modal.png") });
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(160);
 
   await navClick("对局");
   await page.waitForTimeout(200);
@@ -163,6 +232,10 @@ try {
   };
   await fitPanel();
   await page.screenshot({ path: path.join(outDir, "v2-09-overlay-team.png") });
+  await page.getByRole("button", { name: "攻略", exact: true }).click();
+  await page.waitForTimeout(220);
+  await fitPanel();
+  await page.screenshot({ path: path.join(outDir, "v2-09c-overlay-build.png") });
   await page.getByRole("button", { name: "海克斯", exact: true }).click();
   await page.waitForTimeout(240);
   await fitPanel();

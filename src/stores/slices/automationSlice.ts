@@ -3,7 +3,7 @@ import { setFeatureEnabled, setFeaturesEnabled } from "@/features/registry/featu
 import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
 import { DEFAULT_HORSE_TIERS } from "@/features/scoring/engine";
 import { CONFIG_KEYS, isApplyingRemoteConfig, saveConfig } from "@/services/configStore";
-import type { HorseTierRule } from "@/types/domain";
+import type { HorseTierRule, LaneRole } from "@/types/domain";
 import type { AppState } from "@/stores/appStore";
 
 export type ProfilePresetId = "light" | "balanced" | "rich" | "custom";
@@ -37,6 +37,12 @@ export interface ProphetOptionsConfig {
   autoApplyLoadout: boolean;
   /** 是否允许向客户端查询队友段位；关闭时后端不会请求 /lol-ranked/v1/ranked-stats */
   rankLookupEnabled: boolean;
+  /** 首选分路（FLEX=补位；TOP/JUNGLE/MID/ADC/SUPPORT） */
+  preferredLane?: LaneRole;
+  /** 次选分路（FLEX=补位） */
+  secondaryLane?: LaneRole;
+  /** 进入组队房间时自动向客户端同步首选与次选位置偏好 */
+  autoSetLobbyPositions?: boolean;
 }
 
 export interface AccountProfileConfig {
@@ -49,7 +55,10 @@ export interface AccountProfileConfig {
   favoriteAugments: string[];
   quickMessages: string[];
   playerNotes: Record<string, { alias: string; tags: string[]; pinned: boolean }>;
-  lanePresets: Record<string, { primary: number[]; backup: number[]; bans: number[] }>;
+  lanePresets: Record<
+    string,
+    { primary: number[]; backup: number[]; bans: number[]; autoPick?: boolean; autoBan?: boolean }
+  >;
   /** AI 复盘配置（endpoint / 模型名）；空值表示还没配置 */
   aiReview: AiReviewConfig;
 }
@@ -82,6 +91,9 @@ const DEFAULT_PROPHET_CONFIG: ProphetOptionsConfig = {
   aramSwapDelayMs: 350,
   autoApplyLoadout: false,
   rankLookupEnabled: true,
+  preferredLane: "MID",
+  secondaryLane: "FLEX",
+  autoSetLobbyPositions: false,
 };
 
 export const DEFAULT_ACCOUNT_CONFIG: AccountProfileConfig = {
@@ -99,11 +111,11 @@ export const DEFAULT_ACCOUNT_CONFIG: AccountProfileConfig = {
   ],
   playerNotes: {},
   lanePresets: {
-    TOP: { primary: [122], backup: [777], bans: [122] },
-    JUNGLE: { primary: [64], backup: [122], bans: [64] },
-    MID: { primary: [103, 777], backup: [145], bans: [777] },
-    ADC: { primary: [145, 222], backup: [103], bans: [222] },
-    SUPPORT: { primary: [412, 117], backup: [412], bans: [412] },
+    TOP: { primary: [122], backup: [777], bans: [122], autoPick: false, autoBan: false },
+    JUNGLE: { primary: [64], backup: [122], bans: [64], autoPick: false, autoBan: false },
+    MID: { primary: [103, 777], backup: [145], bans: [777], autoPick: false, autoBan: false },
+    ADC: { primary: [145, 222], backup: [103], bans: [222], autoPick: false, autoBan: false },
+    SUPPORT: { primary: [412, 117], backup: [412], bans: [412], autoPick: false, autoBan: false },
   },
   // 默认给 DeepSeek：地址与模型名都填好，用户只需要贴一个 Key
   aiReview: {
@@ -119,6 +131,42 @@ const DEFAULT_AI_REVIEW: AiReviewConfig = {
   consentAccepted: false,
 };
 
+function migrateHorseTiers(rawTiers: HorseTierRule[] | undefined): HorseTierRule[] {
+  if (!rawTiers || rawTiers.length !== DEFAULT_HORSE_TIERS.length) {
+    return DEFAULT_HORSE_TIERS;
+  }
+  const maxThreshold = Math.max(...rawTiers.map((t) => t.minScore));
+  // 旧 100 分制阈值迁移到新版 3000 分制，保留用户自定义称号文字
+  if (maxThreshold <= 100) {
+    return DEFAULT_HORSE_TIERS.map((def, idx) => {
+      const matched = rawTiers.find((t) => t.id === def.id) ?? rawTiers[idx];
+      return {
+        ...def,
+        label: matched?.label?.trim() ? matched.label : def.label,
+      };
+    });
+  }
+  return rawTiers;
+}
+
+function normalizeLanePresets(
+  raw: AccountProfileConfig["lanePresets"] | undefined,
+): AccountProfileConfig["lanePresets"] {
+  const out: AccountProfileConfig["lanePresets"] = {};
+  for (const lane of ["TOP", "JUNGLE", "MID", "ADC", "SUPPORT"] as const) {
+    const def = DEFAULT_ACCOUNT_CONFIG.lanePresets[lane];
+    const src = raw?.[lane];
+    out[lane] = {
+      primary: Array.isArray(src?.primary) ? src.primary.filter((id) => id > 0) : def.primary,
+      backup: Array.isArray(src?.backup) ? src.backup.filter((id) => id > 0) : def.backup,
+      bans: Array.isArray(src?.bans) ? src.bans.filter((id) => id > 0) : def.bans,
+      autoPick: Boolean(src?.autoPick),
+      autoBan: Boolean(src?.autoBan),
+    };
+  }
+  return out;
+}
+
 export function normalizeAccount(raw: Partial<AccountProfileConfig> | undefined): AccountProfileConfig {
   const old = raw?.prophetConfig;
   const cfg = { ...DEFAULT_PROPHET_CONFIG, ...old };
@@ -131,7 +179,8 @@ export function normalizeAccount(raw: Partial<AccountProfileConfig> | undefined)
     ...DEFAULT_ACCOUNT_CONFIG,
     ...(raw ?? {}),
     featureToggles: { ...DEFAULT_FEATURE_TOGGLES, ...(raw?.featureToggles ?? {}) },
-    horseTiers: raw?.horseTiers?.length === 6 ? raw.horseTiers : DEFAULT_HORSE_TIERS,
+    horseTiers: migrateHorseTiers(raw?.horseTiers),
+    lanePresets: normalizeLanePresets(raw?.lanePresets),
     prophetConfig: cfg,
     // 老配置没有 aiReview，补默认值而不是留 undefined
     aiReview: { ...DEFAULT_AI_REVIEW, ...(raw?.aiReview ?? {}) },
@@ -156,7 +205,10 @@ function priorityIds(ids: number[] | undefined, legacy: number | undefined) {
   return legacy && Number.isSafeInteger(legacy) && legacy > 0 ? [legacy] : [];
 }
 
-export function automationRules(cfg: ProphetOptionsConfig) {
+export function automationRules(
+  cfg: ProphetOptionsConfig,
+  lanePresets?: AccountProfileConfig["lanePresets"],
+) {
   return {
     autoAccept: cfg.autoAccept,
     autoChatEnabled: cfg.autoSendLobbyMsg,
@@ -170,6 +222,10 @@ export function automationRules(cfg: ProphetOptionsConfig) {
     aramAutoGrab: cfg.aramAutoGrab,
     aramSwapDelayMs: cfg.aramSwapDelayMs,
     scoutRankLookup: Boolean(cfg.rankLookupEnabled || cfg.autoSendLobbyMsg),
+    preferredLane: cfg.preferredLane ?? "MID",
+    secondaryLane: cfg.secondaryLane ?? "FLEX",
+    autoSetLobbyPositions: Boolean(cfg.autoSetLobbyPositions),
+    lanePresets: normalizeLanePresets(lanePresets),
   };
 }
 

@@ -44,8 +44,8 @@ describe("评分引擎确定性与边界处理", () => {
     const r1 = scoreSingleMatch(baseMatch);
     const r2 = scoreSingleMatch(baseMatch);
     expect(r1).toEqual(r2);
-    expect(r1.score).toBeGreaterThan(60);
-    expect(r1.score).toBeLessThanOrEqual(99.5);
+    expect(r1.score).toBeGreaterThan(1700);
+    expect(r1.score).toBeLessThanOrEqual(3000);
   });
 
   it("0 死亡不产生除零或 NaN，且辅助高助攻高视野获得合理高分", () => {
@@ -68,7 +68,7 @@ describe("评分引擎确定性与边界处理", () => {
     };
     const res = scoreSingleMatch(supportZeroDeath);
     expect(Number.isFinite(res.score)).toBe(true);
-    expect(res.score).toBeGreaterThan(75);
+    expect(res.score).toBeGreaterThan(2000);
   });
 
   it("短局与重开保护不给出极端低分", () => {
@@ -82,7 +82,7 @@ describe("评分引擎确定性与边界处理", () => {
     };
     const res = scoreSingleMatch(remake);
     expect(res.isShortGame).toBe(true);
-    expect(res.score).toBe(60);
+    expect(res.score).toBe(1500);
   });
 
   it("全是短局时不再用 60 分冒充真实水平", () => {
@@ -137,7 +137,7 @@ describe("评分引擎确定性与边界处理", () => {
         role: raw as MatchParticipantStats["role"],
       });
       expect(Number.isFinite(res.score)).toBe(true);
-      expect(res.score).toBeGreaterThan(15);
+      expect(res.score).toBeGreaterThan(400);
     }
   });
 
@@ -157,7 +157,7 @@ describe("评分引擎确定性与边界处理", () => {
     };
     const aramScore = scoreSingleMatch(aram);
     // 若沿用排位权重，cs=0/vision=0 会把分数压到中低段
-    expect(aramScore.score).toBeGreaterThan(60);
+    expect(aramScore.score).toBeGreaterThan(1650);
 
     // 同样数据放到排位，经济权重生效，分数应低于大乱斗口径
     const rankedSameStats = scoreSingleMatch({ ...aram, mode: "ranked_solo" as const });

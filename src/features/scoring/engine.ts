@@ -8,11 +8,12 @@ import type {
   ScoreBreakdownItem,
 } from "@/types/domain";
 
-export const SCORING_RULE_VERSION = "sh-lol-score-v1.3.0";
+export const SCORING_RULE_VERSION = "sh-lol-score-v2.0.0";
 
 /**
  * 评分规则版本历史。
- * v1.3.0 起按模式调整权重（大乱斗/斗技场不吃视野与经济权重）。
+ * v2.0.0 升级为 400~3000 高区分度非线性战力分制（基准 1500 分），拉开同队不同表现的梯度，
+ * 避免传统 100 分制下大量玩家扎堆 65~70 分。
  * 跨版本分数**不可直接比较**：算法变化会表现为「水平突然变化」，比较时必须先重算。
  */
 export function isScoreComparable(a: string, b: string): boolean {
@@ -20,11 +21,11 @@ export function isScoreComparable(a: string, b: string): boolean {
 }
 
 export const DEFAULT_HORSE_TIERS: HorseTierRule[] = [
-  { id: "tongtian", label: "通天代", minScore: 92, color: "#9333ea", description: "近期数据极为突出（纯趣味称号，非代练认定）" },
-  { id: "xiaodai", label: "小代", minScore: 84, color: "#18b66a", description: "稳定凯瑞全场，节奏压制力强" },
-  { id: "shang", label: "上等马", minScore: 73, color: "#4da3ff", description: "稳定高于均值，对线团战可靠" },
-  { id: "zhong", label: "中等马", minScore: 58, color: "#64748b", description: "发挥中规中矩，偶有起伏" },
-  { id: "xia", label: "下等马", minScore: 44, color: "#f59e0b", description: "近期状态偏低，建议稳健发育" },
+  { id: "tongtian", label: "通天代", minScore: 2200, color: "#9333ea", description: "近期数据极为突出（纯趣味称号，非代练认定）" },
+  { id: "xiaodai", label: "小代", minScore: 1950, color: "#18b66a", description: "稳定凯瑞全场，节奏压制力强" },
+  { id: "shang", label: "上等马", minScore: 1680, color: "#4da3ff", description: "稳定高于均值，对线团战可靠" },
+  { id: "zhong", label: "中等马", minScore: 1420, color: "#64748b", description: "发挥中规中矩，偶有起伏" },
+  { id: "xia", label: "下等马", minScore: 1180, color: "#f59e0b", description: "近期状态偏低，建议稳健发育" },
   { id: "niuma", label: "牛马", minScore: 0, color: "#ef4444", description: "近期连续受挫，注意调整心态与站位" },
 ];
 
@@ -207,7 +208,7 @@ function computeSingleMatch(
 
   if (isShortGame) {
     return {
-      score: 60,
+      score: 1500,
       confidence: 0.2,
       ruleVersion: SCORING_RULE_VERSION,
       tierLabel: "重开/短局",
@@ -306,40 +307,49 @@ function computeSingleMatch(
       visionFactor * weights.visionWeight) *
     norm;
 
-  let baseScore = 38 + composite * 46;
+  // S 型非线性拉伸：以 0.56 为均值零点，拉开强弱区分度且保持严格单调
+  const deltaComposite = composite - 0.56;
+  const performanceGain = 1350 * Math.tanh(deltaComposite * 2.15);
+  let baseScore = 1500 + performanceGain;
 
   // 胜负与零死/多杀/一血微调
   if (m.win) {
-    baseScore += 5.5;
-    breakdown.push({ label: "胜利加成", delta: 5.5, detail: "对局获胜" });
+    baseScore += 135;
+    breakdown.push({ label: "胜利加成", delta: 135, detail: "对局获胜" });
   } else {
-    baseScore -= 2.0;
-    breakdown.push({ label: "败局韧性修正", delta: -2.0, detail: "败方不压制高光个人表现" });
+    baseScore -= 65;
+    breakdown.push({ label: "败局韧性修正", delta: -65, detail: "败方不压制高光个人表现" });
   }
 
   if (m.deaths === 0 && m.kills + m.assists >= 4) {
-    baseScore += 3.5;
-    breakdown.push({ label: "完美生存", delta: 3.5, detail: "零阵亡且有效参团" });
+    baseScore += 95;
+    breakdown.push({ label: "完美生存", delta: 95, detail: "零阵亡且有效参团" });
   }
   if (m.firstBlood) {
-    baseScore += 1.5;
-    breakdown.push({ label: "一血突破", delta: 1.5, detail: "拿到一血" });
+    baseScore += 40;
+    breakdown.push({ label: "一血突破", delta: 40, detail: "拿到一血" });
   }
   if ((m.multiKillMax ?? 0) >= 3) {
-    const bonus = Math.min(5, (m.multiKillMax! - 2) * 1.6);
+    const bonus = Math.round(Math.min(130, (m.multiKillMax! - 2) * 42));
     baseScore += bonus;
-    breakdown.push({ label: "团战收割", delta: Number(bonus.toFixed(1)), detail: `最高 ${m.multiKillMax} 连杀` });
+    breakdown.push({ label: "团战收割", delta: bonus, detail: `最高 ${m.multiKillMax} 连杀` });
   }
 
-  const finalScore = Number(clamp(baseScore, 15, 99.5).toFixed(1));
+  const finalScore = Math.round(clamp(baseScore, 400, 3000));
   const missingPenalty = (hasTeamKills ? 0 : 0.15) + (hasTeamDmg ? 0 : 0.15);
   const confidence = Number(clamp(0.92 - missingPenalty, 0.35, 0.96).toFixed(2));
   const tier = resolveHorseTier(finalScore, tierRules);
 
+  const curveScale = Math.abs(deltaComposite) > 1e-4 ? performanceGain / deltaComposite : 2900;
+  const weightSum = weights.kdaWeight + weights.kpWeight + weights.dmgShareWeight + weights.tankWeight + weights.utilWeight;
+  const partShare = (w: number, factor: number) =>
+    Math.round(((factor - 0.56) * w * norm * curveScale));
+  void weightSum;
+
   breakdown.unshift(
-    { label: "KDA 效率", delta: Number((kdaFactor * weights.kdaWeight * norm * 46).toFixed(1)), detail: `${m.kills}/${m.deaths}/${m.assists}` },
-    { label: "参团与职能贡献", delta: Number(((kpFactor * weights.kpWeight + utilFactor * weights.utilWeight) * norm * 46).toFixed(1)), detail: `参团 ${(kp * 100).toFixed(0)}% · 控/奶/盾贡献` },
-    { label: "输出与承伤转化", delta: Number(((dmgFactor * weights.dmgShareWeight + tankFactor * weights.tankWeight) * norm * 46).toFixed(1)), detail: `输出占比 ${(dmgShare * 100).toFixed(1)}% · 承伤 ${Math.round(dmgTakenPerMin)}/分` },
+    { label: "KDA 效率", delta: partShare(weights.kdaWeight, kdaFactor), detail: `${m.kills}/${m.deaths}/${m.assists}` },
+    { label: "参团与职能贡献", delta: partShare(weights.kpWeight, kpFactor) + partShare(weights.utilWeight, utilFactor), detail: `参团 ${(kp * 100).toFixed(0)}% · 控/奶/盾贡献` },
+    { label: "输出与承伤转化", delta: partShare(weights.dmgShareWeight, dmgFactor) + partShare(weights.tankWeight, tankFactor), detail: `输出占比 ${(dmgShare * 100).toFixed(1)}% · 承伤 ${Math.round(dmgTakenPerMin)}/分` },
   );
 
   return {
@@ -457,9 +467,9 @@ export function aggregatePlayerScore(
   const sum = scores.reduce((acc, s, i) => acc + s.score * weights[i], 0);
   const rawAvg = sum / effectiveN;
 
-  // 贝叶斯小样本平滑：prior=65, k=3（分母用有效样本量，避免「十场都是一周前」被当成十个新样本）
-  const k = 3;
-  const adjusted = Number(((rawAvg * effectiveN + 65 * k) / (effectiveN + k)).toFixed(1));
+  // 贝叶斯小样本平滑：prior=1500, k=1.6（分母用有效样本量，既避免 1 局爆分、又不过度压扁连胜强手）
+  const k = 1.6;
+  const adjusted = Math.round((rawAvg * effectiveN + 1500 * k) / (effectiveN + k));
   const wins = target.filter(m => m.win).length;
   const winRate = plainStats ? Number((100 * wins / valid.length).toFixed(1)) : Number(
     ((target.reduce((acc, m, i) => acc + (m.win ? weights[i] : 0), 0) / effectiveN) * 100).toFixed(1),
@@ -479,12 +489,12 @@ export function aggregatePlayerScore(
   const confidence = Number(clamp(target.length / 10, 0.25, 0.95).toFixed(2));
   return {
     wins, calculation: { sum, weight: effectiveN },
-    avgScore: Number(rawAvg.toFixed(1)),
+    avgScore: Math.round(rawAvg),
     adjustedScore: adjusted,
     winRate,
     // 单值 KDA：(K + A) / D。0 死亡按 1 计，既避免除零也不会把 12/0/6 报成无穷大
     kdaRatio: Number(((sumK + sumA) / Math.max(1, sumD)).toFixed(1)),
-    power: Math.round(adjusted),
+    power: adjusted,
     sampleCount: matches.length,
     validCount: valid.length,
     excludedShortCount,

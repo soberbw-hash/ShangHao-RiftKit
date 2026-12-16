@@ -6,6 +6,7 @@ interface PresetOption {
   id: string;
   label: string;
   tag?: string;
+  preview?: React.ReactNode;
 }
 
 /** WeGame 风格方案下拉选择器：展示当前方案 + 小箭头，展开可切换流派并配合一键应用 */
@@ -82,7 +83,7 @@ export const PresetSelect = ({
         <div
           role="listbox"
           aria-label={ariaLabel}
-          className="sg-tooltip-surface absolute left-0 right-0 top-[calc(100%+4px)] z-[85] min-w-[200px] max-w-[300px] overflow-hidden rounded-[10px] p-1"
+          className="rk-dropdown-surface sg-scroll absolute left-0 top-[calc(100%+4px)] z-[95] max-h-[280px] min-w-[260px] max-w-[min(360px,calc(100vw-24px))] overflow-y-auto rounded-[11px] p-1"
         >
           {options.map((opt) => {
             const selected = opt.id === active.id;
@@ -97,21 +98,24 @@ export const PresetSelect = ({
                   setOpen(false);
                 }}
                 className={cn(
-                  "flex w-full items-center justify-between gap-2 rounded-[7px] px-2 py-1.5 text-left text-[11px] transition-colors",
+                  "flex w-full items-center justify-between gap-2 rounded-[8px] px-2 py-1.5 text-left text-[11px] transition-colors",
                   selected
                     ? "bg-[var(--sg-blue-soft)] font-semibold text-[var(--sg-blue-deep)]"
-                    : "text-[var(--sg-ink-1)] hover:bg-[var(--sg-row-hover)]",
+                    : "text-[var(--sg-ink-0)] hover:bg-[var(--sg-row-hover)]",
                 )}
               >
-                <span className="flex min-w-0 items-center gap-1.5 truncate">
-                  {opt.tag ? (
-                    <span className="shrink-0 rounded bg-[var(--sg-glass-bg-strong)] px-1 py-0.5 text-[10px] leading-none text-[var(--sg-ink-2)]">
-                      {opt.tag}
-                    </span>
-                  ) : null}
-                  <span className="truncate">{opt.label}</span>
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    {opt.tag ? (
+                      <span className="shrink-0 rounded bg-[var(--sg-fill-2)] px-1 py-0.5 text-[10px] font-medium leading-none text-[var(--sg-ink-1)]">
+                        {opt.tag}
+                      </span>
+                    ) : null}
+                    <span className="truncate">{opt.label}</span>
+                  </span>
+                  {opt.preview ? <span className="flex items-center gap-1">{opt.preview}</span> : null}
                 </span>
-                {selected ? <Check className="h-3.5 w-3.5 shrink-0" /> : null}
+                {selected ? <Check className="h-3.5 w-3.5 shrink-0 text-[var(--sg-blue)]" /> : null}
               </button>
             );
           })}

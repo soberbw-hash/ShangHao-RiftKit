@@ -189,7 +189,7 @@ export const createUiSlice = (
     void desktopBridge.setCloseBehavior(closeBehavior);
     // 记住这是用户明确选择，下次启动不再按默认覆盖
     try {
-      localStorage.setItem("shanghao-close-behavior-explicit", "1");
+      localStorage.setItem("shanghao-close-behavior-explicit-v2", "1");
     } catch {
       // 忽略存储失败
     }

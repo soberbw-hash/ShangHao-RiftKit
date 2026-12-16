@@ -117,7 +117,7 @@ describe("评分：输出恒为有限值且落在 0..100", () => {
         const r = scoreSingleMatch(m);
         expect(FINITE(r.score)).toBe(true);
         expect(r.score).toBeGreaterThanOrEqual(0);
-        expect(r.score).toBeLessThanOrEqual(100);
+        expect(r.score).toBeLessThanOrEqual(3000);
         expect(FINITE(r.confidence)).toBe(true);
         expect(r.ruleVersion).toBe(SCORING_RULE_VERSION);
         // 明细里的每一项也必须是有限数（曾经出现过 delta=NaN 把整行渲染成 "NaN"）

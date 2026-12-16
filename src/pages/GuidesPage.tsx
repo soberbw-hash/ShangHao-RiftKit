@@ -388,7 +388,7 @@ export const GuidesPage = ({
                 </div>
               }
             >
-              <div className="guide-identity mb-3 flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-[var(--sg-fill-1)] p-3">
+              <div className="guide-identity mb-2.5 flex flex-wrap items-center justify-between gap-2.5 rounded-[14px] bg-[var(--sg-fill-1)] p-2.5">
                 <div className="flex items-center gap-3">
                   <ChampionAvatar champRef={selectedChamp.key} name={selectedChamp.name} size="xl" rounded="square" />
                   <div>
@@ -415,15 +415,24 @@ export const GuidesPage = ({
                       <StatusPill tone="neutral">{selectedChamp.damageType} 输出</StatusPill>
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[var(--sg-ink-2)]">
-                      <span>大乱斗平衡：输出 {selectedChamp.aramModifier.damageDealtPct}% · 承伤 {selectedChamp.aramModifier.damageTakenPct}%</span>
-                      <span>· 加点：{selectedChamp.recommendedBuilds.skillOrder}</span>
+                      {selectedChamp.aramModifier.damageDealtPct !== 100 ||
+                      selectedChamp.aramModifier.damageTakenPct !== 100 ||
+                      selectedChamp.aramModifier.healingPct ||
+                      selectedChamp.aramModifier.shieldPct ? (
+                        <span>
+                          大乱斗平衡：输出 {selectedChamp.aramModifier.damageDealtPct}% · 承伤{" "}
+                          {selectedChamp.aramModifier.damageTakenPct}% ·
+                        </span>
+                      ) : null}
+                      <span>加点：{selectedChamp.recommendedBuilds.skillOrder}</span>
+                      <span>· {selectedChamp.patchNotes}</span>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="guide-build grid gap-3 md:grid-cols-2">
-                <div className="rounded-[14px] bg-[var(--sg-fill-1)] p-3">
+              <div className="guide-build grid gap-2.5 md:grid-cols-2">
+                <div className="rounded-[14px] bg-[var(--sg-fill-1)] p-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex min-w-0 flex-1 items-center gap-2">
                       <span className="shrink-0 text-[13px] font-semibold">推荐出装</span>
@@ -437,6 +446,13 @@ export const GuidesPage = ({
                             id: b.id,
                             label: b.label,
                             tag: b.tag,
+                            preview: b.items.slice(0, 6).map((it, idx) => (
+                              <ItemIcon
+                                key={`${it}-${idx}`}
+                                itemRef={it.replace(/\s*[x×]\d+$/, "")}
+                                size="xs"
+                              />
+                            )),
                           }))}
                         />
                       ) : null}
@@ -450,9 +466,9 @@ export const GuidesPage = ({
                     </Button>
                   </div>
 
-                  <div className="mt-3 space-y-2.5">
+                  <div className="mt-2 space-y-2">
                     {activeBuildPreset ? (
-                      <div className="grid grid-cols-6 gap-2 rounded-[10px] bg-[var(--sg-glass-bg-strong)] px-2.5 py-2">
+                      <div className="grid grid-cols-6 gap-2 rounded-[10px] bg-[var(--sg-glass-bg-strong)] px-2.5 py-1.5">
                         {activeBuildPreset.items.slice(0, 6).map((it, idx) => (
                           <div
                             key={`${it}-${idx}`}
@@ -490,7 +506,7 @@ export const GuidesPage = ({
                   </div>
                 </div>
 
-                <div className="rounded-[14px] bg-[var(--sg-fill-1)] p-3">
+                <div className="rounded-[14px] bg-[var(--sg-fill-1)] p-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex min-w-0 flex-1 items-center gap-2">
                       <span className="shrink-0 text-[13px] font-semibold">推荐符文</span>
@@ -504,6 +520,9 @@ export const GuidesPage = ({
                             id: r.id,
                             label: r.label,
                             tag: r.styleTag,
+                            preview: r.runes.slice(0, 4).map((rune) => (
+                              <RuneBadge key={rune.id} runeRef={rune.id} size="xs" />
+                            )),
                           }))}
                         />
                       ) : null}
@@ -521,9 +540,9 @@ export const GuidesPage = ({
                       <Download className="h-3.5 w-3.5" /> 导入
                     </Button>
                   </div>
-                  <div className="mt-2.5 space-y-2 text-[12px]">
+                  <div className="mt-2 space-y-1.5 text-[12px]">
                     {activeRunePlan ? (
-                      <div className="flex items-center justify-between gap-2 rounded-[10px] bg-[var(--sg-glass-bg-strong)] px-2.5 py-2">
+                      <div className="flex items-center justify-between gap-2 rounded-[10px] bg-[var(--sg-glass-bg-strong)] px-2.5 py-1.5">
                         <div className="flex items-center gap-1.5">
                           {activeRunePlan.runes.map((r, idx) => (
                             <span
@@ -561,7 +580,7 @@ export const GuidesPage = ({
               </div>
 
               {/* 海斗推荐和有依据的风险提示 */}
-              <div className="guide-aug mt-3 rounded-[14px] bg-[var(--sg-fill-1)] p-3">
+              <div className="guide-aug mt-2.5 rounded-[14px] bg-[var(--sg-fill-1)] p-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="text-[13px] font-semibold">海斗海克斯候选 ({topAugments.length})</span>
@@ -621,7 +640,7 @@ export const GuidesPage = ({
               </div>
 
               {/* 技能极简格：自适应撑满底部余留空间，默认仅展示大图图标与技能名，悬停弹出完整说明 */}
-              <div className="mt-3 flex min-h-[104px] flex-1 flex-col gap-2 rounded-[14px] bg-[var(--sg-fill-1)] p-3">
+              <div className="guide-skills mt-2.5 flex min-h-0 flex-1 flex-col gap-1.5 rounded-[14px] bg-[var(--sg-fill-1)] p-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
                   <div className="flex items-center gap-2">
                     <span className="font-semibold text-[var(--sg-ink-0)]">技能与加点</span>
@@ -653,13 +672,13 @@ export const GuidesPage = ({
                         )
                       }
                       onMouseLeave={() => setSkillHover((prev) => (prev?.slot === sp.slot ? null : prev))}
-                      className="flex h-full cursor-help flex-col items-center justify-center gap-1.5 rounded-[12px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-2 py-2 text-center transition-[transform,border-color] hover:-translate-y-0.5 hover:border-[var(--sg-blue)]/45"
+                      className="flex h-full min-h-[68px] cursor-help flex-col items-center justify-center gap-1 rounded-[12px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-2 py-1.5 text-center transition-[transform,border-color] hover:-translate-y-0.5 hover:border-[var(--sg-blue)]/45"
                     >
                       <AbilityIcon
                         champKey={selectedChamp.key}
                         slot={sp.slot}
                         name={sp.name}
-                        size="xl"
+                        size="lg"
                         showTitle={false}
                       />
                       <div className="w-full truncate text-[12px] font-semibold text-[var(--sg-ink-0)]">

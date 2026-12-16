@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Bot, Play, Settings2, ShieldCheck } from "lucide-react";
 import { Button, StatusPill } from "@/design-system/components";
-import { aggregatePlayerScore } from "@/features/scoring/engine";
+import { aggregatePlayerScore, SCORING_RULE_VERSION } from "@/features/scoring/engine";
 import { isFeatureEnabled } from "@/features/registry/featureState";
 import { matchContextLabel } from "@/data/roleLabels";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
@@ -175,7 +175,7 @@ export const MatchReviewPanel = ({ match }: { match: MatchParticipantStats }) =>
     const facts = [
       `单局：${match.championName} · ${matchContextLabel(match.mode, match.role)} · ${match.win ? "胜" : "负"} · ${minutes} 分钟。`,
       `数据：${match.kills}/${match.deaths}/${match.assists}，补刀 ${match.cs}，经济 ${match.gold}，伤害 ${match.damageDealt}，承伤 ${match.damageTaken}。`,
-      `评分：${aggregatePlayerScore([match], account.horseTiers).adjustedScore}（本地启发式，规则 sh-lol-score-v1.2.0）。`,
+      `评分：${aggregatePlayerScore([match], account.horseTiers).adjustedScore}（本地启发式，规则 ${SCORING_RULE_VERSION}）。`,
       `模式：${match.mode}；对局标识 ${matchId}。`,
       "以上只有结算统计，没有逐分钟事件，禁止推断具体对线/团战细节。",
     ];

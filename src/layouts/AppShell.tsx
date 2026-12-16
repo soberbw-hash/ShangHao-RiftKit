@@ -20,6 +20,7 @@ import {
   trackLiquidSpecular,
 } from "@/design-system/components";
 import { LiquidGlassDefs } from "@/design-system/LiquidGlassFilter";
+import { CLIENT_PHASE_LABELS } from "@/features/client/phaseLabels";
 import { formatPlayedAt } from "@/lib/format";
 import { desktopBridge } from "@/services/bridge";
 import { type PrimaryNavId, useAppStore } from "@/stores/appStore";
@@ -37,20 +38,7 @@ const PRIMARY_NAV_ITEMS: PrimaryNavItem[] = [
   { id: "library", label: "攻略", icon: BookOpen },
 ];
 
-const PHASE_COPY: Record<string, { label: string; dotClass: string }> = {
-  "not-installed": { label: "未识别客户端", dotClass: "bg-[var(--sg-ink-2)]" },
-  stopped: { label: "客户端待机", dotClass: "bg-[var(--sg-ink-2)]" },
-  launching: { label: "启动中", dotClass: "bg-[var(--sg-blue)]" },
-  login: { label: "等待登录", dotClass: "bg-[var(--sg-warning)]" },
-  lobby: { label: "大厅在线", dotClass: "bg-[var(--sg-success)]" },
-  matchmaking: { label: "匹配中", dotClass: "bg-[var(--sg-blue)]" },
-  "ready-check": { label: "对局就绪", dotClass: "bg-[var(--sg-warning)]" },
-  "champ-select": { label: "选人中", dotClass: "bg-[var(--sg-blue)]" },
-  loading: { label: "加载中", dotClass: "bg-[var(--sg-blue)]" },
-  "in-game": { label: "对局中", dotClass: "bg-[var(--sg-success)]" },
-  "post-game": { label: "结算", dotClass: "bg-[var(--sg-success)]" },
-  reconnecting: { label: "重连中", dotClass: "bg-[var(--sg-warning)]" },
-};
+const PHASE_COPY = CLIENT_PHASE_LABELS;
 
 export const AppShell = ({ children }: { children: React.ReactNode }) => {
   const activePrimaryNav = useAppStore((s) => s.activePrimaryNav);

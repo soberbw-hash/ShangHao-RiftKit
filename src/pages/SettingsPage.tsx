@@ -3,6 +3,7 @@ import { RefreshCw, Stethoscope } from "lucide-react";
 import { Button, Input, SectionCard, SegmentedControl, StatusPill } from "@/design-system/components";
 import { desktopBridge } from "@/services/bridge";
 import { useAppStore } from "@/stores/appStore";
+import { formatClientPhaseLabel } from "@/features/client/phaseLabels";
 
 type Diagnostics = {
   processes: { pid: number; name: string; exe: string | null }[];
@@ -54,7 +55,7 @@ export const SettingsPage = () => {
         ? "客户端未启动"
         : clientStatus.needAdmin
           ? "客户端以管理员权限运行"
-          : `阶段：${clientStatus.phase}`;
+          : `阶段：${formatClientPhaseLabel(clientStatus.phase)}`;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">

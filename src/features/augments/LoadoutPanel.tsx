@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Check, WandSparkles } from "lucide-react";
-import { ItemIcon, RuneBadge } from "@/components/LoLAssets";
+import { ChampionAvatar, ItemIcon, RuneBadge } from "@/components/LoLAssets";
 import { PresetSelect } from "@/components/PresetSelect";
 import { Button } from "@/design-system/components";
 import { getSpellDisplayName, getSpellIconUrl } from "@/data/lolAssets";
@@ -82,7 +82,10 @@ export function LoadoutPanel({
   return (
     <>
       <div className="rift-stat">
-        <b>{hero.name}</b>
+        <span className="flex min-w-0 items-center gap-1.5">
+          <ChampionAvatar champRef={hero.id} name={hero.name} size="xs" />
+          <b>{hero.name}</b>
+        </span>
         <span>{hero.recommendedBuilds.skillOrder}</span>
       </div>
       <div className="rk-loadout">
@@ -98,20 +101,22 @@ export function LoadoutPanel({
                   id: r.id,
                   label: r.label,
                   tag: r.styleTag,
+                  preview: r.runes.slice(0, 4).map((rune) => (
+                    <RuneBadge key={rune.id} runeRef={rune.id} size="xs" />
+                  )),
                 }))}
               />
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5">
                 {activeRune.runes.map((r, i) => (
                   <span
                     key={r.id}
-                    className={i === 4 ? "ml-1 border-l border-[var(--sg-divider)] pl-2" : ""}
+                    className={i === 4 ? "ml-0.5 flex items-center border-l border-[var(--sg-divider)] pl-2" : "flex items-center"}
                     title={r.name + " · " + r.summary}
                   >
-                    <RuneBadge runeRef={r.id} size={i ? "sm" : "md"} />
+                    <RuneBadge runeRef={r.id} size="sm" />
                   </span>
                 ))}
               </div>
-              <p className="text-[11px] text-[var(--sg-ink-2)]">{activeRune.shardText}</p>
             </div>
           </div>
         ) : null}
@@ -128,6 +133,9 @@ export function LoadoutPanel({
                   id: b.id,
                   label: b.label,
                   tag: b.tag,
+                  preview: b.items.slice(0, 6).map((it, idx) => (
+                    <ItemIcon key={`${it}-${idx}`} itemRef={it.replace(/\s*[x×]\d+$/, "")} size="xs" />
+                  )),
                 }))}
               />
               <div className="grid grid-cols-6 gap-1.5">
@@ -145,9 +153,9 @@ export function LoadoutPanel({
           <b>技能</b>
           <div className="flex items-center gap-3">
             {spells.map((id) => (
-              <span key={id} className="flex items-center gap-1">
-                <img src={getSpellIconUrl(id)} alt="" width={22} height={22} className="rounded-md" />
-                {getSpellDisplayName(id)}
+              <span key={id} className="flex items-center gap-1.5">
+                <img src={getSpellIconUrl(id)} alt="" width={24} height={24} className="h-6 w-6 rounded-md object-cover" />
+                <span className="text-[12px] font-medium text-[var(--sg-ink-0)]">{getSpellDisplayName(id)}</span>
               </span>
             ))}
           </div>
@@ -179,20 +187,16 @@ export function LoadoutPanel({
         </Button>
       </div>
 
-      <div className="break-words text-center text-[11px] text-[var(--sg-ink-2)]" role="status">
-        {outcome.length ? (
-          outcome.map((line) => (
+      {outcome.length ? (
+        <div className="break-words text-center text-[11px] text-[var(--sg-ink-2)]" role="status">
+          {outcome.map((line) => (
             <div key={line}>
               {line.endsWith("已启用") || line.endsWith("已导入") ? <Check size={12} className="inline" /> : null}{" "}
               {line}
             </div>
-          ))
-        ) : activeRune ? (
-          "下拉切换出装/符文流派 · 一键应用直写客户端"
-        ) : (
-          "商店 → 配装方案 · 召唤师技能仅作参考"
-        )}
-      </div>
+          ))}
+        </div>
+      ) : null}
     </>
   );
 }

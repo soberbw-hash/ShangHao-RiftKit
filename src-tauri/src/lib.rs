@@ -1830,13 +1830,13 @@ pub fn run() {
         String::new(),
         Vec::<String>::new(),
     )));
-    // 从 SQLite 恢复关闭行为；没有历史记录时按「直接退出」处理，与前端默认保持一致
+    // 从 SQLite 恢复关闭行为；没有历史记录时默认「最小化到托盘」，与前端默认保持一致
     let persisted_close = db
         .get_app_setting("close_behavior")
         .ok()
         .flatten()
-        .unwrap_or_else(|| "exit".to_string());
-    let exit_on_close = Arc::new(AtomicBool::new(persisted_close != "minimize-to-tray"));
+        .unwrap_or_else(|| "minimize-to-tray".to_string());
+    let exit_on_close = Arc::new(AtomicBool::new(persisted_close == "exit"));
 
     let updater = crate::updater::service::UpdateService::new(env!("CARGO_PKG_VERSION"));
     // 正式版内置固定清单地址与发布者公钥；只有显式配置过才覆盖（便于本地联调）。

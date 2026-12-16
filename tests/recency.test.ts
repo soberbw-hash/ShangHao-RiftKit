@@ -45,8 +45,8 @@ describe("时间衰减加权", () => {
     const old = aggregatePlayerScore([120, 121, 122, 123, 124].map((h) => match(h)), undefined, NOW);
     expect(fresh.adjustedScore).toBeGreaterThan(old.adjustedScore);
     // 两者都不该跌破基线太多，也不该被撑到满分
-    expect(old.adjustedScore).toBeGreaterThan(65);
-    expect(fresh.adjustedScore).toBeLessThanOrEqual(100);
+    expect(old.adjustedScore).toBeGreaterThan(1500);
+    expect(fresh.adjustedScore).toBeLessThanOrEqual(3000);
   });
 
   it("新旧混排时，结果落在两端之间", () => {
@@ -65,8 +65,8 @@ describe("时间衰减加权", () => {
       undefined,
       NOW,
     );
-    // 同一天内几小时差别 ≤ 4 分，且档位一致
-    expect(Math.abs(weighted.adjustedScore - near.adjustedScore)).toBeLessThanOrEqual(4);
+    // 同一天内几小时差别不大，且档位一致
+    expect(Math.abs(weighted.adjustedScore - near.adjustedScore)).toBeLessThanOrEqual(80);
     expect(weighted.tier.id).toBe(near.tier.id);
   });
 

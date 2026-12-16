@@ -3,7 +3,7 @@ import { suggestGear } from "@/features/augments/BuildLab";
 import { readRewards, mergeRewards } from "@/features/augments/owned";
 const ownedFromText=(lines:string[])=>readRewards(lines.map((text,i)=>({text, centerX:0,centerY:i})))[0];
 import { matchingGear, matchingPairs, sheets, conversion } from "@/features/augments/seaStats";
-import { cooldownPlan } from "@/features/augments/Archmage";
+import { cooldownPlan, analyzeArchmageLoops } from "@/features/augments/Archmage";
 import book from "@/data/spellCooldowns.json";
 
 describe("海斗强化配装与冷却试算",()=>{
@@ -17,10 +17,15 @@ describe("海斗强化配装与冷却试算",()=>{
     expect(items[0].reason).toContain("暴击");
     expect(new Set(items.map(i=>i.name)).size).toBe(items.length);
   });
-  it("冷却返还分清施放端、目标端和未点技能",()=>{
+  it("冷却返还分清施放端、目标端和未点技能，并能直接给出互刷所需急速结论",()=>{
     const rows=cooldownPlan([10,2,0,100],[100,0,0,0],0.5);
     expect(rows[0]).toMatchObject({value:5,refund:1.5});
     expect(rows[0].coverage.slice(0,3)).toEqual([null,1,null]);
+    const loop = analyzeArchmageLoops([4, 4, 8, 60], [100, 100, 100, 100], 0.45);
+    expect(loop.bestPair?.ready).toBe(false);
+    expect(loop.bestPair?.neededExtraHaste).toBeGreaterThan(0);
+    const loopReady = analyzeArchmageLoops([3, 3, 8, 60], [200, 200, 100, 100], 0.45);
+    expect(loopReady.bestPair?.ready).toBe(true);
     expect(Object.values(book.skills)).toHaveLength(173);
     expect(Object.values(book.skills).every(s=>s.length===4)).toBe(true);
   });

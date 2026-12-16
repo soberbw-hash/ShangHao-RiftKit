@@ -1,8 +1,9 @@
 [package]
 name = "shanghao-lol"
-version = "0.8.11"
+version = "0.8.12"
 description = "上号 · 峡谷工具箱 (ShangHao RiftKit)"
 authors = ["ShangHao Team"]
+license = "AGPL-3.0-or-later"
 edition = "2021"
 rust-version = "1.82"
 
@@ -57,9 +58,11 @@ windows = { version = "0.62", features = [
 ] }
 
 [profile.release]
+opt-level = "s"
 lto = true
 codegen-units = 1
 strip = true
+panic = "abort"
 
 [dev-dependencies]
 proptest = "1.9.0"

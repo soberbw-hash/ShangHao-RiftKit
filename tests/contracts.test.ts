@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
@@ -206,5 +207,45 @@ describe("仓库卫生", () => {
     });
     const { deadCount } = JSON.parse(out) as { deadCount: number };
     expect(deadCount).toBeLessThanOrEqual(28);
+  });
+
+  it("作者赞赏二维码与 AGPL-3.0 开源署名保护不可被静默移除或篡改", () => {
+    expect(existsSync(join(ROOT, "LICENSE"))).toBe(true);
+    expect(existsSync(join(ROOT, "NOTICE"))).toBe(true);
+    expect(readFileSync(join(ROOT, "LICENSE"), "utf8")).toContain("GNU AFFERO GENERAL PUBLIC LICENSE");
+
+    const qrPath = join(ROOT, "public/sponsor-qr.jpg");
+    expect(existsSync(qrPath)).toBe(true);
+    const qrHash = createHash("sha256").update(readFileSync(qrPath)).digest("hex").toUpperCase();
+    expect(qrHash).toBe("B7635202E541317983D1A96EB386B9CED34C9D4EB44E4E6EA2CBBFD174A9C45A");
+
+    const aboutSource = readFileSync(join(ROOT, "src/pages/AboutUpdatePage.tsx"), "utf8");
+    expect(aboutSource).toContain("SPONSOR_QR_ASSET");
+    expect(aboutSource).toContain("/sponsor-qr.jpg");
+    expect(aboutSource).toContain("请作者喝一瓶红药水");
+  });
+
+  it("全英雄克制/搭档/出装为真实来源统计，不存在大面积占位或 AP 出 AD 装错配", async () => {
+    const { CHAMPIONS_DB } = await import("@/data/knowledgeBase");
+    const names = new Set(CHAMPIONS_DB.map((c) => c.name));
+    const counterGroups = new Map<string, number>();
+    const synergyGroups = new Map<string, number>();
+
+    for (const champ of CHAMPIONS_DB) {
+      const ck = JSON.stringify(champ.counters);
+      const sk = JSON.stringify(champ.synergies);
+      counterGroups.set(ck, (counterGroups.get(ck) ?? 0) + 1);
+      synergyGroups.set(sk, (synergyGroups.get(sk) ?? 0) + 1);
+
+      for (const ref of [...champ.counters, ...champ.synergies]) {
+        expect(names.has(ref), `${champ.name} 引用了未知英雄 ${ref}`).toBe(true);
+      }
+      if (champ.damageType === "AP") {
+        expect(champ.recommendedBuilds.core, `${champ.name} AP 错配 AD 装`).not.toContain("星蚀");
+        expect(champ.recommendedBuilds.core, `${champ.name} AP 错配 AD 装`).not.toContain("三相之力");
+      }
+    }
+    expect(Math.max(...counterGroups.values())).toBeLessThanOrEqual(8);
+    expect(Math.max(...synergyGroups.values())).toBeLessThanOrEqual(8);
   });
 });

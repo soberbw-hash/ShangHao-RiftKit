@@ -362,15 +362,19 @@ impl GameStateService {
                     features::reset_ready_check_state();
                 }
 
-                if matches!(phase, ClientPhase::ReadyCheck | ClientPhase::ChampSelect)
-                    && !snap.status.need_admin
+                if matches!(
+                    phase,
+                    ClientPhase::Lobby | ClientPhase::ReadyCheck | ClientPhase::ChampSelect
+                ) && !snap.status.need_admin
                 {
                     let cfg = rules.read().await.clone();
-                    if cfg.auto_accept
-                        || cfg.auto_pick
-                        || cfg.auto_ban
-                        || cfg.aram_auto_grab
-                        || cfg.auto_chat_enabled
+                    let need_lobby_pos = phase == ClientPhase::Lobby && cfg.auto_set_lobby_positions;
+                    if need_lobby_pos
+                        || (phase != ClientPhase::Lobby
+                            && (cfg.auto_accept
+                                || cfg.any_pick_or_ban_enabled()
+                                || cfg.aram_auto_grab
+                                || cfg.auto_chat_enabled))
                     {
                         let path = self.custom_path();
                         let (cred_opt, _, _) = self
@@ -379,6 +383,15 @@ impl GameStateService {
                             .await;
                         if let Some((_dir, cred)) = cred_opt {
                             match phase {
+                                ClientPhase::Lobby if need_lobby_pos => {
+                                    features::sync_lobby_position_preference(
+                                        &self.lcu,
+                                        &cred,
+                                        &cfg.preferred_lane,
+                                        &cfg.secondary_lane,
+                                    )
+                                    .await;
+                                }
                                 ClientPhase::ReadyCheck if cfg.auto_accept => {
                                     features::schedule_ready_check_accept(self.lcu.clone(), cred);
                                 }

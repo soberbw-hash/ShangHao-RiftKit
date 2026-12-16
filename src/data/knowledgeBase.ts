@@ -1,5 +1,6 @@
 import snapshot from "./generatedMayhem.json";
 import { HAIDOU_AUGMENT_STATS } from "./generatedHaidou";
+import { MAYHEM_AUGMENT_DESCS } from "./mayhemAugmentDescs";
 import type { AugmentMeta, ChampionMeta } from "@/types/domain";
 import { GENERATED_AUGMENTS_DB } from "@/data/generatedAugments";
 import { GENERATED_CHAMPIONS_META } from "@/data/generatedChampions";
@@ -9,7 +10,7 @@ import { ITEM_DISPLAY_OVERRIDES } from "@/data/itemOverrides";
 
 export const STATIC_KNOWLEDGE_META = {
   patch: gameDataSeed()?.patch ?? "16.24 (静态离线快照)",
-  source: "Data Dragon & CommunityDragon 公开静态资料整理",
+  source: "Data Dragon 16.24.1 · OP.GG 16.24 排位统计 · 阿伦海斗 16.24",
   regionNote: "通用技能/装备/平衡修正静态资料；国服实机实时胜率需实机或授权数据源。",
   updatedAt: gameDataSeed()?.generatedAt?.slice(0, 10) ?? "2026-12-12",
 };
@@ -60,20 +61,43 @@ export const CURATED_CHAMPIONS_DB: ChampionMeta[] = [
       {"slot":"R","name":"灵魄突袭","summary":"阿狸向前猛冲，并放出元气弹，对周围的数个敌人造成伤害。灵魄突袭在进入冷却阶段以前最多可被施放三次，并在参与击杀敌方英雄后获得额外的再次施放次数。"},
     ],
     recommendedRunes: {
-      primaryTree: "主宰",
-      keystone: "电刑",
-      subRunes: ["血之滋味", "可怖纪念品", "终极猎人"],
-      secondaryTree: "巫术",
-      shards: ["攻速", "适应之力", "固定生命"],
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+                "血之滋味",
+                "可怖纪念品",
+                "终极猎人"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+                "超然",
+                "法力流系带"
+          ],
+          "shards": [
+                "攻速",
+                "适应之力",
+                "成长生命"
+          ]
     },
     recommendedBuilds: {
-      starter: ["多兰之戒", "生命药水 x2"],
-      core: ["卢登的回声", "法师之靴", "影焰"],
-      situational: ["中娅沙漏", "灭世者的死亡之帽", "虚空之杖"],
-      skillOrder: "主Q副W，有R点R",
+          "starter": [
+                "多兰之戒",
+                "生命药水 x2"
+          ],
+          "core": [
+                "残疫",
+                "影焰",
+                "中娅沙漏"
+          ],
+          "situational": [
+                "法师之靴",
+                "巫妖之祸",
+                "黯炎火炬"
+          ],
+          "skillOrder": "主Q副W，有R点R"
     },
-    counters: ["卡萨丁", "辛德拉", "维克托"],
-    synergies: ["盲僧", "蔚", "嘉文四世"],
+    counters: ["拉克丝","梅尔","佐伊"],
+    synergies: ["布里茨","纳亚菲利","泽丽"],
     patchNotes: "近期版本保持 100%/100% 大乱斗平衡基准，重点依赖 R 充能与游走节奏。",
     skins: [
       { id: "103001", name: "灵魂莲华 阿狸", series: "灵魂莲华", rarity: "传说" },
@@ -99,20 +123,43 @@ export const CURATED_CHAMPIONS_DB: ChampionMeta[] = [
       {"slot":"R","name":"猛龙摆尾","summary":"李青用强力的回旋踢击退敌方英雄，对目标以及被目标撞到的任何敌人造成物理伤害。 被目标撞到的敌人会被短暂击飞。这项技艺是春哥教他的，不过李青不能将玩家的英雄踢到地图外面去。"},
     ],
     recommendedRunes: {
-      primaryTree: "精密",
-      keystone: "征服者",
-      subRunes: ["凯旋", "传说：欢欣", "恩赐解脱"],
-      secondaryTree: "启迪",
-      shards: ["攻速", "适应之力", "固定生命"],
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+                "凯旋",
+                "传说：欢欣",
+                "恩赐解脱"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+                "神奇之鞋",
+                "星界洞悉"
+          ],
+          "shards": [
+                "攻速",
+                "适应之力",
+                "成长生命"
+          ]
     },
     recommendedBuilds: {
-      starter: ["焰爪猫幼崽", "生命药水"],
-      core: ["星蚀", "焚天", "铁板靴"],
-      situational: ["黑色切割者", "斯特拉克的挑战护手", "守护天使"],
-      skillOrder: "主Q副W，有R点R",
+          "starter": [
+                "焰爪猫幼崽",
+                "生命药水"
+          ],
+          "core": [
+                "星蚀",
+                "黑色切割者",
+                "死亡之舞"
+          ],
+          "situational": [
+                "水银之靴",
+                "守护天使",
+                "玛莫提乌斯之噬"
+          ],
+          "skillOrder": "主Q副W，有R点R"
     },
-    counters: ["波比", "岩雀", "乌迪尔"],
-    synergies: ["亚索", "发条魔灵", "卡莎"],
+    counters: ["艾翁","亚恒","拉莫斯"],
+    synergies: ["崔斯特","阿狸","奥拉夫"],
     patchNotes: "大乱斗享受 105% 伤害与 95% 承伤加成，摸眼开团后容错提升。",
     skins: [
       { id: "64001", name: "龙的传人 李青", series: "龙年限定", rarity: "限定" },
@@ -125,8 +172,8 @@ export const CURATED_CHAMPIONS_DB: ChampionMeta[] = [
     key: "Kaisa",
     name: "卡莎",
     title: "虚空之女",
-    tier: "T1",
-    roles: ["ADC", "MID"],
+    tier: "T2",
+    roles: ["ADC"],
     archetype: "marksman",
     damageType: "MIXED",
     aramModifier: { damageDealtPct: 100, damageTakenPct: 95 },
@@ -138,20 +185,43 @@ export const CURATED_CHAMPIONS_DB: ChampionMeta[] = [
       {"slot":"R","name":"猎手本能","summary":"卡莎突进到一个敌方英雄身边。"},
     ],
     recommendedRunes: {
-      primaryTree: "主宰",
-      keystone: "丛刃",
-      subRunes: ["血之滋味", "可怖纪念品", "寻宝猎人"],
-      secondaryTree: "启迪",
-      shards: ["攻速", "适应之力", "固定生命"],
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+                "气定神闲",
+                "传说：血统",
+                "恩赐解脱"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+                "神奇之鞋",
+                "饼干配送"
+          ],
+          "shards": [
+                "攻速",
+                "适应之力",
+                "成长生命"
+          ]
     },
     recommendedBuilds: {
-      starter: ["多兰之刃", "生命药水"],
-      core: ["海妖杀手", "鬼索的狂暴之刃", "狂战士胫甲"],
-      situational: ["纳什之牙", "中娅沙漏", "界弓"],
-      skillOrder: "主Q副E，优先凑 100 攻击力进化 Q",
+          "starter": [
+                "多兰之弓",
+                "生命药水 x2"
+          ],
+          "core": [
+                "海妖杀手",
+                "鬼索的狂暴之刃",
+                "界弓"
+          ],
+          "situational": [
+                "狂战士胫甲",
+                "中娅沙漏",
+                "纳什之牙"
+          ],
+          "skillOrder": "主Q副E，有R点R"
     },
-    counters: ["德莱文", "凯特琳", "厄斐琉斯"],
-    synergies: ["泰坦", "曙光女神", "洛"],
+    counters: ["斯维因","芸阿娜","维克托"],
+    synergies: ["普朗克","妮蔻","布里茨"],
     patchNotes: "海妖+羊刀双修路线稳定，搭配硬辅极易在 2 级抢线击杀。",
     skins: [
       { id: "145001", name: "IG 卡莎", series: "冠军皮肤", rarity: "限定" },
@@ -163,7 +233,7 @@ export const CURATED_CHAMPIONS_DB: ChampionMeta[] = [
     key: "Thresh",
     name: "锤石",
     title: "魂锁典狱长",
-    tier: "T2",
+    tier: "T1",
     roles: ["SUPPORT"],
     archetype: "support",
     damageType: "MIXED",
@@ -176,20 +246,42 @@ export const CURATED_CHAMPIONS_DB: ChampionMeta[] = [
       {"slot":"R","name":"幽冥监牢","summary":"构建一座监牢，其墙壁在被敌方单位打破时对该敌方单位造成伤害和减速效果。"},
     ],
     recommendedRunes: {
-      primaryTree: "坚决",
-      keystone: "余震",
-      subRunes: ["生命源泉", "骸骨镀层", "坚定"],
-      secondaryTree: "启迪",
-      shards: ["技能急速", "固定生命", "固定生命"],
+          "primaryTree": "坚决",
+          "keystone": "余震",
+          "subRunes": [
+                "生命源泉",
+                "骸骨镀层",
+                "坚定"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+                "饼干配送",
+                "星界洞悉"
+          ],
+          "shards": [
+                "适应之力",
+                "适应之力",
+                "成长生命"
+          ]
     },
     recommendedBuilds: {
-      starter: ["云游图鉴", "生命药水 x2"],
-      core: ["钢铁烈阳之匣", "骑士之誓", "明朗之靴"],
-      situational: ["基克的聚合", "冰霜之心", "米凯尔的祝福"],
-      skillOrder: "主Q副E，有R点R",
+          "starter": [
+                "生命药水 x2"
+          ],
+          "core": [
+                "钢铁烈阳之匣",
+                "骑士之誓",
+                "基克的聚合"
+          ],
+          "situational": [
+                "轻灵之靴",
+                "米凯尔的祝福",
+                "班德尔音管"
+          ],
+          "skillOrder": "主Q副E，有R点R"
     },
-    counters: ["莫甘娜", "布隆", "婕拉"],
-    synergies: ["金克丝", "卢锡安", "卡莉丝塔"],
+    counters: ["茂凯","婕拉","洛"],
+    synergies: ["艾瑞莉娅","金克丝","卡莉丝塔"],
     patchNotes: "经典全能功能辅助，灯笼救援与 E 打断决定了团战上限。",
     skins: [
       { id: "412001", name: "灵魂莲华 锤石", series: "灵魂莲华", rarity: "传说" },
@@ -214,20 +306,43 @@ export const CURATED_CHAMPIONS_DB: ChampionMeta[] = [
       {"slot":"R","name":"诺克萨斯断头台","summary":"德莱厄斯跃向目标英雄并进行致命打击，造成真实伤害。目标身上的每层出血效果都会提升这个技能的伤害。如果诺克萨斯断头台完成了一次击杀，那么它的冷却时间会暂时被重置。"},
     ],
     recommendedRunes: {
-      primaryTree: "精密",
-      keystone: "征服者",
-      subRunes: ["凯旋", "传说：急速", "坚毅不倒"],
-      secondaryTree: "巫术",
-      shards: ["攻速", "适应之力", "固定生命"],
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+                "凯旋",
+                "传说：欢欣",
+                "坚毅不倒"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+                "公理秘术",
+                "迅捷"
+          ],
+          "shards": [
+                "攻速",
+                "适应之力",
+                "成长生命"
+          ]
     },
     recommendedBuilds: {
-      starter: ["多兰之刃", "生命药水"],
-      core: ["挺进破坏者", "斯特拉克的挑战护手", "铁板靴"],
-      situational: ["亡者的板甲", "自然之力", "兰顿之兆"],
-      skillOrder: "主Q副E，有R点R",
+          "starter": [
+                "多兰之刃",
+                "生命药水"
+          ],
+          "core": [
+                "幽梦之灵",
+                "亡者的板甲",
+                "死亡之舞"
+          ],
+          "situational": [
+                "铁板靴",
+                "斯特拉克的挑战护手",
+                "挺进破坏者"
+          ],
+          "skillOrder": "主Q副E，有R点R"
     },
-    counters: ["奎因", "薇恩", "凯南"],
-    synergies: ["莫甘娜", "奥恩", "基兰"],
+    counters: ["蒙多医生","亚恒","菲奥娜"],
+    synergies: ["纳亚菲利","萨勒芬妮","阿狸"],
     patchNotes: "携带疾跑配合挺进破坏者补足腿短问题，血怒团战收割极强。",
     skins: [
       { id: "122001", name: "灌篮高手 德莱厄斯", series: "灌篮高手", rarity: "传说" },
@@ -252,20 +367,43 @@ export const CURATED_CHAMPIONS_DB: ChampionMeta[] = [
       {"slot":"R","name":"超究极死神飞弹！","summary":"金克丝发射一枚能够跨越整个地图的飞弹，并且飞行的时间越长，伤害值越高。飞弹会在命中一名敌方英雄后爆炸，对目标和目标附近的敌人造成伤害，且目标的生命值越低，所受的伤害值越高。"},
     ],
     recommendedRunes: {
-      primaryTree: "精密",
-      keystone: "致命节奏",
-      subRunes: ["气定神闲", "传说：血统", "砍倒"],
-      secondaryTree: "启迪",
-      shards: ["攻速", "适应之力", "固定生命"],
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+                "气定神闲",
+                "传说：血统",
+                "砍倒"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+                "三重补药",
+                "返现"
+          ],
+          "shards": [
+                "攻速",
+                "适应之力",
+                "固定生命"
+          ]
     },
     recommendedBuilds: {
-      starter: ["多兰之刃", "生命药水"],
-      core: ["育恩塔尔荒野箭", "卢安娜的飓风", "无尽之刃"],
-      situational: ["多米尼克领主的致意", "饮血剑", "守护天使"],
-      skillOrder: "主Q副W，有R点R",
+          "starter": [
+                "多兰之弓",
+                "生命药水 x2"
+          ],
+          "core": [
+                "海克斯镜片 C44",
+                "卢安娜的飓风",
+                "无尽之刃"
+          ],
+          "situational": [
+                "狂战士胫甲",
+                "多米尼克领主的致意",
+                "幻影之舞"
+          ],
+          "skillOrder": "主Q副W，有R点R"
     },
-    counters: ["德莱文", "卢锡安", "劫"],
-    synergies: ["璐璐", "锤石", "米利欧"],
+    counters: ["崔丝塔娜","泽丽","厄运小姐"],
+    synergies: ["布里茨","锤石","菲奥娜"],
     patchNotes: "大乱斗受 95% 输出与 105% 承伤限制，但罪恶快感一旦启动依然具备清场能力。",
     skins: [
       { id: "222001", name: "星之守护者 金克丝", series: "星之守护者", rarity: "传说" },
@@ -277,8 +415,8 @@ export const CURATED_CHAMPIONS_DB: ChampionMeta[] = [
     key: "Yone",
     name: "永恩",
     title: "封魔剑魂",
-    tier: "T2",
-    roles: ["MID", "TOP"],
+    tier: "T3",
+    roles: ["TOP","MID"],
     archetype: "assassin",
     damageType: "MIXED",
     aramModifier: { damageDealtPct: 103, damageTakenPct: 97 },
@@ -290,20 +428,43 @@ export const CURATED_CHAMPIONS_DB: ChampionMeta[] = [
       {"slot":"R","name":"封尘绝念斩","summary":"永恩沿直线进行斩击，闪烁至最后一名敌方英雄身后，并将命中的所有敌人拉向他。"},
     ],
     recommendedRunes: {
-      primaryTree: "精密",
-      keystone: "致命节奏",
-      subRunes: ["吸收生命力", "传说：欢欣", "坚毅不倒"],
-      secondaryTree: "坚决",
-      shards: ["攻速", "适应之力", "固定生命"],
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+                "吸收生命力",
+                "传说：欢欣",
+                "坚毅不倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+                "复苏之风",
+                "过度生长"
+          ],
+          "shards": [
+                "攻速",
+                "适应之力",
+                "成长生命"
+          ]
     },
     recommendedBuilds: {
-      starter: ["多兰之盾", "生命药水"],
-      core: ["破败王者之刃", "不朽盾弓", "无尽之刃"],
-      situational: ["死亡之舞", "智慧末刃", "守护天使"],
-      skillOrder: "主Q副E，有R点R",
+          "starter": [
+                "多兰之弓",
+                "生命药水 x2"
+          ],
+          "core": [
+                "破败王者之刃",
+                "不朽盾弓",
+                "无尽之刃"
+          ],
+          "situational": [
+                "狂战士胫甲",
+                "凡性的提醒",
+                "死亡之舞"
+          ],
+          "skillOrder": "主Q副E，有R点R"
     },
-    counters: ["乐芙兰", "潘森", "阿卡丽"],
-    synergies: ["黛安娜", "墨菲特", "芮尔"],
+    counters: ["提莫","卡蜜尔","古拉加斯"],
+    synergies: ["乐芙兰","蕾欧娜","锤石"],
     patchNotes: "破败接盾弓提供高额中后期团战容错。",
     skins: [
       { id: "777001", name: "灵魂莲华 永恩", series: "灵魂莲华", rarity: "史诗" },
@@ -315,7 +476,7 @@ export const CURATED_CHAMPIONS_DB: ChampionMeta[] = [
     key: "Lulu",
     name: "璐璐",
     title: "仙灵女巫",
-    tier: "T1",
+    tier: "T2",
     roles: ["SUPPORT"],
     archetype: "support",
     damageType: "AP",
@@ -328,20 +489,42 @@ export const CURATED_CHAMPIONS_DB: ChampionMeta[] = [
       {"slot":"R","name":"狂野生长","summary":"璐璐让她的友军变大，击飞目标附近的敌人，同时为她的友军提供大量生命值加成。接下来的数秒内，该友军会获得一个减少附近敌人速度的光环。"},
     ],
     recommendedRunes: {
-      primaryTree: "巫术",
-      keystone: "召唤：艾黎",
-      subRunes: ["法力流系带", "超然", "焦灼"],
-      secondaryTree: "坚决",
-      shards: ["技能急速", "适应之力", "固定生命"],
+          "primaryTree": "巫术",
+          "keystone": "召唤：艾黎",
+          "subRunes": [
+                "法力流系带",
+                "超然",
+                "焦灼"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+                "复苏",
+                "骸骨镀层"
+          ],
+          "shards": [
+                "技能急速",
+                "适应之力",
+                "成长生命"
+          ]
     },
     recommendedBuilds: {
-      starter: ["云游图鉴", "生命药水 x2"],
-      core: ["月石再生器", "炽热香炉", "明朗之靴"],
-      situational: ["流水法杖", "救赎", "舒瑞娅的战歌"],
-      skillOrder: "主E副W，有R点R",
+          "starter": [
+                "生命药水 x2"
+          ],
+          "core": [
+                "炽热香炉",
+                "米凯尔的祝福",
+                "月石再生器"
+          ],
+          "situational": [
+                "明朗之靴",
+                "舒瑞娅的战歌",
+                "骑士之誓"
+          ],
+          "skillOrder": "主E副W，有R点R"
     },
-    counters: ["泽拉斯", "布里茨", "派克"],
-    synergies: ["克格莫", "金克丝", "老鼠"],
+    counters: ["茂凯","彗","芮尔"],
+    synergies: ["克格莫","泽丽","崔斯特"],
     patchNotes: "标准大核保护辅助，W 变羊对切入刺客克制显著。",
     skins: [
       { id: "117001", name: "太空律动 璐璐", series: "太空律动", rarity: "史诗" },
@@ -445,7 +628,7 @@ const source = new Map([...base].reverse().map((a) => [a.name, a]));
 function describe(a: AugmentMeta) {
   const clean = a.description.replace(/{{\s*Item_Keyword_OnHit\s*}}/g, "攻击特效");
   if (clean.includes("{{") || clean.includes("对局内提供对应强化")) {
-    return HAIDOU_AUGMENT_STATS[a.name]?.description || "暂无完整说明，请以局内文字为准。";
+    return MAYHEM_AUGMENT_DESCS[a.name] || HAIDOU_AUGMENT_STATS[a.name]?.description || "暂无完整说明，请以局内文字为准。";
   }
   return clean;
 }
