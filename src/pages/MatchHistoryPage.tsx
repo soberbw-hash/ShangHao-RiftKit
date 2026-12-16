@@ -91,8 +91,8 @@ export const MatchHistoryPage = () => {
   }, [filteredMatches, selectedMatchId]);
 
   const growthProfile = useMemo(
-    () => buildGrowthProfile(filteredMatches, selectedMatch?.championId),
-    [filteredMatches, selectedMatch],
+    () => buildGrowthProfile(filteredMatches, selectedMatch?.championId, account.horseTiers),
+    [filteredMatches, selectedMatch, account.horseTiers],
   );
 
   const agg = useMemo(

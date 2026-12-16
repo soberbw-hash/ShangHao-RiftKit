@@ -21,7 +21,10 @@ export const GrowthAnalysisPage = () => {
     () => aggregatePlayerScore(cachedMatches, account.horseTiers),
     [cachedMatches, account.horseTiers],
   );
-  const profile = useMemo(() => buildAccountGrowthProfile(cachedMatches), [cachedMatches]);
+  const profile = useMemo(
+    () => buildAccountGrowthProfile(cachedMatches, account.horseTiers),
+    [cachedMatches, account.horseTiers],
+  );
   const championStats = useMemo(() => {
     const self = cachedMatches.filter((m) => m.isSelf !== false);
     const map = new Map<number, { games: number; wins: number }>();
@@ -53,13 +56,18 @@ export const GrowthAnalysisPage = () => {
     if (trend.length < 2) return null;
     const W = 520;
     const H = 132;
-    const padX = 12;
+    const padX = 32;
     const padTop = 18;
     const padBottom = 10;
     const min = Math.min(...trend);
     const max = Math.max(...trend);
-    const lo = Math.max(0, Math.floor((min - 4) / 10) * 10);
-    const hi = Math.min(100, Math.ceil((max + 4) / 10) * 10);
+    const isNewScale = max > 200;
+    const step = isNewScale ? 200 : 10;
+    const pad = isNewScale ? 80 : 4;
+    const floorMin = isNewScale ? 400 : 0;
+    const cap = isNewScale ? 3000 : 100;
+    const lo = Math.max(floorMin, Math.floor((min - pad) / step) * step);
+    const hi = Math.min(cap, Math.max(lo + step, Math.ceil((max + pad) / step) * step));
     const span = Math.max(1, hi - lo);
     const x = (i: number) => padX + (i * (W - padX * 2)) / (trend.length - 1);
     const y = (v: number) => padTop + (1 - (v - lo) / span) * (H - padTop - padBottom);
@@ -149,7 +157,7 @@ export const GrowthAnalysisPage = () => {
               trendChart ? (
                 <div className="text-right">
                   <span className="text-[18px] font-semibold leading-none tabular-nums text-[var(--sg-ink-0)]">
-                    {trendChart.last.toFixed(1)}
+                    {Math.round(trendChart.last)}
                   </span>
                   <span
                     className={`ml-2 text-[11px] font-medium tabular-nums ${
@@ -157,7 +165,7 @@ export const GrowthAnalysisPage = () => {
                     }`}
                   >
                     {trendChart.delta >= 0 ? "+" : ""}
-                    {trendChart.delta.toFixed(1)}
+                    {Math.round(trendChart.delta)}
                   </span>
                 </div>
               ) : undefined
@@ -188,7 +196,7 @@ export const GrowthAnalysisPage = () => {
                             </span>
                           </div>
                           <div className="mt-0.5 truncate text-[10px] tabular-nums text-[var(--sg-ink-2)]">
-                            {point.match.kills}/{point.match.deaths}/{point.match.assists} · {point.score.toFixed(1)} 分
+                            {point.match.kills}/{point.match.deaths}/{point.match.assists} · {Math.round(point.score)} 分
                           </div>
                           <div className="truncate text-[10px] text-[var(--sg-ink-2)]">
                             {formatPlayedAt(point.match.playedAt)} · {modeLabel(point.match.mode)}
@@ -201,7 +209,8 @@ export const GrowthAnalysisPage = () => {
                 <svg
                   onMouseMove={(e) => {
                     const rect = e.currentTarget.getBoundingClientRect();
-                    const ratio = (e.clientX - rect.left) / Math.max(1, rect.width);
+                    const svgX = ((e.clientX - rect.left) / Math.max(1, rect.width)) * trendChart.W;
+                    const ratio = (svgX - trendChart.padX) / Math.max(1, trendChart.W - trendChart.padX * 2);
                     const idx = Math.round(ratio * (trend.length - 1));
                     setHoverIndex(Math.min(trend.length - 1, Math.max(0, idx)));
                   }}
@@ -231,10 +240,10 @@ export const GrowthAnalysisPage = () => {
                       strokeDasharray={i === 1 ? "4 4" : undefined}
                     />
                   ))}
-                  <text x={trendChart.padX} y={10} fontSize={9} fill="var(--sg-ink-2)">
+                  <text x={2} y={10} fontSize={9} fill="var(--sg-ink-2)" style={{ fontVariantNumeric: "tabular-nums" }}>
                     {trendChart.hi}
                   </text>
-                  <text x={trendChart.padX} y={trendChart.H - 1} fontSize={9} fill="var(--sg-ink-2)">
+                  <text x={2} y={trendChart.H - 1} fontSize={9} fill="var(--sg-ink-2)" style={{ fontVariantNumeric: "tabular-nums" }}>
                     {trendChart.lo}
                   </text>
 

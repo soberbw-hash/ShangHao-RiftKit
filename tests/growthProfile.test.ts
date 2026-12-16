@@ -48,15 +48,24 @@ describe("buildGrowthProfile", () => {
     expect(profile?.sample).toBe(2);
   });
 
-  it("六维都在 0..1 之间，综合分在 0..100", () => {
+  it("六维都在 0..1 之间，综合分与 400..3000 评分引擎一致", () => {
     const profile = buildGrowthProfile([base(), base(), base(), base()])!;
     expect(profile.dims).toHaveLength(6);
     for (const dim of profile.dims) {
       expect(dim.ratio).toBeGreaterThanOrEqual(0);
       expect(dim.ratio).toBeLessThanOrEqual(1);
     }
-    expect(profile.overall).toBeGreaterThanOrEqual(0);
-    expect(profile.overall).toBeLessThanOrEqual(100);
+    expect(profile.overall).toBeGreaterThanOrEqual(400);
+    expect(profile.overall).toBeLessThanOrEqual(3000);
+  });
+
+  it("缺少队内总击杀时按助攻与视野兜底团队贡献，不误判为 0 分", () => {
+    const support = buildGrowthProfile([
+      base({ role: "SUPPORT", kills: 2, deaths: 3, assists: 19, teamKills: 0, teamDamage: 0, visionScore: 50 }),
+    ])!;
+    const contrib = support.dims.find((d) => d.key === "teamfight")!;
+    expect(contrib.ratio).toBeGreaterThan(0.5);
+    expect(contrib.detail).toContain("助攻");
   });
 
   it("样本少于 4 场时标记为低可信度", () => {

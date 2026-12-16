@@ -1,4 +1,5 @@
-import type { MatchParticipantStats } from "@/types/domain";
+import { aggregatePlayerScore, scoreSingleMatch } from "@/features/scoring/engine";
+import type { HorseTierRule, MatchParticipantStats } from "@/types/domain";
 
 /**
  * 个人英雄成长画像。
@@ -23,7 +24,7 @@ export interface ChampionGrowthProfile {
   sample: number;
   winRate: number;
   avgKda: number;
-  /** 0..100 的综合评分，由六维加权得到 */
+  /** 与对局引擎一致的 400..3000 综合评分 */
   overall: number;
   dims: GrowthDimension[];
   confidence: "low" | "medium" | "high";
@@ -48,10 +49,16 @@ function perMinute(total: number, durationSec: number): number {
   return (total / durationSec) * 60;
 }
 
-/** 单局综合表现，用于计算稳定性（不需要绝对精确，只要同口径可比） */
+/** 单局综合表现，用于计算稳定性（缺队内总数据时按分钟产量兜底，避免全退化成 0） */
 function matchRating(m: MatchParticipantStats): number {
-  const kp = m.teamKills > 0 ? (m.kills + m.assists) / m.teamKills : 0;
-  const damageShare = m.teamDamage > 0 ? m.damageDealt / m.teamDamage : 0;
+  const kp =
+    m.teamKills > 0
+      ? (m.kills + m.assists) / m.teamKills
+      : perMinute(m.kills + m.assists, m.durationSec) / 0.85;
+  const damageShare =
+    m.teamDamage > 0
+      ? m.damageDealt / m.teamDamage
+      : perMinute(m.damageDealt, m.durationSec) / 1450;
   const deathsPerMin = perMinute(m.deaths, m.durationSec);
   const survival = clamp01(1 - deathsPerMin / 0.4);
   return 0.4 * clamp01(damageShare * 2.2) + 0.3 * clamp01(kp * 1.6) + 0.3 * survival;
@@ -73,6 +80,7 @@ function stdev(values: number[]): number {
 export function buildGrowthProfile(
   matches: MatchParticipantStats[],
   championId?: number,
+  tierRules?: HorseTierRule[],
 ): ChampionGrowthProfile | null {
   const selfMatches = matches.filter((m) => m.isSelf !== false);
   if (selfMatches.length === 0) return null;
@@ -90,16 +98,17 @@ export function buildGrowthProfile(
   const samples = selfMatches.filter((m) => m.championId === targetId);
   if (samples.length === 0) return null;
 
-  return summarizeProfile(samples, targetId, samples[0].championName, "champion");
+  return summarizeProfile(samples, targetId, samples[0].championName, "champion", tierRules);
 }
 
 /** 账号级汇总：不区分英雄，模式差异按每局分别归一后再平均 */
 export function buildAccountGrowthProfile(
   matches: MatchParticipantStats[],
+  tierRules?: HorseTierRule[],
 ): ChampionGrowthProfile | null {
   const selfMatches = matches.filter((m) => m.isSelf !== false);
   if (selfMatches.length === 0) return null;
-  return summarizeProfile(selfMatches, 0, "全部英雄", "account");
+  return summarizeProfile(selfMatches, 0, "全部英雄", "account", tierRules);
 }
 
 function summarizeProfile(
@@ -107,6 +116,7 @@ function summarizeProfile(
   championId: number,
   championName: string,
   scope: "champion" | "account",
+  tierRules?: HorseTierRule[],
 ): ChampionGrowthProfile {
   const n = samples.length;
   const sum = (pick: (m: MatchParticipantStats) => number) =>
@@ -117,8 +127,13 @@ function summarizeProfile(
   const deathsPerMin = sum((m) => m.deaths) / durationMin;
   const csPerMin = sum((m) => m.cs) / durationMin;
   const goldPerMin = sum((m) => m.gold) / durationMin;
-  const kpRaw =
-    sum((m) => (m.teamKills > 0 ? (m.kills + m.assists) / m.teamKills : 0)) / n;
+  const assistsPerMin = sum((m) => m.assists) / durationMin;
+  const visionPerMin = sum((m) => m.visionScore) / durationMin;
+  const withTeamKills = samples.filter((m) => m.teamKills > 0);
+  const hasTeamKills = withTeamKills.length > 0;
+  const kpRaw = hasTeamKills
+    ? withTeamKills.reduce((s, m) => s + (m.kills + m.assists) / m.teamKills, 0) / withTeamKills.length
+    : 0;
   const killParticipationPerMin =
     sum((m) => perMinute(m.kills + m.assists, m.durationSec)) / n;
   const winRate = sum((m) => (m.win ? 1 : 0)) / n;
@@ -141,6 +156,20 @@ function summarizeProfile(
   });
   const farming = farmingPerMatch.reduce((s, v) => s + v, 0) / n;
   const mostlyAram = aramCount * 2 >= n;
+
+  // 缺队内总击杀时改用「助攻频率 + 视野控制 + 治疗/护盾」，避免直接判成 0 分
+  const teamContribFallback =
+    samples.reduce((s, m) => {
+      const durMin = Math.max(1, m.durationSec / 60);
+      const aPerMin = m.assists / durMin;
+      const vPerMin = m.visionScore / durMin;
+      const util =
+        ((m.healingDone ?? 0) + (m.shieldDone ?? 0)) / 12000 + (m.ccScore ?? 0) / 45;
+      const ratio = isAramLike(m.mode)
+        ? clamp01(aPerMin / 0.9) * 0.7 + clamp01(util) * 0.3
+        : clamp01(aPerMin / 0.55) * 0.55 + clamp01(vPerMin / 1.4) * 0.3 + clamp01(util) * 0.15;
+      return s + ratio;
+    }, 0) / n;
 
   const dims: GrowthDimension[] = [
     {
@@ -166,8 +195,12 @@ function summarizeProfile(
     {
       key: "teamfight",
       label: DIMENSION_LABELS[3],
-      ratio: clamp01(kpRaw / 0.72),
-      detail: `参团率 ${Math.round(kpRaw * 100)}%`,
+      ratio: hasTeamKills ? clamp01(kpRaw / 0.72) : teamContribFallback,
+      detail: hasTeamKills
+        ? `参团率 ${Math.round(kpRaw * 100)}%`
+        : mostlyAram
+          ? `每分钟 ${assistsPerMin.toFixed(2)} 次助攻`
+          : `每分钟 ${assistsPerMin.toFixed(2)} 助攻 · ${visionPerMin.toFixed(1)} 视野/分`,
     },
     {
       key: "participation",
@@ -183,9 +216,16 @@ function summarizeProfile(
     },
   ];
 
-  // 胜率是结果而非过程，只占很小权重，避免「躺赢」把画像抬高
-  const dimScore = dims.reduce((s, d) => s + d.ratio, 0) / dims.length;
-  const overall = Math.round((dimScore * 0.85 + clamp01(winRate) * 0.15) * 1000) / 10;
+  // 与对局流水 / 总览采用同一套 400..3000 评分口径，避免页面上下出现两套冲突分制
+  const agg = aggregatePlayerScore(samples, tierRules);
+  const overall =
+    agg.validCount > 0
+      ? scope === "champion" && n < 4
+        ? agg.avgScore
+        : agg.adjustedScore
+      : Math.round(
+          samples.reduce((acc, m) => acc + scoreSingleMatch(m, tierRules).score, 0) / n,
+        );
 
   return {
     scope,

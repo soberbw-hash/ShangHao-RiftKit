@@ -8,9 +8,9 @@ import type { ChampionGrowthProfile } from "@/features/growth/profile";
  *
  * 左侧英雄 + 标题，右上角综合评分，中间六维雷达（含各维度单项分与详情提示）。
  */
-const CENTER = { x: 160, y: 114 };
-const RADIUS = 66;
-const LABEL_RADIUS = 90;
+const CENTER = { x: 160, y: 112 };
+const RADIUS = 64;
+const LABEL_RADIUS = 88;
 
 const axisPoint = (index: number, radius: number) => {
   const angle = (Math.PI * 2 * index) / 6 - Math.PI / 2;
@@ -75,8 +75,8 @@ export const GrowthRadarCard = ({
           </div>
         </div>
         <div className="shrink-0 text-right">
-          <div className="text-[20px] font-semibold leading-none tabular-nums text-[var(--sg-success)]">
-            {profile.overall.toFixed(1)}
+          <div className="text-[20px] font-semibold leading-none tabular-nums text-[var(--sg-blue-deep)]">
+            {Math.round(profile.overall)}
           </div>
           <div className="mt-0.5 text-[10px] text-[var(--sg-ink-2)]">综合评分</div>
         </div>
@@ -85,7 +85,7 @@ export const GrowthRadarCard = ({
       {/* compact 限高是为了不把下面的评分拆解挤到需要滚动；
           fill 时交给容器撑开，让六边形占满卡片。 */}
       <svg
-        viewBox="0 0 320 228"
+        viewBox="0 0 320 236"
         preserveAspectRatio="xMidYMid meet"
         className={cn(
           "mt-1 w-full",
@@ -146,8 +146,8 @@ export const GrowthRadarCard = ({
           const anchor =
             Math.abs(p.x - CENTER.x) < 6 ? "middle" : p.x > CENTER.x ? "start" : "end";
           const score = Math.round(dim.ratio * 100);
-          const labelY = i === 0 ? p.y - 9 : i === 3 ? p.y - 4 : p.y - 6;
-          const scoreY = labelY + (variant === "fill" ? 11 : 13);
+          const labelY = i === 0 ? p.y - 10 : i === 3 ? p.y - 4 : p.y - 6;
+          const scoreY = labelY + (variant === "fill" ? 11 : 12);
           return (
             <g key={dim.key} className="cursor-default">
               <title>{`${dim.label}：${score} 分（${dim.detail}）`}</title>
