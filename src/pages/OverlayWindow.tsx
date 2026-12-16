@@ -25,10 +25,10 @@ import { CHAMPIONS_DB } from "@/data/knowledgeBase";
 import { BrandMark, Button, IconButton, SegmentedControl, StatusPill, ToastStack } from "@/design-system/components";
 import { applyThemeToDocument } from "@/design-system/tokens";
 import { recommendAugmentsForChampion } from "@/features/augments/championAugmentRecommender";
-import { buildTidyLobbyReport, type ComputedScoutSlot } from "@/features/prophet/chatReportFormatter";
+import { buildLobbyCompTip, buildTidyLobbyReport, type ComputedScoutSlot } from "@/features/prophet/chatReportFormatter";
 import { DraftAssistPanel } from "@/features/prophet/DraftAssistPanel";
 import { applyPremadeAnnotations } from "@/features/prophet/premadeDetector";
-import { aggregateScoutScore } from "@/features/scoring/engine";
+import { aggregateScoutScore, selectQueueMatches } from "@/features/scoring/engine";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
 import { onConfigChange } from "@/services/configStore";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
@@ -110,7 +110,16 @@ function AugmentGroup({ label, items, hero }: { label: string; items: Aug[]; her
       })}
     </div>
     {tip && items.includes(tip.item) && <div className="rift-tip" role="tooltip" ref={popup}>
-      <b>{tip.item.name} · {tip.item.tier}{tip.item.caution && " · " + tip.item.caution}</b>
+      <b>
+        {tip.item.name} · {tip.item.tier}
+        {tip.item.caution === "按需"
+          ? " · 看流派（特定出装/阵容再拿）"
+          : tip.item.caution === "待核"
+            ? " · 样本少（不足100场仅供参考）"
+            : tip.item.caution
+              ? " · " + tip.item.caution
+              : ""}
+      </b>
       <p><GameText text={tip.item.description}/></p>
       {hero && <p className="whitespace-pre-line">{insightText(hero, tip.item.name)}</p>}
     </div>}
@@ -352,15 +361,43 @@ export const OverlayWindow = () => {
     const annotated = applyPremadeAnnotations(rawSlots, hostMembers);
     return annotated
       .filter((s) => s.team === selfTeam)
-      .map((slot) => ({ slot, agg: aggregateScoutScore(slot.matches, account.horseTiers) }));
-  }, [account.horseTiers, hostMembers, rawSlots, selfTeam]);
+      .map((slot) => ({
+        slot,
+        agg: aggregateScoutScore(
+          selectQueueMatches(slot.matches, clientStatus.currentQueueId),
+          account.horseTiers,
+        ),
+      }));
+  }, [account.horseTiers, clientStatus.currentQueueId, hostMembers, rawSlots, selfTeam]);
 
   /** 敌方 5 人：同样算分，只是不做语音队友标注 */
   const enemySlots = useMemo<ComputedScoutSlot[]>(() => {
     return rawSlots
       .filter((s) => s.team !== selfTeam)
-      .map((slot) => ({ slot, agg: aggregateScoutScore(slot.matches, account.horseTiers) }));
-  }, [account.horseTiers, rawSlots, selfTeam]);
+      .map((slot) => ({
+        slot,
+        agg: aggregateScoutScore(
+          selectQueueMatches(slot.matches, clientStatus.currentQueueId),
+          account.horseTiers,
+        ),
+      }));
+  }, [account.horseTiers, clientStatus.currentQueueId, rawSlots, selfTeam]);
+
+  const compTip = useMemo(
+    () => buildLobbyCompTip(computedSlots.map((x) => x.slot)),
+    [computedSlots],
+  );
+
+  const sendCompTip = async () => {
+    if (!compTip) return;
+    if (clientStatus.phase !== "champ-select") {
+      void navigator.clipboard?.writeText(compTip.chatLine);
+      pushToast({ tone: "info", title: "未在选人阶段，已复制阵容提示" });
+      return;
+    }
+    const res = await desktopBridge.sendLcuLobbyChat([compTip.chatLine]);
+    pushToast({ tone: res.ok ? "success" : "warning", title: res.ok ? "已发送阵容提示到聊天" : res.message });
+  };
 
   const inspectedSlot =
     [...computedSlots, ...enemySlots].find((x) => x.slot.slotId === inspectSlotId) ?? null;
@@ -391,6 +428,8 @@ export const OverlayWindow = () => {
       allowedTierIds: new Set(account.prophetConfig.sendTierIds),
       includeSelf: account.prophetConfig.includeSelfHorse,
       teamScope: selfTeam,
+      format: account.prophetConfig.lobbyReportFormat,
+      queueId: clientStatus.currentQueueId,
     });
     if (lines.length === 0) {
       pushToast({ tone: "warning", title: "暂无可发送队友简报" });
@@ -434,8 +473,8 @@ export const OverlayWindow = () => {
               <AugmentGroup hero={hero} label="金色" items={augRec.gold} />
               <AugmentGroup hero={hero} label="银色" items={augRec.silver} />
               <AugmentGroup hero={hero} label="避坑" items={augRec.traps} />
-              <AugmentGroup hero={hero} label="按需" items={augRec.cautions.filter((a) => a.caution === "按需")} />
-              <AugmentGroup hero={hero} label="待核" items={augRec.cautions.filter((a) => a.caution === "待核")} />
+              <AugmentGroup hero={hero} label="看流派" items={augRec.cautions.filter((a) => a.caution === "按需")} />
+              <AugmentGroup hero={hero} label="样本少" items={augRec.cautions.filter((a) => a.caution === "待核")} />
             </div>
   ), [augMode, augRec, hero, sample, selectedChampId]);
   const self = rawSlots.find((s) => s.isSelf);
@@ -561,6 +600,25 @@ export const OverlayWindow = () => {
                           onClick={() => { setInspectSlotId(slot.slotId); }} />
                       ))}
                     </div>
+                    {!showEnemy && compTip ? (
+                      <div
+                        className={`flex items-center justify-between gap-2 rounded-[9px] border px-2.5 py-1.5 text-[11px] ${
+                          compTip.tone === "warning"
+                            ? "border-amber-500/35 bg-amber-500/10 text-amber-900"
+                            : "border-emerald-500/30 bg-emerald-500/10 text-emerald-900"
+                        }`}
+                      >
+                        <span className="min-w-0 truncate font-medium">{compTip.summary}</span>
+                        <button
+                          type="button"
+                          onClick={() => void sendCompTip()}
+                          className="inline-flex shrink-0 items-center gap-1 rounded-[6px] bg-white/85 px-2 py-0.5 text-[10px] font-semibold text-slate-800 shadow-xs transition hover:bg-white"
+                        >
+                          <Send className="h-2.5 w-2.5" />
+                          发送提示
+                        </button>
+                      </div>
+                    ) : null}
                     <div className="flex items-center gap-1.5 pt-1">
                       {clientStatus.phase === "champ-select" && <Button size="sm" variant="primary" className="flex-1" onClick={() => void sendReport()}>
                         <Send className="h-3.5 w-3.5" /> 发送队内战报
@@ -573,6 +631,8 @@ export const OverlayWindow = () => {
                             allowedTierIds: new Set(account.prophetConfig.sendTierIds),
                             includeSelf: account.prophetConfig.includeSelfHorse,
                             teamScope: selfTeam,
+                            format: account.prophetConfig.lobbyReportFormat,
+                            queueId: clientStatus.currentQueueId,
                           });
                           void navigator.clipboard?.writeText(lines.join("\n"));
                           pushToast({ tone: "success", title: "已复制战报" });

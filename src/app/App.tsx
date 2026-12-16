@@ -24,6 +24,7 @@ export const App = () => {
   const closeBehavior = useAppStore((s) => s.closeBehavior);
   const clientPhase = useAppStore((s) => s.clientStatus.phase);
   const currentChampionId = useAppStore((s) => s.clientStatus.currentChampionId ?? 0);
+  const currentQueueId = useAppStore((s) => s.clientStatus.currentQueueId);
   const watchedFriendCount = useAppStore((s) => Object.keys(s.watchedFriends).length);
   const sessionId = useAppStore((s) => s.sessionId);
   const liveLobbySlots = useAppStore((s) => s.liveLobbySlots);
@@ -75,7 +76,10 @@ export const App = () => {
     // 一次快照包含整队。不同队列的实际人数不同，缺战绩时给下一次查询留时间。
     const lines = buildAutoBroadcastLines(liveLobbySlots, {
       horseTiers: activeAccount.horseTiers,
-      includeSelf: prophetConfig.includeSelfHorse, sendTierIds: prophetConfig.sendTierIds,
+      includeSelf: prophetConfig.includeSelfHorse,
+      sendTierIds: prophetConfig.sendTierIds,
+      format: prophetConfig.lobbyReportFormat,
+      queueId: currentQueueId,
     });
     if (waitingSince.current.lobbyId !== lobbyId) waitingSince.current = { lobbyId, time: Date.now() };
     const remaining = 4600 - (Date.now() - waitingSince.current.time);
@@ -84,7 +88,7 @@ export const App = () => {
       return () => window.clearTimeout(timer);
     }
     void desktopBridge.setAutoBroadcast(lines, lobbyId);
-  }, [liveLobbySlots, activeAccount.horseTiers, prophetConfig.includeSelfHorse, prophetConfig.sendTierIds, configured, clientPhase, lobbyId, slotsId]);
+  }, [liveLobbySlots, activeAccount.horseTiers, prophetConfig.includeSelfHorse, prophetConfig.sendTierIds, prophetConfig.lobbyReportFormat, configured, clientPhase, lobbyId, slotsId, currentQueueId]);
 
   useEffect(() => {
     if (!configured || !prophetConfig.autoApplyLoadout) return;

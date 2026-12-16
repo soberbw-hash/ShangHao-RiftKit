@@ -1,7 +1,7 @@
 import { readRewards } from "./owned";
 import { notifyOwned } from "./BuildLab";
 import { RecentMatches } from "@/features/prophet/RecentMatches";
-import { aggregateScoutScore } from "@/features/scoring/engine";
+import { aggregateScoutScore, selectQueueMatches } from "@/features/scoring/engine";
 import { badge, teamBox, cardBox } from "./hudBadge";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
@@ -70,6 +70,7 @@ export function AugmentOverlay() {
 
 function GameHud({ frame, cards }: { frame: Frame; cards: Cards }) {
   const slots = useAppStore(s => s.liveLobbySlots);
+  const queueId = useAppStore(s => s.clientStatus.currentQueueId);
   const tiers = useAppStore(getActiveAccount).horseTiers;
   const session = useAppStore(s => s.slotsSessionId);
   const own = slots.find(s => s.isSelf)?.team ?? "blue";
@@ -77,7 +78,7 @@ function GameHud({ frame, cards }: { frame: Frame; cards: Cards }) {
   const showTeam = frame.draft && frame.team && !cards.length && (!frame.lobby || session === frame.lobby);
   const rows = showTeam ? slots
     .filter(s => s.team === own && s.floorIndex >= 1 && s.floorIndex <= 5 && !s.isAnonymous)
-    .map(slot => ({ slot, agg: aggregateScoutScore(slot.matches, tiers) }))
+    .map(slot => ({ slot, agg: aggregateScoutScore(selectQueueMatches(slot.matches, queueId), tiers) }))
     .filter(r => r.agg.validCount > 0) : [];
   const inspecting = rows.find(r => r.slot.floorIndex === floor);
   useEffect(() => {

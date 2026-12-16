@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildAutoBroadcastLines } from "@/features/prophet/autoBroadcast";
+import { buildLobbyCompTip, estimateDisplayUnits } from "@/features/prophet/chatReportFormatter";
 import type { LobbySlotAnalysis } from "@/features/prophet/types";
 import { DEFAULT_HORSE_TIERS } from "@/features/scoring/engine";
 import type { MatchParticipantStats } from "@/types/domain";
@@ -72,20 +73,23 @@ describe("自动播报内容", () => {
     });
 
     expect(lines[0].length).toBeLessThanOrEqual(15);
-    // 表头必须说明口径：战绩是最近若干场的综合，不是这个英雄的专属数据
-    expect(lines[0]).toMatch(/^RiftKit｜近\d+场综合$/);
-    expect(lines).toHaveLength(6);
+    // 固定首行品牌标题（不暴露后台查询场次）
+    expect(lines[0]).toBe("【RiftKit｜峡谷工具箱】");
+    expect(lines).toHaveLength(11);
     expect(lines[1]).toContain("1楼 上单");
-    expect(lines[2]).toContain("2楼 打野");
-    for (const line of lines.slice(1)) {
+    expect(lines[3]).toContain("2楼 打野");
+    for (const line of lines.slice(1).filter((_, i) => i % 2 === 0)) {
       expect(line).toMatch(/^\d楼 /);
       expect(line).toContain("战力 ");
       expect(line).toContain("%");
       expect(line).not.toMatch(/[\r\n]/);
-      // KDA 只展示一个比值，不再出现 "a/b/c"
-      expect(line).toMatch(/KDA \d+\.\d/);
-      expect(line).not.toMatch(/KDA \d+\/\d+/);
+      // KD 只展示一个比值，不再出现 "a/b/c"
+      expect(line).toMatch(/KD \d+\.\d/);
+      expect(line).not.toMatch(/KD \d+\/\d+/);
       expect(line).not.toContain("评分");
+    }
+    for (const detailLine of lines.slice(1).filter((_, i) => i % 2 === 1)) {
+      expect(detailLine).toMatch(/^(近期|🔥\d+连胜|💔\d+连败) /);
     }
   });
 
@@ -101,7 +105,7 @@ it("按分路发战报时保留补位玩家的原楼层", () => {
     horseTiers: DEFAULT_HORSE_TIERS, includeSelf: true,
   });
   expect(lines[1]).toMatch(/^1楼 上单｜/);
-  expect(lines[2]).toMatch(/^3楼｜/);
+  expect(lines[3]).toMatch(/^3楼｜/);
 });
 
 it("战报中时间只影响战力，普通胜率排除短局", () => {
@@ -112,6 +116,161 @@ it("战报中时间只影响战力，普通胜率排除短局", () => {
     { ...match(3), win:true, durationSec:50 },
   ];
   const lines = buildAutoBroadcastLines([player], { horseTiers: DEFAULT_HORSE_TIERS, includeSelf: true });
-  expect(lines[0]).toContain("近2场");
-  expect(lines[1]).toContain("50.0%");
+  expect(lines[0]).toBe("【RiftKit｜峡谷工具箱】");
+  expect(lines[1]).toContain("50%");
+});
+
+it("支持标准/自定义排版，旧预设名自动迁移到标准，且固定保留首行标题不被移除", () => {
+  const players = [slot(0, "TOP", true), slot(1, "JUNGLE")];
+  const standard = buildAutoBroadcastLines(players, {
+    horseTiers: DEFAULT_HORSE_TIERS,
+    includeSelf: true,
+    format: { preset: "standard" },
+  });
+  expect(standard[0]).toBe("【RiftKit｜峡谷工具箱】");
+  expect(standard[1]).toContain("战力 ");
+  expect(standard[1]).toContain("KD ");
+  expect(standard[1]).not.toMatch(/[★◆▲●▽]/);
+
+  const customMinimal = buildAutoBroadcastLines(players, {
+    horseTiers: DEFAULT_HORSE_TIERS,
+    includeSelf: true,
+    format: {
+      preset: "custom",
+      showRole: false,
+      scoreMode: "off",
+      tierMode: "off",
+      winRateMode: "off",
+      kdaMode: "off",
+      separator: "·",
+    },
+  });
+  // 自定义即使把可选字段全关也保留固定首行与保底战力数字
+  expect(customMinimal[0]).toBe("【RiftKit｜峡谷工具箱】");
+  expect(customMinimal[1]).toMatch(/^1楼·\d+/);
+});
+
+it("支持拼图顺序自定义字段排列，分路/楼层/称号/胜率可自由拖动组合", () => {
+  const players = [slot(0, "JUNGLE", true)];
+  const lines = buildAutoBroadcastLines(players, {
+    horseTiers: DEFAULT_HORSE_TIERS,
+    includeSelf: true,
+    format: {
+      preset: "custom",
+      showRole: true,
+      scoreMode: "short",
+      tierMode: "icon",
+      winRateMode: "int",
+      kdaMode: "off",
+      separator: "｜",
+      blockOrder: ["role", "floor", "tier", "winRate"],
+    },
+  });
+  expect(lines[1]).toMatch(/^打野｜1楼｜[★◆▲●▽]\S+｜100%$/);
+});
+
+it("按当前队列隔离战绩池：排位房不混入大乱斗，无同类战绩时兜底全模式", () => {
+  const player = slot(0, "MID", true);
+  player.matches = [
+    { ...match(1), mode: "ranked_solo", win: true },
+    { ...match(2), mode: "aram_hex", win: false },
+    { ...match(3), mode: "aram_hex", win: false },
+    { ...match(4), mode: "aram_hex", win: false },
+  ];
+  // 进单双排(420)：仅算峡谷对局，不被3场海斗败局拉低到25%胜率
+  const rankedLines = buildAutoBroadcastLines([player], {
+    horseTiers: DEFAULT_HORSE_TIERS,
+    includeSelf: true,
+    queueId: 420,
+  });
+  expect(rankedLines[1]).toContain("100%");
+
+  // 进海斗(2400)：有3场海斗有效局，只算海斗战绩(0%胜率)
+  const hexLines = buildAutoBroadcastLines([player], {
+    horseTiers: DEFAULT_HORSE_TIERS,
+    includeSelf: true,
+    queueId: 2400,
+  });
+  expect(hexLines[1]).toContain("0%");
+
+  // 进斗魂竞技场(1700)：没有斗魂记录时兜底全模式(1胜3负 -> 25%)
+  const arenaFallback = buildAutoBroadcastLines([player], {
+    horseTiers: DEFAULT_HORSE_TIERS,
+    includeSelf: true,
+    queueId: 1700,
+  });
+  expect(arenaFallback[1]).toContain("25%");
+});
+
+it("双行战绩方案每层输出完整 2 行：第 1 行总览，第 2 行按单行宽度自动排入近几场 K/D/A 胜负", () => {
+  const players = [0, 1, 2, 3, 4].map((i) => {
+    const p = slot(i, i === 0 ? "JUNGLE" : "MID", i === 0);
+    p.matches = [
+      { ...match(1), kills: 8, deaths: 2, assists: 7, win: true },
+      { ...match(2), kills: 12, deaths: 1, assists: 6, win: true },
+      { ...match(3), kills: 5, deaths: 4, assists: 9, win: false },
+      { ...match(4), kills: 9, deaths: 3, assists: 11, win: true },
+      { ...match(5), kills: 4, deaths: 5, assists: 6, win: false },
+    ];
+    return p;
+  });
+
+  const lines = buildAutoBroadcastLines(players, {
+    horseTiers: DEFAULT_HORSE_TIERS,
+    includeSelf: true,
+    format: { preset: "detail" },
+  });
+
+  // 1 行标题 + 5 名玩家 × 2 行 = 11 行
+  expect(lines).toHaveLength(11);
+  expect(lines[0]).toBe("【RiftKit｜峡谷工具箱】");
+  expect(lines[1]).toMatch(/^1楼 打野｜战力 /);
+  expect(lines[2]).toBe("近期 8/2/7胜 12/1/6胜 5/4/9负 9/3/11胜");
+
+  // 有 4 连胜时第 2 行自动替换前缀并保持单行不折行（<= 38 半角位）
+  const streakPlayer = slot(0, "JUNGLE", true);
+  streakPlayer.matches = [
+    { ...match(1), kills: 8, deaths: 2, assists: 7, win: true },
+    { ...match(2), kills: 12, deaths: 1, assists: 6, win: true },
+    { ...match(3), kills: 9, deaths: 3, assists: 11, win: true },
+    { ...match(4), kills: 7, deaths: 2, assists: 8, win: true },
+    { ...match(5), kills: 5, deaths: 4, assists: 9, win: false },
+  ];
+  const streakLines = buildAutoBroadcastLines([streakPlayer], {
+    horseTiers: DEFAULT_HORSE_TIERS,
+    includeSelf: true,
+    format: { preset: "detail" },
+  });
+  expect(streakLines[2]).toMatch(/^🔥4连胜 /);
+  expect(estimateDisplayUnits(streakLines[2])).toBeLessThanOrEqual(38);
+
+  const lossPlayer = slot(1, "TOP");
+  lossPlayer.matches = [
+    { ...match(1), kills: 2, deaths: 6, assists: 4, win: false },
+    { ...match(2), kills: 1, deaths: 5, assists: 3, win: false },
+    { ...match(3), kills: 3, deaths: 7, assists: 5, win: false },
+    { ...match(4), kills: 8, deaths: 2, assists: 7, win: true },
+  ];
+  const lossLines = buildAutoBroadcastLines([lossPlayer], {
+    horseTiers: DEFAULT_HORSE_TIERS,
+    includeSelf: true,
+    format: { preset: "detail" },
+  });
+  expect(lossLines[2]).toMatch(/^💔3连败 /);
+  expect(estimateDisplayUnits(lossLines[2])).toBeLessThanOrEqual(38);
+});
+
+it("悬浮窗阵容提示：不足 3 人亮英雄时不提示，3 名 AD 缺 AP 时给出发送提示", () => {
+  expect(buildLobbyCompTip([slot(0, "TOP"), { ...slot(1, "JUNGLE"), championId: 0 }])).toBeNull();
+
+  const allAd = [
+    { ...slot(0, "TOP"), championId: 122, damageType: "AD" as const },
+    { ...slot(1, "JUNGLE"), championId: 64, damageType: "AD" as const },
+    { ...slot(2, "MID"), championId: 157, damageType: "AD" as const },
+    { ...slot(3, "ADC"), championId: 222, damageType: "AD" as const },
+  ];
+  const tip = buildLobbyCompTip(allAd);
+  expect(tip?.tone).toBe("warning");
+  expect(tip?.summary).toContain("AD");
+  expect(tip?.chatLine).toContain("【RiftKit｜阵容提示】");
 });

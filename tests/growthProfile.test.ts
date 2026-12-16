@@ -48,15 +48,15 @@ describe("buildGrowthProfile", () => {
     expect(profile?.sample).toBe(2);
   });
 
-  it("六维都在 0..1 之间，综合分与 400..3000 评分引擎一致", () => {
+  it("六维都在 0..1 之间，综合分与 150..999 评分引擎一致", () => {
     const profile = buildGrowthProfile([base(), base(), base(), base()])!;
     expect(profile.dims).toHaveLength(6);
     for (const dim of profile.dims) {
       expect(dim.ratio).toBeGreaterThanOrEqual(0);
       expect(dim.ratio).toBeLessThanOrEqual(1);
     }
-    expect(profile.overall).toBeGreaterThanOrEqual(400);
-    expect(profile.overall).toBeLessThanOrEqual(3000);
+    expect(profile.overall).toBeGreaterThanOrEqual(150);
+    expect(profile.overall).toBeLessThanOrEqual(999);
   });
 
   it("缺少队内总击杀时按助攻与视野兜底团队贡献，不误判为 0 分", () => {

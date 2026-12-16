@@ -54,7 +54,10 @@ pub(crate) async fn apply_runes(
     if outside_ok {
         if matches!(
             status.phase,
-            ClientPhase::NotInstalled | ClientPhase::Stopped | ClientPhase::InGame | ClientPhase::Loading
+            ClientPhase::NotInstalled
+                | ClientPhase::Stopped
+                | ClientPhase::InGame
+                | ClientPhase::Loading
         ) {
             return Err("请先连接客户端（对局中无法修改符文）".into());
         }

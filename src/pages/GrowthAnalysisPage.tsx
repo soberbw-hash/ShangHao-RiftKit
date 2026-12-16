@@ -61,11 +61,11 @@ export const GrowthAnalysisPage = () => {
     const padBottom = 10;
     const min = Math.min(...trend);
     const max = Math.max(...trend);
-    const isNewScale = max > 200;
-    const step = isNewScale ? 200 : 10;
-    const pad = isNewScale ? 80 : 4;
-    const floorMin = isNewScale ? 400 : 0;
-    const cap = isNewScale ? 3000 : 100;
+    const isNewScale = max > 110;
+    const step = isNewScale ? 100 : 10;
+    const pad = isNewScale ? 40 : 4;
+    const floorMin = isNewScale ? 150 : 0;
+    const cap = isNewScale ? 999 : 100;
     const lo = Math.max(floorMin, Math.floor((min - pad) / step) * step);
     const hi = Math.min(cap, Math.max(lo + step, Math.ceil((max + pad) / step) * step));
     const span = Math.max(1, hi - lo);

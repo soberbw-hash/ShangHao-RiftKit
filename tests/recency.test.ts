@@ -45,8 +45,8 @@ describe("时间衰减加权", () => {
     const old = aggregatePlayerScore([120, 121, 122, 123, 124].map((h) => match(h)), undefined, NOW);
     expect(fresh.adjustedScore).toBeGreaterThan(old.adjustedScore);
     // 两者都不该跌破基线太多，也不该被撑到满分
-    expect(old.adjustedScore).toBeGreaterThan(1500);
-    expect(fresh.adjustedScore).toBeLessThanOrEqual(3000);
+    expect(old.adjustedScore).toBeGreaterThan(500);
+    expect(fresh.adjustedScore).toBeLessThanOrEqual(999);
   });
 
   it("新旧混排时，结果落在两端之间", () => {
@@ -66,7 +66,7 @@ describe("时间衰减加权", () => {
       NOW,
     );
     // 同一天内几小时差别不大，且档位一致
-    expect(Math.abs(weighted.adjustedScore - near.adjustedScore)).toBeLessThanOrEqual(80);
+    expect(Math.abs(weighted.adjustedScore - near.adjustedScore)).toBeLessThanOrEqual(30);
     expect(weighted.tier.id).toBe(near.tier.id);
   });
 
@@ -78,5 +78,12 @@ describe("时间衰减加权", () => {
     );
     // 新局占多数权重，胜率应高于一半
     expect(heavyNew.winRate).toBeGreaterThan(50);
+  });
+
+  it("单场隔天对局的均值与胜率不被权重分母误拉低", () => {
+    const oldWin = aggregatePlayerScore([match(30, true)], undefined, NOW);
+    expect(oldWin.winRate).toBe(100);
+    const freshWin = aggregatePlayerScore([match(0, true)], undefined, NOW);
+    expect(oldWin.avgScore).toBe(freshWin.avgScore);
   });
 });

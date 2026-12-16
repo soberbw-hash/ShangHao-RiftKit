@@ -912,7 +912,7 @@ export const ToastStack = ({
   if (items.length === 0) return null;
   return (
     <div
-      className="pointer-events-none fixed bottom-4 right-4 z-[90] flex w-[320px] flex-col gap-2"
+      className="pointer-events-none fixed bottom-3 left-3 right-3 z-[90] flex max-w-[calc(100vw-24px)] flex-col gap-2 sm:bottom-4 sm:left-auto sm:right-4 sm:w-[320px]"
       aria-live="polite"
     >
       {items.map((item) => (
@@ -933,9 +933,9 @@ export const ToastStack = ({
             <Loader2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--sg-blue)]" />
           )}
           <div className="min-w-0 flex-1">
-            <div className="text-[12px] font-semibold text-[var(--sg-ink-0)]">{item.title}</div>
+            <div className="break-words text-[12px] font-semibold text-[var(--sg-ink-0)]">{item.title}</div>
             {item.detail ? (
-              <div className="sg-pretty mt-0.5 text-[11px] leading-relaxed text-[var(--sg-ink-2)]">
+              <div className="sg-pretty mt-0.5 break-words text-[11px] leading-relaxed text-[var(--sg-ink-2)]">
                 {item.detail}
               </div>
             ) : null}

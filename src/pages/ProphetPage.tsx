@@ -20,7 +20,7 @@ import { PlayerDetailDrawer } from "@/features/prophet/PlayerDetailDrawer";
 import { applyPremadeAnnotations } from "@/features/prophet/premadeDetector";
 import { TeamSideColumn } from "@/features/prophet/TeamSideColumn";
 import type { LobbySlotAnalysis } from "@/features/prophet/types";
-import { aggregateScoutScore } from "@/features/scoring/engine";
+import { aggregateScoutScore, selectQueueMatches } from "@/features/scoring/engine";
 import { desktopBridge } from "@/services/bridge";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 
@@ -97,12 +97,15 @@ export const ProphetPage = () => {
       .filter((s) => teamTab === "all" || s.team === teamTab)
       .map((slot) => ({
         slot,
-        agg: aggregateScoutScore(slot.matches, account.horseTiers),
+        agg: aggregateScoutScore(
+          selectQueueMatches(slot.matches, clientStatus.currentQueueId),
+          account.horseTiers,
+        ),
       }))
       .sort((a, b) =>
         sortByScore ? b.agg.adjustedScore - a.agg.adjustedScore : a.slot.floorIndex - b.slot.floorIndex,
       );
-  }, [account.horseTiers, sortByScore, sourceSlots, teamTab]);
+  }, [account.horseTiers, clientStatus.currentQueueId, sortByScore, sourceSlots, teamTab]);
 
   const blueSlots = computedSlots.filter((x) => x.slot.team === "blue");
   const redSlots = computedSlots.filter((x) => x.slot.team === "red");
@@ -113,6 +116,8 @@ export const ProphetPage = () => {
       allowedTierIds: new Set(account.prophetConfig.sendTierIds),
       includeSelf: account.prophetConfig.includeSelfHorse,
       teamScope: teamTab,
+      format: account.prophetConfig.lobbyReportFormat,
+      queueId: clientStatus.currentQueueId,
     });
     if (lines.length === 0) {
       pushToast({ tone: "warning", title: "当前没有符合已勾选档位的玩家可生成简报" });
@@ -131,6 +136,7 @@ export const ProphetPage = () => {
       allowedTierIds: new Set(account.prophetConfig.sendTierIds),
       includeSelf: account.prophetConfig.includeSelfHorse,
       teamScope: "blue",
+      format: account.prophetConfig.lobbyReportFormat,
     });
     if (lines.length === 0) {
       pushToast({ tone: "warning", title: "没有符合勾选档位的己方战绩摘要可发送" });

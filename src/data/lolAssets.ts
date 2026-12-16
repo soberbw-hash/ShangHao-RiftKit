@@ -2,6 +2,7 @@ import {
   ALL_SELECTABLE_CHAMPIONS,
   GENERATED_CHAMPION_ALIASES,
 } from "@/data/generatedChampions";
+import { matchHomophoneOrPinyin } from "@/data/hanziPinyin";
 import { ITEM_DISPLAY_OVERRIDES } from "@/data/itemOverrides";
 import { ITEMS_DB, RUNES_DB } from "@/data/knowledgeBase";
 
@@ -289,7 +290,7 @@ function resolveChampionKey(ref: number | string): string | null {
 export function getChampionIconUrl(ref: number | string): string | null {
   const key = resolveChampionKey(ref);
   if (!key) return null;
-  return `/lol-assets/champions/${key}.png`;
+  return `/lol-assets/champions/${key}.webp`;
 }
 
 const CHAMP_LABEL_BY_ID: Record<number, string> = Object.fromEntries(
@@ -515,7 +516,9 @@ export function matchChampionSearch(
   if (champ.title?.toLowerCase().includes(q)) return true;
   if (champ.id !== undefined && String(champ.id) === q) return true;
   if (champ.roles?.some((r) => r.toLowerCase().includes(q))) return true;
-  return getChampionNicknames(champ.key).some((alias) => alias.toLowerCase().includes(q));
+  const aliases = getChampionNicknames(champ.key);
+  if (aliases.some((alias) => alias.toLowerCase().includes(q))) return true;
+  return matchHomophoneOrPinyin([champ.label, champ.name, champ.title, ...aliases], q);
 }
 
 export const SELECTABLE_CHAMPIONS: SelectableChampionOption[] = ALL_SELECTABLE_CHAMPIONS;
@@ -527,7 +530,7 @@ export function getChampionCdnFallbackUrl(ref: number | string): string | null {
 }
 
 export function getAbilityIconUrl(champKey: string, slot: "P" | "Q" | "W" | "E" | "R"): string {
-  return `/lol-assets/abilities/${champKey}_${slot}.png`;
+  return `/lol-assets/abilities/${champKey}_${slot}.webp`;
 }
 
 export function getAbilityCdnFallbackUrl(champKey: string, slot: "P" | "Q" | "W" | "E" | "R"): string {
@@ -546,7 +549,7 @@ export function resolveItemId(ref: number | string): number | null {
 
 export function getItemIconUrl(ref: number | string): string | null {
   const id = resolveItemId(ref);
-  return id ? `/lol-assets/items/${id}.png` : null;
+  return id ? `/lol-assets/items/${id}.webp` : null;
 }
 
 export function getItemCdnFallbackUrl(ref: number | string): string | null {

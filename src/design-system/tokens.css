@@ -506,8 +506,8 @@ a,
 .rift-scroll::-webkit-scrollbar { display:none; }
 .rift-scroll[data-short] { overflow-x:hidden; overflow-y:auto; }
 .rift-tab:not([hidden]) { display:flex; flex-direction:column; gap:10px; }
-.rift-group[data-tier="按需"] h3 { color:var(--sg-warning); }
-.rift-group[data-tier="待核"] h3 { color:var(--sg-ink-2); }
+.rift-group[data-tier="看流派"] h3 { color:var(--sg-warning); }
+.rift-group[data-tier="样本少"] h3 { color:var(--sg-ink-2); }
 .rift-panel { background:var(--sg-bg-0); border:1px solid var(--sg-glass-stroke); border-radius:10px; }
 .rift-panel .sg-scroll { overflow:visible; flex:none; }
 .rift-row {
@@ -583,7 +583,6 @@ a,
 .guide-subnav { display:none; }
 .guide-detail { container-type:size; }
 .guide-top-aug > div:first-child { pointer-events:none; }
-.guide-skills { container-type:size; }
 .guide-skills > div { min-width:0; }
 @container (height < 550px) or (width < 685px) {
   .guide-subnav { display:block; }

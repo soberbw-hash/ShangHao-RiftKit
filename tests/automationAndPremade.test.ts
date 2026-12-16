@@ -9,6 +9,7 @@ import type { LobbySlotAnalysis } from "@/features/prophet/types";
 import { recommendAugmentsForChampion } from "@/features/augments/championAugmentRecommender";
 import { matchChampionSearch, SELECTABLE_CHAMPIONS } from "@/data/lolAssets";
 import { aggregatePlayerScore } from "@/features/scoring/engine";
+import { automationRules, DEFAULT_ACCOUNT_CONFIG } from "@/stores/slices/automationSlice";
 import type { MatchParticipantStats } from "@/types/domain";
 
 /** 测试专用fixture：5 个己方席位，1 楼是本人、5 楼匿名 */
@@ -127,9 +128,19 @@ describe("Phase 3 实战自动化决策、开黑识别与战报排版测试", ()
       includeSelf: false,
       teamScope: "blue",
     });
-    // blue 1号位是自己(isSelf=true)，5号位匿名，因此输出表头 + 2/3/4楼共 4 行
-    expect(lines.length).toBe(4);
+    // 默认「双行战绩」：1号位是自己(isSelf=true)，5号位匿名，因此输出表头 + 2/3/4楼各 2 行共 7 行
+    expect(lines.length).toBe(7);
     expect(lines[1]).toMatch(/^2楼[ ｜]/);
+    expect(lines[2]).toMatch(/^近期 /);
+
+    const single = buildTidyLobbyReport(computed, {
+      allowedTierIds: new Set(["tongtian", "xiaodai", "shang", "zhong", "xia", "niuma"]),
+      includeSelf: false,
+      teamScope: "blue",
+      format: { preset: "standard" },
+    });
+    expect(single.length).toBe(4);
+    expect(single[1]).toMatch(/^2楼[ ｜]/);
   });
 
   it("支持按英雄名字、称号、英文与常见外号检索全量英雄列表", () => {
@@ -141,6 +152,19 @@ describe("Phase 3 实战自动化决策、开黑识别与战报排版测试", ()
     expect(findKeys("瞎子")).toContain("LeeSin");
     expect(findKeys("诺手")).toContain("Darius");
     expect(findKeys("亚恒")).toContain("Zaahen");
+
+    // 同音字与模糊音 / 全拼搜索
+    expect(findKeys("压锁")).toContain("Yasuo");
+    expect(findKeys("接丝")).toContain("Jayce");
+    expect(findKeys("虾子")).toContain("LeeSin");
+    expect(findKeys("懦手")).toContain("Darius");
+    expect(findKeys("按你")).toContain("Annie");
+    expect(findKeys("夏")).toContain("Xayah");
+    expect(findKeys("盲生")).toContain("LeeSin");
+    expect(findKeys("卡杀丁")).toContain("Kassadin");
+    expect(findKeys("金克斯")).toContain("Jinx");
+    expect(findKeys("yasuo")).toContain("Yasuo");
+    expect(findKeys("nuoshou")).toContain("Darius");
   });
 
   it("为任意英雄返回海克斯大乱斗三阶强化推荐", () => {
@@ -150,5 +174,27 @@ describe("Phase 3 实战自动化决策、开黑识别与战报排版测试", ()
       expect(rec.gold.length).toBeGreaterThan(0);
       expect(rec.silver.length).toBeGreaterThan(0);
     }
+  });
+
+  it("automationRules 默认保留排位全局通用禁选、支持分路跟随通用与过滤腾空槽位(0)", () => {
+    const rules = automationRules(
+      { ...DEFAULT_ACCOUNT_CONFIG.prophetConfig, autoPick: true, autoBan: true, autoBanPriorityIds: [777, 0, 238] },
+      {
+        ...DEFAULT_ACCOUNT_CONFIG.lanePresets,
+        TOP: { primary: [122], backup: [], bans: [], autoPick: false, inheritPick: true, customBan: false },
+        MID: { primary: [103], backup: [0, 777], bans: [], autoPick: true, inheritPick: false, customBan: false },
+        ADC: { primary: [145], backup: [], bans: [53, 0], autoPick: true, inheritPick: false, customBan: true, autoBan: true },
+      },
+    );
+    expect(rules.banCandidates).toEqual([777, 238]);
+    // TOP 选人设为跟随通用时，不传 autoPick 以继承「匹配/通用」
+    expect(rules.lanePresets.TOP.autoPick).toBeUndefined();
+    expect(rules.lanePresets.MID.backup).toEqual([777]);
+    expect(rules.lanePresets.MID.autoPick).toBe(true);
+    // MID 未开启本路单独禁选，不传 autoBan 字段以使 Rust 端继承全局禁选
+    expect(rules.lanePresets.MID.autoBan).toBeUndefined();
+    // ADC 开启本路单独禁选，传出独立开关并过滤掉腾空的 0
+    expect(rules.lanePresets.ADC.autoBan).toBe(true);
+    expect(rules.lanePresets.ADC.bans).toEqual([53]);
   });
 });

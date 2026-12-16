@@ -8,26 +8,57 @@ import type {
   ScoreBreakdownItem,
 } from "@/types/domain";
 
-export const SCORING_RULE_VERSION = "sh-lol-score-v2.0.0";
+export const SCORING_RULE_VERSION = "sh-lol-score-v3.0.0";
 
 /**
  * 评分规则版本历史。
- * v2.0.0 升级为 400~3000 高区分度非线性战力分制（基准 1500 分），拉开同队不同表现的梯度，
- * 避免传统 100 分制下大量玩家扎堆 65~70 分。
+ * v3.0.0 收敛为紧凑三位数 150~999 非线性战力分制（基准 500 分），兼顾梯度区分度与战报单行紧凑展示。
  * 跨版本分数**不可直接比较**：算法变化会表现为「水平突然变化」，比较时必须先重算。
  */
 export function isScoreComparable(a: string, b: string): boolean {
   return a === b;
 }
 
-export const DEFAULT_HORSE_TIERS: HorseTierRule[] = [
-  { id: "tongtian", label: "通天代", minScore: 2200, color: "#9333ea", description: "近期数据极为突出（纯趣味称号，非代练认定）" },
-  { id: "xiaodai", label: "小代", minScore: 1950, color: "#18b66a", description: "稳定凯瑞全场，节奏压制力强" },
-  { id: "shang", label: "上等马", minScore: 1680, color: "#4da3ff", description: "稳定高于均值，对线团战可靠" },
-  { id: "zhong", label: "中等马", minScore: 1420, color: "#64748b", description: "发挥中规中矩，偶有起伏" },
-  { id: "xia", label: "下等马", minScore: 1180, color: "#f59e0b", description: "近期状态偏低，建议稳健发育" },
-  { id: "niuma", label: "牛马", minScore: 0, color: "#ef4444", description: "近期连续受挫，注意调整心态与站位" },
+export const HORSE_TIER_LABEL_PRESETS: Array<{
+  id: string;
+  label: string;
+  labels: readonly [string, string, string, string, string, string];
+}> = [
+  {
+    id: "classic3",
+    label: "马匹三字",
+    labels: ["通天代", "纯大腿", "上等马", "中等马", "下等马", "小牛马"],
+  },
+  {
+    id: "plain2",
+    label: "直白两字",
+    labels: ["真神", "粗腿", "稳健", "普通", "一般", "坐牢"],
+  },
+  {
+    id: "fun3",
+    label: "趣味三字",
+    labels: ["大魔王", "强力腿", "靠谱哥", "正常人", "下饭王", "真坐牢"],
+  },
 ];
+
+export const DEFAULT_HORSE_TIERS: HorseTierRule[] = [
+  { id: "tongtian", label: "通天代", minScore: 780, color: "#9333ea", description: "近期数据极为突出（纯趣味称号，非代练认定）" },
+  { id: "xiaodai", label: "纯大腿", minScore: 680, color: "#18b66a", description: "稳定凯瑞全场，节奏压制力强" },
+  { id: "shang", label: "上等马", minScore: 580, color: "#4da3ff", description: "稳定高于均值，对线团战可靠" },
+  { id: "zhong", label: "中等马", minScore: 470, color: "#64748b", description: "发挥中规中矩，偶有起伏" },
+  { id: "xia", label: "下等马", minScore: 370, color: "#f59e0b", description: "近期状态偏低，建议稳健发育" },
+  { id: "niuma", label: "小牛马", minScore: 0, color: "#ef4444", description: "近期连续受挫，注意调整心态与站位" },
+];
+
+export function applyHorseTierPreset(
+  tiers: HorseTierRule[],
+  labels: readonly string[],
+): HorseTierRule[] {
+  return tiers.map((t, i) => ({
+    ...t,
+    label: labels[i] ?? t.label,
+  }));
+}
 
 interface RoleWeights {
   kdaWeight: number;
@@ -208,7 +239,7 @@ function computeSingleMatch(
 
   if (isShortGame) {
     return {
-      score: 1500,
+      score: 500,
       confidence: 0.2,
       ruleVersion: SCORING_RULE_VERSION,
       tierLabel: "重开/短局",
@@ -309,38 +340,38 @@ function computeSingleMatch(
 
   // S 型非线性拉伸：以 0.56 为均值零点，拉开强弱区分度且保持严格单调
   const deltaComposite = composite - 0.56;
-  const performanceGain = 1350 * Math.tanh(deltaComposite * 2.15);
-  let baseScore = 1500 + performanceGain;
+  const performanceGain = 395 * Math.tanh(deltaComposite * 2.15);
+  let baseScore = 500 + performanceGain;
 
   // 胜负与零死/多杀/一血微调
   if (m.win) {
-    baseScore += 135;
-    breakdown.push({ label: "胜利加成", delta: 135, detail: "对局获胜" });
+    baseScore += 42;
+    breakdown.push({ label: "胜利加成", delta: 42, detail: "对局获胜" });
   } else {
-    baseScore -= 65;
-    breakdown.push({ label: "败局韧性修正", delta: -65, detail: "败方不压制高光个人表现" });
+    baseScore -= 20;
+    breakdown.push({ label: "败局韧性修正", delta: -20, detail: "败方不压制高光个人表现" });
   }
 
   if (m.deaths === 0 && m.kills + m.assists >= 4) {
-    baseScore += 95;
-    breakdown.push({ label: "完美生存", delta: 95, detail: "零阵亡且有效参团" });
+    baseScore += 30;
+    breakdown.push({ label: "完美生存", delta: 30, detail: "零阵亡且有效参团" });
   }
   if (m.firstBlood) {
-    baseScore += 40;
-    breakdown.push({ label: "一血突破", delta: 40, detail: "拿到一血" });
+    baseScore += 12;
+    breakdown.push({ label: "一血突破", delta: 12, detail: "拿到一血" });
   }
   if ((m.multiKillMax ?? 0) >= 3) {
-    const bonus = Math.round(Math.min(130, (m.multiKillMax! - 2) * 42));
+    const bonus = Math.round(Math.min(40, (m.multiKillMax! - 2) * 14));
     baseScore += bonus;
     breakdown.push({ label: "团战收割", delta: bonus, detail: `最高 ${m.multiKillMax} 连杀` });
   }
 
-  const finalScore = Math.round(clamp(baseScore, 400, 3000));
+  const finalScore = Math.round(clamp(baseScore, 150, 999));
   const missingPenalty = (hasTeamKills ? 0 : 0.15) + (hasTeamDmg ? 0 : 0.15);
   const confidence = Number(clamp(0.92 - missingPenalty, 0.35, 0.96).toFixed(2));
   const tier = resolveHorseTier(finalScore, tierRules);
 
-  const curveScale = Math.abs(deltaComposite) > 1e-4 ? performanceGain / deltaComposite : 2900;
+  const curveScale = Math.abs(deltaComposite) > 1e-4 ? performanceGain / deltaComposite : 850;
   const weightSum = weights.kdaWeight + weights.kpWeight + weights.dmgShareWeight + weights.tankWeight + weights.utilWeight;
   const partShare = (w: number, factor: number) =>
     Math.round(((factor - 0.56) * w * norm * curveScale));
@@ -461,19 +492,27 @@ export function aggregatePlayerScore(
   const target = valid;
   const nowMs = nowMsOverride ?? Date.now();
   const weights = target.map((m) => matchRecencyWeight(m.playedAt, nowMs));
-  // 有效样本量：全是当天对局时等于场次，越旧越小 —— 平滑时用它更诚实
-  const effectiveN = Math.max(weights.reduce((a, b) => a + b, 0), 1);
+  // 权重总和用于计算加权均值与胜率；贝叶斯平滑时用 effectiveN，旧局权重低则自然向 500 收缩
+  const weightSum = Math.max(
+    weights.reduce((a, b) => a + b, 0),
+    1e-6,
+  );
   const scores = target.map((m) => scoreSingleMatch(m, tierRules));
   const sum = scores.reduce((acc, s, i) => acc + s.score * weights[i], 0);
-  const rawAvg = sum / effectiveN;
+  const rawAvg = sum / weightSum;
 
-  // 贝叶斯小样本平滑：prior=1500, k=1.6（分母用有效样本量，既避免 1 局爆分、又不过度压扁连胜强手）
+  // 贝叶斯小样本平滑：prior=500, k=1.6（分母用真实权重和，避免单场旧局把均值误拉低后再二次平滑）
   const k = 1.6;
-  const adjusted = Math.round((rawAvg * effectiveN + 1500 * k) / (effectiveN + k));
-  const wins = target.filter(m => m.win).length;
-  const winRate = plainStats ? Number((100 * wins / valid.length).toFixed(1)) : Number(
-    ((target.reduce((acc, m, i) => acc + (m.win ? weights[i] : 0), 0) / effectiveN) * 100).toFixed(1),
-  );
+  const adjusted = Math.round((rawAvg * weightSum + 500 * k) / (weightSum + k));
+  const wins = target.filter((m) => m.win).length;
+  const winRate = plainStats
+    ? Number(((100 * wins) / valid.length).toFixed(1))
+    : Number(
+        (
+          (target.reduce((acc, m, i) => acc + (m.win ? weights[i] : 0), 0) / weightSum) *
+          100
+        ).toFixed(1),
+      );
 
   const sumK = target.reduce((a, b, i) => a + b.kills * (plainStats ? 1 : weights[i]), 0);
   const sumD = target.reduce((a, b, i) => a + b.deaths * (plainStats ? 1 : weights[i]), 0);
@@ -487,13 +526,14 @@ export function aggregatePlayerScore(
   }
 
   const confidence = Number(clamp(target.length / 10, 0.25, 0.95).toFixed(2));
+  const kdaMinDen = plainStats ? 1 : weightSum / target.length;
   return {
-    wins, calculation: { sum, weight: effectiveN },
+    wins, calculation: { sum, weight: weightSum },
     avgScore: Math.round(rawAvg),
     adjustedScore: adjusted,
     winRate,
-    // 单值 KDA：(K + A) / D。0 死亡按 1 计，既避免除零也不会把 12/0/6 报成无穷大
-    kdaRatio: Number(((sumK + sumA) / Math.max(1, sumD)).toFixed(1)),
+    // WeGame 口径 KD：(K + A) / D * 3。0 死亡按 1 计（按平均权重同比例缩放出下界，避免旧单局被错压）
+    kdaRatio: Number((((sumK + sumA) / Math.max(kdaMinDen, sumD)) * 3).toFixed(1)),
     power: adjusted,
     sampleCount: matches.length,
     validCount: valid.length,
@@ -503,6 +543,50 @@ export function aggregatePlayerScore(
     tier: resolveHorseTier(adjusted, tierRules),
     streak: { type: firstWin ? "win" : "loss", count: streakCount },
   };
+}
+
+const SUMMONERS_RIFT_MODES = new Set<GameModeId>(["ranked_solo", "ranked_flex", "normal"]);
+const ARAM_MODES = new Set<GameModeId>(["aram_hex", "aram"]);
+
+/**
+ * 按当前对局队列隔离战绩统计池（不把大乱斗胜率混进排位队友评价，也不反向误伤海斗玩家）：
+ * - 峡谷队列（排位/匹配）：仅统计 ranked_solo / ranked_flex / normal
+ * - 海斗 (2400) / 大乱斗 (450)：优先对应模式（满 3 场有效局），不足再并入极大乱斗/海斗池
+ * - 斗魂竞技场 (1700) / 无限火力 (900/1900)：匹配对应娱乐模式
+ * 若对应模式没有任何有效对局（不含短局重开），则兜底返回全模式战绩，避免新号或跨模式开黑变“暂无数据”。
+ */
+export function selectQueueMatches(
+  matches: MatchParticipantStats[],
+  queueId?: number | null,
+): MatchParticipantStats[] {
+  if (!queueId || queueId <= 0 || matches.length === 0) return matches;
+
+  const validCount = (list: MatchParticipantStats[]) =>
+    list.filter((m) => m.durationSec >= (MODE_BASELINE[m.mode] ?? MODE_BASELINE.ranked_solo).minValidSec).length;
+
+  if (queueId === 2400) {
+    const exact = matches.filter((m) => m.mode === "aram_hex");
+    if (validCount(exact) >= 3) return exact;
+    const pool = matches.filter((m) => ARAM_MODES.has(m.mode));
+    return validCount(pool) > 0 ? pool : matches;
+  }
+  if (queueId === 450) {
+    const exact = matches.filter((m) => m.mode === "aram");
+    if (validCount(exact) >= 3) return exact;
+    const pool = matches.filter((m) => ARAM_MODES.has(m.mode));
+    return validCount(pool) > 0 ? pool : matches;
+  }
+  if (queueId === 1700) {
+    const pool = matches.filter((m) => m.mode === "arena");
+    return validCount(pool) > 0 ? pool : matches;
+  }
+  if (queueId === 900 || queueId === 1900) {
+    const pool = matches.filter((m) => m.mode === "urf");
+    return validCount(pool) > 0 ? pool : matches;
+  }
+
+  const riftPool = matches.filter((m) => SUMMONERS_RIFT_MODES.has(m.mode));
+  return validCount(riftPool) > 0 ? riftPool : matches;
 }
 
 // 选人战报的胜率与 KDA 要和逐场明细对得上，只有战力使用时间权重。

@@ -811,7 +811,10 @@ impl LcuService {
                 return None;
             }
             let div = q.get("division").and_then(|d| d.as_str()).unwrap_or("");
-            let lp = q.get("leaguePoints").and_then(|v| v.as_u64()).map(|v| v as u32);
+            let lp = q
+                .get("leaguePoints")
+                .and_then(|v| v.as_u64())
+                .map(|v| v as u32);
             Some((format!("{tier} {div}").trim().to_string(), lp))
         };
 
@@ -820,7 +823,10 @@ impl LcuService {
                 let resolved = r
                     .pointer("/queueMap/RANKED_SOLO_5x5")
                     .and_then(parse_queue_rank)
-                    .or_else(|| r.pointer("/queueMap/RANKED_FLEX_SR").and_then(parse_queue_rank));
+                    .or_else(|| {
+                        r.pointer("/queueMap/RANKED_FLEX_SR")
+                            .and_then(parse_queue_rank)
+                    });
                 let tier = resolved.as_ref().map(|(t, _)| t.clone());
                 let lp = resolved.and_then(|(_, l)| l);
                 *self.last_self_rank.lock().await = Some((p.clone(), tier.clone(), lp));
@@ -830,7 +836,10 @@ impl LcuService {
                 let resolved = r
                     .pointer("/queueMap/RANKED_SOLO_5x5")
                     .and_then(parse_queue_rank)
-                    .or_else(|| r.pointer("/queueMap/RANKED_FLEX_SR").and_then(parse_queue_rank));
+                    .or_else(|| {
+                        r.pointer("/queueMap/RANKED_FLEX_SR")
+                            .and_then(parse_queue_rank)
+                    });
                 (
                     resolved.as_ref().map(|(t, _)| t.clone()),
                     resolved.and_then(|(_, l)| l),
@@ -2199,30 +2208,33 @@ mod tests {
             extract_cn_region(&json!({ "platformId": "HN10" })),
             Some("黑色玫瑰")
         );
-        assert_eq!(
-            extract_cn_region(&json!("HN8")),
-            Some("雷瑟守备")
-        );
-        assert_eq!(
-            extract_cn_region(&json!({ "platformId": "NJ100" })),
-            None
-        );
+        assert_eq!(extract_cn_region(&json!("HN8")), Some("雷瑟守备"));
+        assert_eq!(extract_cn_region(&json!({ "platformId": "NJ100" })), None);
         assert_eq!(
             extract_cn_region(&json!({ "id": "abc@wt2.pvp.net" })),
             Some("德玛西亚")
         );
-        assert_eq!(
-            extract_cn_region(&json!({ "platformId": "TENCENT" })),
-            None
-        );
+        assert_eq!(extract_cn_region(&json!({ "platformId": "TENCENT" })), None);
     }
 
     #[test]
     fn parses_friend_timestamps_and_watched_out_of_game() {
-        assert_eq!(parse_friend_timestamp_ms(Some(&serde_json::json!("1734224000000"))), Some(1_734_224_000_000));
-        assert_eq!(parse_friend_timestamp_ms(Some(&serde_json::json!(1734224000))), Some(1_734_224_000_000));
-        assert_eq!(parse_friend_timestamp_ms(Some(&serde_json::json!("0"))), None);
-        assert_eq!(parse_friend_timestamp_ms(Some(&serde_json::json!(""))), None);
+        assert_eq!(
+            parse_friend_timestamp_ms(Some(&serde_json::json!("1734224000000"))),
+            Some(1_734_224_000_000)
+        );
+        assert_eq!(
+            parse_friend_timestamp_ms(Some(&serde_json::json!(1734224000))),
+            Some(1_734_224_000_000)
+        );
+        assert_eq!(
+            parse_friend_timestamp_ms(Some(&serde_json::json!("0"))),
+            None
+        );
+        assert_eq!(
+            parse_friend_timestamp_ms(Some(&serde_json::json!(""))),
+            None
+        );
 
         let arr = vec![
             serde_json::json!({

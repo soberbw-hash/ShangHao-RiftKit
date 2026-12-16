@@ -10,6 +10,7 @@ import {
   Button,
   EmptyState,
   FloatingHoverCard,
+  InfoHint,
   Input,
   type PointerPoint,
   SectionCard,
@@ -89,6 +90,16 @@ export const GuidesPage = ({
     slot: string;
     name: string;
     summary: string;
+    rect: { left: number; top: number; bottom: number };
+    pointer: PointerPoint;
+  } | null>(null);
+  const [augHover, setAugHover] = useState<{
+    name: string;
+    tier: string;
+    tagLabel?: string;
+    tagHint?: string;
+    description: string;
+    insight: string;
     rect: { left: number; top: number; bottom: number };
     pointer: PointerPoint;
   } | null>(null);
@@ -252,7 +263,7 @@ export const GuidesPage = ({
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="搜索英雄名字 / 外号 / 英文、装备或符文..."
+              placeholder="搜索英雄名字 / 外号 / 同音字 / 英文、装备或符文..."
               className="pl-9"
             />
           </div>
@@ -350,7 +361,7 @@ export const GuidesPage = ({
             <SectionCard
               className={"guide-detail flex min-h-0 flex-1 flex-col guide-show-" + detail}
               title={selectedChamp.name}
-              description={`${selectedChamp.roles.map(roleLabel).join(" / ")} · ${selectedChamp.damageType} 输出`}
+              description={`${selectedChamp.roles.map(roleLabel).join(" / ")} · ${selectedChamp.damageType} 输出 · ${selectedChamp.patchNotes}`}
               headerAction={
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="guide-subnav">
@@ -388,45 +399,39 @@ export const GuidesPage = ({
                 </div>
               }
             >
-              <div className="guide-identity mb-2.5 flex flex-wrap items-center justify-between gap-2.5 rounded-[14px] bg-[var(--sg-fill-1)] p-2.5">
-                <div className="flex items-center gap-3">
-                  <ChampionAvatar champRef={selectedChamp.key} name={selectedChamp.name} size="xl" rounded="square" />
-                  <div>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[16px] font-bold text-[var(--sg-ink-0)]">
-                        {selectedChamp.name}
-                      </span>
-                      <StatusPill
-                        tone={selectedTier === "T1" ? "blue" : selectedTier === "T2" ? "success" : "neutral"}
-                      >
-                        峡谷 {selectedTier}
+              <div className="guide-identity mb-2.5 flex items-center justify-between gap-2.5 rounded-[14px] bg-[var(--sg-fill-1)] p-2.5">
+                <div className="flex min-w-0 items-center gap-3">
+                  <ChampionAvatar champRef={selectedChamp.key} name={selectedChamp.name} size="lg" rounded="square" />
+                  <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                    <span className="text-[16px] font-bold text-[var(--sg-ink-0)]">
+                      {selectedChamp.name}
+                    </span>
+                    <StatusPill
+                      tone={selectedTier === "T1" ? "blue" : selectedTier === "T2" ? "success" : "neutral"}
+                    >
+                      峡谷 {selectedTier}
+                    </StatusPill>
+                    {haidouHero?.winRate ? (
+                      <StatusPill tone="blue">
+                        海斗 {haidouHeroTier(haidouHero.winRate)} · {haidouHero.winRate.toFixed(2)}%
                       </StatusPill>
-                      {haidouHero?.winRate ? (
-                        <StatusPill tone="blue">
-                          海斗 {haidouHeroTier(haidouHero.winRate)} · {haidouHero.winRate.toFixed(2)}%
-                        </StatusPill>
-                      ) : null}
-                      {selectedLocalStat ? (
-                        <StatusPill tone="neutral">
-                          本机 {selectedLocalStat.games} 场 {selectedLocalStat.winRate}%
-                        </StatusPill>
-                      ) : null}
-                      <StatusPill tone="blue">{selectedChamp.roles.map(roleLabel).join(" / ")}</StatusPill>
-                      <StatusPill tone="neutral">{selectedChamp.damageType} 输出</StatusPill>
-                    </div>
-                    <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[var(--sg-ink-2)]">
-                      {selectedChamp.aramModifier.damageDealtPct !== 100 ||
-                      selectedChamp.aramModifier.damageTakenPct !== 100 ||
-                      selectedChamp.aramModifier.healingPct ||
-                      selectedChamp.aramModifier.shieldPct ? (
-                        <span>
-                          大乱斗平衡：输出 {selectedChamp.aramModifier.damageDealtPct}% · 承伤{" "}
-                          {selectedChamp.aramModifier.damageTakenPct}% ·
-                        </span>
-                      ) : null}
-                      <span>加点：{selectedChamp.recommendedBuilds.skillOrder}</span>
-                      <span>· {selectedChamp.patchNotes}</span>
-                    </div>
+                    ) : null}
+                    {selectedLocalStat ? (
+                      <StatusPill tone="neutral">
+                        本机 {selectedLocalStat.games} 场 {selectedLocalStat.winRate}%
+                      </StatusPill>
+                    ) : null}
+                    <StatusPill tone="blue">{selectedChamp.roles.map(roleLabel).join(" / ")}</StatusPill>
+                    <StatusPill tone="neutral">{selectedChamp.damageType} 输出</StatusPill>
+                    {selectedChamp.aramModifier.damageDealtPct !== 100 ||
+                    selectedChamp.aramModifier.damageTakenPct !== 100 ||
+                    selectedChamp.aramModifier.healingPct ||
+                    selectedChamp.aramModifier.shieldPct ? (
+                      <StatusPill tone="neutral">
+                        大乱斗 输出{selectedChamp.aramModifier.damageDealtPct}% · 承伤
+                        {selectedChamp.aramModifier.damageTakenPct}%
+                      </StatusPill>
+                    ) : null}
                   </div>
                 </div>
               </div>
@@ -559,18 +564,18 @@ export const GuidesPage = ({
                         </span>
                       </div>
                     ) : null}
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[11px] text-[var(--sg-danger)]">难打克制：</span>
+                    <div className="flex h-[22px] flex-nowrap items-center gap-1.5 overflow-hidden">
+                      <span className="shrink-0 text-[11px] text-[var(--sg-danger)]">难打克制：</span>
                       {selectedChamp.counters.map((cName) => (
-                        <span key={cName} className="inline-flex items-center gap-1 rounded-full bg-[var(--sg-danger-soft)] px-2 py-0.5 text-[11px] text-[var(--sg-danger)]">
+                        <span key={cName} className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--sg-danger-soft)] px-2 py-0.5 text-[11px] text-[var(--sg-danger)]">
                           <ChampionAvatar champRef={cName} name={cName} size="xs" /> {cName}
                         </span>
                       ))}
                     </div>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[11px] text-[var(--sg-success)]">推荐搭档：</span>
+                    <div className="flex h-[22px] flex-nowrap items-center gap-1.5 overflow-hidden">
+                      <span className="shrink-0 text-[11px] text-[var(--sg-success)]">推荐搭档：</span>
                       {selectedChamp.synergies.map((sName) => (
-                        <span key={sName} className="inline-flex items-center gap-1 rounded-full bg-[var(--sg-success-soft)] px-2 py-0.5 text-[11px] text-[var(--sg-success)]">
+                        <span key={sName} className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--sg-success-soft)] px-2 py-0.5 text-[11px] text-[var(--sg-success)]">
                           <ChampionAvatar champRef={sName} name={sName} size="xs" /> {sName}
                         </span>
                       ))}
@@ -579,23 +584,119 @@ export const GuidesPage = ({
                 </div>
               </div>
 
-              {/* 海斗推荐和有依据的风险提示 */}
-              <div className="guide-aug mt-2.5 rounded-[14px] bg-[var(--sg-fill-1)] p-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[13px] font-semibold">海斗海克斯候选 ({topAugments.length})</span>
+              {/* 海斗推荐：避坑/按需收进右上角，确保所有英雄的海克斯区高度完全固定，不挤压下方技能条 */}
+              <div className="guide-aug mt-2.5 shrink-0 rounded-[14px] bg-[var(--sg-fill-1)] p-2.5">
+                <div className="flex flex-nowrap items-center justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="shrink-0 text-[13px] font-semibold">海斗海克斯候选 ({topAugments.length})</span>
                     <BuildLab key={selectedChamp.id} hero={selectedChamp.id} />
-                    <span className="text-[11px] text-[var(--sg-ink-2)]">
-                      {augRec.haidouBacked ? "英雄实测 · 阿伦海斗 16.24 × 虎牙攻略" : "按英雄定位推荐"}
-                    </span>
+                    <InfoHint
+                      text={
+                        augRec.haidouBacked
+                          ? "数据来源：英雄实测 · 阿伦海斗 16.24 × 虎牙攻略。右侧「看流派」表示特定出装/阵容才需拿，「样本少」表示不足 100 场，「避坑」建议绕开。"
+                          : "数据来源：按英雄定位与技能机制推荐"
+                      }
+                    />
                   </div>
+                  {trapAugments.length > 0 ? (
+                    <div className="flex shrink-0 flex-nowrap items-center gap-1.5 text-[11px]">
+                      {trapAugments.slice(0, 2).map((t) => {
+                        const tagInfo =
+                          t.caution === "按需"
+                            ? {
+                                label: "看流派",
+                                hint: "不是绝对废卡：只在特定流派或明显缺该属性时拿，常规出装不优先",
+                              }
+                            : t.caution === "待核"
+                              ? {
+                                  label: "样本少",
+                                  hint: "该英雄拿到此海克斯不足 100 场，样本偏少仅供参考",
+                                }
+                              : {
+                                  label: "避坑",
+                                  hint: "实测胜率显著低于基准且攻略提醒不契合，建议尽量绕开",
+                                };
+                        const insight = insightText(selectedChamp.id, t.name);
+                        return (
+                          <span
+                            key={t.name}
+                            onMouseEnter={(e) => {
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              setAugHover({
+                                name: t.name,
+                                tier: t.tier,
+                                tagLabel: tagInfo.label,
+                                tagHint: tagInfo.hint,
+                                description: t.description,
+                                insight,
+                                rect: { left: rect.left, top: rect.top, bottom: rect.bottom },
+                                pointer: { x: e.clientX, y: e.clientY },
+                              });
+                            }}
+                            onMouseMove={(e) =>
+                              setAugHover((prev) =>
+                                prev?.name === t.name
+                                  ? { ...prev, pointer: { x: e.clientX, y: e.clientY } }
+                                  : prev,
+                              )
+                            }
+                            onMouseLeave={() =>
+                              setAugHover((prev) => (prev?.name === t.name ? null : prev))
+                            }
+                            className={
+                              "inline-flex cursor-help items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] " +
+                              (t.caution === "按需"
+                                ? "bg-[var(--sg-warning-soft)] text-[var(--sg-warning)]"
+                                : t.caution
+                                  ? "bg-[var(--sg-fill-2)] text-[var(--sg-ink-1)]"
+                                  : "bg-[var(--sg-danger-soft)] text-[var(--sg-danger)]")
+                            }
+                          >
+                            <b>{tagInfo.label}</b>
+                            <span className="rift-mini">
+                              <AugmentCrest
+                                augmentId={t.id}
+                                name={t.name}
+                                tier={t.tier}
+                                iconUrl={t.iconUrl}
+                                cdnFallbackUrl={t.cdnFallbackUrl}
+                              />
+                            </span>
+                            <span className="max-w-[78px] truncate">{t.name}</span>
+                          </span>
+                        );
+                      })}
+                    </div>
+                  ) : null}
                 </div>
                 <div className="mt-2 grid gap-1.5 sm:grid-cols-3">
-                  {topAugments.map((aug) => (
+                  {topAugments.map((aug) => {
+                    const insight = insightText(selectedChamp.id, aug.name);
+                    return (
                     <div
                       key={aug.id}
-                      className="guide-top-aug flex items-center gap-2 rounded-[10px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-2 py-1.5"
-                      title={aug.description + "\n" + insightText(selectedChamp.id, aug.name)}
+                      onMouseEnter={(e) => {
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        setAugHover({
+                          name: aug.name,
+                          tier: aug.tier,
+                          description: aug.description,
+                          insight,
+                          rect: { left: rect.left, top: rect.top, bottom: rect.bottom },
+                          pointer: { x: e.clientX, y: e.clientY },
+                        });
+                      }}
+                      onMouseMove={(e) =>
+                        setAugHover((prev) =>
+                          prev?.name === aug.name
+                            ? { ...prev, pointer: { x: e.clientX, y: e.clientY } }
+                            : prev,
+                        )
+                      }
+                      onMouseLeave={() =>
+                        setAugHover((prev) => (prev?.name === aug.name ? null : prev))
+                      }
+                      className="guide-top-aug flex cursor-help items-center gap-2 rounded-[10px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-2 py-1.5 transition-colors hover:border-[var(--sg-blue)]/40"
                     >
                       <AugmentCrest
                         augmentId={aug.id}
@@ -622,25 +723,13 @@ export const GuidesPage = ({
                         </div>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
-                {trapAugments.length > 0 ? (
-                  <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
-                    {trapAugments.map((t) => (
-                      <span
-                        key={t.name}
-                        className={"inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12px] " + (t.caution ? "bg-[var(--sg-fill-2)] text-[var(--sg-ink-1)]" : "bg-[var(--sg-danger-soft)] text-[var(--sg-danger)]")}
-                        title={t.description + "\n" + insightText(selectedChamp.id, t.name)}
-                      >
-                        <b className="text-[11px]">{t.caution ?? "避坑"}</b><span className="rift-mini"><AugmentCrest augmentId={t.id} name={t.name} tier={t.tier} iconUrl={t.iconUrl} cdnFallbackUrl={t.cdnFallbackUrl} /></span>{t.name}
-                      </span>
-                    ))}
-                  </div>
-                ) : null}
               </div>
 
-              {/* 技能极简格：自适应撑满底部余留空间，默认仅展示大图图标与技能名，悬停弹出完整说明 */}
-              <div className="guide-skills mt-2.5 flex min-h-0 flex-1 flex-col gap-1.5 rounded-[14px] bg-[var(--sg-fill-1)] p-2.5">
+              {/* 技能与加点：固定高度、去掉内部白框套娃，点任意英雄都保持整齐同一位置 */}
+              <div className="guide-skills mt-2.5 flex min-h-[104px] flex-1 flex-col justify-between gap-1.5 rounded-[14px] bg-[var(--sg-fill-1)] p-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
                   <div className="flex items-center gap-2">
                     <span className="font-semibold text-[var(--sg-ink-0)]">技能与加点</span>
@@ -650,7 +739,7 @@ export const GuidesPage = ({
                   </div>
                   <span className="text-[11px] text-[var(--sg-ink-2)]">悬停技能图标查看完整详情</span>
                 </div>
-                <div className="grid min-h-0 flex-1 grid-cols-5 gap-2">
+                <div className="grid flex-1 grid-cols-5 items-center gap-2">
                   {selectedChamp.spells.map((sp) => (
                     <div
                       key={sp.slot}
@@ -672,13 +761,13 @@ export const GuidesPage = ({
                         )
                       }
                       onMouseLeave={() => setSkillHover((prev) => (prev?.slot === sp.slot ? null : prev))}
-                      className="flex h-full min-h-[68px] cursor-help flex-col items-center justify-center gap-1 rounded-[12px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-2 py-1.5 text-center transition-[transform,border-color] hover:-translate-y-0.5 hover:border-[var(--sg-blue)]/45"
+                      className="flex cursor-help flex-col items-center justify-center gap-1 rounded-[10px] px-1.5 py-1 text-center transition-colors hover:bg-[var(--sg-row-hover)]"
                     >
                       <AbilityIcon
                         champKey={selectedChamp.key}
                         slot={sp.slot}
                         name={sp.name}
-                        size="lg"
+                        size="md"
                         showTitle={false}
                       />
                       <div className="w-full truncate text-[12px] font-semibold text-[var(--sg-ink-0)]">
@@ -925,6 +1014,39 @@ export const GuidesPage = ({
           <p className="mt-1.5 whitespace-pre-wrap break-words text-[12px] leading-relaxed text-[var(--sg-ink-1)]">
             {skillHover.summary}
           </p>
+        </FloatingHoverCard>
+      ) : null}
+      {augHover ? (
+        <FloatingHoverCard
+          rect={augHover.rect}
+          pointer={augHover.pointer}
+          width={336}
+          zIndexClass="z-[120]"
+        >
+          <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--sg-ink-0)]">
+            <span>{augHover.name}</span>
+            <span className="rounded bg-[var(--sg-fill-2)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--sg-ink-1)]">
+              {augHover.tier}
+            </span>
+            {augHover.tagLabel ? (
+              <span className="rounded bg-[var(--sg-warning-soft)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--sg-warning)]">
+                {augHover.tagLabel}
+              </span>
+            ) : null}
+          </div>
+          {augHover.tagHint ? (
+            <p className="mt-1 rounded-[7px] bg-[var(--sg-fill-1)] px-2 py-1 text-[11px] leading-snug text-[var(--sg-ink-1)]">
+              {augHover.tagHint}
+            </p>
+          ) : null}
+          <p className="mt-1.5 whitespace-pre-wrap break-words text-[11px] leading-relaxed text-[var(--sg-ink-1)]">
+            <GameText text={augHover.description} />
+          </p>
+          {augHover.insight ? (
+            <p className="mt-1.5 whitespace-pre-line border-t border-[var(--sg-divider)] pt-1.5 text-[11px] leading-relaxed text-[var(--sg-ink-2)]">
+              {augHover.insight}
+            </p>
+          ) : null}
         </FloatingHoverCard>
       ) : null}
       {runeHover ? (

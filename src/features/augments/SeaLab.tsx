@@ -35,7 +35,7 @@ function heroRank(h:Hero,q:string) {
   return h.name.startsWith(q) ? 1 : 2;
 }
 
-function HeroSearch({value,onChange,label,filter,setFilter,placeholder="搜英雄 / 外号 / 英文"}:{
+function HeroSearch({value,onChange,label,filter,setFilter,placeholder="搜英雄 / 同音字 / 外号 / 英文"}:{
   value:number; onChange:(id:number)=>void; label:string;
   filter?:string; setFilter?:(text:string)=>void; placeholder?:string;
 }) {

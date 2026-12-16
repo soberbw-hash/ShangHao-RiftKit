@@ -110,14 +110,14 @@ const baseMatch = (): MatchParticipantStats => ({
   playedAt: "2026-12-11T00:00:00.000Z",
 });
 
-describe("评分：输出恒为有限值且落在 0..100", () => {
+describe("评分：输出恒为有限值且落在 150..999", () => {
   it("任意对局都不产生 NaN / Infinity / 越界分数", () => {
     fc.assert(
       fc.property(arbMatch(), (m) => {
         const r = scoreSingleMatch(m);
         expect(FINITE(r.score)).toBe(true);
-        expect(r.score).toBeGreaterThanOrEqual(0);
-        expect(r.score).toBeLessThanOrEqual(3000);
+        expect(r.score).toBeGreaterThanOrEqual(150);
+        expect(r.score).toBeLessThanOrEqual(999);
         expect(FINITE(r.confidence)).toBe(true);
         expect(r.ruleVersion).toBe(SCORING_RULE_VERSION);
         // 明细里的每一项也必须是有限数（曾经出现过 delta=NaN 把整行渲染成 "NaN"）
@@ -275,7 +275,12 @@ describe("播报文本：行结构与长度约束", () => {
     const slots = Array.from({ length: 5 }, (_, i) => slot({ isSelf: i === 0 }, i));
     const lines = buildTidyLobbyReport(
       slots.map((s) => ({ slot: s, agg: aggregatePlayerScore(s.matches) })),
-      { allowedTierIds: new Set(["nodata", "insufficient"]), includeSelf: true, teamScope: "blue" },
+      {
+        allowedTierIds: new Set(["nodata", "insufficient"]),
+        includeSelf: true,
+        teamScope: "blue",
+        format: { preset: "standard" },
+      },
     );
     expect(lines.length).toBeLessThanOrEqual(6);
   });

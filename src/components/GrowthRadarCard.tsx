@@ -1,6 +1,6 @@
 import { Sparkles } from "lucide-react";
 import { ChampionAvatar } from "@/components/LoLAssets";
-import { cn, GlassPanel } from "@/design-system/components";
+import { cn, GlassPanel, InfoHint } from "@/design-system/components";
 import type { ChampionGrowthProfile } from "@/features/growth/profile";
 
 /**
@@ -11,6 +11,9 @@ import type { ChampionGrowthProfile } from "@/features/growth/profile";
 const CENTER = { x: 160, y: 112 };
 const RADIUS = 64;
 const LABEL_RADIUS = 88;
+
+/** 与综合评分统一采用 150..999 三位数分制，避免六维与右上角总分口径割裂 */
+const toRadarScaleScore = (ratio: number) => Math.round(150 + ratio * 849);
 
 const axisPoint = (index: number, radius: number) => {
   const angle = (Math.PI * 2 * index) / 6 - Math.PI / 2;
@@ -78,7 +81,10 @@ export const GrowthRadarCard = ({
           <div className="text-[20px] font-semibold leading-none tabular-nums text-[var(--sg-blue-deep)]">
             {Math.round(profile.overall)}
           </div>
-          <div className="mt-0.5 text-[10px] text-[var(--sg-ink-2)]">综合评分</div>
+          <div className="mt-0.5 inline-flex items-center justify-end gap-1 text-[10px] text-[var(--sg-ink-2)]">
+            <span>综合评分</span>
+            <InfoHint text="六维各边与右上角总分均采用 150–999 三位数分制（500 为均值基准）；综合评分会按英雄定位权重与胜负表现进一步加权核算。" />
+          </div>
         </div>
       </div>
 
@@ -93,7 +99,7 @@ export const GrowthRadarCard = ({
         )}
         role="img"
         aria-label={`${isAccount ? "账号" : profile.championName} 六维表现：${profile.dims
-          .map((d) => `${d.label} ${Math.round(d.ratio * 100)}`)
+          .map((d) => `${d.label} ${toRadarScaleScore(d.ratio)}`)
           .join("，")}`}
       >
         {/* 网格：三圈 + 轴线 */}
@@ -132,7 +138,7 @@ export const GrowthRadarCard = ({
         />
         {profile.dims.map((dim, i) => {
           const p = axisPoint(i, RADIUS * Math.max(0.06, dim.ratio));
-          const score = Math.round(dim.ratio * 100);
+          const score = toRadarScaleScore(dim.ratio);
           return (
             <circle key={dim.key} cx={p.x} cy={p.y} r={3} fill="var(--sg-blue)">
               <title>{`${dim.label}：${score} 分（${dim.detail}）`}</title>
@@ -145,7 +151,7 @@ export const GrowthRadarCard = ({
           const p = axisPoint(i, LABEL_RADIUS);
           const anchor =
             Math.abs(p.x - CENTER.x) < 6 ? "middle" : p.x > CENTER.x ? "start" : "end";
-          const score = Math.round(dim.ratio * 100);
+          const score = toRadarScaleScore(dim.ratio);
           const labelY = i === 0 ? p.y - 10 : i === 3 ? p.y - 4 : p.y - 6;
           const scoreY = labelY + (variant === "fill" ? 11 : 12);
           return (

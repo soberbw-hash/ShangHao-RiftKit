@@ -368,7 +368,8 @@ impl GameStateService {
                 ) && !snap.status.need_admin
                 {
                     let cfg = rules.read().await.clone();
-                    let need_lobby_pos = phase == ClientPhase::Lobby && cfg.auto_set_lobby_positions;
+                    let need_lobby_pos =
+                        phase == ClientPhase::Lobby && cfg.auto_set_lobby_positions;
                     if need_lobby_pos
                         || (phase != ClientPhase::Lobby
                             && (cfg.auto_accept

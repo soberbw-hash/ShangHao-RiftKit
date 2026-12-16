@@ -1246,7 +1246,7 @@ async fn set_auto_broadcast(
         .into_iter()
         .map(|l| l.trim().to_string())
         .filter(|l| !l.is_empty())
-        .take(8)
+        .take(12)
         .collect();
     if state.state.lobby_session_id().as_deref() == Some(&session_id) {
         *state.auto_broadcast.write().await = (session_id, cleaned);

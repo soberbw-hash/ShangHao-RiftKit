@@ -339,7 +339,10 @@ fn lcu_position_api_name(lane: &str) -> &'static str {
     }
 }
 
-pub fn resolve_lobby_position_pair(preferred_lane: &str, secondary_lane: &str) -> (&'static str, &'static str) {
+pub fn resolve_lobby_position_pair(
+    preferred_lane: &str,
+    secondary_lane: &str,
+) -> (&'static str, &'static str) {
     let first = lcu_position_api_name(preferred_lane);
     let mut second = lcu_position_api_name(secondary_lane);
     if first != "FILL" && second == first {
@@ -361,7 +364,11 @@ pub async fn sync_lobby_position_preference(
     let (first, second) = resolve_lobby_position_pair(preferred_lane, secondary_lane);
     let key = format!("{}:{}:{first}:{second}", cred.port, cred.pid);
     if let Ok(mut guard) = LAST_LOBBY_POSITION_SYNC.lock() {
-        if guard.0 == key && guard.1.is_some_and(|t| t.elapsed() < Duration::from_secs(20)) {
+        if guard.0 == key
+            && guard
+                .1
+                .is_some_and(|t| t.elapsed() < Duration::from_secs(20))
+        {
             return;
         }
         *guard = (key, Some(Instant::now()));
@@ -376,8 +383,8 @@ pub async fn sync_lobby_position_preference(
         .await;
 }
 
-fn session_active_lane(session: &Value, cfg: &AutomationRulesConfig) -> &'static str {
-    let assigned = session["localPlayerCellId"]
+fn session_active_lane(session: &Value) -> &'static str {
+    session["localPlayerCellId"]
         .as_i64()
         .and_then(|cell| {
             session["myTeam"]
@@ -387,18 +394,14 @@ fn session_active_lane(session: &Value, cfg: &AutomationRulesConfig) -> &'static
         })
         .and_then(|m| m["assignedPosition"].as_str())
         .map(normalize_lcu_lane)
-        .unwrap_or("");
-    if !assigned.is_empty() {
-        assigned
-    } else {
-        normalize_lcu_lane(&cfg.preferred_lane)
-    }
+        .unwrap_or("")
 }
 
-/// 按当前实际分配分路（含补位）解析是否启用了自动选人/自动禁选；
-/// 未开启自动选禁的分路绝不会强行替玩家锁定或禁用英雄。
+/// 按当前实际分配分路（排位/补位）或「匹配/通用」解析是否启用自动选人/自动禁选：
+/// - 排位有明确分路：若分路设置了「跟随通用」(`auto_pick == None`) 则继承 `cfg.auto_pick`，否则按本路开关；禁选同理默认继承全局通用 `cfg.auto_ban`。
+/// - 匹配/无分路模式：走「匹配/通用」(`cfg.auto_pick` / `cfg.auto_ban`)。
 pub fn effective_turn_flags(session: &Value, cfg: &AutomationRulesConfig) -> (bool, bool) {
-    let lane = session_active_lane(session, cfg);
+    let lane = session_active_lane(session);
     if !lane.is_empty() {
         if let Some(preset) = cfg.lane_presets.get(lane) {
             return (
@@ -406,11 +409,12 @@ pub fn effective_turn_flags(session: &Value, cfg: &AutomationRulesConfig) -> (bo
                 preset.auto_ban.unwrap_or(cfg.auto_ban),
             );
         }
+        return (false, cfg.auto_ban);
     }
     (cfg.auto_pick, cfg.auto_ban)
 }
 
-/// 根据实际分配位置（排位/补位）或预设位置解析本轮选/禁候选池
+/// 根据实际分配位置（排位/补位）或「匹配/通用」解析本轮选/禁候选池
 pub fn resolve_candidates(session: &Value, cfg: &AutomationRulesConfig, ban: bool) -> Vec<i64> {
     let mut out = Vec::new();
     let mut push_unique = |id: i64| {
@@ -419,27 +423,29 @@ pub fn resolve_candidates(session: &Value, cfg: &AutomationRulesConfig, ban: boo
         }
     };
 
-    let active_lane = session_active_lane(session, cfg);
+    let active_lane = session_active_lane(session);
 
     if !active_lane.is_empty() {
         if let Some(preset) = cfg.lane_presets.get(active_lane) {
             if ban {
-                for &id in &preset.bans {
-                    push_unique(id);
+                // 只有该分路显式配置了独立禁选 (`auto_ban.is_some()`) 才覆盖，否则继承全局通用禁选池
+                if preset.auto_ban.is_some() {
+                    for &id in &preset.bans {
+                        push_unique(id);
+                    }
+                    return out;
                 }
-            } else {
+            } else if preset.auto_pick.is_some() {
                 for &id in &preset.primary {
                     push_unique(id);
                 }
                 for &id in &preset.backup {
                     push_unique(id);
                 }
-            }
-            // 分路独立开关已显式配置时，只走该分路的英雄名单，不再强行套用其它位置的全局英雄
-            let explicit_lane_flag = if ban { preset.auto_ban } else { preset.auto_pick };
-            if explicit_lane_flag.is_some() {
                 return out;
             }
+        } else if !ban {
+            return out;
         }
     }
 
@@ -687,8 +693,7 @@ fn action_confirmed(before: &Value, after: &Value, id: i64, ban: bool, target: i
 
 fn planning_target(session: &Value, cfg: &AutomationRulesConfig, pool: &[Value]) -> Option<i64> {
     let (auto_pick_on, _) = effective_turn_flags(session, cfg);
-    if !auto_pick_on || session["timer"]["phase"] != "PLANNING" || session["benchEnabled"] == true
-    {
+    if !auto_pick_on || session["timer"]["phase"] != "PLANNING" || session["benchEnabled"] == true {
         return None;
     }
     let cell = session["localPlayerCellId"].as_i64().filter(|c| *c >= 0)?;
@@ -873,11 +878,7 @@ async fn submit_turn(
             .as_array()
             .filter(|arr| !arr.is_empty() && arr.iter().all(Value::is_i64))
         {
-            let candidates = if ban {
-                &resolved_ban
-            } else {
-                &resolved_pick
-            };
+            let candidates = if ban { &resolved_ban } else { &resolved_pick };
             // 禁用池有时在阶段交接时只给出上一轮/残缺的列表。若没有一个配置项命中，
             // 保留会话确认过的排除项，让当前禁用动作由客户端校验。
             if !ban
@@ -900,9 +901,8 @@ async fn submit_turn(
         }
     }
     let target = if ban {
-        evaluate_safe_ban_target(&resolved_ban, &protected, &unavailable).or_else(|| {
-            evaluate_safe_ban_target(&resolved_ban, &protected, &blocked_before_pool)
-        })
+        evaluate_safe_ban_target(&resolved_ban, &protected, &unavailable)
+            .or_else(|| evaluate_safe_ban_target(&resolved_ban, &protected, &blocked_before_pool))
     } else {
         evaluate_safe_pick_target(&resolved_pick, &unavailable)
     };
@@ -977,9 +977,13 @@ async fn submit_turn(
         }
     }
     if let Err(e) = &result {
-        pick_log(&format!("{kind} #{target}（action {id} · 延迟 {delay_ms}ms）：{e}"));
+        pick_log(&format!(
+            "{kind} #{target}（action {id} · 延迟 {delay_ms}ms）：{e}"
+        ));
     } else {
-        pick_log(&format!("{kind} 已提交：英雄 {target}（action {id} · 延迟 {delay_ms}ms）"));
+        pick_log(&format!(
+            "{kind} 已提交：英雄 {target}（action {id} · 延迟 {delay_ms}ms）"
+        ));
     }
     result
 }
@@ -1266,9 +1270,15 @@ mod tests {
             "actions": [[{ "id": 1, "type": "pick", "actorCellId": 2, "isInProgress": true, "completed": false }]]
         });
         assert_eq!(effective_turn_flags(&support_session, &cfg), (true, true));
-        assert_eq!(resolve_candidates(&support_session, &cfg, false), vec![412, 117]);
+        assert_eq!(
+            resolve_candidates(&support_session, &cfg, false),
+            vec![412, 117]
+        );
         assert_eq!(resolve_candidates(&support_session, &cfg, true), vec![53]);
-        assert_eq!(current_turn(&support_session, &cfg), Some((1, false, vec![], vec![])));
+        assert_eq!(
+            current_turn(&support_session, &cfg),
+            Some((1, false, vec![], vec![]))
+        );
 
         // 未启用自动选禁的位置（例如打野），即使分配到了也绝不自动选或禁
         let jungle_session = json!({
@@ -1280,24 +1290,56 @@ mod tests {
         assert!(current_turn(&jungle_session, &cfg).is_none());
 
         assert_eq!(resolve_lobby_position_pair("MID", "TOP"), ("MIDDLE", "TOP"));
-        assert_eq!(resolve_lobby_position_pair("MID", "MID"), ("MIDDLE", "FILL"));
+        assert_eq!(
+            resolve_lobby_position_pair("MID", "MID"),
+            ("MIDDLE", "FILL")
+        );
     }
 
     #[test]
     fn normal_blind_without_bans_picks_directly() {
+        let mut lane_presets = std::collections::HashMap::new();
+        lane_presets.insert(
+            "MID".to_string(),
+            LanePresetCandidates {
+                primary: vec![103],
+                backup: vec![777],
+                bans: vec![],
+                auto_pick: Some(false),
+                auto_ban: None,
+            },
+        );
         let cfg = AutomationRulesConfig {
             auto_pick: true,
             auto_ban: true,
+            preferred_lane: "MID".to_string(),
             pick_candidates: vec![145],
             ban_candidates: vec![777],
+            lane_presets,
             ..Default::default()
         };
+        // 匹配/无分路模式 (`assignedPosition == ""`) 必须严格走「匹配/默认」配置，不能被 preferred_lane=MID 抢走或关掉
         let session = json!({
             "localPlayerCellId": 0,
             "myTeam": [{ "cellId": 0, "assignedPosition": "" }],
             "actions": [[{ "id": 10, "type": "pick", "actorCellId": 0, "isInProgress": true, "completed": false }]]
         });
-        assert_eq!(current_turn(&session, &cfg), Some((10, false, vec![], vec![])));
+        assert_eq!(effective_turn_flags(&session, &cfg), (true, true));
+        assert_eq!(
+            current_turn(&session, &cfg),
+            Some((10, false, vec![], vec![]))
+        );
         assert_eq!(resolve_candidates(&session, &cfg, false), vec![145]);
+
+        // 排位有明确分路 (MID) 但未开启自动选人、且禁选走全局通用时：
+        // - 自动选人不触发 (false)
+        // - 自动禁选继承全局通用禁选 (true, [777])
+        let ranked_mid = json!({
+            "localPlayerCellId": 0,
+            "myTeam": [{ "cellId": 0, "assignedPosition": "middle" }],
+            "actions": [[{ "id": 11, "type": "ban", "actorCellId": 0, "isInProgress": true, "completed": false }]]
+        });
+        assert_eq!(effective_turn_flags(&ranked_mid, &cfg), (false, true));
+        assert_eq!(resolve_candidates(&ranked_mid, &cfg, true), vec![777]);
     }
 }

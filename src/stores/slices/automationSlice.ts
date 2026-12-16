@@ -2,6 +2,10 @@ import type { StateCreator } from "zustand";
 import { setFeatureEnabled, setFeaturesEnabled } from "@/features/registry/featureState";
 import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
 import { DEFAULT_HORSE_TIERS } from "@/features/scoring/engine";
+import {
+  DEFAULT_LOBBY_REPORT_FORMAT,
+  type LobbyReportFormatConfig,
+} from "@/features/prophet/chatReportFormatter";
 import { CONFIG_KEYS, isApplyingRemoteConfig, saveConfig } from "@/services/configStore";
 import type { HorseTierRule, LaneRole } from "@/types/domain";
 import type { AppState } from "@/stores/appStore";
@@ -43,6 +47,8 @@ export interface ProphetOptionsConfig {
   secondaryLane?: LaneRole;
   /** 进入组队房间时自动向客户端同步首选与次选位置偏好 */
   autoSetLobbyPositions?: boolean;
+  /** 队内战报排版预设与自定义字段 */
+  lobbyReportFormat?: LobbyReportFormatConfig;
 }
 
 export interface AccountProfileConfig {
@@ -57,7 +63,17 @@ export interface AccountProfileConfig {
   playerNotes: Record<string, { alias: string; tags: string[]; pinned: boolean }>;
   lanePresets: Record<
     string,
-    { primary: number[]; backup: number[]; bans: number[]; autoPick?: boolean; autoBan?: boolean }
+    {
+      primary: number[];
+      backup: number[];
+      bans: number[];
+      autoPick?: boolean;
+      autoBan?: boolean;
+      /** true = 排位该分路自动选人直接跟随「匹配/通用」 */
+      inheritPick?: boolean;
+      /** true = 仅该分路单独设置禁选；false/未设 = 共用全局禁选 */
+      customBan?: boolean;
+    }
   >;
   /** AI 复盘配置（endpoint / 模型名）；空值表示还没配置 */
   aiReview: AiReviewConfig;
@@ -94,6 +110,7 @@ const DEFAULT_PROPHET_CONFIG: ProphetOptionsConfig = {
   preferredLane: "MID",
   secondaryLane: "FLEX",
   autoSetLobbyPositions: false,
+  lobbyReportFormat: DEFAULT_LOBBY_REPORT_FORMAT,
 };
 
 export const DEFAULT_ACCOUNT_CONFIG: AccountProfileConfig = {
@@ -111,11 +128,11 @@ export const DEFAULT_ACCOUNT_CONFIG: AccountProfileConfig = {
   ],
   playerNotes: {},
   lanePresets: {
-    TOP: { primary: [122], backup: [777], bans: [122], autoPick: false, autoBan: false },
-    JUNGLE: { primary: [64], backup: [122], bans: [64], autoPick: false, autoBan: false },
-    MID: { primary: [103, 777], backup: [145], bans: [777], autoPick: false, autoBan: false },
-    ADC: { primary: [145, 222], backup: [103], bans: [222], autoPick: false, autoBan: false },
-    SUPPORT: { primary: [412, 117], backup: [412], bans: [412], autoPick: false, autoBan: false },
+    TOP: { primary: [122], backup: [777], bans: [], autoPick: false, customBan: false },
+    JUNGLE: { primary: [64], backup: [122], bans: [], autoPick: false, customBan: false },
+    MID: { primary: [103, 777], backup: [145], bans: [], autoPick: false, customBan: false },
+    ADC: { primary: [145, 222], backup: [103], bans: [], autoPick: false, customBan: false },
+    SUPPORT: { primary: [412, 117], backup: [412], bans: [], autoPick: false, customBan: false },
   },
   // 默认给 DeepSeek：地址与模型名都填好，用户只需要贴一个 Key
   aiReview: {
@@ -131,14 +148,18 @@ const DEFAULT_AI_REVIEW: AiReviewConfig = {
   consentAccepted: false,
 };
 
+const LEGACY_UNEVEN_LABELS = ["通天代", "小代", "上等马", "中等马", "下等马", "牛马"];
+
 function migrateHorseTiers(rawTiers: HorseTierRule[] | undefined): HorseTierRule[] {
   if (!rawTiers || rawTiers.length !== DEFAULT_HORSE_TIERS.length) {
     return DEFAULT_HORSE_TIERS;
   }
   const maxThreshold = Math.max(...rawTiers.map((t) => t.minScore));
-  // 旧 100 分制阈值迁移到新版 3000 分制，保留用户自定义称号文字
-  if (maxThreshold <= 100) {
+  // 兼容从旧百位制(<=100)或四位数制(>1000)迁移到 150~999 三位分制；若用旧混排默认称号则同步升级
+  const isLegacyUneven = rawTiers.every((t, i) => t.label === LEGACY_UNEVEN_LABELS[i]);
+  if (maxThreshold <= 100 || maxThreshold > 1000 || isLegacyUneven) {
     return DEFAULT_HORSE_TIERS.map((def, idx) => {
+      if (isLegacyUneven) return def;
       const matched = rawTiers.find((t) => t.id === def.id) ?? rawTiers[idx];
       return {
         ...def,
@@ -149,6 +170,16 @@ function migrateHorseTiers(rawTiers: HorseTierRule[] | undefined): HorseTierRule
   return rawTiers;
 }
 
+function normalizeSlotArray(raw: number[] | undefined, maxLen: number, fallback: number[]): number[] {
+  if (!Array.isArray(raw)) return fallback;
+  const cleaned = raw.slice(0, maxLen).map((id) => (Number.isSafeInteger(id) && id > 0 ? id : 0));
+  // 去掉末尾多余的 0 占位，保留中间腾空的 0 占位以免后面顺位乱跳
+  while (cleaned.length > 0 && cleaned[cleaned.length - 1] === 0) {
+    cleaned.pop();
+  }
+  return cleaned;
+}
+
 function normalizeLanePresets(
   raw: AccountProfileConfig["lanePresets"] | undefined,
 ): AccountProfileConfig["lanePresets"] {
@@ -156,12 +187,15 @@ function normalizeLanePresets(
   for (const lane of ["TOP", "JUNGLE", "MID", "ADC", "SUPPORT"] as const) {
     const def = DEFAULT_ACCOUNT_CONFIG.lanePresets[lane];
     const src = raw?.[lane];
+    // 只有显式配置过 customBan 布尔值时才按用户选择；老版本配置统一默认切到「通用」禁选
+    const hasCustomBan = src?.customBan === true;
     out[lane] = {
-      primary: Array.isArray(src?.primary) ? src.primary.filter((id) => id > 0) : def.primary,
-      backup: Array.isArray(src?.backup) ? src.backup.filter((id) => id > 0) : def.backup,
-      bans: Array.isArray(src?.bans) ? src.bans.filter((id) => id > 0) : def.bans,
+      primary: normalizeSlotArray(src?.primary, 1, def.primary),
+      backup: normalizeSlotArray(src?.backup, 2, def.backup),
+      bans: normalizeSlotArray(src?.bans, 3, def.bans),
       autoPick: Boolean(src?.autoPick),
-      autoBan: Boolean(src?.autoBan),
+      inheritPick: Boolean(src?.inheritPick),
+      ...(hasCustomBan ? { customBan: true, autoBan: Boolean(src?.autoBan) } : { customBan: false }),
     };
   }
   return out;
@@ -174,6 +208,13 @@ export function normalizeAccount(raw: Partial<AccountProfileConfig> | undefined)
     // 老版本只有单个英雄。不能把默认的三人名单插在该英雄前面。
     cfg.autoPickPriorityIds = priorityIds(old.autoPickPriorityIds, old.autoPickChampionId);
     cfg.autoBanPriorityIds = priorityIds(old.autoBanPriorityIds, old.autoBanChampionId);
+    // 老版本（未显式设置 customBan）若曾在某个分路开启过 autoBan，迁移成全局通用时保留开启态
+    if (!cfg.autoBan && raw?.lanePresets) {
+      const legacyLaneBanOn = Object.values(raw.lanePresets).some(
+        (p) => p && typeof p.customBan !== "boolean" && p.autoBan === true,
+      );
+      if (legacyLaneBanOn) cfg.autoBan = true;
+    }
   }
   return {
     ...DEFAULT_ACCOUNT_CONFIG,
@@ -209,6 +250,19 @@ export function automationRules(
   cfg: ProphetOptionsConfig,
   lanePresets?: AccountProfileConfig["lanePresets"],
 ) {
+  const normalizedLanes = normalizeLanePresets(lanePresets);
+  const backendLanes = Object.fromEntries(
+    Object.entries(normalizedLanes).map(([lane, p]) => [
+      lane,
+      {
+        primary: p.inheritPick ? [] : p.primary.filter((id) => id > 0),
+        backup: p.inheritPick ? [] : p.backup.filter((id) => id > 0),
+        bans: p.customBan ? p.bans.filter((id) => id > 0) : [],
+        ...(p.inheritPick ? {} : { autoPick: Boolean(p.autoPick) }),
+        ...(p.customBan ? { autoBan: Boolean(p.autoBan) } : {}),
+      },
+    ]),
+  );
   return {
     autoAccept: cfg.autoAccept,
     autoChatEnabled: cfg.autoSendLobbyMsg,
@@ -225,7 +279,7 @@ export function automationRules(
     preferredLane: cfg.preferredLane ?? "MID",
     secondaryLane: cfg.secondaryLane ?? "FLEX",
     autoSetLobbyPositions: Boolean(cfg.autoSetLobbyPositions),
-    lanePresets: normalizeLanePresets(lanePresets),
+    lanePresets: backendLanes,
   };
 }
 

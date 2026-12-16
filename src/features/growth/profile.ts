@@ -24,7 +24,7 @@ export interface ChampionGrowthProfile {
   sample: number;
   winRate: number;
   avgKda: number;
-  /** 与对局引擎一致的 400..3000 综合评分 */
+  /** 与对局引擎一致的 150..999 综合评分 */
   overall: number;
   dims: GrowthDimension[];
   confidence: "low" | "medium" | "high";
@@ -138,7 +138,7 @@ function summarizeProfile(
     sum((m) => perMinute(m.kills + m.assists, m.durationSec)) / n;
   const winRate = sum((m) => (m.win ? 1 : 0)) / n;
   const avgKda =
-    sum((m) => (m.deaths === 0 ? m.kills + m.assists : (m.kills + m.assists) / m.deaths)) / n;
+    (sum((m) => m.kills + m.assists) / Math.max(1, sum((m) => m.deaths))) * 3;
 
   const ratings = samples.map(matchRating);
   const ratingMean = ratings.reduce((s, v) => s + v, 0) / n;
@@ -216,7 +216,7 @@ function summarizeProfile(
     },
   ];
 
-  // 与对局流水 / 总览采用同一套 400..3000 评分口径，避免页面上下出现两套冲突分制
+  // 与对局流水 / 总览采用同一套 150..999 评分口径，避免页面上下出现两套冲突分制
   const agg = aggregatePlayerScore(samples, tierRules);
   const overall =
     agg.validCount > 0

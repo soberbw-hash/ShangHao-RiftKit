@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Check, ChevronDown, Search, X } from "lucide-react";
+import { Ban, Check, ChevronDown, Search, X } from "lucide-react";
 import { ChampionAvatar } from "@/components/LoLAssets";
 import {
   championDisplayName,
@@ -17,6 +17,10 @@ interface ChampionPickerProps {
   options?: SelectableChampionOption[];
   ariaLabel?: string;
   placeholder?: string;
+  /** 允许把已选槽位腾空（传回 0），用于选禁顺位与大乱斗候选池 */
+  allowClear?: boolean;
+  /** 下拉列表顶部「留空」选项文案 */
+  emptyLabel?: string;
   className?: string;
 }
 
@@ -32,7 +36,9 @@ export const ChampionPicker: React.FC<ChampionPickerProps> = ({
   onChange,
   options = SELECTABLE_CHAMPIONS,
   ariaLabel = "选择英雄",
-  placeholder = "搜索英雄名字 / 外号 / 英文...",
+  placeholder = "搜索英雄名字 / 外号 / 同音字 / 英文...",
+  allowClear = false,
+  emptyLabel = "留空（暂不指定）",
   className,
 }) => {
   const [open, setOpen] = useState(false);
@@ -52,8 +58,19 @@ export const ChampionPicker: React.FC<ChampionPickerProps> = ({
   );
 
   const filtered = useMemo(() => {
-    if (!query.trim()) return options;
-    return options.filter((c) => matchChampionSearch(c, query));
+    const q = query.trim().toLowerCase();
+    if (!q) return options;
+    const hits = options.filter((c) => matchChampionSearch(c, q));
+    // 字面精准/直出命中排在最前，同音字/拼音补全紧随其后
+    const directScore = (c: SelectableChampionOption) => {
+      const display = championDisplayName(c.label).toLowerCase();
+      if (display === q || c.key.toLowerCase() === q) return 0;
+      if (display.startsWith(q) || c.key.toLowerCase().startsWith(q)) return 1;
+      if (display.includes(q) || c.key.toLowerCase().includes(q)) return 2;
+      if (getChampionNicknames(c.key).some((a) => a.toLowerCase().includes(q))) return 3;
+      return 4;
+    };
+    return [...hits].sort((a, b) => directScore(a) - directScore(b));
   }, [options, query]);
 
   const updatePosition = () => {
@@ -203,7 +220,7 @@ export const ChampionPicker: React.FC<ChampionPickerProps> = ({
               </div>
             </div>
 
-            {/* 英雄滚动列表：每行前置英雄头像 */}
+            {/* 英雄滚动列表：支持腾空（顶部置顶），每行前置英雄头像 */}
             <div
               ref={listRef}
               role="listbox"
@@ -211,6 +228,35 @@ export const ChampionPicker: React.FC<ChampionPickerProps> = ({
               style={{ maxHeight: `${popoverRect.maxListHeight}px` }}
               className="sg-scroll overflow-y-auto p-1.5"
             >
+              {allowClear && (!query.trim() || "留空暂不指定清空无".includes(query.trim())) ? (
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={value <= 0}
+                  onClick={() => {
+                    onChange(0);
+                    setOpen(false);
+                    triggerRef.current?.focus();
+                  }}
+                  className={cn(
+                    "mb-1 flex w-full items-center gap-2.5 rounded-[9px] border border-dashed border-[var(--sg-divider)] px-2.5 py-1.5 text-left transition-colors",
+                    value <= 0
+                      ? "bg-[var(--sg-blue-soft)] text-[var(--sg-blue-deep)]"
+                      : "text-[var(--sg-ink-1)] hover:bg-[var(--sg-row-hover)]",
+                  )}
+                >
+                  <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--sg-fill-2)] text-[var(--sg-ink-2)]">
+                    <Ban className="h-3.5 w-3.5" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-[12px] font-medium leading-tight">{emptyLabel}</div>
+                    <div className="mt-0.5 truncate text-[10px] text-[var(--sg-ink-2)]">
+                      腾空当前槽位，跳过此顺位
+                    </div>
+                  </div>
+                  {value <= 0 ? <Check className="h-3.5 w-3.5 shrink-0 text-[var(--sg-blue)]" /> : null}
+                </button>
+              ) : null}
               {filtered.length === 0 ? (
                 <div className="px-3 py-6 text-center text-[12px] text-[var(--sg-ink-2)]">
                   未找到匹配英雄，试试外号（如“风男”“瞎子”“诺手”）或英文名
@@ -283,9 +329,30 @@ export const ChampionPicker: React.FC<ChampionPickerProps> = ({
         {selected ? (
           <ChampionAvatar champRef={selected.id} name={selected.label} size="xs" />
         ) : null}
-        <span className="min-w-0 flex-1 truncate font-medium">
-          {selected ? championDisplayName(selected.label) : "选择英雄"}
+        <span
+          className={cn(
+            "min-w-0 flex-1 truncate font-medium",
+            !selected && "text-[var(--sg-ink-2)]",
+          )}
+        >
+          {selected ? championDisplayName(selected.label) : allowClear ? "留空 · 点击选英雄" : "选择英雄"}
         </span>
+        {allowClear && selected ? (
+          <span
+            role="button"
+            tabIndex={-1}
+            title="腾空此栏"
+            aria-label={`腾空${ariaLabel}`}
+            onMouseDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              onChange(0);
+            }}
+            className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[var(--sg-ink-2)] transition-colors hover:bg-[var(--sg-fill-2)] hover:text-[var(--sg-ink-0)]"
+          >
+            <X className="h-3 w-3" />
+          </span>
+        ) : null}
         <ChevronDown
           className={cn(
             "h-3.5 w-3.5 shrink-0 text-[var(--sg-ink-2)] transition-transform duration-150",

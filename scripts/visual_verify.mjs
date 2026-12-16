@@ -67,14 +67,14 @@ try {
   await navClick("自动化");
   await page.screenshot({ path: path.join(outDir, "v2-02-autorules-dark.png") });
 
-  // 确认切换「默认/自动 / 上单 / 打野 / 中单 / 下路 / 辅助」时分路栏与自动选人卡片坐标 0px 位移
+  // 确认切换「匹配/通用 / 上单 / 打野 / 中单 / 下路 / 辅助」时分路栏与自动选人卡片坐标 0px 位移
   const getBox = () =>
     page.locator('button[aria-label$="自动选人开关"]').evaluate((el) => {
       const r = el.getBoundingClientRect();
       return { x: Math.round(r.x), y: Math.round(r.y) };
     });
   const basePos = await getBox();
-  for (const laneName of ["上单", "打野", "中单", "下路", "辅助", "默认/自动"]) {
+  for (const laneName of ["上单", "打野", "中单", "下路", "辅助", "匹配/通用"]) {
     await page.getByRole("button", { name: laneName, exact: true }).click();
     await page.waitForTimeout(80);
     const pos = await getBox();

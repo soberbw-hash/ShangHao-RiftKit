@@ -1,9 +1,15 @@
 import { PowerNote } from "@/features/scoring/PowerNote";
 import { useState } from "react";
+import { SlidersHorizontal } from "lucide-react";
 import { Button, InfoHint, Input, SectionCard, Switch } from "@/design-system/components";
 import { ChampionPicker } from "@/components/ChampionPicker";
 import { PickBanQuickConfig } from "@/features/automation/PickBanQuickConfig";
-import { DEFAULT_HORSE_TIERS } from "@/features/scoring/engine";
+import { ReportPreviewModal } from "@/features/automation/ReportPreviewModal";
+import { reportFormatLabel } from "@/features/prophet/chatReportFormatter";
+import {
+  applyHorseTierPreset,
+  HORSE_TIER_LABEL_PRESETS,
+} from "@/features/scoring/engine";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 
 /**
@@ -17,6 +23,7 @@ export const AutomationConfigPage = () => {
 
   const cfg = account.prophetConfig;
   const [tierDrafts, setTierDrafts] = useState(account.horseTiers);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const updateProphetCfg = (patch: Partial<typeof cfg>) => {
     updateActiveAccount((a) => ({
       ...a,
@@ -145,6 +152,8 @@ export const AutomationConfigPage = () => {
                   <ChampionPicker
                     ariaLabel={`大乱斗候选英雄 ${idx + 1}`}
                     value={cfg.aramWishlist[idx] ?? 0}
+                    allowClear
+                    emptyLabel="留空（不抢该顺位）"
                     onChange={(championId) => {
                       const next = [0, 1, 2].map((i) => cfg.aramWishlist[i] ?? 0);
                       next[idx] = championId;
@@ -171,30 +180,49 @@ export const AutomationConfigPage = () => {
       <div className="automation-column flex min-w-0 flex-col gap-3">
       <SectionCard
         title="战力评价标签"
-        headerAction={<div className="flex justify-end gap-2"><PowerNote />
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => {
-              setTierDrafts(DEFAULT_HORSE_TIERS);
-              updateActiveAccount((a) => ({ ...a, horseTiers: DEFAULT_HORSE_TIERS }));
-              pushToast({ tone: "info", title: "已恢复默认 6 档标签" });
-            }}
-          >
-            恢复默认
-          </Button>
-          <Button
-            size="sm"
-            variant="primary"
-            onClick={() => {
-              updateActiveAccount((a) => ({ ...a, horseTiers: tierDrafts }));
-              pushToast({ tone: "success", title: "已保存 6 档战力标签配置" });
-            }}
-          >
-            保存
-          </Button>
-        </div>}
+        headerAction={
+          <div className="flex items-center justify-end gap-1.5">
+            <PowerNote />
+            <Button
+              size="sm"
+              variant="primary"
+              onClick={() => {
+                updateActiveAccount((a) => ({ ...a, horseTiers: tierDrafts }));
+                pushToast({ tone: "success", title: "已保存 6 档战力标签配置" });
+              }}
+            >
+              保存
+            </Button>
+          </div>
+        }
       >
+        <div className="mb-2.5 flex items-center justify-between gap-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] px-2.5 py-1.5">
+          <span className="shrink-0 text-[11px] font-medium text-[var(--sg-ink-2)]">预设风格</span>
+          <div className="flex items-center gap-1.5">
+            {HORSE_TIER_LABEL_PRESETS.map((preset) => {
+              const active = preset.labels.every((lbl, idx) => tierDrafts[idx]?.label === lbl);
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => {
+                    const next = applyHorseTierPreset(tierDrafts, preset.labels);
+                    setTierDrafts(next);
+                    updateActiveAccount((a) => ({ ...a, horseTiers: next }));
+                    pushToast({ tone: "success", title: `已切换为「${preset.label}」称号` });
+                  }}
+                  className={`rounded-[7px] border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                    active
+                      ? "border-[var(--sg-blue)]/45 bg-[var(--sg-blue-soft)] text-[var(--sg-blue-deep)]"
+                      : "border-transparent bg-white/65 text-[var(--sg-ink-1)] hover:bg-white hover:text-[var(--sg-ink-0)]"
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
         <div className="grid grid-cols-3 gap-2">
           {tierDrafts.map((tier, idx) => (
             <div key={tier.id} className="space-y-1">
@@ -216,9 +244,14 @@ export const AutomationConfigPage = () => {
         </div>
 
         <div className="mt-2.5 border-t border-[var(--sg-divider)] pt-2.5">
-          <div className="mb-2 flex items-center justify-between gap-2">
+          <div className="mb-2 flex items-center gap-2">
             <span className="text-[12px] font-semibold text-[var(--sg-ink-0)]">队内战报</span>
-            <span className="text-[11px] text-[var(--sg-ink-2)]">进入选人后向队伍聊天发送战力简报</span>
+            <span className="rounded-[5px] bg-[var(--sg-blue-soft)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--sg-blue-deep)]">
+              {reportFormatLabel(cfg.lobbyReportFormat)}
+            </span>
+            <Button size="sm" variant="primary" onClick={() => setPreviewOpen(true)}>
+              <SlidersHorizontal className="h-3.5 w-3.5" /> 格式设置与预览
+            </Button>
           </div>
           <div className="mb-2.5 grid gap-x-4 gap-y-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] px-3 py-2 text-[12px] md:grid-cols-2">
             <div className="flex items-center justify-between gap-2">
@@ -268,6 +301,7 @@ export const AutomationConfigPage = () => {
 
       </SectionCard>
       </div>
+      <ReportPreviewModal open={previewOpen} onClose={() => setPreviewOpen(false)} />
     </div>
   );
 };
