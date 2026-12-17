@@ -8,10 +8,19 @@ export function teamBox({width,height}:Bounds, floor:number) {
     w:Math.min(460,Math.round(width*.137)),h:Math.min(42,Math.round(height*.019))};
 }
 
+/**
+ * 徽章相对「卡中心距」的收窄比例。
+ *
+ * space 量的是相邻两张卡「中心到中心」的距离（含卡间缝隙），直接拿它当徽章宽度
+ * 会让徽章比卡片本体还宽、左右探出卡框。收窄到 0.82 后徽章落在卡片正下方边框内，
+ * 相邻徽章之间也留出呼吸缝。选人三选一与局内强化三选一共用同一比例。
+ */
+const CARD_BADGE_RATIO = 0.82;
+
 export function cardBox({width,height,draft}:Bounds,cards:Anchor[],index:number) {
   const c=cards[index];
   const space=cards.reduce((gap,m,i)=>i ? Math.min(gap,m.centerX-cards[i-1].centerX) : gap,.30);
-  const w=Math.min(520,Math.floor(width*.72*space)-6);
+  const w=Math.min(430,Math.floor(width*.72*space*CARD_BADGE_RATIO)-6);
   const h=Math.min(68,Math.round(height*.035));
   // OCR 名称中心是局部坐标。统一取本排最靠上的标题，标签放在图标和标题之间。
   const title=.31+Math.min(...cards.map(m=>m.centerY))*.36;

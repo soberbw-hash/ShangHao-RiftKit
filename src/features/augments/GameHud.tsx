@@ -3,6 +3,7 @@ import { notifyOwned } from "./BuildLab";
 import { RecentMatches } from "@/features/prophet/RecentMatches";
 import { aggregateScoutScore, selectQueueMatches } from "@/features/scoring/engine";
 import { badge, teamBox, cardBox } from "./hudBadge";
+import { draftSecondLine } from "./hudText";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
@@ -100,7 +101,7 @@ function GameHud({ frame, cards }: { frame: Frame; cards: Cards }) {
       const personal = aggregateScoutScore(slot.matches.filter(m => slot.championId && m.championId === slot.championId), tiers);
       return { ...teamBox(frame,slot.floorIndex), color:agg.winRate >= 50 ? "aqua" : "danger",
         first:"近"+agg.validCount+"局  "+agg.winRate+"%",
-        second:personal.validCount ?  "本英雄 "+personal.winRate+"%" : "KDA  "+agg.kdaRatio.toFixed(1) };
+        second:draftSecondLine(personal, agg.kdaRatio) };
     });
     const kind = inspecting ? "history" : cards.length ? "cards" : rows.length ? "team" : "clear";
     const key = JSON.stringify([kind,specs]);

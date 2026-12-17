@@ -1,0 +1,16 @@
+import { describe, expect, it } from "vitest";
+import { draftSecondLine, DRAFT_PERSONAL_MIN_GAMES } from "@/features/augments/hudText";
+
+describe("选人浮层战绩条右侧文案", () => {
+  it("本英雄样本不足 3 场时固定显示 KDA", () => {
+    expect(draftSecondLine({ validCount: 0, winRate: 0 }, 10.6)).toBe("KDA  10.6");
+    expect(draftSecondLine({ validCount: 1, winRate: 0 }, 4.2)).toBe("KDA  4.2");
+    expect(draftSecondLine({ validCount: 2, winRate: 100 }, 3.0)).toBe("KDA  3.0");
+  });
+
+  it("样本达到门槛才换成带场次的本英雄胜率", () => {
+    expect(DRAFT_PERSONAL_MIN_GAMES).toBe(3);
+    expect(draftSecondLine({ validCount: 3, winRate: 67 }, 5.1)).toBe("本3场 67%");
+    expect(draftSecondLine({ validCount: 12, winRate: 58 }, 2.4)).toBe("本12场 58%");
+  });
+});

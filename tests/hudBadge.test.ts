@@ -26,4 +26,20 @@ describe("选人提示的物理像素边界", () => {
     expect(labels[1].x+labels[1].w).toBeLessThan(labels[2].x);
     expect(labels[1].x+labels[1].w/2).toBeCloseTo(960,0);
   });
+  it.each([720,1080,1440,2160])("选人三选一 %i 徽章收在卡片正下方、不超出卡距", height=>{
+    const width=Math.round(height*16/9);
+    const cards=[.2,.5,.8].map(centerX=>({centerX,centerY:.5}));
+    // 相邻卡中心距（与 cardBox 内 space 的口径一致：宽度先乘 .72 再乘归一化间距）
+    const gap=width*.72*(cards[1].centerX-cards[0].centerX);
+    const rows=cards.map((_,i)=>cardBox({width,height,draft:true},cards,i));
+    for(const r of rows){
+      expect(r.w).toBeLessThanOrEqual(Math.floor(gap*0.85));
+      expect(r.x).toBeGreaterThanOrEqual(0);
+      expect(r.x+r.w).toBeLessThanOrEqual(width);
+    }
+    expect(rows[0].x+rows[0].w).toBeLessThan(rows[1].x);
+    expect(rows[1].x+rows[1].w).toBeLessThan(rows[2].x);
+    // 收窄后仍然以对应卡片中心为中心
+    expect(rows[1].x+rows[1].w/2).toBeCloseTo(width*(.14+.5*.72),0);
+  });
 });
