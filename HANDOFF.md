@@ -1,7 +1,7 @@
 # 交接文档 · 上号 · 峡谷工具箱（ShangHao RiftKit）
 
 > 写给接手的人 / AI：只讲「现在是什么状态、哪些已验证、下一步做什么、哪些不能碰」。
-> 最后更新：2026-12-17 23:00 · 基线 v0.8.14（`fded294`）· 当前开发 v0.8.15
+> 最后更新：2026-12-17 23:10 · 基线 v0.8.14（`fded294`）· 当前开发 v0.8.15
 
 ## 1. 项目与运行
 
@@ -39,25 +39,27 @@ cargo test --manifest-path src-tauri/Cargo.toml
 
 ## 4. 待开发任务（按推荐顺序）
 
-1. **备战席胜率徽章**（中）：选人顶部「可用」10 个头像下方挂小药丸。
-   `parse_draft_snapshot` 已解析 `bench`；要把 bench 同步进 `hud.rs` 的 `Frame`
-   （或 `riftkit://draft-bench`），`Frame::accepts` 放宽并校验 `y <= height*0.18`，
-   `hudBadge.ts` 加 `benchBox(frame,index)` + 1080p/2K/4K 不重叠断言。海斗/大乱斗用 `mayhem(heroId)` 胜率，
-   色阶沿用 `--hud-aqua / --hud-muted / --hud-danger`，**不得压住倒计时条和换人点击区**。
-2. **局内 `Tab` 面板**（大，拆 4 步）：
-   - ① 读配置：`<install>\Game\Config\game.cfg` 的 `[HUD]` 段 `GlobalScale`、`MirroredScoreboard`
-     （本机实测 `GlobalScale=0.5000`、`MirroredScoreboard=1`）；计分板按键在
-     `PersistedSettings.json` 的 `Input.ini → HUDEvents → evtHoldShowScoreBoard`（本机 `"[Tab]"`）。
-   - ② 数据：`https://127.0.0.1:2999/liveclientdata/allgamedata`（`gameTime`、`allPlayers`、`events`），
-     只在 `InGame` 且游戏窗口前台时 1~1.5s 轮询；纯函数模块 `liveTactics.ts` 配单测（胜率预测、3 条建议、五路经济差表）。
-   - ③ 模式 ①：单按 Tab，官方计分板左右外侧附着胶囊（马力档位+胜率 / 本英雄熟练度 / 关键成装），
-     `WS_EX_LAYERED | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT` 穿透绘制，不重复 KDA/补刀/装备。
-   - ④ 模式 ②：按住 Tab 后点 Space 切到详细战况面板（`WS_EX_NOACTIVATE` 顶层浮窗，不抢焦点）。
-     视觉用海克斯暗金（`tokens.css` 169–177 行：`#061620/#08121d` + `#c8aa6e/#ffda85` + `#64e8c4` + `#f6e3b9`），
-     参考 `brain/a59f2a11-.../tab-overlay-prototype.html`。**原型里的 `~ + Tab` 文案已作废，按 `Tab + Space` 实现。**
-   - 已知副作用：Space 默认是回中镜头，按住 Tab 点空格会顺带把镜头拉回自己一次（不能注入拦截）。
-     设置里备选副键：`Ctrl` / `CapsLock` / 鼠标侧键。右上角留 ±15% 微调滑块（按分辨率记忆）。
-3. **收尾**：`verify` + `verify:visual` + `cargo test` 全绿，重建，用户授权后再发版。
+### 已实现、待实机确认（v0.8.15 本轮完成）
+
+1. **备战席胜率徽章**：`hudBadge.ts::benchBox`（10 格、y≈0.148H、h≤0.018H，1080p~4K 单测不重叠/不压倒计时）；
+   `GameHud.tsx` 选人期轮询 `getDraftSnapshot()` 取 bench，海斗/大乱斗（queue 2400/450）显示 `mayhem` 胜率药丸；
+   `hud.rs::Frame::accepts("team")` 允许 1..15 个标签，新增顶部安全带校验（y+h ≤ 0.18H、w ≤ W/10）。
+   **待实机校准**：`benchBox` 的横向范围 `.16~.84`、y `.148` 是估算，进一局大乱斗看是否对准「可用」头像下沿。
+2. **局内 Tab 面板**：全部已接通，待实机验证与微调。
+   - 配置：`src-tauri/src/game_ui.rs` 读 `game.cfg [HUD]`（GlobalScale / MirroredScoreboard）与
+     `PersistedSettings.json` 的 `evtHoldShowScoreBoard`，2 秒缓存；有单测。
+   - 数据：命令 `live_game_data` → `LcuService::live_all_game_data()`（2999 allgamedata，只读）。
+   - 按键：`hud.rs::track` 局内 28ms 轮询计分板键 + Space，变化时 `emit_to("augment-overlay", "riftkit://tab-state", {held,detail,scale,mirrored,key})`，
+     并 `place_tactics` 显示/隐藏 `tactics-overlay` 窗口（居中，宽 56% / 高 74%，上限 1180×860）。
+   - 模式 ①：`hudBadge.ts::tabBoxes`（基准：1080p/scale1 面板宽 1000、行距 48，按分辨率与 GlobalScale 等比；
+     `mirrored` 交换左右队伍）；`GameHud.tsx` 按住时拉 `liveGameData()` 生成胶囊（我方：马力档位+胜率 / 本英雄样本或 KDA，阵亡显示复活倒计时；
+     无选人数据时用 `mayhem` 胜率兜底）。`Frame::accepts("tab")` 新增。
+   - 模式 ②：`src/pages/TacticsOverlay.tsx`（`?mode=tactics-overlay`）+ `liveTactics.ts` 纯函数
+     （`parseLiveGame` / `estimateWinOdds` 20~80% / `buildAdvice` / `matchupRows`），`tests/liveTactics.test.ts` 覆盖。
+   - **待实机校准**：`tabBoxes` 的面板宽度/行距是估算基准，进一局按住 Tab 对照真实计分板位置调整常量；
+     副键目前固定 Space，设置里的 `Ctrl/CapsLock/侧键` 备选与 ±15% 微调滑块尚未做 UI。
+3. **收尾**：本轮 `npm run verify`（typecheck/lint/test 188 通过/build 通过）、`verify:visual`、`cargo test`（86 通过）均已跑，
+   `scripts/rebuild-release.ps1 -AllowRunning` 已产出 2026-12-17 23:07 的 exe。未发版。
 
 ## 5. 踩过的坑（别踩回去）
 

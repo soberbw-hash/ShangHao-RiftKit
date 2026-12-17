@@ -648,6 +648,16 @@ export const desktopBridge = {
     }
   },
 
+  /** 局内公开数据（127.0.0.1:2999 allgamedata）；不在对局或读不到时返回 null */
+  async liveGameData(): Promise<unknown> {
+    if (!isTauriRuntime()) return null;
+    try {
+      return await tauriInvoke<unknown>("live_game_data");
+    } catch {
+      return null;
+    }
+  },
+
   /** 读取当前选人会话；未在选人阶段时返回 active=false 的空快照 */
   async getDraftSnapshot(): Promise<DraftSnapshot> {
     if (isTauriRuntime()) {

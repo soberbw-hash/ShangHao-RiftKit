@@ -1440,6 +1440,22 @@ impl LcuService {
         parse_draft_snapshot(&session)
     }
 
+    /// 拉取本局完整公开数据（allgamedata）：对局时间、10 名玩家、击杀事件。
+    pub async fn live_all_game_data(&self) -> Result<Value, String> {
+        let resp = self
+            .http_local
+            .get("https://127.0.0.1:2999/liveclientdata/allgamedata")
+            .timeout(Duration::from_millis(900))
+            .send()
+            .await
+            .map_err(|e| format!("读取对局数据失败: {e}"))?;
+        if !resp.status().is_success() {
+            return Err(format!("对局数据 HTTP {}", resp.status().as_u16()));
+        }
+        let body = transport::read_limited(resp, 1024 * 1024).await;
+        serde_json::from_str(&body).map_err(|e| format!("解析对局数据失败: {e}"))
+    }
+
     pub async fn attach_live_stats(&self, slots: &mut [Value]) {
         // Live Client Data API 不使用客户端凭据，只读本机公开的比赛数据。
         let Ok(resp) = self

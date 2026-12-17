@@ -60,11 +60,84 @@ pub struct Frame {
     team: bool,
     scan: bool,
     draft: bool,
+    /// 局内 Tab 附着条：进入 InGame 即为 true（是否显示由玩家是否按住计分板键决定）
+    tab: bool,
     champion: Option<i64>,
     generation: u64,
     epoch: u64,
     lobby: Option<String>,
     match_id: Option<String>,
+}
+
+fn tab_state_payload(
+    prefs: &crate::game_ui::GameUiPrefs,
+    held: bool,
+    detail: bool,
+) -> serde_json::Value {
+    serde_json::json!({
+        "held": held,
+        "detail": detail,
+        "scale": prefs.clamped_scale(),
+        "mirrored": prefs.mirrored,
+        "key": prefs.scoreboard_key,
+        "secondary": "Space",
+    })
+}
+
+fn push_tab_state(
+    app: &tauri::AppHandle,
+    prefs: &crate::game_ui::GameUiPrefs,
+    held: bool,
+    detail: bool,
+) {
+    let _ = app.emit_to(
+        "augment-overlay",
+        "riftkit://tab-state",
+        tab_state_payload(prefs, held, detail),
+    );
+}
+
+/// 模式 ② 的详细战况面板：显示时按对局窗口居中摆放，隐藏时直接 ShowWindow(SW_HIDE)
+fn place_tactics(app: &tauri::AppHandle, f: &Frame, visible: bool) {
+    let app2 = app.clone();
+    let (x, y, w, h) = (f.x, f.y, f.width, f.height);
+    let _ = app.run_on_main_thread(move || {
+        let Some(win) = app2.get_webview_window("tactics-overlay") else {
+            return;
+        };
+        let Ok(hwnd) = win.hwnd() else {
+            return;
+        };
+        if !visible {
+            hide_hwnd(hwnd);
+            let _ = app2.emit_to(
+                "tactics-overlay",
+                "riftkit://tactics-show",
+                serde_json::json!({ "show": false }),
+            );
+            return;
+        }
+        let pw = (w * 56 / 100).min(1180);
+        let ph = (h * 74 / 100).min(860);
+        let px = x + (w - pw) / 2;
+        let py = y + (h - ph) / 2;
+        unsafe {
+            let _ = SetWindowPos(
+                hwnd,
+                Some(HWND_TOPMOST),
+                px,
+                py,
+                pw,
+                ph,
+                SWP_NOACTIVATE | SWP_SHOWWINDOW,
+            );
+        }
+        let _ = app2.emit_to(
+            "tactics-overlay",
+            "riftkit://tactics-show",
+            serde_json::json!({ "show": true }),
+        );
+    });
 }
 
 pub fn foreground(draft: bool) -> Option<[i32; 4]> {
@@ -130,6 +203,9 @@ pub fn track(
         let mut active = false;
         let mut ticks = 0;
         let mut epoch = 0;
+        let mut tab_held = false;
+        let mut tab_detail = false;
+        let mut prev_space = false;
         while !service.is_stopped() {
             if let Some(f) = last.as_ref().filter(|f| f.draft && f.team) {
                 use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
@@ -158,6 +234,44 @@ pub fn track(
                         pressed = down;
                     }
                 }
+            } else if let Some(f) = last.as_ref().filter(|f| f.tab && !f.draft) {
+                // 局内：按住计分板键 → 贴附胶囊；按住期间点 Space 切换详细战况面板
+                use windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState;
+                let prefs = service
+                    .snapshot()
+                    .status
+                    .install_path
+                    .as_deref()
+                    .map(|p| crate::game_ui::load_prefs_cached(std::path::Path::new(p)))
+                    .unwrap_or_default();
+                let vk = prefs.scoreboard_vk();
+                for _ in 0..8 {
+                    tokio::time::sleep(Duration::from_millis(28)).await;
+                    unsafe {
+                        if GetForegroundWindow().0 as usize != client {
+                            break;
+                        }
+                    }
+                    let held = unsafe { GetAsyncKeyState(vk) < 0 };
+                    let space = unsafe { GetAsyncKeyState(0x20) < 0 };
+                    let mut changed = false;
+                    if held != tab_held {
+                        tab_held = held;
+                        if !held {
+                            tab_detail = false;
+                        }
+                        changed = true;
+                    }
+                    if tab_held && space && !prev_space {
+                        tab_detail = !tab_detail;
+                        changed = true;
+                    }
+                    prev_space = space;
+                    if changed {
+                        push_tab_state(&app, &prefs, tab_held, tab_detail);
+                        place_tactics(&app, f, tab_detail);
+                    }
+                }
             } else {
                 pressed = false;
                 tokio::time::sleep(Duration::from_millis(if active { 240 } else { 800 })).await;
@@ -178,12 +292,13 @@ pub fn track(
             };
             let cfg = rules.read().await;
             let team = draft && cfg.team_hud;
+            let in_game = matches!(state.phase, ClientPhase::InGame);
             let scan = cfg.haidou_hud
-                && (draft || state.phase == ClientPhase::InGame)
+                && (draft || in_game)
                 && state.current_queue_id == Some(2400);
             drop(cfg);
             client = unsafe { GetForegroundWindow().0 as usize };
-            let mut frame = if playing && (team || scan) {
+            let mut frame = if playing && (team || scan || in_game) {
                 foreground(draft).map(|[x, y, width, height]| Frame {
                     x,
                     y,
@@ -192,6 +307,7 @@ pub fn track(
                     team,
                     scan,
                     draft,
+                    tab: in_game,
                     champion: state.current_champion_id,
                     generation: snapshot.session_id,
                     lobby: state.lobby_session_id,
@@ -210,6 +326,15 @@ pub fn track(
                 *ACTIVE.lock().unwrap() = frame.clone();
                 *CARDS_AT.lock().unwrap() = None;
                 dismiss(&app);
+                if tab_held || tab_detail {
+                    tab_held = false;
+                    tab_detail = false;
+                    prev_space = false;
+                    push_tab_state(&app, &crate::game_ui::GameUiPrefs::default(), false, false);
+                }
+                if let Some(prev) = last.as_ref().or(frame.as_ref()) {
+                    place_tactics(&app, prev, false);
+                }
                 ticks = 0;
             }
             // OCR 超时、WebView 挂起也不让上一轮评级一直覆盖游戏。
@@ -251,12 +376,15 @@ impl Frame {
         match kind {
             "clear" => return labels.is_empty(),
             "history" => return self.draft && self.team && labels.is_empty(),
-            "team" if self.draft && self.team && (1..=5).contains(&labels.len()) => {}
+            // team：左侧 5 行队友战绩条 + 顶部最多 10 个备战席胜率药丸
+            "team" if self.draft && self.team && (1..=15).contains(&labels.len()) => {}
             "cards" if self.scan && (2..=3).contains(&labels.len()) => {}
+            // tab：局内按住计分板键时，贴在官方计分板左右外侧的胶囊
+            "tab" if !self.draft && self.tab && (1..=10).contains(&labels.len()) => {}
             _ => return false,
         }
         labels.iter().all(|l| {
-            l.w > 0
+            let base = l.w > 0
                 && l.h > 0
                 && l.w <= 640
                 && l.h <= 108
@@ -264,16 +392,31 @@ impl Frame {
                 && l.y >= 0
                 && l.x <= self.width - l.w
                 && l.y <= self.height - l.h
-                && l.pixels.len() <= 4 * (l.w * l.h * 4 + 2) as usize / 3
-                && if kind == "team" {
-                    l.x >= self.width / 12
+                && l.pixels.len() <= 4 * (l.w * l.h * 4 + 2) as usize / 3;
+            if !base {
+                return false;
+            }
+            match kind {
+                "team" => {
+                    let team_ok = l.x >= self.width / 12
                         && l.x + l.w <= self.width / 4
                         && l.h <= self.height / 40
                         && l.y >= self.height / 6
-                        && l.y + l.h <= self.height * 7 / 10
-                } else {
-                    l.w <= self.width / 4 && l.h <= self.height / 10 && l.y >= self.height / 4
+                        && l.y + l.h <= self.height * 7 / 10;
+                    let bench_ok = l.y + l.h <= self.height * 18 / 100
+                        && l.x >= self.width / 8
+                        && l.x + l.w <= self.width * 7 / 8
+                        && l.w <= self.width / 10
+                        && l.h <= self.height / 40;
+                    team_ok || bench_ok
                 }
+                "tab" => {
+                    l.y >= self.height / 6
+                        && l.y + l.h <= self.height * 5 / 6
+                        && l.h <= self.height / 16
+                }
+                _ => l.w <= self.width / 4 && l.h <= self.height / 10 && l.y >= self.height / 4,
+            }
         })
     }
 }
@@ -467,6 +610,7 @@ fn no_draft_badges_in_game() {
         team: true,
         draft: true,
         scan: false,
+        tab: false,
         champion: None,
         epoch: 1,
         generation: 1,
@@ -497,6 +641,84 @@ fn no_draft_badges_in_game() {
     assert!(f.accepts("cards", &rows[1..3]));
 }
 
+/// 备战席药丸：顶部安全带内放行，超出 y<=0.18H 或过宽都拒绝
+#[test]
+fn accepts_bench_badges_only_in_top_band() {
+    let mut f = Frame {
+        x: 0,
+        y: 0,
+        width: 1920,
+        height: 1080,
+        team: true,
+        draft: true,
+        scan: false,
+        tab: false,
+        champion: None,
+        epoch: 1,
+        generation: 1,
+        lobby: None,
+        match_id: None,
+    };
+    let mut bench: Vec<_> = (0..10)
+        .map(|i| Label {
+            x: 320 + i * 130,
+            y: 160,
+            w: 120,
+            h: 20,
+            pixels: String::new(),
+        })
+        .collect();
+    assert!(f.accepts("team", &bench));
+    // 压到倒计时条（y+h 超过 0.18H）就拒绝。用靠右的第 6 格，避免落进左侧队友栏区域
+    bench[5].y = 190;
+    assert!(!f.accepts("team", &bench));
+    bench[5].y = 160;
+    // 药丸太宽（超过 1/10 屏宽）拒绝
+    bench[0].w = 200;
+    assert!(!f.accepts("team", &bench));
+    bench[0].w = 120;
+    // 混合「左侧 5 行战绩条 + 顶部 10 个药丸」共 15 个仍放行
+    let mut mixed: Vec<_> = (0..5)
+        .map(|i| Label {
+            x: 200,
+            y: 220 + i * 120,
+            w: 250,
+            h: 24,
+            pixels: String::new(),
+        })
+        .collect();
+    mixed.extend(bench);
+    assert!(f.accepts("team", &mixed));
+    // 超过 15 个拒绝
+    mixed.push(Label {
+        x: 200,
+        y: 400,
+        w: 250,
+        h: 24,
+        pixels: String::new(),
+    });
+    assert!(!f.accepts("team", &mixed));
+    // 选人帧不允许 tab 类型
+    assert!(!f.accepts("tab", &[Label { x: 100, y: 500, w: 240, h: 26, pixels: String::new() }]));
+    // 局内帧：tab 类型放行，但必须落在中段安全带内
+    f.draft = false;
+    f.team = false;
+    f.tab = true;
+    let ok: Vec<_> = (0..5)
+        .map(|i| Label {
+            x: 80,
+            y: 300 + i * 62,
+            w: 240,
+            h: 26,
+            pixels: String::new(),
+        })
+        .collect();
+    assert!(f.accepts("tab", &ok));
+    let bad = vec![Label { x: 80, y: 20, w: 240, h: 26, pixels: String::new() }];
+    assert!(!f.accepts("tab", &bad));
+    assert!(!f.accepts("tab", &[]));
+}
+
 #[test]
 fn native_badge_has_only_its_own_bounds() {
     let f = Frame {
@@ -507,6 +729,7 @@ fn native_badge_has_only_its_own_bounds() {
         team: true,
         draft: true,
         scan: false,
+        tab: false,
         champion: None,
         epoch: 1,
         generation: 1,

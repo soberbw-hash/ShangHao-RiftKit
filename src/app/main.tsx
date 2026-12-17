@@ -32,6 +32,8 @@ if (isOverlayMode) {
 } else if (modeParam === "augment-overlay") {
   // 识别宿主默认隐藏，仅在查看选人战绩详情时显示
   document.documentElement.setAttribute("data-shell", "augment-overlay");
+} else if (modeParam === "tactics-overlay") {
+  document.documentElement.setAttribute("data-shell", "tactics-overlay");
 }
 
 // 仅开发环境：?demoLobby=1 注入一局假数据（主界面与悬浮窗共用）
@@ -79,6 +81,14 @@ async function bootstrap() {
     const { ToastNoticeWindow } = await import("@/pages/ToastNoticeWindow");
     clearBootSplash();
     ReactDOM.createRoot(document.getElementById("root")!).render(<ToastNoticeWindow />);
+    return;
+  }
+
+  // 局内 Tab+Space 的详细战况面板（独立隐藏浮窗，按需显示）
+  if (modeParam === "tactics-overlay") {
+    const { TacticsOverlay } = await import("@/pages/TacticsOverlay");
+    clearBootSplash();
+    ReactDOM.createRoot(document.getElementById("root")!).render(<TacticsOverlay />);
     return;
   }
 

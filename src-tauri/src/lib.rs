@@ -4,6 +4,7 @@ pub mod database;
 pub mod features;
 pub mod game;
 pub mod game_data;
+pub mod game_ui;
 pub mod host;
 #[cfg(windows)]
 mod hud;
@@ -538,6 +539,12 @@ async fn ocr_capture_region(
 }
 
 #[cfg(windows)]
+/// 局内公开数据（127.0.0.1:2999）：只读、免鉴权，不包含战争迷雾外的信息。
+#[tauri::command]
+async fn live_game_data(state: tauri::State<'_, AppRuntime>) -> Result<Value, String> {
+    state.lcu.live_all_game_data().await
+}
+
 #[tauri::command]
 fn present_hud(
     window: tauri::WebviewWindow,
@@ -1718,6 +1725,27 @@ fn dismiss_desktop_notice(app: tauri::AppHandle) {
     });
 }
 
+/// 局内 Tab+Space 的详细战况面板：启动时预建隐藏，由 hud 的按键循环负责显示/隐藏。
+fn ensure_tactics_window(app: &tauri::AppHandle) -> tauri::Result<tauri::WebviewWindow> {
+    tauri::WebviewWindowBuilder::new(
+        app,
+        "tactics-overlay",
+        tauri::WebviewUrl::App("index.html?mode=tactics-overlay".into()),
+    )
+    .title("战况分析")
+    .inner_size(1000.0, 700.0)
+    .transparent(false)
+    .shadow(false)
+    .decorations(false)
+    .resizable(false)
+    .visible(false)
+    .skip_taskbar(true)
+    .focused(false)
+    .focusable(false)
+    .always_on_top(true)
+    .build()
+}
+
 // 只预建隐藏的识别宿主，用户点头像时才显示战绩详情。
 fn ensure_augment_overlay_window(app: &tauri::AppHandle) -> tauri::Result<tauri::WebviewWindow> {
     tauri::WebviewWindowBuilder::new(
@@ -2070,6 +2098,7 @@ pub fn run() {
             get_draft_snapshot,
             lock_in_champion,
             ocr_capture_region,
+            live_game_data,
             present_hud,
             sync_automation_rules,
             list_player_notes,
@@ -2139,6 +2168,16 @@ pub fn run() {
                         if inner2.get_webview_window("augment-overlay").is_none() {
                             if let Err(e) = ensure_augment_overlay_window(&inner2) {
                                 eprintln!("[overlay] 评级浮层预创建失败: {e}");
+                            }
+                        }
+                    });
+                    // 局内战况面板（Tab+Space）同样预建隐藏
+                    std::thread::sleep(std::time::Duration::from_millis(900));
+                    let inner_t = handle.clone();
+                    let _ = handle.run_on_main_thread(move || {
+                        if inner_t.get_webview_window("tactics-overlay").is_none() {
+                            if let Err(e) = ensure_tactics_window(&inner_t) {
+                                eprintln!("[overlay] 战况面板预创建失败: {e}");
                             }
                         }
                     });
