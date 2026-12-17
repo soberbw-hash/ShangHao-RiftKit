@@ -55,8 +55,8 @@ export const LOBBY_REPORT_PRESETS: Array<{
   config: Omit<LobbyReportFormatConfig, "preset">;
 }> = [
   {
-    id: "detail",
-    label: "双行战绩",
+    id: "standard",
+    label: "极简单行",
     badge: "默认",
     config: {
       showRole: true,
@@ -68,8 +68,8 @@ export const LOBBY_REPORT_PRESETS: Array<{
     },
   },
   {
-    id: "standard",
-    label: "极简单行",
+    id: "detail",
+    label: "双行战绩",
     config: {
       showRole: true,
       scoreMode: "full",
@@ -82,7 +82,7 @@ export const LOBBY_REPORT_PRESETS: Array<{
 ];
 
 export const DEFAULT_LOBBY_REPORT_FORMAT: LobbyReportFormatConfig = {
-  preset: "detail",
+  preset: "standard",
   ...LOBBY_REPORT_PRESETS[0].config,
 };
 
@@ -159,7 +159,7 @@ function getPresetBlockOrder(cfg: Omit<LobbyReportFormatConfig, "preset">): Lobb
 export function reportFormatLabel(raw?: Partial<LobbyReportFormatConfig> | null): string {
   const eff = resolveEffectiveReportFormat(raw);
   if (eff.preset === "custom") return "自定义";
-  return LOBBY_REPORT_PRESETS.find((p) => p.id === eff.preset)?.label ?? "双行战绩";
+  return LOBBY_REPORT_PRESETS.find((p) => p.id === eff.preset)?.label ?? "极简单行";
 }
 
 const ROLE_LABEL: Record<string, string> = {

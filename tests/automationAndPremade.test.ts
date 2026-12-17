@@ -128,19 +128,19 @@ describe("Phase 3 实战自动化决策、开黑识别与战报排版测试", ()
       includeSelf: false,
       teamScope: "blue",
     });
-    // 默认「双行战绩」：1号位是自己(isSelf=true)，5号位匿名，因此输出表头 + 2/3/4楼各 2 行共 7 行
-    expect(lines.length).toBe(7);
+    // 默认「极简单行」：1号位是自己(isSelf=true)，5号位匿名，因此输出表头 + 2/3/4楼各 1 行共 4 行
+    expect(lines.length).toBe(4);
     expect(lines[1]).toMatch(/^2楼[ ｜]/);
-    expect(lines[2]).toMatch(/^近期 /);
+    expect(lines[2]).toMatch(/^3楼[ ｜]/);
 
-    const single = buildTidyLobbyReport(computed, {
+    const detailed = buildTidyLobbyReport(computed, {
       allowedTierIds: new Set(["tongtian", "xiaodai", "shang", "zhong", "xia", "niuma"]),
       includeSelf: false,
       teamScope: "blue",
-      format: { preset: "standard" },
+      format: { preset: "detail" },
     });
-    expect(single.length).toBe(4);
-    expect(single[1]).toMatch(/^2楼[ ｜]/);
+    expect(detailed.length).toBe(7);
+    expect(detailed[2]).toMatch(/^近期 /);
   });
 
   it("支持按英雄名字、称号、英文与常见外号检索全量英雄列表", () => {

@@ -234,6 +234,20 @@ export function normalizeAccount(raw: Partial<AccountProfileConfig> | undefined)
   const old = raw?.prophetConfig;
   const cfg = { ...DEFAULT_PROPHET_CONFIG, ...old };
   if (old) {
+    // 旧默认是「双行战绩」：preset=detail 且其余字段与默认完全一致（没动过排版）。
+    // 这类账号迁到新的默认「极简单行」；自己改过字段的保持原样。
+    const fmt = old.lobbyReportFormat;
+    if (
+      fmt?.preset === "detail" &&
+      fmt.showRole === true &&
+      fmt.scoreMode === "full" &&
+      fmt.tierMode === "text" &&
+      fmt.winRateMode === "int" &&
+      fmt.kdaMode === "label" &&
+      fmt.separator === "｜"
+    ) {
+      cfg.lobbyReportFormat = { ...DEFAULT_LOBBY_REPORT_FORMAT };
+    }
     const validStarterMode = new Set(["guardian", "rush", "custom", "off"]);
     if (!cfg.seaStarterMode || !validStarterMode.has(cfg.seaStarterMode)) {
       cfg.seaStarterMode = "guardian";

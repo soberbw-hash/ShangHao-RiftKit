@@ -75,10 +75,11 @@ describe("自动播报内容", () => {
     expect(lines[0].length).toBeLessThanOrEqual(15);
     // 固定首行品牌标题（不暴露后台查询场次）
     expect(lines[0]).toBe("【RiftKit｜峡谷工具箱】");
-    expect(lines).toHaveLength(11);
+    // 默认「极简单行」：表头 + 5 人各 1 行
+    expect(lines).toHaveLength(6);
     expect(lines[1]).toContain("1楼 上单");
-    expect(lines[3]).toContain("2楼 打野");
-    for (const line of lines.slice(1).filter((_, i) => i % 2 === 0)) {
+    expect(lines[2]).toContain("2楼 打野");
+    for (const line of lines.slice(1)) {
       expect(line).toMatch(/^\d楼 /);
       expect(line).toContain("战力 ");
       expect(line).toContain("%");
@@ -88,7 +89,14 @@ describe("自动播报内容", () => {
       expect(line).not.toMatch(/KD \d+\/\d+/);
       expect(line).not.toContain("评分");
     }
-    for (const detailLine of lines.slice(1).filter((_, i) => i % 2 === 1)) {
+    // 显式选择「双行战绩」时才追加第二行近期战绩
+    const detailed = buildAutoBroadcastLines(slots, {
+      horseTiers: DEFAULT_HORSE_TIERS,
+      includeSelf: true,
+      format: { preset: "detail" },
+    });
+    expect(detailed).toHaveLength(11);
+    for (const detailLine of detailed.slice(1).filter((_, i) => i % 2 === 1)) {
       expect(detailLine).toMatch(/^(近期|🔥\d+连胜|💔\d+连败) /);
     }
   });
@@ -105,7 +113,7 @@ it("按分路发战报时保留补位玩家的原楼层", () => {
     horseTiers: DEFAULT_HORSE_TIERS, includeSelf: true,
   });
   expect(lines[1]).toMatch(/^1楼 上单｜/);
-  expect(lines[3]).toMatch(/^3楼｜/);
+  expect(lines[2]).toMatch(/^3楼｜/);
 });
 
 it("战报中时间只影响战力，普通胜率排除短局", () => {
