@@ -39,6 +39,7 @@ import {
 } from "@/data/knowledgeBase";
 import { insightText, getHaidouHeroStat, haidouHeroTier } from "@/data/haidouData";
 import { recommendAugmentsForChampion } from "@/features/augments/championAugmentRecommender";
+import { augmentSynergy, synergyTooltip, type AugmentSynergy } from "@/features/augments/augmentSynergy";
 import { matchChampionSearch } from "@/data/lolAssets";
 import {
   buildLocalChampionStats,
@@ -194,6 +195,19 @@ export const GuidesPage = ({
     }
     return picked;
   }, [augRec]);
+  // 海克斯 → 联动组合 / 推荐装备。按英雄+候选缓存：悬停时鼠标移动会频繁重渲染，不能每次都重算
+  const synergyByAug = useMemo(() => {
+    const map = new Map<string, { syn: AugmentSynergy; text: string }>();
+    for (const a of topAugments) {
+      const syn = augmentSynergy(selectedChamp.id, a.name);
+      map.set(a.name, { syn, text: synergyTooltip(syn, a.name) });
+    }
+    return map;
+  }, [selectedChamp.id, topAugments]);
+  const emptySynergy: { syn: AugmentSynergy; text: string } = {
+    syn: { pair: null, strong: false, items: [] },
+    text: "",
+  };
   const trapAugments = [...augRec.traps, ...augRec.cautions];
   const savedHeroLoadout = account.championLoadouts?.[selectedChamp.id];
   const champBuildPresets = useMemo(() => buildPresets(selectedChamp), [selectedChamp]);
@@ -635,7 +649,7 @@ export const GuidesPage = ({
                     <InfoHint
                       text={
                         augRec.haidouBacked
-                          ? "数据来源：英雄实测 · 阿伦海斗 16.24 × 虎牙攻略。右侧「看流派」表示特定出装/阵容才需拿，「样本少」表示不足 100 场，「避坑」建议绕开。"
+                          ? "评级（S/A/B/C）是相对该英雄自身的提升幅度，不是跨英雄强度排名。数据来源：英雄实测 · 阿伦海斗 16.24 × 虎牙攻略。右侧「看流派」表示特定出装/阵容才需拿，「样本少」表示不足 100 场，「避坑」建议绕开；「联动」表示有双海克斯组合数据明显高于英雄自身胜率。"
                           : "数据来源：按英雄定位与技能机制推荐"
                       }
                     />
@@ -713,7 +727,8 @@ export const GuidesPage = ({
                 </div>
                 <div className="mt-2 grid gap-1.5 sm:grid-cols-3">
                   {topAugments.map((aug) => {
-                    const insight = insightText(selectedChamp.id, aug.name);
+                    const { syn, text: synText } = synergyByAug.get(aug.name) ?? emptySynergy;
+                    const insight = [insightText(selectedChamp.id, aug.name), synText].filter(Boolean).join("\n");
                     return (
                     <div
                       key={aug.id}
@@ -747,7 +762,7 @@ export const GuidesPage = ({
                         iconUrl={aug.iconUrl}
                         cdnFallbackUrl={aug.cdnFallbackUrl}
                       />
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1">
                           <span className="truncate text-[12px] font-semibold text-[var(--sg-ink-0)]">
                             {aug.name}
@@ -759,11 +774,23 @@ export const GuidesPage = ({
                               {aug.haidouGrade}
                             </span>
                           ) : null}
+                          {syn.strong ? (
+                            <span className="shrink-0 rounded-[5px] bg-[var(--sg-blue-soft)] px-1 text-[10px] font-bold text-[var(--sg-blue-deep)]">
+                              联动
+                            </span>
+                          ) : null}
                         </div>
                         <div className="truncate text-[10px] text-[var(--sg-ink-2)]">
                           {aug.tier} · 胜率 {aug.haidouWinRate?.toFixed(2) ?? "--"}%
                         </div>
                       </div>
+                      {syn.items.length > 0 ? (
+                        <span className="flex shrink-0 items-center gap-0.5">
+                          {syn.items.map((it) => (
+                            <ItemIcon key={it.name} itemRef={it.id ?? it.name} size="xs" />
+                          ))}
+                        </span>
+                      ) : null}
                     </div>
                     );
                   })}
