@@ -12,7 +12,6 @@ import { mergeRewards, type Choice } from "@/features/augments/owned";
 import { suggestGear } from "@/features/augments/BuildLab";
 import { normalizeOcrText } from "@/features/augments/augmentOcrMatch";
 
-const POLL_MS = 1200;
 const augByName = new Map(
   AUGMENTS_DB.filter((a) => a.mode === "海克斯大乱斗").map((a) => [normalizeOcrText(a.name), a]),
 );
@@ -27,7 +26,6 @@ type Rewards = { hero: number; rewards: Choice[]; match: string; generation: num
  */
 export const BuildFollowOverlay = () => {
   const [live, setLive] = useState<LiveGame | null>(null);
-  const [failed, setFailed] = useState(false);
   /** 本局已拿海克斯（由选人浮层里的 OCR 识别后通过事件广播过来） */
   const [owned, setOwned] = useState<{ match: string; hero: number; choices: Choice[] }>({
     match: "",
@@ -38,46 +36,34 @@ export const BuildFollowOverlay = () => {
   useEffect(() => {
     if (!isTauriRuntime()) return;
     let alive = true;
-    let timer: number | null = null;
-
-    const tick = async () => {
-      const parsed = parseLiveGame(await desktopBridge.liveGameData());
-      if (!alive) return;
-      setLive(parsed);
-      setFailed(!parsed);
-    };
-    const start = () => {
-      if (timer !== null) return;
-      void tick();
-      timer = window.setInterval(() => {
-        if (!document.hidden) void tick();
-      }, POLL_MS);
-    };
-    const stop = () => {
-      if (timer !== null) {
-        window.clearInterval(timer);
-        timer = null;
-      }
-    };
-
-    const offShow = listen<{ show: boolean }>("riftkit://build-show", (e) => {
-      if (e.payload.show) start();
-      else {
-        stop();
-        setLive(null);
-      }
-    });
-    const offOwned = listen<Rewards>("riftkit://owned", ({ payload }) => {
-      setOwned((prev) => {
-        const base = prev.match === payload.match && prev.hero === payload.hero ? prev.choices : [];
-        return { match: payload.match, hero: payload.hero, choices: mergeRewards(base, payload.rewards) };
-      });
-    });
+    const unsubs = [
+      // 后端进对局后就开始预加载，面板打开即用，不出现加载态
+      listen<unknown>("riftkit://live-game", ({ payload }) => {
+        if (!alive) return;
+        const parsed = parseLiveGame(payload);
+        if (parsed) setLive(parsed);
+      }),
+      listen<{ show: boolean }>("riftkit://build-show", (e) => {
+        if (e.payload.show) {
+          // 预加载未到（极少见）时兜底拉一次
+          void desktopBridge.liveGameData().then((raw) => {
+            const parsed = parseLiveGame(raw);
+            if (alive && parsed) setLive((prev) => prev ?? parsed);
+          });
+        } else {
+          setLive(null);
+        }
+      }),
+      listen<Rewards>("riftkit://owned", ({ payload }) => {
+        setOwned((prev) => {
+          const base = prev.match === payload.match && prev.hero === payload.hero ? prev.choices : [];
+          return { match: payload.match, hero: payload.hero, choices: mergeRewards(base, payload.rewards) };
+        });
+      }),
+    ];
     return () => {
       alive = false;
-      stop();
-      void offShow.then((fn) => fn());
-      void offOwned.then((fn) => fn());
+      for (const off of unsubs) void off.then((fn) => fn());
     };
   }, []);
 
@@ -116,7 +102,7 @@ export const BuildFollowOverlay = () => {
   if (!live || !view) {
     return (
       <div className="flex h-screen items-center justify-center bg-[var(--hud-start)] text-[12px] text-[var(--hud-muted)]">
-        {failed ? "暂时读不到对局数据" : "正在读取装备与金币…"}
+        对局数据同步中…
       </div>
     );
   }

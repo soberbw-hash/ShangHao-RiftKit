@@ -2086,6 +2086,7 @@ pub fn run() {
     let db_on_exit = Arc::clone(&db);
     let state_bg = Arc::clone(&state_service);
     let rules_bg = Arc::clone(&automation_rules);
+    let lcu_bg = Arc::clone(&lcu);
     let broadcast_bg = Arc::clone(&auto_broadcast);
     let exit_flag_on_close = Arc::clone(&exit_on_close);
     let updater_bg = Arc::clone(&updater);
@@ -2226,7 +2227,12 @@ pub fn run() {
             }
 
             #[cfg(windows)]
-            hud::track(app.handle().clone(), state_bg.clone(), rules_bg.clone());
+            hud::track(
+                app.handle().clone(),
+                state_bg.clone(),
+                rules_bg.clone(),
+                lcu_bg.clone(),
+            );
             // 唯一的客户端状态轮询与自动化调度入口
             state_bg
                 .clone()

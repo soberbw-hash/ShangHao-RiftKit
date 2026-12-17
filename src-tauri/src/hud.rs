@@ -1,5 +1,9 @@
 //! 战绩条和卡片各占一个独立、穿透的小窗口。隐藏的 WebView 仅在点头像查看详情时显示。
-use crate::{features::AutomationRulesConfig, game::ClientPhase, state::GameStateService};
+use crate::{
+    features::AutomationRulesConfig,
+    game::{ClientPhase, LcuService},
+    state::GameStateService,
+};
 use base64::{engine::general_purpose::STANDARD, Engine};
 use std::{cell::RefCell, sync::Mutex, time::Instant};
 use std::{sync::Arc, time::Duration};
@@ -167,43 +171,10 @@ fn ensure_key_hook() {
     }
 }
 
-fn tab_state_payload(
-    prefs: &crate::game_ui::GameUiPrefs,
-    held: bool,
-    detail: bool,
-) -> serde_json::Value {
-    serde_json::json!({
-        "held": held,
-        "detail": detail,
-        "scale": prefs.clamped_scale(),
-        "mirrored": prefs.mirrored,
-        "key": prefs.scoreboard_key,
-        "secondary": "Space",
-    })
-}
-
-fn push_tab_state(
-    app: &tauri::AppHandle,
-    prefs: &crate::game_ui::GameUiPrefs,
-    held: bool,
-    detail: bool,
-) {
-    crate::game_ui::diag(
-        "tab",
-        &format!(
-            "emit held={held} detail={detail} key={} scale={} mirrored={}",
-            prefs.scoreboard_key, prefs.clamped_scale(), prefs.mirrored
-        ),
-    );
-    let _ = app.emit_to(
-        "augment-overlay",
-        "riftkit://tab-state",
-        tab_state_payload(prefs, held, detail),
-    );
-}
-
-/// 模式 ② 的详细战况面板：显示时按对局窗口居中摆放，隐藏时直接 ShowWindow(SW_HIDE)
-fn place_tactics(app: &tauri::AppHandle, f: &Frame, visible: bool) {
+/// Tab 战力面板：贴在屏幕右侧空白区（不盖官方计分板中心）。
+/// - 按住 Tab：紧凑模式（本局十人战力 + 红绿点）
+/// - Tab + 空格：详细模式（胜率预测 / 建议 / 五路对位）
+fn place_tactics(app: &tauri::AppHandle, f: &Frame, visible: bool, detail: bool) {
     let app2 = app.clone();
     let (x, y, w, h) = (f.x, f.y, f.width, f.height);
     let _ = app.run_on_main_thread(move || {
@@ -218,14 +189,18 @@ fn place_tactics(app: &tauri::AppHandle, f: &Frame, visible: bool) {
             let _ = app2.emit_to(
                 "tactics-overlay",
                 "riftkit://tactics-show",
-                serde_json::json!({ "show": false }),
+                serde_json::json!({ "show": false, "detail": false }),
             );
             return;
         }
-        let pw = (w * 56 / 100).min(1180);
-        let ph = (h * 74 / 100).min(860);
-        let px = x + (w - pw) / 2;
-        let py = y + (h - ph) / 2;
+        // 贴右侧：距右边缘约 1.5% 屏宽；详细模式更宽更高，紧凑模式更窄
+        let (pw, ph, py_ratio) = if detail {
+            ((w as f64 * 0.34) as i32, (h as f64 * 0.78) as i32, 0.11)
+        } else {
+            ((w as f64 * 0.26) as i32, (h as f64 * 0.46) as i32, 0.27)
+        };
+        let px = x + w - pw - (w * 15 / 1000);
+        let py = y + (h as f64 * py_ratio) as i32;
         unsafe {
             let _ = SetWindowPos(
                 hwnd,
@@ -240,7 +215,7 @@ fn place_tactics(app: &tauri::AppHandle, f: &Frame, visible: bool) {
         let _ = app2.emit_to(
             "tactics-overlay",
             "riftkit://tactics-show",
-            serde_json::json!({ "show": true }),
+            serde_json::json!({ "show": true, "detail": detail }),
         );
     });
 }
@@ -343,6 +318,7 @@ pub fn track(
     app: tauri::AppHandle,
     service: Arc<GameStateService>,
     rules: Arc<tokio::sync::RwLock<AutomationRulesConfig>>,
+    lcu: Arc<LcuService>,
 ) {
     tauri::async_runtime::spawn(async move {
         let mut last: Option<Frame> = None;
@@ -358,6 +334,7 @@ pub fn track(
         crate::game_ui::diag("track", "hud track started");
         ensure_key_hook();
         let mut poll_logged: u64 = 0;
+        let mut live_at: Option<Instant> = None;
         while !service.is_stopped() {
             if let Some(f) = last.as_ref().filter(|f| f.draft && f.team) {
                 use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
@@ -435,8 +412,7 @@ pub fn track(
                             "keys",
                             &format!("held={tab_held} detail={tab_detail} vk=0x{vk:X} client={client}"),
                         );
-                        push_tab_state(&app, &prefs, tab_held, tab_detail);
-                        place_tactics(&app, f, tab_detail);
+                        place_tactics(&app, f, tab_held, tab_detail);
                     }
                     if HOOK_BUILD_TOGGLE.swap(false, Ordering::Relaxed) {
                         build_open = !build_open;
@@ -521,10 +497,9 @@ pub fn track(
                     tab_held = false;
                     tab_detail = false;
                     prev_space = false;
-                    push_tab_state(&app, &crate::game_ui::GameUiPrefs::default(), false, false);
                 }
                 if let Some(prev) = last.as_ref().or(frame.as_ref()) {
-                    place_tactics(&app, prev, false);
+                    place_tactics(&app, prev, false, false);
                 }
                 if build_open {
                     build_open = false;
@@ -546,6 +521,22 @@ pub fn track(
             };
             if expired {
                 let _ = app.run_on_main_thread(clear_badges);
+            }
+            // 预加载对局公开数据：进对局后就开始拉，面板一打开就是现成的，不出现「加载中」
+            if in_game && frame.is_some() {
+                let due = live_at.map(|t| t.elapsed() >= Duration::from_millis(1100)).unwrap_or(true);
+                if due {
+                    live_at = Some(Instant::now());
+                    match lcu.live_all_game_data().await {
+                        Ok(data) => {
+                            let _ = app.emit_to("tactics-overlay", "riftkit://live-game", &data);
+                            let _ = app.emit_to("build-overlay", "riftkit://live-game", &data);
+                        }
+                        Err(e) => crate::game_ui::diag("live", &format!("preload err: {e}")),
+                    }
+                }
+            } else if !in_game {
+                live_at = None;
             }
             if ticks == 0 {
                 let _ = win.emit_to("augment-overlay", "riftkit://hud-frame", &frame);
