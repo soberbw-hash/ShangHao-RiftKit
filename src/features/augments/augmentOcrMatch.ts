@@ -84,6 +84,33 @@ function allAugmentNames(): NameEntry[] {
   return cachedNames;
 }
 
+/** 归一化掉「任务：/升级：」前缀，用于跨数据源对名字（虎牙表里部分海克斯带前缀） */
+function stripAugmentPrefix(name: string): string {
+  return normalizeOcrText(name.replace(/^(任务|升级)\s*[:：]\s*/, ""));
+}
+
+let globalStatIndex: Map<string, { winRate: number; description?: string; icon?: string }> | null = null;
+function globalStatMap() {
+  if (!globalStatIndex) {
+    globalStatIndex = new Map();
+    for (const [key, stat] of Object.entries(HAIDOU_AUGMENT_STATS)) {
+      const k = stripAugmentPrefix(key);
+      if (!globalStatIndex.has(k)) globalStatIndex.set(k, stat);
+      const exact = normalizeOcrText(key);
+      if (!globalStatIndex.has(exact)) globalStatIndex.set(exact, stat);
+    }
+  }
+  return globalStatIndex;
+}
+
+/**
+ * 全局海克斯胜率（全英雄汇总）。先精确查，再按去前缀后的名字查。
+ * 英雄级样本缺失时用它兜底，避免三选一里某张卡什么数据都没有。
+ */
+function globalAugmentStat(name: string) {
+  return getHaidouAugmentStat(name) ?? globalStatMap().get(stripAugmentPrefix(name)) ?? null;
+}
+
 /** 把一段 OCR 文字匹配到最接近的海克斯名。
  * 规则：完全相等 > 包含（OCR 行里常带序号/多余字）> 编辑距离容错。
  * 短名字（≤2 字）要求严格相等，避免「双刀」误配一堆。
@@ -136,18 +163,23 @@ export function buildAugmentOcrResult(capture: OcrCapture, champion?: number): A
         confidence: 0,
       };
     }
-    const stat = getHaidouAugmentStat(hit.name);
+    const stat = globalAugmentStat(hit.name);
     const insight = champion ? cardInsight(champion, hit.name) : undefined;
+    // 英雄级样本存在才用英雄实测；否则退回全英雄均值（route 标注口径），两者都没有就留空
+    const heroWin =
+      typeof insight?.win === "number" && Number.isFinite(insight.win) ? insight.win : undefined;
+    const hasHero = heroWin !== undefined;
     return {
       raw: line.text,
       name: hit.name,
       matched: true,
       confidence: hit.confidence,
-      grade: insight ? insight.grade : stat ? haidouAugmentGrade(stat.winRate) : undefined,
-      winRate: insight ? insight.win : stat?.winRate,
-      pick: insight?.pick,
-      trap: insight?.trap,
-      caution: insight?.caution,
+      grade: hasHero ? insight?.grade : stat ? haidouAugmentGrade(stat.winRate) : undefined,
+      winRate: hasHero ? heroWin : stat?.winRate,
+      pick: hasHero ? insight?.pick : undefined,
+      trap: hasHero ? insight?.trap : undefined,
+      caution: hasHero ? insight?.caution : undefined,
+      route: !hasHero && stat ? "全英雄均值" : undefined,
       description: stat?.description,
       icon: stat?.icon,
     };
@@ -191,7 +223,7 @@ export function cardLabels(capture: OcrCapture, champion?: number, draft = false
   }
   if (!result.available) return [];
   const hits = result.matches.map((m, i) => ({ ...m, ...capture.lines[i] }))
-    .filter((m) => m.matched && m.confidence >= 0.9 && (draft || m.trap || m.caution || m.confidence === 1 || (m.grade && typeof m.winRate === "number"))
+    .filter((m) => m.matched && m.confidence >= 0.9
       && (draft || normalizeOcrText(m.text).length <= normalizeOcrText(m.name).length + 2)
       && m.centerX >= 0 && m.centerX <= 1 && m.centerY >= 0 && m.centerY <= 1);
   let best: typeof hits = [];
