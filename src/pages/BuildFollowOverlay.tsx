@@ -115,7 +115,7 @@ export const BuildFollowOverlay = () => {
 
   if (!live || !view) {
     return (
-      <div className="flex h-screen items-center justify-center bg-[var(--hud-start)] text-[12px] text-[var(--hud-muted)]">
+      <div className="flex h-screen items-center justify-center bg-[var(--hud-start)] text-[12px] text-[var(--hud-ink)]">
         {failed ? "暂时读不到对局数据" : "正在读取装备与金币…"}
       </div>
     );
@@ -127,7 +127,7 @@ export const BuildFollowOverlay = () => {
   const goldText = route.next ? (route.nextCost > 0 ? formatNeedGold(route) : "价格待补") : "路线已完成";
 
   return (
-    <div className="flex h-screen flex-col gap-2 overflow-hidden border border-[var(--hud-divider)] bg-[var(--hud-start)] px-3 py-2.5 text-[var(--hud-muted)]">
+    <div className="flex h-screen flex-col gap-2 overflow-hidden border border-[var(--hud-divider)] bg-[var(--hud-start)] px-3 py-2.5 text-[var(--hud-ink)]">
       {/* 英雄 + 胜率 */}
       <div className="flex items-center gap-2">
         <ChampionAvatar champRef={champ.id} name={champ.name} size="md" rounded="square" />

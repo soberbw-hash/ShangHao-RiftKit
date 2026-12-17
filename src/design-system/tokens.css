@@ -167,17 +167,19 @@ html[data-shell="toast"] #root {
 }
 
 :root {
-  --hud-divider: #37505e;
-  --hud-muted: #f6e3b9;
+  /* 对齐 LoL 官方 Hextech 色板（客户端常用值）：
+     金 #C8AA6E / #785A28，青 #0AC8B9，深蓝底 #0A1428 / #010A13，
+     暖白正文 #F0E6D2，灰字 #A09B8C。危险红沿用我们自己的高可读红。 */
+  --hud-divider: #785a28;
+  --hud-muted: #a09b8c;
   --hud-danger: #ff948d;
-  --hud-gold: #ffda85;
-  --hud-aqua: #64e8c4;
-  --hud-start: rgba(6,22,32,.96);
-  --hud-end: rgba(8,18,29,.93);
-  /* Tab 附着条（原型色板补充）：暖白正文 / 灰蓝次要字 / 中性档位 */
+  --hud-gold: #c8aa6e;
+  --hud-aqua: #0ac8b9;
+  --hud-start: rgba(10, 20, 40, 0.96);
+  --hud-end: rgba(1, 10, 19, 0.94);
   --hud-ink: #f0e6d2;
   --hud-sub: #a09b8c;
-  --hud-slate: #8b98a8;
+  --hud-slate: #a09b8c;
 }
 
 /* 战绩详情浮层，独立标签由原生小窗口绘制。 */
