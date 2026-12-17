@@ -49,6 +49,10 @@ export interface ProphetOptionsConfig {
   autoSetLobbyPositions?: boolean;
   /** 队内战报排版预设与自定义字段 */
   lobbyReportFormat?: LobbyReportFormatConfig;
+  /** 海斗/大乱斗出门装策略：guardian=950守护者+散件 | rush=直憋首件大件 | custom=自定义 | off=不导出门装 */
+  seaStarterMode?: "guardian" | "rush" | "custom" | "off";
+  /** 海斗自定义出门装装备名列表（最多 6 件） */
+  seaStarterItems?: string[];
 }
 
 export interface ChampionLoadoutPreference {
@@ -118,6 +122,8 @@ const DEFAULT_PROPHET_CONFIG: ProphetOptionsConfig = {
   secondaryLane: "FLEX",
   autoSetLobbyPositions: false,
   lobbyReportFormat: DEFAULT_LOBBY_REPORT_FORMAT,
+  seaStarterMode: "guardian",
+  seaStarterItems: [],
 };
 
 export const DEFAULT_ACCOUNT_CONFIG: AccountProfileConfig = {
@@ -228,6 +234,13 @@ export function normalizeAccount(raw: Partial<AccountProfileConfig> | undefined)
   const old = raw?.prophetConfig;
   const cfg = { ...DEFAULT_PROPHET_CONFIG, ...old };
   if (old) {
+    const validStarterMode = new Set(["guardian", "rush", "custom", "off"]);
+    if (!cfg.seaStarterMode || !validStarterMode.has(cfg.seaStarterMode)) {
+      cfg.seaStarterMode = "guardian";
+    }
+    cfg.seaStarterItems = Array.isArray(old.seaStarterItems)
+      ? old.seaStarterItems.filter((s): s is string => typeof s === "string" && s.trim().length > 0).slice(0, 6)
+      : [];
     // 老版本只有单个英雄。不能把默认的三人名单插在该英雄前面。
     cfg.autoPickPriorityIds = priorityIds(old.autoPickPriorityIds, old.autoPickChampionId);
     cfg.autoBanPriorityIds = priorityIds(old.autoBanPriorityIds, old.autoBanChampionId);

@@ -8,7 +8,8 @@ import { desktopBridge, isTauriRuntime } from "@/services/bridge";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 import type { ChampionMeta } from "@/types/domain";
 import { buildRunePresets, matchRunePlanForBuild, spellPair } from "./loadout";
-import { buildPresets, ITEM_SET_TITLE, shopBlocks, suggestComplementaryBuild } from "./shop";
+import { SeaStarterPicker } from "./SeaStarterPicker";
+import { buildPresets, getActiveSeaStarterOptions, ITEM_SET_TITLE, shopBlocks, suggestComplementaryBuild } from "./shop";
 
 export function LoadoutPanel({
   hero,
@@ -120,7 +121,7 @@ export function LoadoutPanel({
       const set = await desktopBridge.applyItemSet(
         ITEM_SET_TITLE,
         hero.id,
-        shopBlocks(hero, activeBuild?.id, sea),
+        shopBlocks(hero, activeBuild?.id, sea, getActiveSeaStarterOptions()),
       );
       status.push(set ? "全流派配装已导入" : "配装未确认");
     } catch (error) {
@@ -197,6 +198,7 @@ export function LoadoutPanel({
                   </div>
                 ))}
               </div>
+              {sea ? <SeaStarterPicker hero={hero} pickedPreset={activeBuild ?? undefined} compact /> : null}
               {compSuggestion ? (
                 <button
                   type="button"

@@ -72,7 +72,7 @@ export const PlayerScoutCard = ({
         <span className={`absolute inset-y-1.5 left-0 w-[3px] rounded-r ${premadeStyle.bar}`} />
       ) : null}
 
-      <div className="grid grid-cols-[auto_minmax(0,1fr)_72px_auto] items-center gap-x-2.5 gap-y-1">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_76px_172px] items-center gap-x-2 gap-y-1">
         {/* 左侧：英雄头像 + 分路角标 + 技能符文（跨两行居中） */}
         <div className="row-span-2 flex shrink-0 items-center gap-2">
           <div className="relative shrink-0">
@@ -115,7 +115,7 @@ export const PlayerScoutCard = ({
         </div>
 
         {/* 第一行段位列：定宽居中对齐，不随名字或胜率漂移 */}
-        <div className="flex w-[72px] shrink-0 items-center justify-center">
+        <div className="flex w-[76px] shrink-0 items-center justify-center">
           {!slot.isAnonymous ? (
             <RankCrestBadge
               tierText={slot.rankTier}
@@ -125,16 +125,16 @@ export const PlayerScoutCard = ({
           ) : null}
         </div>
 
-        {/* 右侧（跨两行）：自然撑开不锁死宽度，彻底避免胜率与马力徽章重叠 */}
+        {/* 右侧（跨两行）：定宽右对齐，保证左侧段位列全列对齐 */}
         {slot.isAnonymous || agg.validCount === 0 ? (
-          <div className="row-span-2 flex shrink-0 items-center justify-end">
+          <div className="row-span-2 flex w-[172px] shrink-0 items-center justify-end">
             <span className="inline-flex items-center gap-1 whitespace-nowrap rounded px-2 py-0.5 text-[11px] text-[var(--sg-ink-2)]">
               <ShieldCheck className="h-3.5 w-3.5" /> {slot.isAnonymous ? "匿名保护" : "暂无战绩"}
             </span>
           </div>
         ) : (
-          <div className="row-span-2 flex shrink-0 items-center justify-end gap-2">
-            <div className="shrink-0 text-right">
+          <div className="row-span-2 flex w-[172px] shrink-0 items-center justify-end gap-1.5">
+            <div className="min-w-0 text-right">
               <div className="tabular-nums whitespace-nowrap text-[12px] font-semibold text-[var(--sg-ink-0)]">
                 战力 {agg.power} <span className="font-normal text-[var(--sg-ink-2)]">· 胜率 {agg.winRate}%</span>
               </div>
@@ -143,7 +143,7 @@ export const PlayerScoutCard = ({
               </div>
             </div>
             <span
-              className="inline-flex h-6 min-w-[52px] shrink-0 items-center justify-center rounded-[8px] px-1.5 text-[11px] font-semibold text-white"
+              className="inline-flex h-6 min-w-[50px] shrink-0 items-center justify-center rounded-[8px] px-1.5 text-[11px] font-semibold text-white"
               style={{ backgroundColor: agg.tier.color }}
             >
               {agg.tier.label}

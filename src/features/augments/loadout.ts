@@ -2,7 +2,12 @@ import type { ChampionMeta } from "@/types/domain";
 import { RUNES_DB } from "@/data/knowledgeBase";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
 import { useAppStore } from "@/stores/appStore";
-import { ITEM_SET_TITLE, shopBlocks } from "./shop";
+import {
+  getActiveSeaStarterOptions,
+  ITEM_SET_TITLE,
+  type SeaStarterOptions,
+  shopBlocks,
+} from "./shop";
 
 const secondary: Record<string, string[]> = {
   精密: ["凯旋", "传说：急速"],
@@ -478,6 +483,7 @@ export async function importLoadout(
     runePlan?: CompiledRunePlan;
     buildPresetId?: string;
     preferSea?: boolean;
+    seaStarter?: SeaStarterOptions;
   },
 ): Promise<{ ok: boolean; detail: string }> {
   const notify = useAppStore.getState().pushToast;
@@ -487,11 +493,12 @@ export async function importLoadout(
   }
   const results: string[] = [];
   let hasError = false;
+  const starterOpts = options?.seaStarter ?? getActiveSeaStarterOptions();
   try {
     const res = await desktopBridge.applyItemSet(
       ITEM_SET_TITLE,
       hero.id,
-      shopBlocks(champOrHero(hero), options?.buildPresetId, options?.preferSea ?? false),
+      shopBlocks(champOrHero(hero), options?.buildPresetId, options?.preferSea ?? false, starterOpts),
     );
     results.push(res ? "全流派配装已导入" : "装备未确认");
   } catch (error) {

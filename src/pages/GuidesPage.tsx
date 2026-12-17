@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Download, Search, Star, WandSparkles } from "lucide-react";
 import { roleLabel, roleShort } from "@/data/roleLabels";
 import { buildRunePresets, importLoadout, importRunes, matchRunePlanForBuild } from "@/features/augments/loadout";
+import { SeaStarterPicker } from "@/features/augments/SeaStarterPicker";
 import { buildPresets, importShop } from "@/features/augments/shop";
 
 import { DataPatchBadge } from "@/features/gamedata/DataPatchBadge";
@@ -497,7 +498,7 @@ export const GuidesPage = ({
                     </Button>
                   </div>
                   <p className="mt-1 text-[11px] text-[var(--sg-ink-2)]">
-                    导入会自动带上全部流派方便局内切换，当前查看的流派排在第一栏
+                    导入会自动带上全部流派方便局内切换，出门装永远置顶（{activeBuildPreset?.isSea ? "海斗已过滤红药水与红水晶" : "首选流派紧随其后"}）
                   </p>
 
                   <div className="mt-2 space-y-2">
@@ -518,6 +519,9 @@ export const GuidesPage = ({
                       </div>
                     ) : null}
 
+                    {activeBuildPreset?.isSea ? (
+                      <SeaStarterPicker hero={selectedChamp} pickedPreset={activeBuildPreset} compact />
+                    ) : null}
                     {secondaryBuildPreset ? (
                       <button
                         type="button"

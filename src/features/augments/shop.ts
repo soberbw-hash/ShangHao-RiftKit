@@ -1,13 +1,46 @@
 import { getHaidouCombosForHero, mayhem } from "@/data/haidouData";
-import { resolveItemIdByName } from "@/data/knowledgeBase";
+import { ITEMS_DB, resolveItemIdByName } from "@/data/knowledgeBase";
 import snapshot from "@/data/generatedMayhem.json";
 import { desktopBridge } from "@/services/bridge";
-import { useAppStore } from "@/stores/appStore";
+import { getActiveAccount, useAppStore } from "@/stores/appStore";
 import type { ChampionMeta } from "@/types/domain";
+
+export type SeaStarterMode = "guardian" | "rush" | "custom" | "off";
+
+export interface SeaStarterOptions {
+  mode?: SeaStarterMode;
+  customItems?: string[];
+}
+
+export const SEA_STARTER_CANDIDATES: ReadonlyArray<{ name: string; group: "守护者(950)" | "直憋散件" }> = [
+  { name: "守护者战锤", group: "守护者(950)" },
+  { name: "守护者之刃", group: "守护者(950)" },
+  { name: "守护者法球", group: "守护者(950)" },
+  { name: "守护者号角", group: "守护者(950)" },
+  { name: "正午箭袋", group: "直憋散件" },
+  { name: "遗失的章节", group: "直憋散件" },
+  { name: "锯齿短匕", group: "直憋散件" },
+  { name: "吸血鬼节杖", group: "直憋散件" },
+  { name: "耀光", group: "直憋散件" },
+  { name: "十字镐", group: "直憋散件" },
+  { name: "暴风之剑", group: "直憋散件" },
+  { name: "无用大棒", group: "直憋散件" },
+  { name: "班德尔玻璃镜", group: "直憋散件" },
+  { name: "斑比的熔渣", group: "直憋散件" },
+  { name: "反曲之弓", group: "直憋散件" },
+  { name: "恶魔法典", group: "直憋散件" },
+  { name: "锁子甲", group: "直憋散件" },
+  { name: "负极斗篷", group: "直憋散件" },
+  { name: "女神之泪", group: "直憋散件" },
+  { name: "鞋子", group: "直憋散件" },
+];
+
+const ITEM_BY_ID_MAP = new Map(ITEMS_DB.map((item) => [item.id, item]));
+const EXCLUDED_SEA_STARTER = new Set(["红水晶", "生命药水", "复用型药水"]);
 
 const seaIds: Record<string, number> = snapshot.shop;
 
-interface BuildPreset {
+export interface BuildPreset {
   id: string;
   label: string;
   tag: string;
@@ -235,7 +268,94 @@ export function suggestComplementaryBuild(
   return null;
 }
 
-export function shopBlocks(champ: ChampionMeta, selectedPresetId?: string, preferSea = false) {
+function pickGuardianForHero(champ: ChampionMeta, picked?: BuildPreset): string {
+  const hint = `${picked?.label ?? ""} ${picked?.tag ?? ""}`;
+  if (/穿甲|刺客/.test(hint) || (champ.archetype === "assassin" && !/AP|法爆|核爆/.test(hint))) {
+    return "守护者之刃";
+  }
+  if (
+    /AP|法爆|核爆|消耗|软辅/.test(hint) ||
+    ((champ.archetype === "mage" || champ.archetype === "support") && !/AD|暴击|特效|穿甲/.test(hint))
+  ) {
+    return "守护者法球";
+  }
+  if (/坦|半肉|肉/.test(hint) || (champ.archetype === "tank" && !/AP|法爆|核爆/.test(hint))) {
+    return "守护者号角";
+  }
+  return "守护者战锤";
+}
+
+function extractFirstItemComponents(champ: ChampionMeta, picked?: BuildPreset): string[] {
+  const firstItemName = picked?.items[0]?.replace(/\s*[xX×]\s*\d+$/, "");
+  const firstId = firstItemName ? resolveItemIdByName(firstItemName) : null;
+  const firstMeta = firstId ? ITEM_BY_ID_MAP.get(firstId) : null;
+  const partNames: string[] = [];
+  if (firstMeta?.buildsFrom.length) {
+    const parts = firstMeta.buildsFrom
+      .map((id) => ITEM_BY_ID_MAP.get(id))
+      .filter(
+        (it): it is NonNullable<typeof it> =>
+          Boolean(it) && !EXCLUDED_SEA_STARTER.has(it!.name) && it!.gold >= 700,
+      )
+      .sort((a, b) => b.gold - a.gold);
+    for (const part of parts) {
+      if (!partNames.includes(part.name)) partNames.push(part.name);
+      if (partNames.length >= 2) break;
+    }
+  }
+  if (partNames.length === 0) {
+    const isAp = /AP|法爆|核爆|软辅/.test(`${picked?.label ?? ""} ${picked?.tag ?? ""}`) || champ.damageType === "AP";
+    partNames.push(isAp ? "恶魔法典" : champ.archetype === "tank" ? "斑比的熔渣" : "十字镐");
+  }
+  return partNames;
+}
+
+/** 为海斗/大乱斗生成置顶出门装（彻底排除红药水与红水晶，支持 950 守护者 / 直憋大件 / 自定义 / 关闭） */
+export function resolveSeaStarterItems(
+  champ: ChampionMeta,
+  picked?: BuildPreset,
+  options?: SeaStarterOptions,
+): string[] {
+  const mode: SeaStarterMode = options?.mode ?? "guardian";
+  if (mode === "off") return [];
+  if (mode === "custom") {
+    const validCustom = (options?.customItems ?? [])
+      .map((n) => n.trim())
+      .filter((n) => n.length > 0 && !EXCLUDED_SEA_STARTER.has(n) && Boolean(resolveItemId(n, true)));
+    const deduped = Array.from(new Set(validCustom)).slice(0, 6);
+    if (deduped.length > 0) return deduped;
+  }
+
+  const out: string[] = [];
+  const pushUnique = (name?: string) => {
+    if (!name || EXCLUDED_SEA_STARTER.has(name)) return;
+    if (!resolveItemId(name, true)) return;
+    if (!out.includes(name) && out.length < 6) out.push(name);
+  };
+
+  if (mode === "rush") {
+    const firstBig = picked?.items[0]?.replace(/\s*[xX×]\s*\d+$/, "");
+    pushUnique(firstBig);
+    for (const part of extractFirstItemComponents(champ, picked)) pushUnique(part);
+  } else {
+    pushUnique(pickGuardianForHero(champ, picked));
+    for (const part of extractFirstItemComponents(champ, picked)) pushUnique(part);
+  }
+
+  const allItemsText = picked?.items.join(" ") ?? "";
+  if (/魔宗|大天使之杖|炽天使之拥|末日寒冬/.test(allItemsText)) {
+    pushUnique("女神之泪");
+  }
+  pushUnique("鞋子");
+  return out;
+}
+
+export function shopBlocks(
+  champ: ChampionMeta,
+  selectedPresetId?: string,
+  preferSea = false,
+  seaStarter?: SeaStarterOptions,
+) {
   const presets = buildPresets(champ, preferSea);
   const picked = selectedPresetId ? presets.find((p) => p.id === selectedPresetId) : presets[0];
 
@@ -248,16 +368,22 @@ export function shopBlocks(champ: ChampionMeta, selectedPresetId?: string, prefe
     });
 
   const blocks: Array<{ type: string; items: Array<{ id: string; count: number }> }> = [];
-  if (picked) {
+  const starterNames = preferSea
+    ? resolveSeaStarterItems(champ, picked, seaStarter)
+    : champ.recommendedBuilds.starter;
+  const starterItems = starterNames.length ? toShopItems(starterNames, preferSea) : [];
+
+  // 出门装始终排在最顶栏（并带英雄名确认），下面全部是整齐的 6 件套流派，避免长-短-长断层
+  if (starterItems.length > 0) {
     blocks.push({
-      type: `★ ${champ.name} · ${picked.label}`,
-      items: toShopItems(picked.items, picked.isSea),
+      type: `★ ${champ.name} · ${preferSea ? "海斗出门装" : "出门装"}`,
+      items: starterItems,
     });
   }
-  if (champ.recommendedBuilds.starter.length) {
+  if (picked) {
     blocks.push({
-      type: "出门装",
-      items: toShopItems(champ.recommendedBuilds.starter, false),
+      type: starterItems.length > 0 ? `★ ${picked.label}` : `★ ${champ.name} · ${picked.label}`,
+      items: toShopItems(picked.items, picked.isSea),
     });
   }
   for (const preset of presets) {
@@ -270,23 +396,37 @@ export function shopBlocks(champ: ChampionMeta, selectedPresetId?: string, prefe
   return blocks.filter((b) => b.items.length);
 }
 
+export function getActiveSeaStarterOptions(): SeaStarterOptions {
+  const cfg = getActiveAccount(useAppStore.getState()).prophetConfig;
+  return {
+    mode: cfg.seaStarterMode ?? "guardian",
+    customItems: cfg.seaStarterItems ?? [],
+  };
+}
+
 /** 写入游戏客户端商店的配装方案页名称（底层已按 champion_id 隔离，无需再拼接英雄名） */
 export const ITEM_SET_TITLE = "峡谷工具箱";
 
-export async function importShop(champ: ChampionMeta, selectedPresetId?: string, preferSea = false) {
+export async function importShop(
+  champ: ChampionMeta,
+  selectedPresetId?: string,
+  preferSea = false,
+  seaStarter?: SeaStarterOptions,
+) {
   const notify = useAppStore.getState().pushToast;
   const picked = buildPresets(champ, preferSea).find((p) => p.id === selectedPresetId);
+  const starterOpts = seaStarter ?? getActiveSeaStarterOptions();
   try {
     const result = await desktopBridge.applyItemSet(
       ITEM_SET_TITLE,
       champ.id,
-      shopBlocks(champ, selectedPresetId, preferSea),
+      shopBlocks(champ, selectedPresetId, preferSea, starterOpts),
     );
     if (result) {
       notify({
         tone: "success",
         title: picked ? `已导入 ${champ.name} 全流派配装` : "已导入全流派配装",
-        detail: `${picked ? `第一栏：${picked.label} · ` : ""}商店 → ${result.title}`,
+        detail: `${picked ? `首选：${picked.label} · ` : ""}商店 → ${result.title}`,
       });
     } else {
       notify({ tone: "info", title: "浏览器预览无法写入客户端" });
