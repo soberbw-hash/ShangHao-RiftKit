@@ -80,6 +80,13 @@ static HOOK_STARTED: AtomicBool = AtomicBool::new(false);
 /// F8：呼出/收起「出装跟随」浮窗（边沿触发，消费一次置回 false）
 static HOOK_BUILD_TOGGLE: AtomicBool = AtomicBool::new(false);
 static HOOK_F8_DOWN: AtomicBool = AtomicBool::new(false);
+/// 商店开关（evtOpenShop，默认 P）：按下沿触发，用来让出装面板跟着商店一起出现/收起
+static HOOK_SHOP_VK: AtomicI32 = AtomicI32::new(0x50);
+static HOOK_SHOP_TOGGLE: AtomicBool = AtomicBool::new(false);
+static HOOK_SHOP_DOWN: AtomicBool = AtomicBool::new(false);
+/// Esc：商店被 Esc 关掉时同步收起出装面板
+static HOOK_BUILD_CLOSE: AtomicBool = AtomicBool::new(false);
+static HOOK_ESC_DOWN: AtomicBool = AtomicBool::new(false);
 
 unsafe extern "system" fn keyboard_hook(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     if code >= 0 {
@@ -108,6 +115,24 @@ unsafe extern "system" fn keyboard_hook(code: i32, wparam: WPARAM, lparam: LPARA
                 }
             } else if up {
                 HOOK_F8_DOWN.store(false, Ordering::Relaxed);
+            }
+        } else if vk == HOOK_SHOP_VK.load(Ordering::Relaxed) {
+            // 商店开关（默认 P）：按一下开商店/关商店，出装面板同步出现/收起
+            if down {
+                if !HOOK_SHOP_DOWN.swap(true, Ordering::Relaxed) {
+                    HOOK_SHOP_TOGGLE.store(true, Ordering::Relaxed);
+                }
+            } else if up {
+                HOOK_SHOP_DOWN.store(false, Ordering::Relaxed);
+            }
+        } else if vk == 0x1B {
+            // Esc 关闭商店时，出装面板跟着收起
+            if down {
+                if !HOOK_ESC_DOWN.swap(true, Ordering::Relaxed) {
+                    HOOK_BUILD_CLOSE.store(true, Ordering::Relaxed);
+                }
+            } else if up {
+                HOOK_ESC_DOWN.store(false, Ordering::Relaxed);
             }
         }
     }
@@ -373,6 +398,7 @@ pub fn track(
                     .unwrap_or_default();
                 let vk = prefs.scoreboard_vk();
                 HOOK_VK.store(vk, Ordering::Relaxed);
+                HOOK_SHOP_VK.store(prefs.shop_vk(), Ordering::Relaxed);
                 if poll_logged != f.epoch {
                     poll_logged = f.epoch;
                     let fg_match = unsafe { GetForegroundWindow().0 as usize == client };
@@ -416,6 +442,17 @@ pub fn track(
                         build_open = !build_open;
                         crate::game_ui::diag("keys", &format!("build panel toggled open={build_open}"));
                         place_build_panel(&app, f, build_open);
+                    }
+                    if HOOK_SHOP_TOGGLE.swap(false, Ordering::Relaxed) {
+                        // 跟随商店开关：开商店弹出，再按一次关商店就收起
+                        build_open = !build_open;
+                        crate::game_ui::diag("keys", &format!("shop toggled -> build panel open={build_open}"));
+                        place_build_panel(&app, f, build_open);
+                    }
+                    if HOOK_BUILD_CLOSE.swap(false, Ordering::Relaxed) && build_open {
+                        build_open = false;
+                        crate::game_ui::diag("keys", "esc -> build panel closed");
+                        place_build_panel(&app, f, false);
                     }
                 }
             } else {

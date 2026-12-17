@@ -19,7 +19,7 @@ const augByName = new Map(
 type Rewards = { hero: number; rewards: Choice[]; match: string; generation: number };
 
 /**
- * 局内「出装跟随」浮窗：默认隐藏，按 F8 呼出/收起。
+ * 局内「出装跟随」浮窗：默认隐藏；打开商店自动弹出，关商店/Esc 自动收起；也可按 F8 手动开关。
  *
  * 与商店里写好的配装方案互不冲突：这里不改客户端任何东西，只是把
  * 「你正在走哪条路线 → 已买到哪几件 → 下一件买什么、还差多少金币 → 已拿哪些海克斯」
@@ -222,7 +222,7 @@ export const BuildFollowOverlay = () => {
       <div className="mt-auto flex items-center gap-2 text-[11px]">
         <span className="text-[var(--hud-sub)]">玩法</span>
         <span className="font-semibold text-[var(--hud-gold)]">{shortRouteName(route.preset.label)}</span>
-        <span className="ml-auto text-[10px] text-[var(--hud-sub)]">按已购装备与海克斯自动跟随</span>
+        <span className="ml-auto text-[10px] text-[var(--hud-sub)]">打开商店自动显示 · F8 手动开关</span>
       </div>
       {extra[0] && (
         <div className="rounded-[6px] bg-[var(--hud-end)] px-2 py-1 text-[10px] leading-[14px] text-[var(--hud-aqua)]">

@@ -18,6 +18,8 @@ pub struct GameUiPrefs {
     pub mirrored: bool,
     /// 计分板按键的归一化名字：`Tab` / `Space` / `Ctrl` / `CapsLock` …
     pub scoreboard_key: String,
+    /// 商店开关按键的归一化名字（Input.ini → HUDEvents → evtOpenShop，默认 P）
+    pub shop_key: String,
 }
 
 impl Default for GameUiPrefs {
@@ -26,6 +28,7 @@ impl Default for GameUiPrefs {
             global_scale: 1.0,
             mirrored: false,
             scoreboard_key: "Tab".into(),
+            shop_key: "P".into(),
         }
     }
 }
@@ -34,6 +37,11 @@ impl GameUiPrefs {
     /// 计分板按键对应的 Win32 虚拟键码
     pub fn scoreboard_vk(&self) -> i32 {
         vk_for_binding(&self.scoreboard_key)
+    }
+
+    /// 商店开关按键对应的 Win32 虚拟键码
+    pub fn shop_vk(&self) -> i32 {
+        vk_for_binding(&self.shop_key)
     }
 
     /// 收敛到合理区间，避免异常配置把浮层摆到屏幕外
@@ -117,26 +125,36 @@ pub fn normalize_binding(raw: &str) -> Option<String> {
     Some(name)
 }
 
-/// 从 `PersistedSettings.json` 文本里取 `evtHoldShowScoreBoard` 的绑定。
-pub fn parse_scoreboard_binding(text: &str) -> Option<String> {
+/// 从 `PersistedSettings.json` 文本里取指定事件（HUDEvents）的按键绑定。
+pub fn parse_input_binding(text: &str, event: &str) -> Option<String> {
     let trimmed = text.trim_start_matches('\u{feff}');
     let value: serde_json::Value = serde_json::from_str(trimmed).ok()?;
-    fn walk(v: &serde_json::Value) -> Option<String> {
+    fn walk(v: &serde_json::Value, event: &str) -> Option<String> {
         match v {
             serde_json::Value::Object(map) => {
-                if map.get("name").and_then(|n| n.as_str()) == Some("evtHoldShowScoreBoard") {
+                if map.get("name").and_then(|n| n.as_str()) == Some(event) {
                     if let Some(raw) = map.get("value").and_then(|x| x.as_str()) {
                         return Some(raw.to_string());
                     }
                 }
-                map.values().find_map(walk)
+                map.values().find_map(|child| walk(child, event))
             }
-            serde_json::Value::Array(items) => items.iter().find_map(walk),
+            serde_json::Value::Array(items) => items.iter().find_map(|child| walk(child, event)),
             _ => None,
         }
     }
-    let raw = walk(&value)?;
+    let raw = walk(&value, event)?;
     normalize_binding(&raw)
+}
+
+/// 从 `PersistedSettings.json` 文本里取 `evtHoldShowScoreBoard` 的绑定。
+pub fn parse_scoreboard_binding(text: &str) -> Option<String> {
+    parse_input_binding(text, "evtHoldShowScoreBoard")
+}
+
+/// 从 `PersistedSettings.json` 文本里取 `evtOpenShop`（商店开关）的绑定。
+pub fn parse_shop_binding(text: &str) -> Option<String> {
+    parse_input_binding(text, "evtOpenShop")
 }
 
 /// 按文件字节解码：兼容 UTF-8（可能带 BOM）与 UTF-16LE（部分 Windows 配置）。
@@ -171,6 +189,9 @@ pub fn load_prefs_from_dir(install_dir: &Path) -> GameUiPrefs {
     if let Some(text) = read_text(&cfg_dir.join("PersistedSettings.json")) {
         if let Some(key) = parse_scoreboard_binding(&text) {
             prefs.scoreboard_key = key;
+        }
+        if let Some(key) = parse_shop_binding(&text) {
+            prefs.shop_key = key;
         }
     }
     prefs
@@ -239,8 +260,11 @@ mod tests {
     fn reads_scoreboard_binding_from_persisted_settings() {
         let sample = r#"{"files":[{"name":"Input.ini","sections":[{"name":"HUDEvents","settings":[
             {"name":"evtHoldShowScoreBoard","value":"[Tab]"},
+            {"name":"evtOpenShop","value":"[p]"},
             {"name":"evtToggleFPSAndLatency","value":"[Ctrl] [f]"}]}]}]}"#;
         assert_eq!(parse_scoreboard_binding(sample).as_deref(), Some("Tab"));
+        assert_eq!(parse_shop_binding(sample).as_deref(), Some("P"));
+        assert_eq!(vk_for_binding("P"), 0x50);
         assert_eq!(normalize_binding("[Space]").as_deref(), Some("Space"));
         assert_eq!(normalize_binding("[Ctrl] [f]").as_deref(), Some("Ctrl"));
         assert_eq!(normalize_binding("[x]").as_deref(), Some("X"));
