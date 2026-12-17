@@ -83,7 +83,7 @@ export const TacticsOverlay = () => {
 
   if (!live || !odds || !advice) {
     return (
-      <div className="flex h-screen items-center justify-center bg-[var(--hud-start)] text-[13px] text-[var(--hud-ink)]">
+      <div className="flex h-screen items-center justify-center bg-[var(--hud-start)] text-[13px] text-[var(--hud-muted)]">
         {failed ? "暂时读不到对局数据（对局刚开始或已结束）" : "正在读取对局数据…"}
       </div>
     );
@@ -92,7 +92,7 @@ export const TacticsOverlay = () => {
   const goldLead = formatGold(odds.edge.gold);
 
   return (
-    <div className="flex h-screen flex-col gap-2.5 overflow-hidden bg-[var(--hud-start)] p-4 text-[var(--hud-ink)]">
+    <div className="flex h-screen flex-col gap-2.5 overflow-hidden bg-[var(--hud-start)] p-4 text-[var(--hud-muted)]">
       <header className="flex items-center justify-between gap-4 rounded-[10px] border border-[var(--hud-divider)] bg-[var(--hud-end)] px-3 py-2">
         <div className="min-w-0">
           <div className="text-[13px] font-semibold text-[var(--hud-gold)]">上号 · 局中战况与战术洞察</div>
@@ -130,7 +130,7 @@ export const TacticsOverlay = () => {
               {advice.items.map((line) => (
                 <li key={line}>· {line}</li>
               ))}
-              <li className="text-[11px] text-[var(--hud-ink)] opacity-70">
+              <li className="text-[11px] text-[var(--hud-muted)] opacity-70">
                 敌方构成：AD {advice.damage.ad} · AP {advice.damage.ap} · 混合 {advice.damage.mixed}
               </li>
             </ul>
@@ -144,7 +144,7 @@ export const TacticsOverlay = () => {
                 key={r.floor}
                 className="grid grid-cols-[18px_1fr_54px_1fr] items-center gap-1.5 rounded-[8px] px-1.5 py-1 text-[11px] odd:bg-[var(--hud-start)]"
               >
-                <span className="text-[var(--hud-ink)] opacity-60">{r.floor}</span>
+                <span className="text-[var(--hud-muted)] opacity-60">{r.floor}</span>
                 <div className="min-w-0">
                   <div className="truncate font-medium text-[var(--hud-aqua)]">
                     {r.ally ? `${r.ally.championCn} · Lv${r.ally.level}` : "—"}
