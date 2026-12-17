@@ -90,6 +90,13 @@ fn push_tab_state(
     held: bool,
     detail: bool,
 ) {
+    crate::game_ui::diag(
+        "tab",
+        &format!(
+            "emit held={held} detail={detail} key={} scale={} mirrored={}",
+            prefs.scoreboard_key, prefs.clamped_scale(), prefs.mirrored
+        ),
+    );
     let _ = app.emit_to(
         "augment-overlay",
         "riftkit://tab-state",
@@ -206,6 +213,7 @@ pub fn track(
         let mut tab_held = false;
         let mut tab_detail = false;
         let mut prev_space = false;
+        crate::game_ui::diag("track", "hud track started");
         while !service.is_stopped() {
             if let Some(f) = last.as_ref().filter(|f| f.draft && f.team) {
                 use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
@@ -268,6 +276,10 @@ pub fn track(
                     }
                     prev_space = space;
                     if changed {
+                        crate::game_ui::diag(
+                            "keys",
+                            &format!("held={tab_held} detail={tab_detail} vk=0x{vk:X} client={client}"),
+                        );
                         push_tab_state(&app, &prefs, tab_held, tab_detail);
                         place_tactics(&app, f, tab_detail);
                     }
@@ -319,6 +331,14 @@ pub fn track(
             };
 
             if frame != last || active != playing {
+                crate::game_ui::diag(
+                    "frame",
+                    &format!(
+                        "epoch={} -> {:?}",
+                        epoch + 1,
+                        frame.as_ref().map(|f| (f.draft, f.tab, f.scan, f.x, f.y, f.width, f.height))
+                    ),
+                );
                 epoch += 1;
                 if let Some(f) = &mut frame {
                     f.epoch = epoch;
@@ -530,11 +550,22 @@ pub fn present(
             ClientPhase::InGame
         };
         let bounds = [f.x, f.y, f.width, f.height];
-        if snapshot.session_id != f.generation
-            || snapshot.status.phase != expected
-            || foreground(f.draft) != Some(bounds)
-            || (kind == "cards" && snapshot.status.current_queue_id != Some(2400))
-        {
+        let reject = if snapshot.session_id != f.generation {
+            Some("session")
+        } else if snapshot.status.phase != expected {
+            Some("phase")
+        } else if foreground(f.draft) != Some(bounds) {
+            Some("foreground")
+        } else if kind == "cards" && snapshot.status.current_queue_id != Some(2400) {
+            Some("queue")
+        } else {
+            None
+        };
+        if let Some(reason) = reject {
+            crate::game_ui::diag(
+                "present",
+                &format!("reject kind={kind} epoch={epoch} reason={reason} draft={} tab={}", f.draft, f.tab),
+            );
             clear_badges();
             hide_history(&win);
             return;
@@ -549,7 +580,18 @@ pub fn present(
         *CARDS_AT.lock().unwrap() = None;
         clear_badges();
         hide_history(&win);
-        if !f.accepts(&kind, &labels) {
+        let accepted = f.accepts(&kind, &labels);
+        crate::game_ui::diag(
+            "present",
+            &format!(
+                "kind={kind} n={} accepted={accepted} draft={} tab={} scan={}",
+                labels.len(),
+                f.draft,
+                f.tab,
+                f.scan
+            ),
+        );
+        if !accepted {
             return;
         }
         if kind == "history" {

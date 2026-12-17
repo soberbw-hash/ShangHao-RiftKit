@@ -2,7 +2,7 @@ import { readRewards } from "./owned";
 import { notifyOwned } from "./BuildLab";
 import { RecentMatches } from "@/features/prophet/RecentMatches";
 import { aggregateScoutScore, selectQueueMatches } from "@/features/scoring/engine";
-import { badge, teamBox, cardBox, benchBox, tabBoxes, type TabBox } from "./hudBadge";
+import { attach, badge, teamBox, cardBox, benchBox, tabBoxes, type AttachSpec, type TabBox } from "./hudBadge";
 import { draftSecondLine } from "./hudText";
 import { parseLiveGame, type LiveGame, type LivePlayer } from "@/features/prophet/liveTactics";
 import { mayhem } from "@/data/haidouData";
@@ -152,11 +152,11 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
           .filter((s): s is Spec => s !== null)
       : [];
 
-    // 局内 Tab 附着胶囊：贴在官方计分板左右外侧
-    const tabSpecs: Spec[] = !frame.draft && tab?.held && !tab.detail && live
+    // 局内 Tab 附着条（原型样式）：贴在官方计分板左右外侧，海克斯暗金 + 档位色条
+    const attachSpecs: AttachSpec[] = !frame.draft && tab?.held && !tab.detail && live
       ? (() => {
           const boxes = tabBoxes(frame, { scale: tab.scale, mirrored: tab.mirrored });
-          const specs: Spec[] = [];
+          const out: AttachSpec[] = [];
           const addTeam = (players: LivePlayer[], rects: TabBox[]) => {
             players.slice(0, 5).forEach((p, i) => {
               const rect = rects[i];
@@ -164,29 +164,45 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
               const slot =
                 slots.find(s => s.championName === p.championCn && s.team === (p.team === "ORDER" ? "blue" : "red")) ??
                 slots.find(s => s.championName === p.championCn);
-              let first = "";
-              let second = "";
+              let entry: AttachSpec | null = null;
               if (slot) {
                 const agg = aggregateScoutScore(selectQueueMatches(slot.matches, queueId), tiers);
                 if (agg.validCount > 0) {
-                  first = `${agg.tier.label} ${agg.winRate}%`;
                   const personal = aggregateScoutScore(slot.matches.filter(m => slot.championId && m.championId === slot.championId), tiers);
-                  second = personal.validCount >= 3 ? `本${personal.validCount}场 ${personal.winRate}%` : draftSecondLine(personal, agg.kdaRatio).replace("KDA  ", "KDA ");
+                  const streak = recentStreak(slot.matches);
+                  entry = {
+                    ...rect,
+                    tone: toneOfTier(agg.tier.label),
+                    tier: (slot.isSelf ? "我 · " : "") + agg.tier.label,
+                    rate: agg.winRate + "%",
+                    sub: personal.validCount > 0
+                      ? `${p.championCn} ${personal.validCount}场${personal.winRate}%`
+                      : `${p.championCn} · KDA ${agg.kdaRatio.toFixed(1)}`,
+                    tag: streak || (personal.validCount >= 3 ? "本命" : ""),
+                  };
                 }
               }
-              if (!first) {
+              if (!entry) {
+                // 没有选人战绩数据时退回海斗英雄胜率，至少给出强度参考
                 const sample = mayhem(p.championName);
-                if (sample && typeof sample.win === "number") first = `胜率 ${sample.win.toFixed(1)}%`;
+                if (!sample || typeof sample.win !== "number") return;
+                const winRate = sample.win;
+                entry = {
+                  ...rect,
+                  tone: winRate >= 52 ? "aqua" : winRate >= 48 ? "slate" : "danger",
+                  tier: p.championCn,
+                  rate: winRate.toFixed(1) + "%",
+                  sub: p.name,
+                  tag: "",
+                };
               }
-              if (!first) return;
-              if (p.isDead) second = `复活 ${Math.ceil(p.respawnTimer)}s`;
-              const color = p.isDead ? "danger" : first.includes("大腿") ? "gold" : aggColor(first);
-              specs.push({ ...rect, color, first, second });
+              if (p.isDead) entry.tag = `复活${Math.ceil(p.respawnTimer)}s`;
+              out.push(entry);
             });
           };
           addTeam(live.players.filter(p => p.team === "ORDER"), boxes.order);
           addTeam(live.players.filter(p => p.team === "CHAOS"), boxes.chaos);
-          return specs;
+          return out;
         })()
       : [];
 
@@ -208,11 +224,11 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
 
     const kind = inspecting ? "history"
       : cards.length ? "cards"
-      : tabSpecs.length ? "tab"
+      : attachSpecs.length ? "tab"
       : rows.length || benchSpecs.length ? "team"
       : "clear";
-    const specs = inspecting ? [] : cards.length ? cardSpecs : tabSpecs.length ? tabSpecs : [...teamSpecs, ...benchSpecs];
-    const key = JSON.stringify([kind,specs]);
+    const specs = inspecting ? [] : cards.length ? cardSpecs : attachSpecs.length ? [] : [...teamSpecs, ...benchSpecs];
+    const key = JSON.stringify([kind, specs, attachSpecs]);
     if (previous.current === key) {
       if (kind !== "cards") return;
       if (performance.now() - lastDraw.current < 1800) {
@@ -223,7 +239,7 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
     }
     lastDraw.current = performance.now();
     previous.current = key;
-    const labels = specs.map(badge);
+    const labels = kind === "tab" ? attachSpecs.map(attach) : specs.map(badge);
     void invoke("present_hud", { epoch: frame.epoch, kind, labels }).catch(() => { previous.current = ""; });
   });
   return inspecting ? <div className="rk-draft-history">
@@ -231,9 +247,23 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
   </div> : null;
 }
 
-/** 从「马力档位 + 胜率」这类文案里推颜色：胜率 >= 50 海克斯青，否则危险红 */
-function aggColor(first: string): "aqua" | "danger" {
-  const m = first.match(/(\d+(?:\.\d+)?)%/);
-  if (!m) return "aqua";
-  return Number(m[1]) >= 50 ? "aqua" : "danger";
+/** 马力档位 → 附着条强调色（对齐原型的 gold / 默认 aqua / danger / 中性 slate） */
+function toneOfTier(label: string): AttachSpec["tone"] {
+  if (/通天|大腿/.test(label)) return "gold";
+  if (/上等/.test(label)) return "aqua";
+  if (/中等/.test(label)) return "slate";
+  return "danger";
+}
+
+/** 近期连胜/连败：按时间倒序取最近连续相同的赛果，>=3 场才显示 */
+function recentStreak(matches: { win: boolean; playedAt: string }[]): string {
+  if (!matches.length) return "";
+  const sorted = [...matches].sort((a, b) => (a.playedAt < b.playedAt ? 1 : a.playedAt > b.playedAt ? -1 : 0));
+  const first = sorted[0].win;
+  let n = 0;
+  for (const m of sorted) {
+    if (m.win !== first) break;
+    n++;
+  }
+  return n >= 3 ? `${n}${first ? "连胜" : "连败"}` : "";
 }

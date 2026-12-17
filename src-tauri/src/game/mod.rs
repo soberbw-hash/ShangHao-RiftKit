@@ -1448,12 +1448,23 @@ impl LcuService {
             .timeout(Duration::from_millis(900))
             .send()
             .await
-            .map_err(|e| format!("读取对局数据失败: {e}"))?;
+            .map_err(|e| {
+                crate::game_ui::diag("live", &format!("allgamedata request err: {e}"));
+                format!("读取对局数据失败: {e}")
+            })?;
         if !resp.status().is_success() {
             return Err(format!("对局数据 HTTP {}", resp.status().as_u16()));
         }
         let body = transport::read_limited(resp, 1024 * 1024).await;
-        serde_json::from_str(&body).map_err(|e| format!("解析对局数据失败: {e}"))
+        let parsed = serde_json::from_str(&body).map_err(|e| format!("解析对局数据失败: {e}"));
+        crate::game_ui::diag(
+            "live",
+            &match &parsed {
+                Ok(_) => format!("allgamedata ok bytes={}", body.len()),
+                Err(e) => format!("allgamedata parse err: {e}"),
+            },
+        );
+        parsed
     }
 
     pub async fn attach_live_stats(&self, slots: &mut [Value]) {

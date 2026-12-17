@@ -173,7 +173,11 @@ html[data-shell="toast"] #root {
   --hud-gold: #ffda85;
   --hud-aqua: #64e8c4;
   --hud-start: rgba(6,22,32,.96);
-  --hud-end: rgba(8,18,29,.9);
+  --hud-end: rgba(8,18,29,.93);
+  /* Tab 附着条（原型色板补充）：暖白正文 / 灰蓝次要字 / 中性档位 */
+  --hud-ink: #f0e6d2;
+  --hud-sub: #a09b8c;
+  --hud-slate: #8b98a8;
 }
 
 /* 战绩详情浮层，独立标签由原生小窗口绘制。 */

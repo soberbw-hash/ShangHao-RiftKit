@@ -195,6 +195,25 @@ pub fn load_prefs_cached(install_dir: &Path) -> GameUiPrefs {
     prefs
 }
 
+/// 写一条 HUD 诊断日志（logs/hud.log）：定位局内 Tab 面板 / 附着条「没反应」时看这里。
+/// 记录进入对局的 frame、计分板键按下/松开、tab-state 是否发出、present_hud 是否被拒。
+pub fn diag(scope: &str, message: &str) {
+    use std::io::Write;
+    let dir = crate::core::resolve_app_paths().logs_dir;
+    let _ = std::fs::create_dir_all(&dir);
+    if let Ok(mut file) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(dir.join("hud.log"))
+    {
+        let _ = writeln!(
+            file,
+            "[{}] [{scope}] {message}",
+            chrono::Utc::now().to_rfc3339()
+        );
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

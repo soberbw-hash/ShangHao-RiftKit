@@ -53,11 +53,10 @@ const TAB_BASE_PANEL_W = 1000;
 const TAB_BASE_PITCH = 48;
 
 /**
- * 局内按住计分板键时，贴在官方计分板左右外侧的 5 行胶囊位置。
+ * 局内按住计分板键时，贴在官方计分板左右外侧的 5 行附着条位置。
  *
- * @param scale  玩家 game.cfg [HUD] GlobalScale（本机实测 0.5~2.0）
- * @param mirrored 计分板是否镜像（1 = 敌方在左）
- * @param nudge  手动微调百分比（±15，按分辨率记忆）
+ * 尺寸对齐原型：1080p、scale=1 时行距 48 → 条高 44、条宽 220（约 5:1），
+ * 随分辨率与 GlobalScale 等比缩放，小缩放下保底可读。
  */
 export function tabBoxes(
   {width,height}:{width:number;height:number},
@@ -67,8 +66,8 @@ export function tabBoxes(
   const k=height/1080;
   const panelW=TAB_BASE_PANEL_W*k*s;
   const pitch=TAB_BASE_PITCH*k*s;
-  const h=Math.round(Math.min(42,Math.max(22,pitch*.68)));
-  const w=Math.round(Math.min(300,Math.max(170,235*k)));
+  const h=Math.round(Math.min(64,Math.max(14,pitch*.92)));
+  const w=Math.round(Math.min(340,Math.max(150,h*5)));
   const cx=width/2;
   const cy=height*.5;
   const gap=Math.round(10*k*s);
@@ -80,6 +79,100 @@ export function tabBoxes(
   const left=column(leftX);
   const right=column(rightX);
   return opts.mirrored ? {order:right,chaos:left} : {order:left,chaos:right};
+}
+
+export interface AttachSpec {
+  x:number; y:number; w:number; h:number;
+  tone:"gold"|"aqua"|"danger"|"slate";
+  tier:string; rate:string; sub:string; tag:string;
+}
+
+/** 按宽度截断文本并加省略号（canvas 的 maxWidth 会挤压字形，不好看） */
+function fitText(ctx:CanvasRenderingContext2D,text:string,maxW:number):string {
+  if(maxW<=0) return "";
+  if(ctx.measureText(text).width<=maxW) return text;
+  let lo=0,hi=text.length;
+  while(lo<hi){
+    const mid=Math.ceil((lo+hi)/2);
+    if(ctx.measureText(text.slice(0,mid)+"…").width<=maxW) lo=mid; else hi=mid-1;
+  }
+  return lo<=0?"":text.slice(0,lo)+"…";
+}
+
+/**
+ * 原型里的「附着条」：海克斯暗金面板 + 左侧档位色条 + 两行信息 + 右上角小标签。
+ * 画完转 base64 交给 Rust 用 UpdateLayeredWindow 贴到官方计分板外侧。
+ */
+export function attach({x,y,w,h,tone,tier,rate,sub,tag}:AttachSpec) {
+  const canvas=document.createElement("canvas");
+  canvas.width=w; canvas.height=h;
+  const ctx=canvas.getContext("2d")!;
+  const theme=getComputedStyle(document.documentElement);
+  const ink=(t:string)=>theme.getPropertyValue("--hud-"+t).trim();
+  const toneColor=ink(tone)||ink("aqua");
+  const font=(weight:number,size:number)=>`${weight} ${size}px "Microsoft YaHei UI", sans-serif`;
+  const r=Math.max(3,Math.round(h*.11));
+
+  ctx.beginPath(); ctx.roundRect(.5,.5,w-1,h-1,r);
+  const bg=ctx.createLinearGradient(0,0,w,0);
+  bg.addColorStop(0,ink("start")); bg.addColorStop(1,ink("end"));
+  ctx.fillStyle=bg; ctx.fill();
+
+  // 左侧档位色条
+  ctx.save(); ctx.clip();
+  ctx.fillStyle=toneColor;
+  ctx.fillRect(0,0,Math.max(2,Math.round(h*.075)),h);
+  ctx.restore();
+
+  // 1px 边框
+  ctx.beginPath(); ctx.roundRect(.5,.5,w-1,h-1,r);
+  ctx.strokeStyle=ink("divider"); ctx.lineWidth=1; ctx.stroke();
+
+  const barW=Math.max(2,Math.round(h*.075));
+  const padX=barW+Math.round(h*.16);
+  const subSize=Math.max(8,Math.round(h*.235));
+  const topSize=Math.max(9,Math.round(h*.30));
+  const tagSize=Math.max(8,Math.round(h*.22));
+  ctx.textBaseline="middle";
+  ctx.textAlign="left";
+
+  // 右上角小标签（如 3连胜 / 核心）
+  let tagW=0;
+  if(tag){
+    ctx.font=font(700,tagSize);
+    const tw=Math.ceil(ctx.measureText(tag).width);
+    tagW=tw+Math.round(h*.28);
+    const pillH=Math.round(h*.46);
+    const px=w-tagW-Math.round(h*.12), py=Math.round((h-pillH)/2);
+    ctx.beginPath(); ctx.roundRect(px,py,tagW,pillH,Math.max(2,Math.round(pillH*.35)));
+    ctx.save(); ctx.globalAlpha=.14; ctx.fillStyle=toneColor; ctx.fill(); ctx.restore();
+    ctx.save(); ctx.globalAlpha=.5; ctx.strokeStyle=toneColor; ctx.lineWidth=1; ctx.stroke(); ctx.restore();
+    ctx.fillStyle=toneColor;
+    ctx.fillText(tag,px+tagW/2,h*.52);
+    ctx.textAlign="left";
+  }
+
+  const mainW=Math.max(20,w-padX-tagW-(tag?Math.round(h*.18):Math.round(h*.1)));
+
+  // 顶行：马力档位（强调色）+ 胜率（暖白）
+  ctx.font=font(700,topSize);
+  ctx.fillStyle=toneColor;
+  const tierMax=mainW*.62;
+  const tierText=fitText(ctx,tier,tierMax);
+  ctx.fillText(tierText,padX,Math.round(h*.35));
+  const tierW=Math.min(ctx.measureText(tierText).width,tierMax);
+  ctx.fillStyle=ink("ink");
+  ctx.fillText(rate,Math.round(padX+tierW+h*.14),Math.round(h*.35),Math.max(12,mainW-tierW-h*.14));
+
+  // 副行：英雄 + 本英雄场次/胜率 等
+  ctx.font=font(400,subSize);
+  ctx.fillStyle=ink("sub");
+  ctx.fillText(fitText(ctx,sub,mainW),padX,Math.round(h*.72));
+
+  const data=ctx.getImageData(0,0,w,h).data;
+  let raw="";
+  for(let i=0;i<data.length;i+=8192) raw+=String.fromCharCode(...data.subarray(i,i+8192));
+  return {x,y,w,h,pixels:btoa(raw)};
 }
 
 // 画完再交给 Windows 显示，WebView 无需先显示空白帧。
