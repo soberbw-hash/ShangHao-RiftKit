@@ -5,26 +5,36 @@ import {
   ChevronLeft,
   ChevronRight,
   RotateCcw,
+  Search,
   Sparkles,
   X,
 } from "lucide-react";
 import { ChampionPicker } from "@/components/ChampionPicker";
-import { ItemIcon } from "@/components/LoLAssets";
-import { ITEMS_DB } from "@/data/knowledgeBase";
+import { AbilityIcon, AugmentCrest, ItemIcon } from "@/components/LoLAssets";
+import { AUGMENTS_DB, CHAMPIONS_DB, ITEMS_DB } from "@/data/knowledgeBase";
 import data from "@/data/spellCooldowns.json";
 
 const book: Record<string, { name: string; cd: number[] }[]> = data.skills;
-const keys: readonly string[] = ["Q", "W", "E", "R"];
+const keys = ["Q", "W", "E", "R"] as const;
 
-/** 统一按正常连招/轻松按节奏（每技能间约 0.5s 抬手间隔）计算，免去多余手速档位选择 */
+/** 统一按正常连招节奏（每技能间约 0.5s 抬手间隔）计算 */
 const DEFAULT_CAST_GAP = 0.5;
 
-const gear = ITEMS_DB.map((i) => ({
-  ...i,
-  haste: Number(i.stats.match(/(\d+)技能急速/)?.[1] ?? 0),
-}))
-  .filter((i) => i.haste && ["传说", "鞋类"].includes(i.tier))
-  .sort((a, b) => b.haste - a.haste);
+/** 按装备名称去重（优先保留标准商店 ID），避免出现多件同名的重复大天使/炽天使 */
+const gear = (() => {
+  const byName = new Map<string, (typeof ITEMS_DB)[number] & { haste: number }>();
+  const sorted = [...ITEMS_DB]
+    .map((i) => ({
+      ...i,
+      haste: Number(i.stats.match(/(\d+)技能急速/)?.[1] ?? 0),
+    }))
+    .filter((i) => i.haste > 0 && ["传说", "鞋类"].includes(i.tier))
+    .sort((a, b) => a.id - b.id);
+  for (const item of sorted) {
+    if (!byName.has(item.name)) byName.set(item.name, item);
+  }
+  return [...byName.values()].sort((a, b) => b.haste - a.haste || a.id - b.id);
+})();
 
 const boosts = [
   ["循环往复", 60, -1],
@@ -33,6 +43,14 @@ const boosts = [
   ["面包和奶酪", 100, 2],
   ["终极唤醒", 30, 3],
 ] as const;
+
+function findBoostAugment(name: string) {
+  return (
+    AUGMENTS_DB.find((a) => a.name === name && a.mode === "海克斯大乱斗") ??
+    AUGMENTS_DB.find((a) => a.name === name) ??
+    AUGMENTS_DB.find((a) => a.name.includes(name))
+  );
+}
 
 export function cooldownPlan(base: number[], haste: number[], gap: number) {
   const cd = base.map((value, i) => (value * 100) / (100 + Math.max(0, haste[i] || 0)));
@@ -150,6 +168,79 @@ export function analyzeArchmageLoops(
   return { oneStepResets, bestPair, trioReady, trioNeededExtraHaste };
 }
 
+interface SelectedSkillDetail {
+  idx: number;
+  currentCd: number;
+  refundByOthers: number;
+  remainingWait: number;
+  neededExtraHaste: number;
+  targetTotalHaste: number;
+  ready: boolean;
+}
+
+/** 针对用户勾选的那组技能（通常是 2 个或 3 个），直白算出每个技能还差多少急速才能被其余技能无缝刷好 */
+export function evaluateSelectedLoop(
+  base: number[],
+  haste: number[],
+  gap: number,
+  selectedIndices: number[],
+): {
+  validIndices: number[];
+  ready: boolean;
+  neededExtraHaste: number;
+  details: SelectedSkillDetail[];
+} {
+  const validIndices = [...new Set(selectedIndices)]
+    .filter((i) => i >= 0 && i < 3 && i < base.length && base[i] > 0)
+    .sort((a, b) => a - b);
+  if (validIndices.length < 2) {
+    return { validIndices, ready: false, neededExtraHaste: 999, details: [] };
+  }
+
+  const skillWaitAt = (targetIdx: number, extra: number) => {
+    const cdTarget = (base[targetIdx] * 100) / (100 + Math.max(0, (haste[targetIdx] || 0) + extra));
+    const othersRefund = validIndices
+      .filter((j) => j !== targetIdx)
+      .reduce((sum, j) => {
+        const cdOther = (base[j] * 100) / (100 + Math.max(0, (haste[j] || 0) + extra));
+        return sum + cdOther * 0.3;
+      }, 0);
+    const castWindow = validIndices.length * gap;
+    return {
+      cdTarget,
+      othersRefund,
+      remain: Math.max(0, cdTarget - (castWindow + othersRefund)),
+    };
+  };
+
+  const details: SelectedSkillDetail[] = validIndices.map((idx) => {
+    const now = skillWaitAt(idx, 0);
+    let needed = 0;
+    if (now.remain > 0.05) {
+      needed = 999;
+      for (let add = 5; add <= 500; add += 5) {
+        if (skillWaitAt(idx, add).remain <= 0.05) {
+          needed = add;
+          break;
+        }
+      }
+    }
+    return {
+      idx,
+      currentCd: now.cdTarget,
+      refundByOthers: now.othersRefund,
+      remainingWait: now.remain,
+      neededExtraHaste: needed,
+      targetTotalHaste: (haste[idx] || 0) + needed,
+      ready: now.remain <= 0.05,
+    };
+  });
+
+  const ready = details.every((d) => d.ready);
+  const neededExtraHaste = ready ? 0 : Math.max(...details.map((d) => d.neededExtraHaste));
+  return { validIndices, ready, neededExtraHaste, details };
+}
+
 export function Archmage({ hero }: { hero: number }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [id, setId] = useState(hero);
@@ -157,8 +248,11 @@ export function Archmage({ hero }: { hero: number }) {
   const [manual, setManual] = useState(0);
   const [bonus, setBonus] = useState<string[]>([]);
   const [items, setItems] = useState<number[]>([]);
+  const [gearQuery, setGearQuery] = useState("");
+  const [pickedSkills, setPickedSkills] = useState<number[] | null>(null);
 
   const skills = book[id] ?? [];
+  const champMeta = useMemo(() => CHAMPIONS_DB.find((c) => c.id === id), [id]);
   const total = gear.filter((i) => items.includes(i.id)).reduce((n, i) => n + i.haste, manual);
   const haste = skills.map((_, i) =>
     boosts.reduce(
@@ -178,20 +272,45 @@ export function Archmage({ hero }: { hero: number }) {
     [base, haste],
   );
 
+  const activePickedSkills = useMemo(() => {
+    if (pickedSkills !== null) return pickedSkills;
+    return summary.bestPair?.indices ?? [0, 1];
+  }, [pickedSkills, summary.bestPair]);
+
+  const loopEval = useMemo(
+    () => evaluateSelectedLoop(base, haste, DEFAULT_CAST_GAP, activePickedSkills),
+    [base, haste, activePickedSkills],
+  );
+
+  const visibleGear = useMemo(() => {
+    const q = gearQuery.trim().toLowerCase();
+    if (!q) return gear;
+    return gear.filter((g) => g.name.toLowerCase().includes(q) || String(g.haste).includes(q));
+  }, [gearQuery]);
+
   const recommendedNextGear = useMemo(() => {
-    if (!summary.bestPair || summary.bestPair.ready || summary.bestPair.neededExtraHaste > 150) {
-      return null;
-    }
+    if (loopEval.ready || loopEval.neededExtraHaste > 150) return null;
     const avail = gear.filter((g) => !items.includes(g.id));
-    return (
-      avail.find((g) => g.haste >= summary.bestPair!.neededExtraHaste) ?? avail[0] ?? null
-    );
-  }, [items, summary]);
+    return avail.find((g) => g.haste >= loopEval.neededExtraHaste) ?? avail[0] ?? null;
+  }, [items, loopEval]);
 
   const stepSkillRank = (idx: number, delta: number, maxRank: number) => {
     const next = [...currentRanks];
     next[idx] = Math.max(0, Math.min(maxRank, (next[idx] ?? maxRank) + delta));
     setRanks(next);
+  };
+
+  const toggleSkill = (idx: number) => {
+    const curr = activePickedSkills;
+    setPickedSkills(curr.includes(idx) ? curr.filter((x) => x !== idx) : [...curr, idx]);
+  };
+
+  const toggleGearItem = (itemId: number) => {
+    if (items.includes(itemId)) {
+      setItems(items.filter((x) => x !== itemId));
+    } else if (items.length < 6) {
+      setItems([...items, itemId]);
+    }
   };
 
   return (
@@ -202,6 +321,7 @@ export function Archmage({ hero }: { hero: number }) {
           if (id !== hero) {
             setId(hero);
             setRanks([]);
+            setPickedSkills(null);
           }
           dialog.current?.showModal();
         }}
@@ -212,16 +332,11 @@ export function Archmage({ hero }: { hero: number }) {
 
       <dialog ref={dialog} className="archmage" aria-label="大法师计算器">
         <header className="mb-3 flex items-center justify-between gap-2">
-          <div>
-            <div className="flex items-center gap-2">
-              <strong className="text-[15px] text-[var(--sg-blue-deep)]">大法师互刷计算器</strong>
-              <span className="rounded-full bg-[var(--sg-blue-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--sg-blue-deep)]">
-                放技能返还另一技能 30% 冷却
-              </span>
-            </div>
-            <p className="!mt-0.5 text-[11px] text-[var(--sg-ink-2)]">
-              ① 选英雄、海克斯和急速装 → ② 看上方能否互刷 / 还差多少急速 → ③ 点下方左右箭头控技能等级
-            </p>
+          <div className="flex items-center gap-2">
+            <strong className="text-[15px] text-[var(--sg-blue-deep)]">大法师互刷计算器</strong>
+            <span className="rounded-full bg-[var(--sg-blue-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--sg-blue-deep)]">
+              放技能减其它技能 30% 冷却
+            </span>
           </div>
           <button
             type="button"
@@ -233,7 +348,7 @@ export function Archmage({ hero }: { hero: number }) {
           </button>
         </header>
 
-        {/* ① 先配条件：英雄 + 装备 + 额外急速 + 海克斯（可多选） */}
+        {/* ① 条件配置：英雄 + 额外急速 + 海克斯（带图标）+ 装备网格 */}
         <div className="mb-3 space-y-2 rounded-[12px] bg-[var(--sg-fill-1)] p-2.5">
           <div className="flex flex-wrap items-center gap-2">
             <div className="min-w-[165px] flex-1">
@@ -242,29 +357,13 @@ export function Archmage({ hero }: { hero: number }) {
                 onChange={(v) => {
                   setId(v);
                   setRanks([]);
+                  setPickedSkills(null);
                 }}
                 ariaLabel="计算英雄"
               />
             </div>
 
-            <select
-              aria-label="选择急速装备"
-              value=""
-              disabled={items.length >= 6}
-              onChange={(e) => {
-                if (e.target.value) setItems([...items, Number(e.target.value)]);
-              }}
-              className="h-9 rounded-[9px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-surface-elevated)] px-2.5 py-0 text-[12px] leading-none"
-            >
-              <option value="">+ 添加急速装 ({items.length}/6)</option>
-              {gear.map((i) => (
-                <option key={i.id} value={i.id} disabled={items.includes(i.id)}>
-                  {i.name} (+{i.haste})
-                </option>
-              ))}
-            </select>
-
-            <label className="inline-flex h-9 items-center gap-1.5 rounded-[9px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-surface-elevated)] px-2.5 text-[11px] text-[var(--sg-ink-1)]">
+            <div className="inline-flex h-9 items-center gap-1 rounded-[9px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-surface-elevated)] px-2 text-[11px] text-[var(--sg-ink-1)]">
               <span>额外急速</span>
               <input
                 type="number"
@@ -272,9 +371,23 @@ export function Archmage({ hero }: { hero: number }) {
                 max={999}
                 value={manual}
                 onChange={(e) => setManual(Math.max(0, Math.min(999, Number(e.target.value))))}
-                className="h-6 !w-[54px] rounded-[6px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-fill-1)] !px-1.5 !py-0 text-center text-[12px] font-semibold tabular-nums"
+                className="h-6 !w-[50px] rounded-[6px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-fill-1)] !px-1 !py-0 text-center text-[12px] font-semibold tabular-nums"
               />
-            </label>
+              {[50, 100, 150].map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => setManual(manual === v ? 0 : v)}
+                  className={`rounded-[5px] px-1.5 py-0.5 text-[10px] font-medium transition-colors ${
+                    manual === v
+                      ? "bg-[var(--sg-blue)] text-white"
+                      : "bg-[var(--sg-fill-1)] text-[var(--sg-ink-1)] hover:bg-[var(--sg-blue-soft)] hover:text-[var(--sg-blue-deep)]"
+                  }`}
+                >
+                  +{v}
+                </button>
+              ))}
+            </div>
 
             <button
               type="button"
@@ -283,6 +396,8 @@ export function Archmage({ hero }: { hero: number }) {
                 setBonus([]);
                 setManual(0);
                 setRanks([]);
+                setPickedSkills(null);
+                setGearQuery("");
               }}
               className="inline-flex h-9 items-center gap-1 rounded-[9px] px-2.5 text-[11px] text-[var(--sg-ink-2)] hover:bg-[var(--sg-row-hover)] hover:text-[var(--sg-ink-0)]"
               title="重置全部条件"
@@ -291,13 +406,12 @@ export function Archmage({ hero }: { hero: number }) {
             </button>
           </div>
 
-          {/* 明确标出「可多选叠加」的勾选式海克斯按钮 */}
+          {/* 海克斯强化多选（带真实强化图标） */}
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-medium text-[var(--sg-ink-1)]">
-              海克斯 <span className="text-[var(--sg-ink-2)]">(可多选)</span>：
-            </span>
+            <span className="text-[11px] font-medium text-[var(--sg-ink-1)]">海克斯：</span>
             {boosts.map(([name, n, i]) => {
               const active = bonus.includes(name);
+              const aug = findBoostAugment(name);
               return (
                 <button
                   key={name}
@@ -307,160 +421,228 @@ export function Archmage({ hero }: { hero: number }) {
                   className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] border px-2 py-1 text-[11px] font-medium transition-all ${
                     active
                       ? "border-[var(--sg-blue)] bg-[var(--sg-blue-soft)] font-semibold text-[var(--sg-blue-deep)] shadow-xs"
-                      : "border-[var(--sg-blue)]/25 bg-[var(--sg-surface-elevated)] text-[var(--sg-ink-0)] shadow-2xs hover:border-[var(--sg-blue)]/55"
+                      : "border-[var(--sg-glass-stroke)] bg-[var(--sg-surface-elevated)] text-[var(--sg-ink-0)] hover:border-[var(--sg-blue)]/50"
                   }`}
                 >
-                  <span
-                    aria-hidden="true"
-                    className={`inline-flex h-3.5 w-3.5 items-center justify-center rounded-[4px] border transition-colors ${
-                      active
-                        ? "border-[var(--sg-blue)] bg-[var(--sg-blue)] text-white"
-                        : "border-[var(--sg-ink-2)]/45 bg-transparent"
-                    }`}
-                  >
-                    {active ? <Check size={10} strokeWidth={3} /> : null}
-                  </span>
+                  {aug ? (
+                    <AugmentCrest
+                      augmentId={aug.id}
+                      name={aug.name}
+                      tier={aug.tier}
+                      iconUrl={aug.iconUrl}
+                      cdnFallbackUrl={aug.cdnFallbackUrl}
+                      size="xs"
+                    />
+                  ) : null}
                   <span>
-                    {name} ({i >= 0 ? keys[i] : "全"}+{n})
+                    {name} ({i >= 0 ? keys[i as 0 | 1 | 2 | 3] : "全"}+{n})
                   </span>
+                  {active ? <Check size={12} className="text-[var(--sg-blue-deep)]" /> : null}
                 </button>
               );
             })}
           </div>
 
-          {items.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[11px] text-[var(--sg-ink-2)]">
-              <span>已选装备：</span>
-              {items.map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  title="点击移除该装备"
-                  onClick={() => setItems(items.filter((x) => x !== n))}
-                  className="inline-flex items-center gap-1 rounded-[7px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-surface-elevated)] p-0.5 pr-1.5 transition-opacity hover:opacity-75"
-                >
-                  <ItemIcon itemRef={n} size="xs" />
-                  <X size={10} />
-                </button>
-              ))}
+          {/* 快捷急速装网格：已选 6 格装备栏 + 图标网格点选（去重、不用下拉） */}
+          <div className="rounded-[10px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-surface-elevated)]/75 p-2">
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[11px] font-medium text-[var(--sg-ink-1)]">
+                  已选装备 ({items.length}/6)：
+                </span>
+                <div className="flex items-center gap-1">
+                  {Array.from({ length: 6 }, (_, slotIdx) => {
+                    const itemId = items[slotIdx];
+                    return itemId ? (
+                      <button
+                        key={`${slotIdx}-${itemId}`}
+                        type="button"
+                        title="点击卸下该装备"
+                        onClick={() => setItems(items.filter((x) => x !== itemId))}
+                        className="group relative rounded-[6px] ring-1 ring-[var(--sg-blue)]/35 transition-opacity hover:opacity-75"
+                      >
+                        <ItemIcon itemRef={itemId} size="sm" />
+                      </button>
+                    ) : (
+                      <span
+                        key={`empty-${slotIdx}`}
+                        className="inline-block h-6 w-6 rounded-[6px] border border-dashed border-[var(--sg-divider)] bg-[var(--sg-fill-1)]/60"
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="relative">
+                <Search
+                  size={12}
+                  className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[var(--sg-ink-2)]"
+                />
+                <input
+                  type="search"
+                  value={gearQuery}
+                  onChange={(e) => setGearQuery(e.target.value)}
+                  placeholder="筛急速装..."
+                  aria-label="筛选急速装备"
+                  className="h-6 !w-[116px] rounded-[7px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-fill-1)] !pl-6 !pr-2 !py-0 text-[11px]"
+                />
+              </div>
             </div>
-          ) : null}
+
+            <div className="sg-scroll grid max-h-[112px] grid-cols-3 gap-1 overflow-y-auto pr-0.5 sm:grid-cols-4">
+              {visibleGear.map((item) => {
+                const equipped = items.includes(item.id);
+                const full = !equipped && items.length >= 6;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    disabled={full}
+                    onClick={() => toggleGearItem(item.id)}
+                    title={equipped ? "点击卸下" : full ? "已满 6 件装备" : `点击装备 ${item.name} (+${item.haste}急速)`}
+                    className={`flex min-w-0 items-center gap-1.5 rounded-[7px] border px-1.5 py-1 text-left text-[11px] transition-colors ${
+                      equipped
+                        ? "border-[var(--sg-blue)] bg-[var(--sg-blue-soft)] font-semibold text-[var(--sg-blue-deep)]"
+                        : full
+                          ? "cursor-not-allowed border-transparent bg-[var(--sg-fill-1)]/50 opacity-45"
+                          : "border-transparent bg-[var(--sg-fill-1)]/75 text-[var(--sg-ink-0)] hover:border-[var(--sg-blue)]/35 hover:bg-[var(--sg-surface-elevated)]"
+                    }`}
+                  >
+                    <ItemIcon itemRef={item.id} size="xs" />
+                    <span className="min-w-0 flex-1 truncate">{item.name}</span>
+                    <span className="shrink-0 tabular-nums text-[10px] font-semibold text-[var(--sg-blue-deep)]">
+                      +{item.haste}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
-        {/* ② 核心互刷结论：第一眼看到「能不能互刷 / 还差多少急速」 */}
+        {/* ② 核心结论：一眼看懂能不能互刷、各技能还差多少急速 */}
         <div className="mb-3 rounded-[12px] border border-[var(--sg-blue)]/20 bg-[var(--sg-blue-soft)]/55 p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-[13px] font-bold text-[var(--sg-ink-0)]">
+            <div className="flex flex-wrap items-center gap-2 text-[13px] font-bold text-[var(--sg-ink-0)]">
               <Sparkles size={15} className="text-[var(--sg-blue)]" />
-              <span>当前互刷结论（面板基础急速 +{total}）</span>
+              {loopEval.validIndices.length >= 2 ? (
+                <span>
+                  {loopEval.validIndices.map((idx) => `${keys[idx]}(${currentRanks[idx]}级)`).join(" ⇄ ")}
+                </span>
+              ) : (
+                <span>互刷结果</span>
+              )}
+              <span className="rounded-full bg-[var(--sg-surface-elevated)] px-2 py-0.5 text-[11px] font-medium tabular-nums text-[var(--sg-ink-1)]">
+                当前面板急速 +{total}
+              </span>
             </div>
-            <div className="flex items-center gap-1.5 text-[11px]">
-              {[50, 100, 150].map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  onClick={() => setManual(v)}
-                  className={`rounded-[6px] px-2 py-0.5 font-medium transition-colors ${
-                    manual === v
-                      ? "bg-[var(--sg-blue)] text-white"
-                      : "bg-[var(--sg-surface-elevated)] text-[var(--sg-blue-deep)] hover:bg-white"
-                  }`}
-                >
-                  额外+{v}
-                </button>
-              ))}
-            </div>
+
+            {recommendedNextGear ? (
+              <button
+                type="button"
+                onClick={() => toggleGearItem(recommendedNextGear.id)}
+                className="inline-flex items-center gap-1 rounded-[7px] bg-[var(--sg-surface-elevated)] px-2 py-1 text-[11px] font-medium text-[var(--sg-blue-deep)] shadow-2xs hover:opacity-85"
+              >
+                <ItemIcon itemRef={recommendedNextGear.id} size="2xs" />
+                <span>+ 补 {recommendedNextGear.name} (+{recommendedNextGear.haste})</span>
+              </button>
+            ) : null}
           </div>
 
-          <div className="mt-2 grid gap-2 sm:grid-cols-2">
-            <div className="rounded-[9px] bg-[var(--sg-surface-elevated)] px-3 py-2">
-              <div className="text-[11px] font-medium text-[var(--sg-ink-2)]">最优双技能对刷</div>
-              {summary.bestPair ? (
-                <div className="mt-0.5">
-                  <div className="text-[13px] font-bold text-[var(--sg-ink-0)]">
-                    {keys[summary.bestPair.indices[0]]} ⇄ {keys[summary.bestPair.indices[1]]}（
-                    {skills[summary.bestPair.indices[0]]?.name} /{" "}
-                    {skills[summary.bestPair.indices[1]]?.name}）
-                  </div>
-                  <div className="mt-1 text-[11px]">
-                    {summary.bestPair.ready ? (
-                      <span className="font-semibold text-[var(--sg-success)]">
-                        ✓ 当前已可无缝互刷（按正常连招不断档）
-                      </span>
-                    ) : summary.bestPair.neededExtraHaste < 450 ? (
-                      <span className="text-[var(--sg-ink-1)]">
-                        还差 <b className="text-[var(--sg-blue-deep)]">+{summary.bestPair.neededExtraHaste}</b>{" "}
-                        急速可无限对刷
-                        {recommendedNextGear ? (
-                          <button
-                            type="button"
-                            onClick={() => setItems([...items, recommendedNextGear.id])}
-                            className="ml-1.5 font-medium text-[var(--sg-blue-deep)] underline decoration-dotted"
-                          >
-                            + 补{recommendedNextGear.name}(+{recommendedNextGear.haste})
-                          </button>
-                        ) : null}
-                      </span>
-                    ) : (
-                      <span className="text-[var(--sg-ink-2)]">基础冷却偏长，需配合上方「面包类」+100急速海克斯</span>
-                    )}
-                  </div>
-                </div>
-              ) : (
-                <div className="mt-1 text-[12px] text-[var(--sg-ink-2)]">至少保留 2 个已加点基础技能</div>
-              )}
+          {loopEval.validIndices.length < 2 ? (
+            <div className="mt-2 rounded-[9px] bg-[var(--sg-surface-elevated)] px-3 py-2 text-[12px] text-[var(--sg-ink-2)]">
+              请在下方至少勾选 <b>2 个已加点技能</b>
             </div>
+          ) : (
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-[9px] bg-[var(--sg-surface-elevated)] px-3 py-2">
+              {loopEval.ready ? (
+                <span className="text-[14px] font-bold text-[var(--sg-success)]">
+                  ✓ 可以无限互刷！（{loopEval.validIndices.map((idx) => keys[idx]).join(" ⇄ ")} 不停手）
+                </span>
+              ) : loopEval.neededExtraHaste < 500 ? (
+                <span className="text-[14px] font-bold text-[var(--sg-ink-0)]">
+                  还差 <b className="text-[var(--sg-blue-deep)]">+{loopEval.neededExtraHaste}</b> 急速就能互刷
+                </span>
+              ) : (
+                <span className="text-[13px] font-semibold text-[var(--sg-ink-1)]">
+                  基础冷却太长，需要拿「面包」海克斯
+                </span>
+              )}
 
-            <div className="rounded-[9px] bg-[var(--sg-surface-elevated)] px-3 py-2">
-              <div className="text-[11px] font-medium text-[var(--sg-ink-2)]">三技能滚键盘 & 大招刷新</div>
-              <div className="mt-0.5 text-[12px] text-[var(--sg-ink-0)]">
-                {summary.trioReady ? (
-                  <div className="font-semibold text-[var(--sg-success)]">✓ Q → W → E 三技能轮转无缝！</div>
-                ) : summary.trioNeededExtraHaste < 450 ? (
-                  <div>
-                    Q+W+E 轮转还差{" "}
-                    <b className="text-[var(--sg-blue-deep)]">+{summary.trioNeededExtraHaste}</b> 急速
-                  </div>
-                ) : (
-                  <div className="text-[var(--sg-ink-2)]">三技能均较长，建议主打双技能互刷</div>
-                )}
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
+                {loopEval.details.map((d) => (
+                  <span
+                    key={d.idx}
+                    className={`rounded-[6px] px-2 py-0.5 font-medium ${
+                      d.ready
+                        ? "bg-[var(--sg-success-soft)] text-[var(--sg-success)]"
+                        : "bg-[var(--sg-fill-1)] text-[var(--sg-ink-1)]"
+                    }`}
+                  >
+                    {keys[d.idx]}({currentRanks[d.idx]}级)：
+                    {d.ready
+                      ? "✓ 够刷"
+                      : d.neededExtraHaste < 500
+                        ? `差 +${d.neededExtraHaste}`
+                        : "缺面包"}
+                  </span>
+                ))}
               </div>
-              {summary.oneStepResets.length > 0 ? (
-                <div className="mt-1 flex flex-wrap gap-1 text-[11px]">
-                  {summary.oneStepResets.map((r) => (
-                    <span
-                      key={r.casterIdx}
-                      className="rounded bg-[var(--sg-success-soft)] px-1.5 py-0.5 font-medium text-[var(--sg-success)]"
-                    >
-                      放 {keys[r.casterIdx]} 直接刷好 {r.targets.map((t) => keys[t]).join("/")}
-                    </span>
-                  ))}
-                </div>
-              ) : (
-                <div className="mt-1 text-[11px] text-[var(--sg-ink-2)]">暂无单发直接清零另一技能的组合</div>
-              )}
             </div>
-          </div>
+          )}
         </div>
 
-        {/* ③ 技能控等级：左右箭头快点调级，实时看实际冷却与返还时间 */}
+        {/* ③ 技能勾选与等级控制：只留冷却与结果，彻底去掉容易误解的冗余列 */}
         <div className="space-y-1.5">
-          {plan.map(({ value, refund, coverage }, i) => {
+          {plan.map(({ value, coverage }, i) => {
             const rank = currentRanks[i];
             const maxRank = skills[i].cd.length;
+            const picked = activePickedSkills.includes(i);
+            const detail = loopEval.details.find((d) => d.idx === i);
             const directResets = coverage
               .map((cov, j) => (cov !== null && cov >= 1 ? keys[j] : null))
               .filter(Boolean);
             return (
               <div
                 key={i}
-                className="grid grid-cols-[minmax(120px,1.2fr)_102px_88px_92px_minmax(120px,1.2fr)] items-center gap-2 rounded-[9px] bg-[var(--sg-fill-1)] px-3 py-1.5 text-[12px] tabular-nums"
+                className={`grid grid-cols-[auto_minmax(120px,1.4fr)_104px_88px_minmax(118px,1fr)] items-center gap-2 rounded-[9px] px-2.5 py-1.5 text-[12px] tabular-nums transition-colors ${
+                  picked ? "bg-[var(--sg-blue-soft)]/70 ring-1 ring-[var(--sg-blue)]/35" : "bg-[var(--sg-fill-1)]"
+                }`}
               >
-                <span className="truncate font-semibold text-[var(--sg-ink-0)]">
-                  {keys[i]} · {skills[i].name}
-                </span>
+                {i < 3 ? (
+                  <button
+                    type="button"
+                    aria-pressed={picked}
+                    disabled={rank <= 0}
+                    onClick={() => toggleSkill(i)}
+                    title={picked ? "取消参与互刷" : "勾选参与互刷"}
+                    className={`inline-flex h-5 w-5 items-center justify-center rounded-[5px] border transition-colors ${
+                      picked
+                        ? "border-[var(--sg-blue)] bg-[var(--sg-blue)] text-white"
+                        : "border-[var(--sg-ink-2)]/40 bg-[var(--sg-surface-elevated)]"
+                    }`}
+                  >
+                    {picked ? <Check size={12} strokeWidth={3} /> : null}
+                  </button>
+                ) : (
+                  <span
+                    className="inline-flex h-5 w-5 items-center justify-center text-[10px] font-semibold text-[var(--sg-ink-2)]"
+                    title="大招冷却较长，不参与无限循环，仅提示能否一发刷好其它技能"
+                  >
+                    大招
+                  </span>
+                )}
 
-                {/* 等级步进器：左减右加，方便快速控等级对比冷却差 */}
+                <div className="flex min-w-0 items-center gap-2">
+                  {champMeta ? (
+                    <AbilityIcon champKey={champMeta.key} slot={keys[i]} name={skills[i].name} size="sm" />
+                  ) : null}
+                  <span className="truncate font-semibold text-[var(--sg-ink-0)]">
+                    {keys[i]} · {skills[i].name}
+                  </span>
+                </div>
+
+                {/* 等级步进器 */}
                 <div className="inline-flex h-7 items-center justify-between rounded-[7px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-surface-elevated)] px-0.5">
                   <button
                     type="button"
@@ -486,20 +668,28 @@ export function Archmage({ hero }: { hero: number }) {
                 </div>
 
                 <span className="text-[var(--sg-ink-1)]">
-                  实际 <b>{value ? `${value.toFixed(1)}s` : "—"}</b>
+                  冷却 <b>{value ? `${value.toFixed(1)}s` : "—"}</b>
                 </span>
-                <span className="text-[var(--sg-blue-deep)]">
-                  返还 <b>{refund ? `${refund.toFixed(1)}s` : "—"}</b>
-                </span>
+
                 <span className="truncate text-right text-[11px]">
-                  {directResets.length > 0 ? (
-                    <span className="font-semibold text-[var(--sg-success)]">
-                      可直接刷好 {directResets.join(" / ")}
-                    </span>
-                  ) : value > 0 ? (
-                    <span className="text-[var(--sg-ink-2)]">帮其它减 {refund.toFixed(1)}s</span>
-                  ) : (
+                  {rank <= 0 ? (
                     <span className="text-[var(--sg-ink-2)]">未加点</span>
+                  ) : detail ? (
+                    detail.ready ? (
+                      <span className="font-semibold text-[var(--sg-success)]">✓ 够刷</span>
+                    ) : detail.neededExtraHaste < 500 ? (
+                      <span className="font-semibold text-[var(--sg-blue-deep)]">
+                        差 +{detail.neededExtraHaste} 急速
+                      </span>
+                    ) : (
+                      <span className="text-[var(--sg-ink-2)]">需拿面包海克斯</span>
+                    )
+                  ) : directResets.length > 0 ? (
+                    <span className="font-semibold text-[var(--sg-success)]">
+                      放它直接刷好 {directResets.join("/")}
+                    </span>
+                  ) : (
+                    <span className="text-[var(--sg-ink-2)]">—</span>
                   )}
                 </span>
               </div>

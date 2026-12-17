@@ -2,7 +2,7 @@ import type { ChampionMeta } from "@/types/domain";
 import { RUNES_DB } from "@/data/knowledgeBase";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
 import { useAppStore } from "@/stores/appStore";
-import { shopBlocks } from "./shop";
+import { ITEM_SET_TITLE, shopBlocks } from "./shop";
 
 const secondary: Record<string, string[]> = {
   精密: ["凯旋", "传说：急速"],
@@ -447,6 +447,29 @@ export async function importRunes(
   }
 }
 
+const BUILD_RUNE_HINTS: Array<[RegExp, RegExp]> = [
+  [/\bAP\b|法爆|核爆|秒杀|法刺/i, /\bAP\b|电刑|彗星|黑暗收割|爆发|消耗/i],
+  [/\bAD\b|特效|走A|攻速/i, /\bAD\b|征服者|致命节奏|强攻|持续/i],
+  [/穿甲|Poke|消耗/i, /穿甲|彗星|电刑|先攻|消耗/i],
+  [/软辅|保排|护盾/i, /艾黎|守护者|保排|消耗/i],
+  [/半肉|坦|前排/i, /不灭|余震|征服者|坦度/i],
+];
+
+/** 切换出装流派时，若存在风格一致的符文页则联动选中，强化「选流派 = 定主思路」 */
+export function matchRunePlanForBuild(
+  build: { label: string; tag: string } | null | undefined,
+  runePlans: CompiledRunePlan[],
+): CompiledRunePlan | null {
+  if (!build || runePlans.length <= 1) return null;
+  const buildText = `${build.label} ${build.tag}`;
+  for (const [buildPattern, runePattern] of BUILD_RUNE_HINTS) {
+    if (!buildPattern.test(buildText)) continue;
+    const hit = runePlans.find((plan) => runePattern.test(`${plan.label} ${plan.styleTag ?? ""} ${plan.keystone}`));
+    if (hit) return hit;
+  }
+  return null;
+}
+
 export async function importLoadout(
   hero: ChampionMeta,
   options?: {
@@ -454,22 +477,23 @@ export async function importLoadout(
     silentPrefix?: string;
     runePlan?: CompiledRunePlan;
     buildPresetId?: string;
+    preferSea?: boolean;
   },
-): Promise<void> {
+): Promise<{ ok: boolean; detail: string }> {
   const notify = useAppStore.getState().pushToast;
   if (!isTauriRuntime()) {
     notify({ tone: "info", title: "浏览器预览无法写入客户端" });
-    return;
+    return { ok: false, detail: "浏览器预览无法写入客户端" };
   }
   const results: string[] = [];
   let hasError = false;
   try {
     const res = await desktopBridge.applyItemSet(
-      "上号 · " + hero.name,
+      ITEM_SET_TITLE,
       hero.id,
-      shopBlocks(champOrHero(hero), options?.buildPresetId),
+      shopBlocks(champOrHero(hero), options?.buildPresetId, options?.preferSea ?? false),
     );
-    results.push(res ? "装备已导入" : "装备未确认");
+    results.push(res ? "全流派配装已导入" : "装备未确认");
   } catch (error) {
     hasError = true;
     results.push("装备失败：" + String(error));
@@ -490,11 +514,13 @@ export async function importLoadout(
       results.push("符文失败：" + String(error));
     }
   }
+  const detail = results.join(" · ");
   notify({
     tone: hasError ? "warning" : "success",
     title: `${options?.silentPrefix ?? "已应用"}「${hero.name}」配置`,
-    detail: results.join(" · "),
+    detail,
   });
+  return { ok: !hasError, detail };
 }
 
 function champOrHero(hero: ChampionMeta): ChampionMeta {

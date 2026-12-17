@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useState } from "react";
 import { Download, RefreshCw } from "lucide-react";
 import { Button, StatusPill } from "@/design-system/components";
@@ -14,7 +15,7 @@ type RemoteInfo = { version: string; patch: string; generatedAt: string };
  * 之前「资料落后」只能提示，不能解决；这里接上真实来源（项目自己的 release 资产），
  * 下载后逐文件校验 SHA-256 与条目数，全部通过才替换，装完自动重载页面生效。
  */
-export const DataUpdateBlock = () => {
+export const DataUpdateBlock = ({ extraAction }: { extraAction?: ReactNode } = {}) => {
   const clientPatch = useAppStore((s) => s.clientStatus.patch);
   const phase = useAppStore((s) => s.clientStatus.phase);
   const pushToast = useAppStore((s) => s.pushToast);
@@ -81,6 +82,7 @@ export const DataUpdateBlock = () => {
         </span>
       </div>
       <div className="flex items-center gap-1.5">
+        {extraAction}
         <Button size="sm" variant="secondary" onClick={() => void check()} disabled={busy === "checking"}>
           <RefreshCw className={`h-3.5 w-3.5 ${busy === "checking" ? "animate-spin" : ""}`} /> 检查资料更新
         </Button>

@@ -200,8 +200,43 @@ export function buildPresets(champ: ChampionMeta, preferSea = false): BuildPrese
   return dedupeBuildPresets(combined);
 }
 
-export function shopBlocks(champ: ChampionMeta, selectedPresetId?: string) {
-  const presets = buildPresets(champ);
+export function suggestComplementaryBuild(
+  allyDamageTypes: Array<"AD" | "AP" | "MIXED">,
+  presets: BuildPreset[],
+  currentBuildId?: string,
+): { preset: BuildPreset; reason: string } | null {
+  if (allyDamageTypes.length < 3 || presets.length <= 1) return null;
+  let ad = 0;
+  let ap = 0;
+  for (const dt of allyDamageTypes) {
+    if (dt === "AD") ad++;
+    else if (dt === "AP") ap++;
+  }
+  const apShare = ap / allyDamageTypes.length;
+  const adShare = ad / allyDamageTypes.length;
+  if (apShare >= 0.65) {
+    const adPreset = presets.find((p) => /\bAD\b|穿甲|暴击|特效/i.test(`${p.label} ${p.tag}`));
+    if (adPreset && adPreset.id !== currentBuildId) {
+      return {
+        preset: adPreset,
+        reason: `队伍法伤偏高（${Math.round(apShare * 100)}%），可切「${adPreset.label}」补足伤害`,
+      };
+    }
+  }
+  if (adShare >= 0.65) {
+    const apPreset = presets.find((p) => /\bAP\b|法爆|核爆|消耗/i.test(`${p.label} ${p.tag}`));
+    if (apPreset && apPreset.id !== currentBuildId) {
+      return {
+        preset: apPreset,
+        reason: `队伍物伤偏高（${Math.round(adShare * 100)}%），可切「${apPreset.label}」补足法伤`,
+      };
+    }
+  }
+  return null;
+}
+
+export function shopBlocks(champ: ChampionMeta, selectedPresetId?: string, preferSea = false) {
+  const presets = buildPresets(champ, preferSea);
   const picked = selectedPresetId ? presets.find((p) => p.id === selectedPresetId) : presets[0];
 
   const toShopItems = (names: string[], isSea: boolean) =>
@@ -215,7 +250,7 @@ export function shopBlocks(champ: ChampionMeta, selectedPresetId?: string) {
   const blocks: Array<{ type: string; items: Array<{ id: string; count: number }> }> = [];
   if (picked) {
     blocks.push({
-      type: "精选方案 · " + picked.label,
+      type: `★ ${champ.name} · ${picked.label}`,
       items: toShopItems(picked.items, picked.isSea),
     });
   }
@@ -235,20 +270,23 @@ export function shopBlocks(champ: ChampionMeta, selectedPresetId?: string) {
   return blocks.filter((b) => b.items.length);
 }
 
-export async function importShop(champ: ChampionMeta, selectedPresetId?: string) {
+/** 写入游戏客户端商店的配装方案页名称（底层已按 champion_id 隔离，无需再拼接英雄名） */
+export const ITEM_SET_TITLE = "峡谷工具箱";
+
+export async function importShop(champ: ChampionMeta, selectedPresetId?: string, preferSea = false) {
   const notify = useAppStore.getState().pushToast;
-  const picked = buildPresets(champ).find((p) => p.id === selectedPresetId);
+  const picked = buildPresets(champ, preferSea).find((p) => p.id === selectedPresetId);
   try {
     const result = await desktopBridge.applyItemSet(
-      "上号 · " + champ.name,
+      ITEM_SET_TITLE,
       champ.id,
-      shopBlocks(champ, selectedPresetId),
+      shopBlocks(champ, selectedPresetId, preferSea),
     );
     if (result) {
       notify({
         tone: "success",
-        title: picked ? `已导入「${picked.label}」` : "已导入配装方案",
-        detail: "商店 → 配装方案 → " + result.title,
+        title: picked ? `已导入 ${champ.name} 全流派配装` : "已导入全流派配装",
+        detail: `${picked ? `第一栏：${picked.label} · ` : ""}商店 → ${result.title}`,
       });
     } else {
       notify({ tone: "info", title: "浏览器预览无法写入客户端" });

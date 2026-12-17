@@ -516,6 +516,24 @@ export const desktopBridge = {
     }
   },
 
+  async pushDesktopNotice(payload: {
+    title: string;
+    detail?: string;
+    badge?: string;
+    tone?: "success" | "info" | "warning";
+    championId?: number;
+  }): Promise<void> {
+    if (isTauriRuntime()) {
+      await tauriInvoke("push_desktop_notice", { payload });
+    }
+  },
+
+  async dismissDesktopNotice(): Promise<void> {
+    if (isTauriRuntime()) {
+      await tauriInvoke("dismiss_desktop_notice");
+    }
+  },
+
   async windowControl(action: "minimize" | "toggleMaximize" | "close" | "exit" | "setAlwaysOnTop", value?: boolean): Promise<void> {
     if (isTauriRuntime()) {
       await tauriInvoke("window_control", { action, value: value ?? false });

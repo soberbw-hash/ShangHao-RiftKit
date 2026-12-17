@@ -17,7 +17,8 @@ import { onConfigChange } from "@/services/configStore";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 import { buildAutoBroadcastLines } from "@/features/prophet/autoBroadcast";
 import { CHAMPIONS_DB } from "@/data/knowledgeBase";
-import { importLoadout } from "@/features/augments/loadout";
+import { buildRunePresets, importLoadout } from "@/features/augments/loadout";
+import { buildPresets } from "@/features/augments/shop";
 
 export const App = () => {
   const activePrimaryNav = useAppStore((s) => s.activePrimaryNav);
@@ -98,8 +99,31 @@ export const App = () => {
     const hero = CHAMPIONS_DB.find((c) => c.id === currentChampionId);
     if (!hero) return;
     lastAutoLoadoutRef.current = key;
-    void importLoadout(hero, { silentPrefix: "已自动导入" });
-  }, [configured, prophetConfig.autoApplyLoadout, clientPhase, lobbyId, currentChampionId]);
+    const preferSea = currentQueueId === 2400;
+    const saved = activeAccount.championLoadouts?.[currentChampionId];
+    const validBuildId =
+      saved?.buildId && buildPresets(hero, preferSea).some((b) => b.id === saved.buildId)
+        ? saved.buildId
+        : undefined;
+    const validRune =
+      saved?.runeId ? buildRunePresets(hero).find((r) => r.id === saved.runeId) : undefined;
+    void importLoadout(hero, {
+      silentPrefix: "已自动导入全流派",
+      preferSea,
+      buildPresetId: validBuildId,
+      runePlan: validRune,
+    }).then((res) => {
+      if (res.ok) {
+        void desktopBridge.pushDesktopNotice({
+          title: "已导入配装与符文",
+          detail: res.detail,
+          badge: "赛前配置",
+          tone: "success",
+          championId: hero.id,
+        });
+      }
+    });
+  }, [configured, prophetConfig.autoApplyLoadout, clientPhase, lobbyId, currentChampionId, currentQueueId, activeAccount.championLoadouts]);
 
   // 初始化：先订阅状态事件，再拉一次快照。版本号会丢弃初始化期间乱序到达的事件。
   useEffect(() => {

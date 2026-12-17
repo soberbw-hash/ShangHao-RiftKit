@@ -4,16 +4,7 @@
   font-family: "HarmonyOS Sans SC";
   src: local("HarmonyOS Sans SC"), local("HarmonyOS_Sans_SC_Regular"),
     url("../assets/fonts/HarmonyOS_Sans_SC_Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "HarmonyOS Sans SC";
-  src: local("HarmonyOS Sans SC Medium"), local("HarmonyOS_Sans_SC_Medium"),
-    url("../assets/fonts/HarmonyOS_Sans_SC_Medium.woff2") format("woff2");
-  font-weight: 500;
+  font-weight: 400 500;
   font-style: normal;
   font-display: swap;
 }
@@ -125,9 +116,25 @@
   -webkit-font-smoothing: antialiased;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   font-family: inherit;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+img {
+  -webkit-user-drag: none;
+}
+
+input,
+textarea,
+[contenteditable="true"],
+.select-text {
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 html,
@@ -137,6 +144,7 @@ body,
   height: 100%;
   width: 100%;
   overflow: hidden;
+  -webkit-user-select: none;
   user-select: none;
 }
 
@@ -151,7 +159,10 @@ body {
  */
 html[data-shell="overlay"],
 html[data-shell="overlay"] body,
-html[data-shell="overlay"] #root {
+html[data-shell="overlay"] #root,
+html[data-shell="toast"],
+html[data-shell="toast"] body,
+html[data-shell="toast"] #root {
   background: var(--sg-bg-0) !important;
 }
 

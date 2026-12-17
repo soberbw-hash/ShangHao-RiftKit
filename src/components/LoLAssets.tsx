@@ -394,23 +394,32 @@ export const AugmentCrest = ({
   tier,
   iconUrl,
   cdnFallbackUrl,
+  size = "md",
 }: {
   augmentId?: string;
   name?: string;
   tier: "银色" | "金色" | "棱彩";
   iconUrl?: string;
   cdnFallbackUrl?: string;
+  size?: "xs" | "sm" | "md";
 }) => {
   // 档位配色收敛到数据层：组件里不再出现字面量颜色
   const styles = augmentTierStyle(tier);
 
   const primarySrc = iconUrl ?? (augmentId ? getAugmentIconUrl(augmentId) : null);
   const fallbackSrc = cdnFallbackUrl ?? (augmentId ? getAugmentCdnFallbackUrl(augmentId) : null);
+  const dim =
+    size === "xs"
+      ? "h-5 w-5 rounded-[6px] p-0.5"
+      : size === "sm"
+        ? "h-7 w-7 rounded-[8px] p-0.5"
+        : "h-10 w-10 rounded-[10px] p-1";
 
   return (
     <div
       className={cn(
-        "flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border bg-gradient-to-br bg-[#0f1624] p-1",
+        "flex shrink-0 items-center justify-center overflow-hidden border bg-gradient-to-br bg-[#0f1624]",
+        dim,
         styles.bg,
         styles.ring,
       )}
@@ -421,7 +430,7 @@ export const AugmentCrest = ({
         fallbackSrc={fallbackSrc}
         alt={name ?? tier}
         title={name ?? `${tier}海克斯强化`}
-        className="h-full w-full rounded-[6px] object-cover"
+        className={cn("h-full w-full object-cover", size === "xs" ? "rounded-[4px]" : "rounded-[6px]")}
         fallbackNode={
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none">
             <polygon

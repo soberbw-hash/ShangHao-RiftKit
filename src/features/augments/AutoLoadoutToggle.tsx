@@ -21,11 +21,11 @@ export function AutoLoadoutToggle({ compact = false }: { compact?: boolean }) {
           pushToast({
             tone: next ? "success" : "info",
             title: next ? "已开启选定自动导入" : "已关闭选定自动导入",
-            detail: next ? "选人选中或锁定英雄后自动写入装备与符文" : undefined,
+            detail: next ? "选人选中或锁定英雄后自动导入全流派配装与主推符文" : undefined,
           });
         }}
       />
-      <span>选定自动导入装备与符文</span>
+      <span>选定自动导入全流派与符文</span>
       {!compact && (
         <span className="ml-auto text-[var(--sg-ink-2)]">
           {enabled ? "已开启" : "已关闭"}

@@ -38,9 +38,7 @@ const SPONSOR_QR_ASSET = "/sponsor-qr.jpg";
 export const AboutUpdatePage = () => {
   const pushToast = useAppStore((s) => s.pushToast);
   const [appVersion, setAppVersion] = useState<string | null>(null);
-  const [updateCheckResult, setUpdateCheckResult] = useState<string>(
-    "启动后会自动检查新版本，下载完成后重启即可生效。",
-  );
+  const [updateCheckResult, setUpdateCheckResult] = useState<string>("");
   const [updateStatus, setUpdateStatus] = useState<UpdateStatus | null>(null);
   const [checking, setChecking] = useState(false);
   const [restarting, setRestarting] = useState(false);
@@ -109,9 +107,6 @@ export const AboutUpdatePage = () => {
         description="英雄联盟国服对局助手，聚焦实战战局分析、自动选禁与大乱斗辅助。"
         headerAction={
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="secondary" size="sm" onClick={() => setSponsorOpen(true)}>
-              <Coffee className="h-3.5 w-3.5 text-[var(--sg-warning)]" /> 请作者喝一瓶红药水
-            </Button>
             {updateStatus?.phase === "staged" ? (
               <Button size="sm" variant="primary" disabled={restarting} onClick={() => void applyStagedUpdate()}>
                 <RefreshCw className="h-3.5 w-3.5" /> 立即重启更新
@@ -137,14 +132,16 @@ export const AboutUpdatePage = () => {
                   资料 {data.patch ?? "内置版"}
                 </StatusPill>
               </div>
-              <div className="mt-1 flex items-center gap-1.5 text-[12px] text-[var(--sg-ink-1)]">
-                {updateStatus?.phase === "staged" ? (
-                  <Download className="h-3.5 w-3.5 shrink-0 text-[var(--sg-blue)]" />
-                ) : (
-                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--sg-success)]" />
-                )}
-                <span>{updateCheckResult}</span>
-              </div>
+              {updateCheckResult ? (
+                <div className="mt-1 flex items-center gap-1.5 text-[12px] text-[var(--sg-ink-1)]">
+                  {updateStatus?.phase === "staged" ? (
+                    <Download className="h-3.5 w-3.5 shrink-0 text-[var(--sg-blue)]" />
+                  ) : (
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--sg-success)]" />
+                  )}
+                  <span>{updateCheckResult}</span>
+                </div>
+              ) : null}
             </div>
           </div>
         </div>
@@ -182,7 +179,7 @@ export const AboutUpdatePage = () => {
         }
       >
         <p className="text-[12px] leading-[18px] text-[var(--sg-ink-1)]">
-          软件开源免费，觉得顺手可以请作者喝一瓶红药水；任何二改与再分发均须保留原作者署名、开源协议及内置致谢信息。
+          软件开源免费，觉得顺手可以请作者喝一瓶红药水。
         </p>
       </SectionCard>
 

@@ -3,7 +3,7 @@ import { suggestGear } from "@/features/augments/BuildLab";
 import { readRewards, mergeRewards } from "@/features/augments/owned";
 const ownedFromText=(lines:string[])=>readRewards(lines.map((text,i)=>({text, centerX:0,centerY:i})))[0];
 import { matchingGear, matchingPairs, sheets, conversion } from "@/features/augments/seaStats";
-import { cooldownPlan, analyzeArchmageLoops } from "@/features/augments/Archmage";
+import { cooldownPlan, analyzeArchmageLoops, evaluateSelectedLoop } from "@/features/augments/Archmage";
 import book from "@/data/spellCooldowns.json";
 
 describe("海斗强化配装与冷却试算",()=>{
@@ -26,6 +26,13 @@ describe("海斗强化配装与冷却试算",()=>{
     expect(loop.bestPair?.neededExtraHaste).toBeGreaterThan(0);
     const loopReady = analyzeArchmageLoops([3, 3, 8, 60], [200, 200, 100, 100], 0.45);
     expect(loopReady.bestPair?.ready).toBe(true);
+    const sel = evaluateSelectedLoop([7, 6, 12, 100], [50, 50, 50, 50], 0.5, [0, 1]);
+    expect(sel.validIndices).toEqual([0, 1]);
+    expect(sel.details).toHaveLength(2);
+    expect(sel.ready).toBe(false);
+    expect(sel.neededExtraHaste).toBeGreaterThan(0);
+    const selReady = evaluateSelectedLoop([7, 6, 12, 100], [450, 450, 50, 50], 0.5, [0, 1]);
+    expect(selReady.ready).toBe(true);
     expect(Object.values(book.skills)).toHaveLength(173);
     expect(Object.values(book.skills).every(s=>s.length===4)).toBe(true);
   });

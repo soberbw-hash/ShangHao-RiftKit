@@ -95,8 +95,8 @@ export const AutomationConfigPage = () => {
 
           <div className="flex items-center justify-between gap-3">
             <span className="inline-flex items-center gap-1">
-              选定自动导入装备与符文
-              <InfoHint text="选人阶段检测到你选中或锁定英雄后，自动导入推荐商店配装与符文页。" />
+              选定自动导入全流派与符文
+              <InfoHint text="选人阶段检测到你选中或锁定英雄后，自动将全流派配装（含备选）与主推符文导入客户端。" />
             </span>
             <Switch
               checked={cfg.autoApplyLoadout}

@@ -5,9 +5,12 @@ import { setGameDataSeed } from "@/data/gameDataPackage";
 import { loadGameDataPackage } from "@/services/loadData";
 import { comparePatch } from "@/features/gamedata/patchStatus";
 
-const isOverlayMode =
-  typeof window !== "undefined" &&
-  new URLSearchParams(window.location.search).get("mode") === "overlay";
+const modeParam =
+  typeof window !== "undefined"
+    ? new URLSearchParams(window.location.search).get("mode")
+    : null;
+const isOverlayMode = modeParam === "overlay";
+const isToastMode = modeParam === "toast";
 
 /** 移除 index.html 里的启动占位；失败时用它显示错误，避免用户只看到一片纯白 */
 function clearBootSplash(errorText?: string) {
@@ -24,10 +27,9 @@ function clearBootSplash(errorText?: string) {
 // 悬浮窗需要透明窗口 + CSS 圆角，主界面保留不透明底色
 if (isOverlayMode) {
   document.documentElement.setAttribute("data-shell", "overlay");
-} else if (
-  typeof window !== "undefined" &&
-  new URLSearchParams(window.location.search).get("mode") === "augment-overlay"
-) {
+} else if (isToastMode) {
+  document.documentElement.setAttribute("data-shell", "toast");
+} else if (modeParam === "augment-overlay") {
   // 识别宿主默认隐藏，仅在查看选人战绩详情时显示
   document.documentElement.setAttribute("data-shell", "augment-overlay");
 }
@@ -70,6 +72,14 @@ async function bootstrap() {
     }
   } catch {
     // 数据包读取失败不阻塞启动：内置数据永远可用
+  }
+
+  // 右下角桌面状态提醒浮窗：极轻量单窗，独立渲染
+  if (isToastMode) {
+    const { ToastNoticeWindow } = await import("@/pages/ToastNoticeWindow");
+    clearBootSplash();
+    ReactDOM.createRoot(document.getElementById("root")!).render(<ToastNoticeWindow />);
+    return;
   }
 
   // 自动识别在后台运行，只有主动查看战绩才显示 WebView

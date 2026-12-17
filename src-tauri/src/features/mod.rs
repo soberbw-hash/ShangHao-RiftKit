@@ -306,14 +306,24 @@ pub fn schedule_ready_check_accept(lcu: Arc<LcuService>, cred: LcuLockfile) {
         if resp == "Accepted" || resp == "Declined" {
             return;
         }
-        let _ = lcu
+        if lcu
             .lcu_request(
                 &cred,
                 reqwest::Method::POST,
                 "/lol-matchmaking/v1/ready-check/accept",
                 None,
             )
-            .await;
+            .await
+            .is_ok()
+        {
+            crate::notify_desktop(crate::DesktopNoticePayload {
+                title: "已接受对局".into(),
+                detail: Some("匹配就绪已确认，正在进入选人".into()),
+                badge: Some("自动对局".into()),
+                tone: Some("success".into()),
+                champion_id: None,
+            });
+        }
     });
 }
 
@@ -542,6 +552,13 @@ pub async fn tick_champ_select_automation(
             {
                 Ok(msg) => {
                     broadcast_log(&format!("已发送（{session_id}）：{msg}"));
+                    crate::notify_desktop(crate::DesktopNoticePayload {
+                        title: "已发送队内战报".into(),
+                        detail: Some("队友近况摘要已发至选人聊天室".into()),
+                        badge: Some("自动播报".into()),
+                        tone: Some("info".into()),
+                        champion_id: None,
+                    });
                     if let Ok(mut guard) = CHAT_SENT_SESSIONS.lock() {
                         guard.push(session_id);
                         if guard.len() > 32 {
@@ -581,7 +598,15 @@ pub async fn tick_champ_select_automation(
                         let delay_ms = random_human_delay_ms(HumanDelayKind::AramBenchSwap);
                         tokio::time::sleep(std::time::Duration::from_millis(delay_ms)).await;
                     }
-                    let _ = grab_aram_bench_champion(lcu, cred, wanted).await;
+                    if grab_aram_bench_champion(lcu, cred, wanted).await.is_ok() {
+                        crate::notify_desktop(crate::DesktopNoticePayload {
+                            title: "已换入替补英雄".into(),
+                            detail: Some("大乱斗替补席秒抢成功".into()),
+                            badge: Some("替补秒抢".into()),
+                            tone: Some("success".into()),
+                            champion_id: Some(wanted),
+                        });
+                    }
                     break;
                 }
             }
@@ -808,6 +833,13 @@ async fn show_intent(
         .await?;
     }
     pick_log_once(&key, &format!("已请求预选英雄 {target}，等待正式选禁"));
+    crate::notify_desktop(crate::DesktopNoticePayload {
+        title: "已预选英雄".into(),
+        detail: Some("已帮你提前亮起目标英雄".into()),
+        badge: Some("自动预选".into()),
+        tone: Some("info".into()),
+        champion_id: Some(target),
+    });
     Ok(())
 }
 
@@ -984,6 +1016,22 @@ async fn submit_turn(
         pick_log(&format!(
             "{kind} 已提交：英雄 {target}（action {id} · 延迟 {delay_ms}ms）"
         ));
+        crate::notify_desktop(crate::DesktopNoticePayload {
+            title: if ban {
+                "已自动禁用"
+            } else {
+                "已锁定英雄"
+            }
+            .into(),
+            detail: Some(if ban {
+                "已安全避开队友预选目标".into()
+            } else {
+                "已为你选定并锁定英雄".into()
+            }),
+            badge: Some(if ban { "自动禁用" } else { "自动选人" }.into()),
+            tone: Some(if ban { "info" } else { "success" }.into()),
+            champion_id: Some(target),
+        });
     }
     result
 }

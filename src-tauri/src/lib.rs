@@ -1569,6 +1569,155 @@ fn toggle_overlay_window(
     })
 }
 
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DesktopNoticePayload {
+    pub title: String,
+    pub detail: Option<String>,
+    pub badge: Option<String>,
+    pub tone: Option<String>,
+    pub champion_id: Option<i64>,
+}
+
+static NOTICE_APP: std::sync::OnceLock<tauri::AppHandle> = std::sync::OnceLock::new();
+static NOTICE_EPOCH: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+#[cfg(windows)]
+fn show_toast_no_activate(win: &tauri::WebviewWindow) {
+    use windows::Win32::UI::WindowsAndMessaging::{
+        SetWindowPos, HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW,
+    };
+    if let Ok(hwnd) = win.hwnd() {
+        unsafe {
+            let _ = SetWindowPos(
+                hwnd,
+                Some(HWND_TOPMOST),
+                0,
+                0,
+                0,
+                0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW,
+            );
+        }
+    } else {
+        let _ = win.show();
+    }
+}
+
+#[cfg(not(windows))]
+fn show_toast_no_activate(win: &tauri::WebviewWindow) {
+    let _ = win.show();
+}
+
+#[cfg(windows)]
+fn hide_toast_window(win: &tauri::WebviewWindow) {
+    use windows::Win32::UI::WindowsAndMessaging::{ShowWindow, SW_HIDE};
+    if let Ok(hwnd) = win.hwnd() {
+        unsafe {
+            let _ = ShowWindow(hwnd, SW_HIDE);
+        }
+    } else {
+        let _ = win.hide();
+    }
+}
+
+#[cfg(not(windows))]
+fn hide_toast_window(win: &tauri::WebviewWindow) {
+    let _ = win.hide();
+}
+
+fn anchor_toast_bottom_right(win: &tauri::WebviewWindow) {
+    let monitor = win
+        .primary_monitor()
+        .ok()
+        .flatten()
+        .or_else(|| win.current_monitor().ok().flatten());
+    if let Some(m) = monitor {
+        let scale = m.scale_factor();
+        let area = m.work_area();
+        let w = (324.0 * scale).round() as i32;
+        let h = (82.0 * scale).round() as i32;
+        let margin = (18.0 * scale).round() as i32;
+        let x = area.position.x + area.size.width as i32 - w - margin;
+        let y = area.position.y + area.size.height as i32 - h - margin;
+        let _ = win.set_size(tauri::PhysicalSize::new(w as u32, h as u32));
+        let _ = win.set_position(tauri::PhysicalPosition::new(x, y));
+    }
+}
+
+fn ensure_toast_window(app: &tauri::AppHandle) -> tauri::Result<tauri::WebviewWindow> {
+    if let Some(win) = app.get_webview_window("notify-toast") {
+        apply_rounded_corners(&win);
+        return Ok(win);
+    }
+    let win = tauri::WebviewWindowBuilder::new(
+        app,
+        "notify-toast",
+        tauri::WebviewUrl::App("index.html?mode=toast".into()),
+    )
+    .title("峡谷工具箱提醒")
+    .inner_size(324.0, 82.0)
+    .transparent(false)
+    .shadow(true)
+    .decorations(false)
+    .always_on_top(true)
+    .resizable(false)
+    .visible(false)
+    .skip_taskbar(true)
+    .focused(false)
+    .build()?;
+    apply_rounded_corners(&win);
+    anchor_toast_bottom_right(&win);
+    Ok(win)
+}
+
+pub(crate) fn show_desktop_notice_with_app(app: &tauri::AppHandle, payload: DesktopNoticePayload) {
+    let epoch = NOTICE_EPOCH.fetch_add(1, Ordering::SeqCst) + 1;
+    let _ = app.emit_to("notify-toast", "riftkit://desktop-notice", payload);
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        if let Some(win) = handle.get_webview_window("notify-toast") {
+            apply_rounded_corners(&win);
+            anchor_toast_bottom_right(&win);
+            show_toast_no_activate(&win);
+        }
+    });
+    let hide_handle = app.clone();
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(std::time::Duration::from_millis(3800)).await;
+        if NOTICE_EPOCH.load(Ordering::SeqCst) == epoch {
+            let inner = hide_handle.clone();
+            let _ = hide_handle.run_on_main_thread(move || {
+                if let Some(win) = inner.get_webview_window("notify-toast") {
+                    hide_toast_window(&win);
+                }
+            });
+        }
+    });
+}
+
+pub(crate) fn notify_desktop(payload: DesktopNoticePayload) {
+    if let Some(app) = NOTICE_APP.get() {
+        show_desktop_notice_with_app(app, payload);
+    }
+}
+
+#[tauri::command]
+fn push_desktop_notice(app: tauri::AppHandle, payload: DesktopNoticePayload) {
+    show_desktop_notice_with_app(&app, payload);
+}
+
+#[tauri::command]
+fn dismiss_desktop_notice(app: tauri::AppHandle) {
+    NOTICE_EPOCH.fetch_add(1, Ordering::SeqCst);
+    let inner = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        if let Some(win) = inner.get_webview_window("notify-toast") {
+            hide_toast_window(&win);
+        }
+    });
+}
+
 // 只预建隐藏的识别宿主，用户点头像时才显示战绩详情。
 fn ensure_augment_overlay_window(app: &tauri::AppHandle) -> tauri::Result<tauri::WebviewWindow> {
     tauri::WebviewWindowBuilder::new(
@@ -1956,10 +2105,13 @@ pub fn run() {
             set_close_behavior,
             toggle_overlay_window,
             focus_main_window,
+            push_desktop_notice,
+            dismiss_desktop_notice,
             mark_webview_ready,
             window_control
         ])
         .setup(move |app| {
+            let _ = NOTICE_APP.set(app.handle().clone());
             host::spawn_named_pipe_server(app.handle().clone());
 
             // 预创建悬浮窗（隐藏）：运行时创建 WebView2 会卡住主线程，所以提前建好。
@@ -1987,6 +2139,16 @@ pub fn run() {
                         if inner2.get_webview_window("augment-overlay").is_none() {
                             if let Err(e) = ensure_augment_overlay_window(&inner2) {
                                 eprintln!("[overlay] 评级浮层预创建失败: {e}");
+                            }
+                        }
+                    });
+                    // 右下角状态提醒浮窗同样提前隐藏创建，保证自动化触发时 0 延迟弹出
+                    std::thread::sleep(std::time::Duration::from_millis(900));
+                    let inner3 = handle.clone();
+                    let _ = handle.run_on_main_thread(move || {
+                        if inner3.get_webview_window("notify-toast").is_none() {
+                            if let Err(e) = ensure_toast_window(&inner3) {
+                                eprintln!("[toast] 提醒浮窗预创建失败: {e}");
                             }
                         }
                     });

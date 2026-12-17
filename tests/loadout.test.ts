@@ -4,10 +4,17 @@ import {
   buildRunePresets,
   buildRunes,
   dedupeRunePresetsByKeystone,
+  matchRunePlanForBuild,
   spellPair,
 } from "@/features/augments/loadout";
-import { buildPresets, dedupeBuildPresets, shopBlocks } from "@/features/augments/shop";
-import { DEFAULT_ACCOUNT_CONFIG } from "@/stores/slices/automationSlice";
+import {
+  buildPresets,
+  dedupeBuildPresets,
+  ITEM_SET_TITLE,
+  shopBlocks,
+  suggestComplementaryBuild,
+} from "@/features/augments/shop";
+import { DEFAULT_ACCOUNT_CONFIG, normalizeAccount } from "@/stores/slices/automationSlice";
 import { existsSync } from "node:fs";
 
 it("全部英雄可组装两个不同符文系、九个槽位和有效技能图标", () => {
@@ -112,4 +119,47 @@ it("同名基石符文（如多套电刑）会自动合并，卡特保留电刑�
 
 it("自动导入出装与符文默认关闭，避免未授权修改玩家赛前配置", () => {
   expect(DEFAULT_ACCOUNT_CONFIG.prophetConfig.autoApplyLoadout).toBe(false);
+});
+
+it("选中流派会置顶到商店第一栏且保留全流派备选，并联动匹配对应符文", () => {
+  const kata = CHAMPIONS_DB.find((c) => c.id === 55)!;
+  const presets = buildPresets(kata);
+  const adPreset = presets.find((p) => p.id === "kata-ad")!;
+  const seaOrOther = presets.find((p) => p.id !== adPreset.id)!;
+  expect(adPreset).toBeTruthy();
+  expect(seaOrOther).toBeTruthy();
+
+  const blocks = shopBlocks(kata, adPreset.id);
+  expect(ITEM_SET_TITLE).toBe("峡谷工具箱");
+  expect(ITEM_SET_TITLE).not.toContain("上号");
+  expect(blocks[0].type).toBe(`★ ${kata.name} · ${adPreset.label}`);
+  expect(blocks.some((b) => b.type === seaOrOther.label)).toBe(true);
+
+  const runePlans = buildRunePresets(kata);
+  expect(matchRunePlanForBuild(adPreset, runePlans)?.keystone).toBe("征服者");
+  expect(
+    matchRunePlanForBuild({ label: "AP 爆发秒杀流", tag: "AP" }, runePlans)?.keystone,
+  ).toBe("电刑");
+});
+
+it("阵容伤害失衡时会建议互补流派，且能记住并归一化每个英雄的首选流派", () => {
+  const kata = CHAMPIONS_DB.find((c) => c.id === 55)!;
+  const presets = buildPresets(kata);
+  const apPreset = presets.find((p) => p.id !== "kata-ad")!;
+  const suggestion = suggestComplementaryBuild(
+    ["AP", "AP", "AP", "AP", "MIXED"],
+    presets,
+    apPreset.id,
+  );
+  expect(suggestion?.preset.id).toBe("kata-ad");
+  expect(suggestComplementaryBuild(["AD", "AP", "AD", "AP", "MIXED"], presets, apPreset.id)).toBeNull();
+
+  const normalized = normalizeAccount({
+    championLoadouts: {
+      55: { buildId: "kata-ad", runeId: "rune-alt-0" },
+      [-1]: { buildId: "bad" },
+    },
+  });
+  expect(normalized.championLoadouts?.[55]).toEqual({ buildId: "kata-ad", runeId: "rune-alt-0" });
+  expect(normalized.championLoadouts?.[-1]).toBeUndefined();
 });

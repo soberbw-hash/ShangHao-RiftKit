@@ -51,12 +51,19 @@ export interface ProphetOptionsConfig {
   lobbyReportFormat?: LobbyReportFormatConfig;
 }
 
+export interface ChampionLoadoutPreference {
+  buildId?: string;
+  runeId?: string;
+}
+
 export interface AccountProfileConfig {
   region: string;
   featureToggles: Record<string, boolean>;
   horseTiers: HorseTierRule[];
   prophetConfig: ProphetOptionsConfig;
   favoriteChampions: number[];
+  /** 每个英雄记住的个人首选出装与符文流派 */
+  championLoadouts?: Record<number, ChampionLoadoutPreference>;
   wishlistSkins: string[];
   favoriteAugments: string[];
   quickMessages: string[];
@@ -119,6 +126,7 @@ export const DEFAULT_ACCOUNT_CONFIG: AccountProfileConfig = {
   horseTiers: DEFAULT_HORSE_TIERS,
   prophetConfig: { ...DEFAULT_PROPHET_CONFIG },
   favoriteChampions: [],
+  championLoadouts: {},
   wishlistSkins: ["103001", "64001"],
   favoriteAugments: ["aug-mystic-punch", "aug-jeweled-gauntlet"],
   quickMessages: [
@@ -201,6 +209,21 @@ function normalizeLanePresets(
   return out;
 }
 
+function normalizeChampionLoadouts(
+  raw: AccountProfileConfig["championLoadouts"] | undefined,
+): Record<number, ChampionLoadoutPreference> {
+  if (!raw || typeof raw !== "object") return {};
+  const out: Record<number, ChampionLoadoutPreference> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    const id = Number(k);
+    if (!Number.isSafeInteger(id) || id <= 0 || !v || typeof v !== "object") continue;
+    const buildId = typeof v.buildId === "string" && v.buildId.trim() ? v.buildId : undefined;
+    const runeId = typeof v.runeId === "string" && v.runeId.trim() ? v.runeId : undefined;
+    if (buildId || runeId) out[id] = { ...(buildId ? { buildId } : {}), ...(runeId ? { runeId } : {}) };
+  }
+  return out;
+}
+
 export function normalizeAccount(raw: Partial<AccountProfileConfig> | undefined): AccountProfileConfig {
   const old = raw?.prophetConfig;
   const cfg = { ...DEFAULT_PROPHET_CONFIG, ...old };
@@ -222,6 +245,7 @@ export function normalizeAccount(raw: Partial<AccountProfileConfig> | undefined)
     featureToggles: { ...DEFAULT_FEATURE_TOGGLES, ...(raw?.featureToggles ?? {}) },
     horseTiers: migrateHorseTiers(raw?.horseTiers),
     lanePresets: normalizeLanePresets(raw?.lanePresets),
+    championLoadouts: normalizeChampionLoadouts(raw?.championLoadouts),
     prophetConfig: cfg,
     // 老配置没有 aiReview，补默认值而不是留 undefined
     aiReview: { ...DEFAULT_AI_REVIEW, ...(raw?.aiReview ?? {}) },

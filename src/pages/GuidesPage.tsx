@@ -2,7 +2,7 @@ import { BuildLab, GameText } from "@/features/augments/BuildLab";
 import { useEffect, useMemo, useState } from "react";
 import { Download, Search, Star, WandSparkles } from "lucide-react";
 import { roleLabel, roleShort } from "@/data/roleLabels";
-import { buildRunePresets, importLoadout, importRunes } from "@/features/augments/loadout";
+import { buildRunePresets, importLoadout, importRunes, matchRunePlanForBuild } from "@/features/augments/loadout";
 import { buildPresets, importShop } from "@/features/augments/shop";
 
 import { DataPatchBadge } from "@/features/gamedata/DataPatchBadge";
@@ -194,24 +194,39 @@ export const GuidesPage = ({
     return picked;
   }, [augRec]);
   const trapAugments = [...augRec.traps, ...augRec.cautions];
+  const savedHeroLoadout = account.championLoadouts?.[selectedChamp.id];
   const champBuildPresets = useMemo(() => buildPresets(selectedChamp), [selectedChamp]);
   const champRunePresets = useMemo(() => buildRunePresets(selectedChamp), [selectedChamp]);
   useEffect(() => {
-    setBuildPresetId((prev) =>
-      champBuildPresets.some((b) => b.id === prev) ? prev : (champBuildPresets[0]?.id ?? ""),
-    );
-  }, [champBuildPresets]);
+    const saved = savedHeroLoadout?.buildId;
+    setBuildPresetId((prev) => {
+      if (saved && champBuildPresets.some((b) => b.id === saved)) return saved;
+      return champBuildPresets.some((b) => b.id === prev) ? prev : (champBuildPresets[0]?.id ?? "");
+    });
+  }, [champBuildPresets, savedHeroLoadout?.buildId]);
   useEffect(() => {
-    setRunePresetId((prev) =>
-      champRunePresets.some((r) => r.id === prev) ? prev : (champRunePresets[0]?.id ?? ""),
-    );
-  }, [champRunePresets]);
+    const saved = savedHeroLoadout?.runeId;
+    setRunePresetId((prev) => {
+      if (saved && champRunePresets.some((r) => r.id === saved)) return saved;
+      return champRunePresets.some((r) => r.id === prev) ? prev : (champRunePresets[0]?.id ?? "");
+    });
+  }, [champRunePresets, savedHeroLoadout?.runeId]);
   const activeBuildPreset =
     champBuildPresets.find((b) => b.id === buildPresetId) ?? champBuildPresets[0] ?? null;
   const secondaryBuildPreset =
     champBuildPresets.find((b) => b.id !== activeBuildPreset?.id) ?? null;
   const activeRunePlan =
     champRunePresets.find((r) => r.id === runePresetId) ?? champRunePresets[0] ?? null;
+
+  const saveHeroLoadoutPref = (nextBuildId: string, nextRuneId: string) => {
+    updateActiveAccount((acc) => ({
+      ...acc,
+      championLoadouts: {
+        ...(acc.championLoadouts ?? {}),
+        [selectedChamp.id]: { buildId: nextBuildId, runeId: nextRuneId },
+      },
+    }));
+  };
   const gradeClass = (grade?: string) =>
     grade === "S"
       ? "bg-[var(--sg-danger-soft)] text-[var(--sg-danger)]"
@@ -371,12 +386,13 @@ export const GuidesPage = ({
                   <Button
                     size="sm"
                     variant="primary"
-                    title="将当前所选出装方案与符文页一键应用到客户端"
+                    title="应用当前符文页，并将全部流派一起导入商店（当前查看的流派排在第一栏）"
                     onClick={() =>
                       void importLoadout(selectedChamp, {
                         allowOutsideChampSelect: true,
                         runePlan: activeRunePlan ?? undefined,
                         buildPresetId: activeBuildPreset?.id,
+                        preferSea: activeBuildPreset?.isSea ?? false,
                       })
                     }
                   >
@@ -446,7 +462,14 @@ export const GuidesPage = ({
                           ariaLabel="选择出装方案"
                           className="max-w-[210px] flex-1"
                           value={activeBuildPreset.id}
-                          onChange={setBuildPresetId}
+                          onChange={(nextId) => {
+                            setBuildPresetId(nextId);
+                            const nextBuild = champBuildPresets.find((b) => b.id === nextId);
+                            const matched = matchRunePlanForBuild(nextBuild, champRunePresets);
+                            const nextRuneId = matched ? matched.id : (activeRunePlan?.id ?? runePresetId);
+                            if (matched) setRunePresetId(matched.id);
+                            saveHeroLoadoutPref(nextId, nextRuneId);
+                          }}
                           options={champBuildPresets.map((b) => ({
                             id: b.id,
                             label: b.label,
@@ -465,11 +488,17 @@ export const GuidesPage = ({
                     <Button
                       size="sm"
                       variant="secondary"
-                      onClick={() => void importShop(selectedChamp, activeBuildPreset?.id)}
+                      title="将全部流派一起导入游戏商店，当前查看的流派排在第一栏"
+                      onClick={() =>
+                        void importShop(selectedChamp, activeBuildPreset?.id, activeBuildPreset?.isSea ?? false)
+                      }
                     >
                       <Download className="h-3.5 w-3.5" /> 导入
                     </Button>
                   </div>
+                  <p className="mt-1 text-[11px] text-[var(--sg-ink-2)]">
+                    导入会自动带上全部流派方便局内切换，当前查看的流派排在第一栏
+                  </p>
 
                   <div className="mt-2 space-y-2">
                     {activeBuildPreset ? (
@@ -492,7 +521,13 @@ export const GuidesPage = ({
                     {secondaryBuildPreset ? (
                       <button
                         type="button"
-                        onClick={() => setBuildPresetId(secondaryBuildPreset.id)}
+                        onClick={() => {
+                          setBuildPresetId(secondaryBuildPreset.id);
+                          const matched = matchRunePlanForBuild(secondaryBuildPreset, champRunePresets);
+                          const nextRuneId = matched ? matched.id : (activeRunePlan?.id ?? runePresetId);
+                          if (matched) setRunePresetId(matched.id);
+                          saveHeroLoadoutPref(secondaryBuildPreset.id, nextRuneId);
+                        }}
                         title={`点击切换为「${secondaryBuildPreset.label}」`}
                         className="flex w-full items-center justify-between gap-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] px-2.5 py-1.5 text-left transition-colors hover:bg-[var(--sg-row-hover)]"
                       >
@@ -520,7 +555,10 @@ export const GuidesPage = ({
                           ariaLabel="选择符文方案"
                           className="max-w-[220px] flex-1"
                           value={activeRunePlan.id}
-                          onChange={setRunePresetId}
+                          onChange={(nextRuneId) => {
+                            setRunePresetId(nextRuneId);
+                            saveHeroLoadoutPref(activeBuildPreset?.id ?? buildPresetId, nextRuneId);
+                          }}
                           options={champRunePresets.map((r) => ({
                             id: r.id,
                             label: r.label,

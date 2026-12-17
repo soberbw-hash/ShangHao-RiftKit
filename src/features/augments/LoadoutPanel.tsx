@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
-import { Check, WandSparkles } from "lucide-react";
+import { Check, Sparkles, WandSparkles } from "lucide-react";
 import { ChampionAvatar, ItemIcon, RuneBadge } from "@/components/LoLAssets";
 import { PresetSelect } from "@/components/PresetSelect";
 import { Button } from "@/design-system/components";
 import { getSpellDisplayName, getSpellIconUrl } from "@/data/lolAssets";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
+import { getActiveAccount, useAppStore } from "@/stores/appStore";
 import type { ChampionMeta } from "@/types/domain";
-import { buildRunePresets, spellPair } from "./loadout";
-import { buildPresets, shopBlocks } from "./shop";
+import { buildRunePresets, matchRunePlanForBuild, spellPair } from "./loadout";
+import { buildPresets, ITEM_SET_TITLE, shopBlocks, suggestComplementaryBuild } from "./shop";
 
 export function LoadoutPanel({
   hero,
@@ -22,24 +23,75 @@ export function LoadoutPanel({
 }) {
   const runePlans = useMemo(() => buildRunePresets(hero), [hero]);
   const buildList = useMemo(() => buildPresets(hero, sea), [hero, sea]);
+  const savedLoadout = useAppStore((s) => getActiveAccount(s).championLoadouts?.[hero.id]);
+  const updateActiveAccount = useAppStore((s) => s.updateActiveAccount);
+  const liveLobbySlots = useAppStore((s) => s.liveLobbySlots);
 
-  const [runeId, setRuneId] = useState<string>(() => runePlans[0]?.id ?? "");
-  const [buildId, setBuildId] = useState<string>(() => buildList[0]?.id ?? "");
+  const [runeId, setRuneId] = useState<string>(() => {
+    const saved = savedLoadout?.runeId;
+    return saved && runePlans.some((r) => r.id === saved) ? saved : (runePlans[0]?.id ?? "");
+  });
+  const [buildId, setBuildId] = useState<string>(() => {
+    const saved = savedLoadout?.buildId;
+    return saved && buildList.some((b) => b.id === saved) ? saved : (buildList[0]?.id ?? "");
+  });
 
   useEffect(() => {
-    setRuneId((prev) => (runePlans.some((r) => r.id === prev) ? prev : (runePlans[0]?.id ?? "")));
-  }, [runePlans]);
+    const saved = savedLoadout?.runeId;
+    setRuneId((prev) => {
+      if (saved && runePlans.some((r) => r.id === saved)) return saved;
+      return runePlans.some((r) => r.id === prev) ? prev : (runePlans[0]?.id ?? "");
+    });
+  }, [runePlans, savedLoadout?.runeId]);
 
   useEffect(() => {
-    setBuildId((prev) => (buildList.some((b) => b.id === prev) ? prev : (buildList[0]?.id ?? "")));
-  }, [buildList]);
+    const saved = savedLoadout?.buildId;
+    setBuildId((prev) => {
+      if (saved && buildList.some((b) => b.id === saved)) return saved;
+      return buildList.some((b) => b.id === prev) ? prev : (buildList[0]?.id ?? "");
+    });
+  }, [buildList, savedLoadout?.buildId]);
 
   const activeRune = runePlans.find((r) => r.id === runeId) ?? runePlans[0] ?? null;
   const activeBuild = buildList.find((b) => b.id === buildId) ?? buildList[0] ?? null;
   const spells = spellPair(hero, lane, sea);
 
+  const selfTeam = liveLobbySlots.find((s) => s.isSelf)?.team ?? "blue";
+  const allyDamageTypes = useMemo(
+    () => liveLobbySlots.filter((s) => s.team === selfTeam).map((s) => s.damageType),
+    [liveLobbySlots, selfTeam],
+  );
+  const compSuggestion = useMemo(
+    () => suggestComplementaryBuild(allyDamageTypes, buildList, activeBuild?.id),
+    [allyDamageTypes, buildList, activeBuild?.id],
+  );
+
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<string[]>([]);
+
+  const savePreferredLoadout = (nextBuildId: string, nextRuneId: string) => {
+    updateActiveAccount((acc) => ({
+      ...acc,
+      championLoadouts: {
+        ...(acc.championLoadouts ?? {}),
+        [hero.id]: { buildId: nextBuildId, runeId: nextRuneId },
+      },
+    }));
+  };
+
+  const handleRuneChange = (nextRuneId: string) => {
+    setRuneId(nextRuneId);
+    savePreferredLoadout(activeBuild?.id ?? buildId, nextRuneId);
+  };
+
+  const handleBuildChange = (nextId: string) => {
+    setBuildId(nextId);
+    const nextBuild = buildList.find((b) => b.id === nextId);
+    const matchedRune = matchRunePlanForBuild(nextBuild, runePlans);
+    const nextRuneId = matchedRune ? matchedRune.id : (activeRune?.id ?? runeId);
+    if (matchedRune) setRuneId(matchedRune.id);
+    savePreferredLoadout(nextId, nextRuneId);
+  };
 
   const equip = async (withRunes: boolean) => {
     if (busy) return;
@@ -66,11 +118,11 @@ export function LoadoutPanel({
         }
       }
       const set = await desktopBridge.applyItemSet(
-        "上号 · " + hero.name,
+        ITEM_SET_TITLE,
         hero.id,
-        shopBlocks(hero, activeBuild?.id),
+        shopBlocks(hero, activeBuild?.id, sea),
       );
-      status.push(set ? "商店配装已导入" : "配装未确认");
+      status.push(set ? "全流派配装已导入" : "配装未确认");
     } catch (error) {
       status.push("配装 · " + String(error));
     } finally {
@@ -96,7 +148,7 @@ export function LoadoutPanel({
               <PresetSelect
                 ariaLabel="选择符文流派"
                 value={activeRune.id}
-                onChange={setRuneId}
+                onChange={handleRuneChange}
                 options={runePlans.map((r) => ({
                   id: r.id,
                   label: r.label,
@@ -122,13 +174,13 @@ export function LoadoutPanel({
         ) : null}
 
         {activeBuild ? (
-          <div>
+          <div title="导入时会自动把全部流派一起写入商店，当前选中的流派排在第一栏">
             <b>出装</b>
             <div className="min-w-0 space-y-1.5">
               <PresetSelect
                 ariaLabel="选择出装流派"
                 value={activeBuild.id}
-                onChange={setBuildId}
+                onChange={handleBuildChange}
                 options={buildList.map((b) => ({
                   id: b.id,
                   label: b.label,
@@ -145,6 +197,17 @@ export function LoadoutPanel({
                   </div>
                 ))}
               </div>
+              {compSuggestion ? (
+                <button
+                  type="button"
+                  onClick={() => handleBuildChange(compSuggestion.preset.id)}
+                  className="flex w-full items-center gap-1.5 rounded-[7px] bg-[var(--sg-blue-soft)] px-2 py-1 text-left text-[11px] font-medium text-[var(--sg-blue-deep)] transition-colors hover:opacity-90"
+                  title="点击切换至该流派及匹配符文"
+                >
+                  <Sparkles className="h-3 w-3 shrink-0" />
+                  <span className="truncate">{compSuggestion.reason}</span>
+                </button>
+              ) : null}
             </div>
           </div>
         ) : null}
@@ -169,7 +232,7 @@ export function LoadoutPanel({
             disabled={busy}
             variant="primary"
             className="flex-1"
-            title="将所选出装与符文页一键写入客户端（保留你的 D/F 键位）"
+            title="应用当前符文页，并将全部流派导入商店（当前选中的排在第一栏）"
             onClick={() => void equip(true)}
           >
             <WandSparkles size={14} />
@@ -180,7 +243,8 @@ export function LoadoutPanel({
           size="sm"
           disabled={busy}
           variant={activeRune ? "secondary" : "primary"}
-          className="flex-1"
+          className={activeRune ? "shrink-0" : "flex-1"}
+          title="不改符文，仅将全部流派导入商店（当前选中的排在第一栏）"
           onClick={() => void equip(false)}
         >
           {busy ? "应用中…" : activeRune ? "仅导装备" : "导入商店配装"}
@@ -191,7 +255,7 @@ export function LoadoutPanel({
         <div className="break-words text-center text-[11px] text-[var(--sg-ink-2)]" role="status">
           {outcome.map((line) => (
             <div key={line}>
-              {line.endsWith("已启用") || line.endsWith("已导入") ? <Check size={12} className="inline" /> : null}{" "}
+              {line.includes("已启用") || line.includes("已导入") ? <Check size={12} className="inline" /> : null}{" "}
               {line}
             </div>
           ))}

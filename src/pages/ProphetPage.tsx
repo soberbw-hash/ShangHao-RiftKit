@@ -4,13 +4,17 @@ import { FolderSearch, PowerOff, RefreshCw, ShieldCheck, Sparkles } from "lucide
 import {
   Button,
   EmptyState,
+  FloatingHoverCard,
   IconButton,
   Input,
+  type PointerPoint,
   SectionCard,
   StatusPill,
 } from "@/design-system/components";
 import { OnboardingGuide } from "@/components/OnboardingGuide";
 import { AugmentCrest, ChampionAvatar } from "@/components/LoLAssets";
+import { insightText } from "@/data/haidouData";
+import { GameText } from "@/features/augments/BuildLab";
 import { recommendAugmentsForChampion } from "@/features/augments/championAugmentRecommender";
 import { buildTidyLobbyReport, type ComputedScoutSlot } from "@/features/prophet/chatReportFormatter";
 import { DamageMixBar } from "@/features/prophet/DamageMixBar";
@@ -50,6 +54,16 @@ export const ProphetPage = () => {
   const [selected, select] = useState<{id:string; player:string; session:string|null} | null>(null);
   const selectedSlotId = selected?.session === session ? selected.id : null;
   const [pathDraft, setPathDraft] = useState("");
+  const [augHover, setAugHover] = useState<{
+    name: string;
+    tier: string;
+    grade?: string;
+    winRate?: number;
+    description: string;
+    insight: string;
+    rect: { left: number; top: number; bottom: number };
+    pointer: PointerPoint;
+  } | null>(null);
 
   const account = useAppStore(getActiveAccount);
   const clientStatus = useAppStore((s) => s.clientStatus);
@@ -170,45 +184,7 @@ export const ProphetPage = () => {
           : "未识别游戏安装目录";
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3">
-      {/* 连接状态条：一行说清状态，未登录时不摆不可用的控件 */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-1 py-0.5">
-        <div className="flex min-w-0 items-center gap-2">
-          <span
-            className={
-              clientStatus.summonerName
-                ? "h-2 w-2 shrink-0 rounded-full bg-[var(--sg-success)]"
-                : clientStatus.needAdmin
-                  ? "h-2 w-2 shrink-0 rounded-full bg-[var(--sg-warning)]"
-                  : "h-2 w-2 shrink-0 rounded-full bg-[var(--sg-ink-2)]"
-            }
-          />
-          <span className="truncate text-[12px] font-medium text-[var(--sg-ink-0)]">{clientLabel}</span>
-          <span className="hidden truncate text-[11px] text-[var(--sg-ink-2)] sm:inline">
-            · {clientStatus.region}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          {clientStatus.needAdmin ? (
-            // 不弹「以管理员重启」：那是让用户替程序解决权限问题。
-            // 这里只说明状态，后台会静默重试，可读时自动连上。
-            <span className="text-[11px] text-[var(--sg-ink-2)]">正在等待客户端可读取</span>
-          ) : null}
-          <IconButton
-            size="sm"
-            title="重新探测客户端"
-            aria-label="重新探测客户端"
-            onClick={() => {
-              void refreshClientStatus();
-              pushToast({ tone: "info", title: "已重新探测本地客户端" });
-            }}
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-          </IconButton>
-        </div>
-      </div>
-
+    <div className="flex min-h-0 flex-1 flex-col gap-2.5">
       {clientStatus.phase === "not-installed" ? (
         <div className="flex flex-wrap items-center gap-2 rounded-[12px] bg-[var(--sg-glass-bg-soft)] px-3.5 py-2.5">
           <FolderSearch className="h-4 w-4 shrink-0 text-[var(--sg-blue)]" />
@@ -241,6 +217,41 @@ export const ProphetPage = () => {
           isProphetEnabled && sourceSlots.length > 0 ? "shrink-0" : "flex-1"
         }`}
         title="战局洞察 · 5v5"
+        headerAction={
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 rounded-full bg-[var(--sg-fill-1)] px-2.5 py-1">
+              <span
+                className={
+                  clientStatus.summonerName
+                    ? "h-2 w-2 shrink-0 rounded-full bg-[var(--sg-success)]"
+                    : clientStatus.needAdmin
+                      ? "h-2 w-2 shrink-0 rounded-full bg-[var(--sg-warning)]"
+                      : "h-2 w-2 shrink-0 rounded-full bg-[var(--sg-ink-2)]"
+                }
+              />
+              <span className="max-w-[200px] truncate text-[12px] font-medium text-[var(--sg-ink-0)]">
+                {clientLabel}
+              </span>
+              <span className="hidden text-[11px] text-[var(--sg-ink-2)] sm:inline">
+                · {clientStatus.region}
+              </span>
+            </div>
+            {clientStatus.needAdmin ? (
+              <span className="text-[11px] text-[var(--sg-ink-2)]">等待可读</span>
+            ) : null}
+            <IconButton
+              size="sm"
+              title="重新探测客户端"
+              aria-label="重新探测客户端"
+              onClick={() => {
+                void refreshClientStatus();
+                pushToast({ tone: "info", title: "已重新探测本地客户端" });
+              }}
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+            </IconButton>
+          </div>
+        }
       >
         {!isProphetEnabled ? (
           <div className="mt-3">
@@ -293,28 +304,58 @@ export const ProphetPage = () => {
             />
 
             {/* 当前锁定英雄 · 海克斯即时推荐 */}
-            <div className="rounded-[10px] bg-[var(--sg-fill-1)] px-3 py-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-[12px] font-semibold">
+            <div className="rounded-[10px] bg-[var(--sg-fill-1)] px-3 py-2">
+              <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
+                <div className="flex shrink-0 items-center gap-2.5">
                   <ChampionAvatar
                     champRef={heroAugRec.champion.id}
                     name={heroAugRec.champion.name}
-                    size="xs"
+                    size="sm"
                   />
-                  <Sparkles className="h-3.5 w-3.5 text-[var(--sg-blue)]" />
-                  <span>{heroAugRec.champion.name} · 推荐海克斯强化</span>
-                  {heroAugRec.haidouBacked ? (
-                    <span className="rounded-[6px] bg-[var(--sg-blue-soft)] px-1.5 py-0.5 text-[10px] text-[var(--sg-blue-deep)]">
-                      海斗数据 · 胜率 {heroAugRec.haidouWinRate?.toFixed(1) ?? "--"}%
-                    </span>
-                  ) : null}
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--sg-ink-0)]">
+                      <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--sg-blue)]" />
+                      <span className="truncate">{heroAugRec.champion.name} · 推荐海克斯强化</span>
+                    </div>
+                    {heroAugRec.haidouBacked ? (
+                      <div className="mt-0.5 text-[11px] tabular-nums text-[var(--sg-blue-deep)]">
+                        海斗数据 · 胜率 {heroAugRec.haidouWinRate?.toFixed(1) ?? "--"}%
+                      </div>
+                    ) : null}
+                  </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-1.5">
+
+                <div className="grid min-w-0 flex-1 grid-cols-2 gap-1.5 sm:grid-cols-4">
                   {[...heroAugRec.prismatic.slice(0, 2), ...heroAugRec.gold.slice(0, 2)].map((aug) => (
                     <div
                       key={aug.id}
-                      className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-2 py-1 text-[11px]"
-                      title={aug.description}
+                      onMouseEnter={(e) => {
+                        const r = e.currentTarget.getBoundingClientRect();
+                        setAugHover({
+                          name: aug.name,
+                          tier: aug.tier,
+                          grade: "haidouGrade" in aug ? aug.haidouGrade : undefined,
+                          winRate: "haidouWinRate" in aug ? aug.haidouWinRate : undefined,
+                          description: aug.description,
+                          insight: insightText(heroAugRec.champion.id, aug.name),
+                          rect: { left: r.left, top: r.top, bottom: r.bottom },
+                          pointer: { x: e.clientX, y: e.clientY },
+                        });
+                      }}
+                      onMouseMove={(e) => {
+                        const r = e.currentTarget.getBoundingClientRect();
+                        setAugHover((prev) =>
+                          prev && prev.name === aug.name
+                            ? {
+                                ...prev,
+                                rect: { left: r.left, top: r.top, bottom: r.bottom },
+                                pointer: { x: e.clientX, y: e.clientY },
+                              }
+                            : prev,
+                        );
+                      }}
+                      onMouseLeave={() => setAugHover(null)}
+                      className="flex min-w-0 cursor-default items-center gap-2 rounded-[8px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-2 py-1 text-[11px] transition-colors hover:border-[var(--sg-blue)]/40"
                     >
                       <AugmentCrest
                         augmentId={aug.id}
@@ -323,13 +364,13 @@ export const ProphetPage = () => {
                         iconUrl={aug.iconUrl}
                         cdnFallbackUrl={aug.cdnFallbackUrl}
                       />
-                      <div>
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-semibold leading-tight text-[var(--sg-ink-0)]">{aug.name}</span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1">
+                          <span className="truncate font-semibold leading-tight text-[var(--sg-ink-0)]">{aug.name}</span>
                           {"haidouGrade" in aug && aug.haidouGrade ? (
                             <span
                               className={
-                                "rounded-[5px] px-1 text-[10px] font-bold " +
+                                "shrink-0 rounded-[5px] px-1 text-[10px] font-bold " +
                                 (aug.haidouGrade === "S"
                                   ? "bg-[var(--sg-danger-soft)] text-[var(--sg-danger)]"
                                   : aug.haidouGrade === "A"
@@ -381,6 +422,30 @@ export const ProphetPage = () => {
       </SectionCard>
 
 
+
+      {augHover ? (
+        <FloatingHoverCard rect={augHover.rect} pointer={augHover.pointer} width={330}>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[13px] font-semibold text-[var(--sg-ink-0)]">{augHover.name}</span>
+            <div className="flex items-center gap-1">
+              {augHover.grade ? (
+                <StatusPill tone={augHover.grade === "S" ? "danger" : augHover.grade === "A" ? "warning" : "neutral"}>
+                  {augHover.grade}{augHover.winRate !== undefined ? ` · ${augHover.winRate.toFixed(1)}%` : ""}
+                </StatusPill>
+              ) : null}
+              <StatusPill tone={augHover.tier === "棱彩" ? "danger" : "warning"}>{augHover.tier}</StatusPill>
+            </div>
+          </div>
+          <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--sg-ink-1)]">
+            <GameText text={augHover.description} />
+          </p>
+          {augHover.insight ? (
+            <p className="mt-1.5 whitespace-pre-line border-t border-[var(--sg-divider)] pt-1.5 text-[11px] leading-relaxed text-[var(--sg-ink-2)]">
+              {augHover.insight}
+            </p>
+          ) : null}
+        </FloatingHoverCard>
+      ) : null}
 
       {selectedItem ? (
         <PlayerDetailDrawer
