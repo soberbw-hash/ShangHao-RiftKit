@@ -5,7 +5,7 @@ use std::{cell::RefCell, sync::Mutex, time::Instant};
 use std::{sync::Arc, time::Duration};
 use tauri::{Emitter, Manager, WebviewWindow};
 use windows::Win32::{
-    Foundation::{COLORREF, HWND, POINT, RECT, SIZE},
+    Foundation::{COLORREF, HWND, LPARAM, LRESULT, POINT, RECT, SIZE, WPARAM},
     Graphics::Gdi::{
         ClientToScreen, CreateCompatibleDC, CreateDIBSection, DeleteDC, DeleteObject, SelectObject,
         AC_SRC_ALPHA, AC_SRC_OVER, BITMAPINFO, BITMAPINFOHEADER, BLENDFUNCTION, DIB_RGB_COLORS,
@@ -67,6 +67,67 @@ pub struct Frame {
     epoch: u64,
     lobby: Option<String>,
     match_id: Option<String>,
+}
+
+// ---- 低级键盘钩子：游戏以管理员运行时，普通权限进程的 GetAsyncKeyState 读不到它的按键（UIPI 拦截） ----
+// 低级钩子由 win32k 直接投递到钩子线程消息队列，不受目标窗口完整性级别影响，所以用它判断计分板键是否按住。
+use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
+
+static HOOK_VK: AtomicI32 = AtomicI32::new(0x09);
+static HOOK_TAB_DOWN: AtomicBool = AtomicBool::new(false);
+static HOOK_SPACE_DOWN: AtomicBool = AtomicBool::new(false);
+static HOOK_STARTED: AtomicBool = AtomicBool::new(false);
+
+unsafe extern "system" fn keyboard_hook(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
+    if code >= 0 {
+        let kb = &*(lparam.0 as *const KBDLLHOOKSTRUCT);
+        let vk = kb.vkCode as i32;
+        let msg = wparam.0 as u32;
+        let down = msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN;
+        let up = msg == WM_KEYUP || msg == WM_SYSKEYUP;
+        if vk == HOOK_VK.load(Ordering::Relaxed) {
+            if down {
+                HOOK_TAB_DOWN.store(true, Ordering::Relaxed);
+            } else if up {
+                HOOK_TAB_DOWN.store(false, Ordering::Relaxed);
+            }
+        } else if vk == 0x20 {
+            if down {
+                HOOK_SPACE_DOWN.store(true, Ordering::Relaxed);
+            } else if up {
+                HOOK_SPACE_DOWN.store(false, Ordering::Relaxed);
+            }
+        }
+    }
+    CallNextHookEx(None, code, wparam, lparam)
+}
+
+fn ensure_key_hook() {
+    if HOOK_STARTED.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    let spawned = std::thread::Builder::new()
+        .name("hud-key-hook".into())
+        .spawn(|| unsafe {
+            // 先强制创建本线程的消息队列：低级钩子要靠它接收按键消息
+            let mut boot = MSG::default();
+            let _ = PeekMessageW(&mut boot, None, 0, 0, PM_NOREMOVE);
+            let hook = match SetWindowsHookExW(WH_KEYBOARD_LL, Some(keyboard_hook), None, 0) {
+                Ok(h) => h,
+                Err(e) => {
+                    crate::game_ui::diag("hook", &format!("SetWindowsHookExW failed: {e}"));
+                    HOOK_STARTED.store(false, Ordering::SeqCst);
+                    return;
+                }
+            };
+            crate::game_ui::diag("hook", "WH_KEYBOARD_LL installed");
+            let mut msg = MSG::default();
+            while GetMessageW(&mut msg, None, 0, 0).as_bool() {}
+            let _ = UnhookWindowsHookEx(hook);
+        });
+    if spawned.is_err() {
+        HOOK_STARTED.store(false, Ordering::SeqCst);
+    }
 }
 
 fn tab_state_payload(
@@ -214,6 +275,8 @@ pub fn track(
         let mut tab_detail = false;
         let mut prev_space = false;
         crate::game_ui::diag("track", "hud track started");
+        ensure_key_hook();
+        let mut poll_logged: u64 = 0;
         while !service.is_stopped() {
             if let Some(f) = last.as_ref().filter(|f| f.draft && f.team) {
                 use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
@@ -253,6 +316,15 @@ pub fn track(
                     .map(|p| crate::game_ui::load_prefs_cached(std::path::Path::new(p)))
                     .unwrap_or_default();
                 let vk = prefs.scoreboard_vk();
+                HOOK_VK.store(vk, Ordering::Relaxed);
+                if poll_logged != f.epoch {
+                    poll_logged = f.epoch;
+                    let fg_match = unsafe { GetForegroundWindow().0 as usize == client };
+                    crate::game_ui::diag(
+                        "keys",
+                        &format!("polling epoch={} vk=0x{vk:X} client={client} fg_match={fg_match}", f.epoch),
+                    );
+                }
                 for _ in 0..8 {
                     tokio::time::sleep(Duration::from_millis(28)).await;
                     unsafe {
@@ -260,8 +332,9 @@ pub fn track(
                             break;
                         }
                     }
-                    let held = unsafe { GetAsyncKeyState(vk) < 0 };
-                    let space = unsafe { GetAsyncKeyState(0x20) < 0 };
+                    // 钩子状态为主；GetAsyncKeyState 仅在游戏非管理员时有效，留作兜底
+                    let held = HOOK_TAB_DOWN.load(Ordering::Relaxed) || unsafe { GetAsyncKeyState(vk) < 0 };
+                    let space = HOOK_SPACE_DOWN.load(Ordering::Relaxed) || unsafe { GetAsyncKeyState(0x20) < 0 };
                     let mut changed = false;
                     if held != tab_held {
                         tab_held = held;
