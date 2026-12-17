@@ -77,6 +77,9 @@ static HOOK_VK: AtomicI32 = AtomicI32::new(0x09);
 static HOOK_TAB_DOWN: AtomicBool = AtomicBool::new(false);
 static HOOK_SPACE_DOWN: AtomicBool = AtomicBool::new(false);
 static HOOK_STARTED: AtomicBool = AtomicBool::new(false);
+/// F8：呼出/收起「出装跟随」浮窗（边沿触发，消费一次置回 false）
+static HOOK_BUILD_TOGGLE: AtomicBool = AtomicBool::new(false);
+static HOOK_F8_DOWN: AtomicBool = AtomicBool::new(false);
 
 unsafe extern "system" fn keyboard_hook(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     if code >= 0 {
@@ -96,6 +99,15 @@ unsafe extern "system" fn keyboard_hook(code: i32, wparam: WPARAM, lparam: LPARA
                 HOOK_SPACE_DOWN.store(true, Ordering::Relaxed);
             } else if up {
                 HOOK_SPACE_DOWN.store(false, Ordering::Relaxed);
+            }
+        } else if vk == 0x77 {
+            // VK_F8：出装跟随面板开关。长按的自动重复不能反复切换，所以只在按下沿记一次
+            if down {
+                if !HOOK_F8_DOWN.swap(true, Ordering::Relaxed) {
+                    HOOK_BUILD_TOGGLE.store(true, Ordering::Relaxed);
+                }
+            } else if up {
+                HOOK_F8_DOWN.store(false, Ordering::Relaxed);
             }
         }
     }
@@ -208,6 +220,49 @@ fn place_tactics(app: &tauri::AppHandle, f: &Frame, visible: bool) {
     });
 }
 
+/// 出装跟随浮窗：贴着对局窗口右上区域摆放（避开小地图与官方计分板中心）
+fn place_build_panel(app: &tauri::AppHandle, f: &Frame, visible: bool) {
+    let app2 = app.clone();
+    let (x, y, w, h) = (f.x, f.y, f.width, f.height);
+    let _ = app.run_on_main_thread(move || {
+        let Some(win) = app2.get_webview_window("build-overlay") else {
+            return;
+        };
+        let Ok(hwnd) = win.hwnd() else {
+            return;
+        };
+        if !visible {
+            hide_hwnd(hwnd);
+            let _ = app2.emit_to(
+                "build-overlay",
+                "riftkit://build-show",
+                serde_json::json!({ "show": false }),
+            );
+            return;
+        }
+        let pw = ((w as f64) * 0.135).max(300.0) as i32;
+        let ph = ((h as f64) * 0.30).max(260.0) as i32;
+        let px = x + w - pw - (w * 2 / 100);
+        let py = y + h * 18 / 100;
+        unsafe {
+            let _ = SetWindowPos(
+                hwnd,
+                Some(HWND_TOPMOST),
+                px,
+                py,
+                pw,
+                ph,
+                SWP_NOACTIVATE | SWP_SHOWWINDOW,
+            );
+        }
+        let _ = app2.emit_to(
+            "build-overlay",
+            "riftkit://build-show",
+            serde_json::json!({ "show": true }),
+        );
+    });
+}
+
 pub fn foreground(draft: bool) -> Option<[i32; 4]> {
     unsafe {
         let hwnd = GetForegroundWindow();
@@ -274,6 +329,7 @@ pub fn track(
         let mut tab_held = false;
         let mut tab_detail = false;
         let mut prev_space = false;
+        let mut build_open = false;
         crate::game_ui::diag("track", "hud track started");
         ensure_key_hook();
         let mut poll_logged: u64 = 0;
@@ -356,6 +412,11 @@ pub fn track(
                         push_tab_state(&app, &prefs, tab_held, tab_detail);
                         place_tactics(&app, f, tab_detail);
                     }
+                    if HOOK_BUILD_TOGGLE.swap(false, Ordering::Relaxed) {
+                        build_open = !build_open;
+                        crate::game_ui::diag("keys", &format!("build panel toggled open={build_open}"));
+                        place_build_panel(&app, f, build_open);
+                    }
                 }
             } else {
                 pressed = false;
@@ -427,6 +488,12 @@ pub fn track(
                 }
                 if let Some(prev) = last.as_ref().or(frame.as_ref()) {
                     place_tactics(&app, prev, false);
+                }
+                if build_open {
+                    build_open = false;
+                    if let Some(prev) = last.as_ref().or(frame.as_ref()) {
+                        place_build_panel(&app, prev, false);
+                    }
                 }
                 ticks = 0;
             }

@@ -34,6 +34,8 @@ if (isOverlayMode) {
   document.documentElement.setAttribute("data-shell", "augment-overlay");
 } else if (modeParam === "tactics-overlay") {
   document.documentElement.setAttribute("data-shell", "tactics-overlay");
+} else if (modeParam === "build-overlay") {
+  document.documentElement.setAttribute("data-shell", "build-overlay");
 }
 
 // 仅开发环境：?demoLobby=1 注入一局假数据（主界面与悬浮窗共用）
@@ -81,6 +83,14 @@ async function bootstrap() {
     const { ToastNoticeWindow } = await import("@/pages/ToastNoticeWindow");
     clearBootSplash();
     ReactDOM.createRoot(document.getElementById("root")!).render(<ToastNoticeWindow />);
+    return;
+  }
+
+  // 局内出装跟随浮窗（默认隐藏，F8 呼出）
+  if (modeParam === "build-overlay") {
+    const { BuildFollowOverlay } = await import("@/pages/BuildFollowOverlay");
+    clearBootSplash();
+    ReactDOM.createRoot(document.getElementById("root")!).render(<BuildFollowOverlay />);
     return;
   }
 

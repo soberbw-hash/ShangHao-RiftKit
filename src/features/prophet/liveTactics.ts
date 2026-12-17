@@ -38,6 +38,8 @@ export interface LiveGame {
   gameTime: number;
   /** 当前客户端玩家名（用于判断「己方」是 ORDER 还是 CHAOS） */
   activeName: string;
+  /** 当前玩家手头金币（activePlayer.currentGold），出装跟随面板用来算「还差多少金」 */
+  activeGold: number;
   players: LivePlayer[];
   events: LiveEvent[];
 }
@@ -113,6 +115,7 @@ export function parseLiveGame(raw: unknown): LiveGame | null {
     gameMode: str(data.gameMode) || "CLASSIC",
     gameTime: Math.max(0, num(data.gameTime)),
     activeName: str(active.riotIdGameName) || str(active.summonerName),
+    activeGold: Math.max(0, num(active.currentGold)),
     players,
     events,
   };

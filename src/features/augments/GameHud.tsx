@@ -2,8 +2,8 @@ import { readRewards } from "./owned";
 import { notifyOwned } from "./BuildLab";
 import { RecentMatches } from "@/features/prophet/RecentMatches";
 import { aggregateScoutScore, selectQueueMatches } from "@/features/scoring/engine";
-import { attach, badge, teamBox, cardBox, benchBox, tabBoxes, type AttachSpec, type TabBox } from "./hudBadge";
-import { draftSecondLine } from "./hudText";
+import { attach, badge, teamBox, teamCard, cardBox, benchBox, tabBoxes, type AttachSpec, type TabBox, type TeamCardSpec } from "./hudBadge";
+import { draftSecondLine, recentDots } from "./hudText";
 import { parseLiveGame, type LiveGame, type LivePlayer } from "@/features/prophet/liveTactics";
 import { mayhem } from "@/data/haidouData";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -206,11 +206,14 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
         })()
       : [];
 
-    const teamSpecs: Spec[] = rows.map(({slot,agg}) => {
+    // 选人界面队友卡片：档位 + 胜率 / 最近 5 场红绿点 + KDA（或本英雄场次）
+    const teamCards: TeamCardSpec[] = rows.map(({slot,agg}) => {
       const personal = aggregateScoutScore(slot.matches.filter(m => slot.championId && m.championId === slot.championId), tiers);
-      return { ...teamBox(frame,slot.floorIndex), color:agg.winRate >= 50 ? "aqua" : "danger",
-        first:"近"+agg.validCount+"局  "+agg.winRate+"%",
-        second:draftSecondLine(personal, agg.kdaRatio) };
+      return { ...teamBox(frame,slot.floorIndex), tone: toneOfTier(agg.tier.label),
+        tier: (slot.isSelf ? "我 · " : "") + agg.tier.label,
+        rate: agg.winRate + "%",
+        dots: recentDots(slot.matches, 5),
+        note: draftSecondLine(personal, agg.kdaRatio).replace("KDA  ", "KDA ") };
     });
 
     const cardSpecs: Spec[] = cards.map((m,i) => {
@@ -227,8 +230,7 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
       : attachSpecs.length ? "tab"
       : rows.length || benchSpecs.length ? "team"
       : "clear";
-    const specs = inspecting ? [] : cards.length ? cardSpecs : attachSpecs.length ? [] : [...teamSpecs, ...benchSpecs];
-    const key = JSON.stringify([kind, specs, attachSpecs]);
+    const key = JSON.stringify([kind, cardSpecs, teamCards, benchSpecs, attachSpecs]);
     if (previous.current === key) {
       if (kind !== "cards") return;
       if (performance.now() - lastDraw.current < 1800) {
@@ -239,7 +241,13 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
     }
     lastDraw.current = performance.now();
     previous.current = key;
-    const labels = kind === "tab" ? attachSpecs.map(attach) : specs.map(badge);
+    const labels = kind === "tab"
+      ? attachSpecs.map(attach)
+      : kind === "team"
+        ? [...teamCards.map(teamCard), ...benchSpecs.map(badge)]
+        : kind === "cards"
+          ? cardSpecs.map(badge)
+          : [];
     void invoke("present_hud", { epoch: frame.epoch, kind, labels }).catch(() => { previous.current = ""; });
   });
   return inspecting ? <div className="rk-draft-history">

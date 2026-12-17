@@ -35,7 +35,7 @@ function player(over: Partial<LivePlayer> & { championName: string; team: LiveTe
 }
 
 function game(players: LivePlayer[], over: Partial<LiveGame> = {}): LiveGame {
-  return { gameMode: "CLASSIC", gameTime: 600, activeName: "Garen", players, events: [], ...over };
+  return { gameMode: "CLASSIC", gameTime: 600, activeName: "Garen", activeGold: 0, players, events: [], ...over };
 }
 
 const FIVE_ORDER = ["Garen", "LeeSin", "Ahri", "Jinx", "Thresh"];

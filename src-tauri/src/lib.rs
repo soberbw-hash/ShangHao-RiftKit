@@ -1725,6 +1725,27 @@ fn dismiss_desktop_notice(app: tauri::AppHandle) {
     });
 }
 
+/// 局内「出装跟随」浮窗：默认隐藏，按 F8 呼出/收起（由 hud 的按键循环负责显示/隐藏）。
+fn ensure_build_window(app: &tauri::AppHandle) -> tauri::Result<tauri::WebviewWindow> {
+    tauri::WebviewWindowBuilder::new(
+        app,
+        "build-overlay",
+        tauri::WebviewUrl::App("index.html?mode=build-overlay".into()),
+    )
+    .title("出装跟随")
+    .inner_size(345.0, 432.0)
+    .transparent(false)
+    .shadow(false)
+    .decorations(false)
+    .resizable(false)
+    .visible(false)
+    .skip_taskbar(true)
+    .focused(false)
+    .focusable(false)
+    .always_on_top(true)
+    .build()
+}
+
 /// 局内 Tab+Space 的详细战况面板：启动时预建隐藏，由 hud 的按键循环负责显示/隐藏。
 fn ensure_tactics_window(app: &tauri::AppHandle) -> tauri::Result<tauri::WebviewWindow> {
     tauri::WebviewWindowBuilder::new(
@@ -2178,6 +2199,16 @@ pub fn run() {
                         if inner_t.get_webview_window("tactics-overlay").is_none() {
                             if let Err(e) = ensure_tactics_window(&inner_t) {
                                 eprintln!("[overlay] 战况面板预创建失败: {e}");
+                            }
+                        }
+                    });
+                    // 局内出装跟随浮窗（F8）同样预建隐藏
+                    std::thread::sleep(std::time::Duration::from_millis(900));
+                    let inner_b = handle.clone();
+                    let _ = handle.run_on_main_thread(move || {
+                        if inner_b.get_webview_window("build-overlay").is_none() {
+                            if let Err(e) = ensure_build_window(&inner_b) {
+                                eprintln!("[overlay] 出装跟随面板预创建失败: {e}");
                             }
                         }
                     });

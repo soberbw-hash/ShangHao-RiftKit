@@ -186,7 +186,10 @@ html[data-shell="augment-overlay"] body,
 html[data-shell="augment-overlay"] #root,
 html[data-shell="tactics-overlay"],
 html[data-shell="tactics-overlay"] body,
-html[data-shell="tactics-overlay"] #root {
+html[data-shell="tactics-overlay"] #root,
+html[data-shell="build-overlay"],
+html[data-shell="build-overlay"] body,
+html[data-shell="build-overlay"] #root {
   /* 浮层窗口不做透明合成：部分显卡驱动上透明 WebView2 会白屏/卡死，
      改成不透明面板，稳定优先。 */
   background: var(--sg-bg-0) !important;

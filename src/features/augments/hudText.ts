@@ -18,3 +18,21 @@ export function draftSecondLine(
   }
   return `KDA  ${kdaRatio.toFixed(1)}`;
 }
+
+/**
+ * 选人界面用的「最近战绩」圆点：按时间倒序取最近 N 场，true = 胜（绿点），false = 负（红点）。
+ * 只取有结果的对局；没有时间戳时保持原有顺序。
+ */
+export function recentDots(
+  matches: Array<{ win: boolean; playedAt?: string }>,
+  count = 5,
+): boolean[] {
+  return [...matches]
+    .sort((a, b) => {
+      const x = a.playedAt ?? "";
+      const y = b.playedAt ?? "";
+      return x < y ? 1 : x > y ? -1 : 0;
+    })
+    .slice(0, count)
+    .map((m) => m.win === true);
+}
