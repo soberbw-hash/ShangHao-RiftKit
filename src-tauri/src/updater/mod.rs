@@ -443,8 +443,7 @@ mod tests {
         manifest.product_id = None;
         manifest.sha256 = hash;
         manifest.download_url =
-            "https://github.com/soberbw/ShangHao-RiftKit/releases/download/v0.2.0/app.exe"
-                .into();
+            "https://github.com/soberbw/ShangHao-RiftKit/releases/download/v0.2.0/app.exe".into();
         let payload = format!(
             "{}|{}|{}|{}",
             manifest.version, manifest.arch, manifest.artifact_name, manifest.sha256
