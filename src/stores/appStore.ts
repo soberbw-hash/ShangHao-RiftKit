@@ -9,6 +9,7 @@ import {
   type ProphetOptionsConfig,
 } from "@/stores/slices/automationSlice";
 import { createLcuSlice, type ClientAvailability, type LcuSlice } from "@/stores/slices/lcuSlice";
+import { DEFAULT_HUD_HOTKEYS, normalizeHotkeys, type HudHotkeysConfig } from "@/features/hud/hotkeys";
 import { createScoutSlice, type ScoutSlice } from "@/stores/slices/scoutSlice";
 import { createSquadSlice, type SquadSlice } from "@/stores/slices/squadSlice";
 import { createUiSlice, type CloseBehavior, type UiSlice } from "@/stores/slices/uiSlice";
@@ -70,6 +71,7 @@ function loadInitialPersisted(): {
   nicknameGlow: boolean;
   closeBehavior: CloseBehavior;
   alwaysOnTop: boolean;
+  hudHotkeys: HudHotkeysConfig;
   customClientPath: string;
   profile: AccountProfileConfig;
   profilePreset: ProfilePresetId;
@@ -117,6 +119,7 @@ function loadInitialPersisted(): {
           nicknameGlow: false,
           closeBehavior: readCloseBehavior(parsed),
           alwaysOnTop: Boolean(parsed.alwaysOnTop),
+          hudHotkeys: normalizeHotkeys(parsed.hudHotkeys),
           customClientPath: parsed.customClientPath ?? "",
           profile,
           profilePreset: parsed.profilePreset ?? "balanced",
@@ -136,6 +139,7 @@ function loadInitialPersisted(): {
     nicknameGlow: true,
     closeBehavior: "minimize-to-tray",
     alwaysOnTop: false,
+    hudHotkeys: { ...DEFAULT_HUD_HOTKEYS },
     customClientPath: "",
     profile: normalizeAccount(undefined),
     profilePreset: "balanced",
@@ -158,6 +162,7 @@ function persistSnapshot(state: AppState) {
         nicknameGlow: state.nicknameGlow,
         closeBehavior: state.closeBehavior,
         alwaysOnTop: state.alwaysOnTop,
+        hudHotkeys: state.hudHotkeys,
         customClientPath: state.customClientPath,
         profile: state.profile,
         profilePreset: state.profilePreset,

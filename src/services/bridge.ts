@@ -1,3 +1,4 @@
+import type { HudHotkeysConfig } from "@/features/hud/hotkeys";
 import type { LobbySlotAnalysis } from "@/features/prophet/types";
 import { CHAMPIONS_DB } from "@/data/knowledgeBase";
 import { isLaneMode } from "@/data/modeLabels";
@@ -553,6 +554,16 @@ export const desktopBridge = {
   async setCloseBehavior(behavior: "minimize-to-tray" | "exit"): Promise<void> {
     if (isTauriRuntime()) {
       await tauriInvoke("set_close_behavior", { behavior });
+    }
+  },
+
+  /** 局内快捷键配置同步给原生键盘钩子（只读按键，不注入） */
+  async setHudHotkeys(config: HudHotkeysConfig): Promise<void> {
+    if (!isTauriRuntime()) return;
+    try {
+      await tauriInvoke("set_hud_hotkeys", { config });
+    } catch {
+      // 同步失败不影响界面使用，下次启动会再推一次
     }
   },
 

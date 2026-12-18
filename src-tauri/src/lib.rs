@@ -559,6 +559,32 @@ fn present_hud(
 #[tauri::command]
 fn present_hud() {}
 
+/// Tab+Space 详细战况框是否应显示（前端轮询，避免隐藏窗口漏事件）。
+#[tauri::command]
+fn tactics_state() -> bool {
+    #[cfg(windows)]
+    {
+        hud::tactics_visible()
+    }
+    #[cfg(not(windows))]
+    {
+        false
+    }
+}
+
+/// 出装跟随浮窗是否可见（前端轮询，避免隐藏窗口漏事件）。
+#[tauri::command]
+fn build_state() -> bool {
+    #[cfg(windows)]
+    {
+        hud::build_visible()
+    }
+    #[cfg(not(windows))]
+    {
+        false
+    }
+}
+
 /// 选人阶段快照：候选英雄卡 / 双方队伍 / 备战席 / 是否轮到自己。
 /// 纯只读，凭证拿不到时返回 active=false，前端据此显示等待状态。
 #[tauri::command]
@@ -1336,6 +1362,30 @@ fn set_close_behavior(state: State<AppRuntime>, behavior: String) -> Result<(), 
     )
 }
 
+/// 局内快捷键：配置真源在前端本地存储，这里只把值交给键盘钩子。
+/// 0 = 计分板键跟随游戏内设置（默认 Tab）。
+#[tauri::command]
+fn set_hud_hotkeys(app: tauri::AppHandle, config: serde_json::Value) -> Result<(), String> {
+    let enabled = config.get("enabled").and_then(|v| v.as_bool()).unwrap_or(true);
+    let vk = |key: &str, fallback: i32| -> i32 {
+        config
+            .get(key)
+            .and_then(|v| v.as_i64())
+            .map(|n| n.clamp(0, 255) as i32)
+            .unwrap_or(fallback)
+    };
+    hud::set_hotkeys(
+        enabled,
+        vk("scoreboardVk", 0),
+        vk("detailVk", 0x20),
+        vk("buildVk", 0x77),
+    );
+    if !enabled {
+        hud::hide_panels(&app);
+    }
+    Ok(())
+}
+
 /// Windows 11 圆角：不透明窗口也能有圆角，避免之前为了圆角去开透明合成。
 #[cfg(windows)]
 fn apply_rounded_corners(win: &tauri::WebviewWindow) {
@@ -1735,6 +1785,7 @@ fn ensure_build_window(app: &tauri::AppHandle) -> tauri::Result<tauri::WebviewWi
     .title("出装跟随")
     .inner_size(345.0, 432.0)
     .transparent(false)
+    .background_color(tauri::window::Color(6, 22, 32, 255))
     .shadow(false)
     .decorations(false)
     .resizable(false)
@@ -1756,6 +1807,7 @@ fn ensure_tactics_window(app: &tauri::AppHandle) -> tauri::Result<tauri::Webview
     .title("战况分析")
     .inner_size(1000.0, 700.0)
     .transparent(false)
+    .background_color(tauri::window::Color(6, 22, 32, 255))
     .shadow(false)
     .decorations(false)
     .resizable(false)
@@ -1777,6 +1829,7 @@ fn ensure_augment_overlay_window(app: &tauri::AppHandle) -> tauri::Result<tauri:
     .title("选人战绩")
     .inner_size(380.0, 210.0)
     .transparent(false)
+    .background_color(tauri::window::Color(6, 22, 32, 255))
     .shadow(false)
     .decorations(false)
     .resizable(false)
@@ -2122,6 +2175,8 @@ pub fn run() {
             ocr_capture_region,
             live_game_data,
             present_hud,
+            tactics_state,
+            build_state,
             sync_automation_rules,
             list_player_notes,
             upsert_player_note,
@@ -2154,6 +2209,7 @@ pub fn run() {
             set_auto_broadcast,
             relaunch_as_admin,
             set_close_behavior,
+            set_hud_hotkeys,
             toggle_overlay_window,
             focus_main_window,
             push_desktop_notice,

@@ -159,7 +159,7 @@ export const CURATED_CHAMPIONS_DB: ChampionMeta[] = [
           "skillOrder": "主Q副W，有R点R"
     },
     counters: ["艾翁","亚恒","拉莫斯"],
-    synergies: ["崔斯特","阿狸","奥拉夫"],
+    synergies: ["普朗克","崔斯特","泽丽"],
     patchNotes: "大乱斗享受 105% 伤害与 95% 承伤加成，摸眼开团后容错提升。",
     skins: [
       { id: "64001", name: "龙的传人 李青", series: "龙年限定", rarity: "限定" },
@@ -281,7 +281,7 @@ export const CURATED_CHAMPIONS_DB: ChampionMeta[] = [
           "skillOrder": "主Q副E，有R点R"
     },
     counters: ["茂凯","婕拉","洛"],
-    synergies: ["艾瑞莉娅","金克丝","卡莉丝塔"],
+    synergies: ["艾瑞莉娅","金克丝","普朗克"],
     patchNotes: "经典全能功能辅助，灯笼救援与 E 打断决定了团战上限。",
     skins: [
       { id: "412001", name: "灵魂莲华 锤石", series: "灵魂莲华", rarity: "传说" },
@@ -342,7 +342,7 @@ export const CURATED_CHAMPIONS_DB: ChampionMeta[] = [
           "skillOrder": "主Q副E，有R点R"
     },
     counters: ["蒙多医生","亚恒","菲奥娜"],
-    synergies: ["纳亚菲利","萨勒芬妮","阿狸"],
+    synergies: ["纳亚菲利","泽丽","阿卡丽"],
     patchNotes: "携带疾跑配合挺进破坏者补足腿短问题，血怒团战收割极强。",
     skins: [
       { id: "122001", name: "灌篮高手 德莱厄斯", series: "灌篮高手", rarity: "传说" },
@@ -403,7 +403,7 @@ export const CURATED_CHAMPIONS_DB: ChampionMeta[] = [
           "skillOrder": "主Q副W，有R点R"
     },
     counters: ["崔丝塔娜","泽丽","厄运小姐"],
-    synergies: ["布里茨","锤石","菲奥娜"],
+    synergies: ["布里茨","锤石","崔斯特"],
     patchNotes: "大乱斗受 95% 输出与 105% 承伤限制，但罪恶快感一旦启动依然具备清场能力。",
     skins: [
       { id: "222001", name: "星之守护者 金克丝", series: "星之守护者", rarity: "传说" },
@@ -464,7 +464,7 @@ export const CURATED_CHAMPIONS_DB: ChampionMeta[] = [
           "skillOrder": "主Q副E，有R点R"
     },
     counters: ["提莫","卡蜜尔","古拉加斯"],
-    synergies: ["乐芙兰","蕾欧娜","锤石"],
+    synergies: ["乐芙兰","锤石","孙悟空"],
     patchNotes: "破败接盾弓提供高额中后期团战容错。",
     skins: [
       { id: "777001", name: "灵魂莲华 永恩", series: "灵魂莲华", rarity: "史诗" },
@@ -524,7 +524,7 @@ export const CURATED_CHAMPIONS_DB: ChampionMeta[] = [
           "skillOrder": "主E副W，有R点R"
     },
     counters: ["茂凯","彗","芮尔"],
-    synergies: ["克格莫","泽丽","崔斯特"],
+    synergies: ["克格莫","墨菲特","泽丽"],
     patchNotes: "标准大核保护辅助，W 变羊对切入刺客克制显著。",
     skins: [
       { id: "117001", name: "太空律动 璐璐", series: "太空律动", rarity: "史诗" },

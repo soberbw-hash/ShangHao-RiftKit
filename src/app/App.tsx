@@ -56,6 +56,8 @@ export const App = () => {
     // 启动时把前端的关闭行为同步给 Rust，避免「点 X」与「任务栏关闭窗口」两套逻辑不一致
     if (!isTauriRuntime()) return;
     void desktopBridge.setCloseBehavior(closeBehavior);
+    // 快捷键配置真源在前端本地存储；进程启动后先把当前值交给原生键盘钩子
+    void desktopBridge.setHudHotkeys(useAppStore.getState().hudHotkeys);
   }, [closeBehavior]);
 
   useEffect(() => {

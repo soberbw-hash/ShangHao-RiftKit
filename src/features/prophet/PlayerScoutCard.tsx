@@ -61,7 +61,7 @@ export const PlayerScoutCard = ({
       aria-haspopup="dialog"
       title="查看个人详细战绩"
       onClick={onSelect}
-      className={`group relative flex w-full flex-col justify-center overflow-hidden rounded-[10px] px-3 py-2 text-left transition-colors ${
+      className={`group relative flex w-full flex-col justify-center overflow-hidden rounded-[10px] px-2.5 py-1.5 text-left transition-colors ${
         selected
           ? "bg-[var(--sg-blue-soft)] ring-1 ring-[var(--sg-blue)]/45"
           : "bg-[var(--sg-fill-2)] hover:bg-[var(--sg-row-hover)]"
@@ -72,18 +72,18 @@ export const PlayerScoutCard = ({
         <span className={`absolute inset-y-1.5 left-0 w-[3px] rounded-r ${premadeStyle.bar}`} />
       ) : null}
 
-      <div className="grid grid-cols-[auto_minmax(0,1fr)_76px_172px] items-center gap-x-2 gap-y-1">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_76px_172px] items-center gap-x-2 gap-y-0.5">
         {/* 左侧：英雄头像 + 分路角标 + 技能符文（跨两行居中） */}
         <div className="row-span-2 flex shrink-0 items-center gap-2">
           <div className="relative shrink-0">
             <ChampionAvatar
               champRef={slot.championId}
               name={slot.championName}
-              size="md"
+              size="sm"
               teamBorder={slot.team}
             />
             {shortRole ? (
-              <span className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--sg-glass-bg-strong)] text-[11px] font-bold text-[var(--sg-ink-0)] shadow-xs">
+              <span className="absolute -bottom-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[var(--sg-glass-bg-strong)] text-[9px] font-bold text-[var(--sg-ink-0)] shadow-xs">
                 {shortRole}
               </span>
             ) : null}

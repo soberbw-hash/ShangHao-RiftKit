@@ -5,6 +5,7 @@ import type { NavPageId } from "@/features/registry/featureRegistry";
 import { GUIDES_TAB_SET, PAGE_ROUTES } from "@/features/registry/pageRoutes";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
 import { CONFIG_KEYS, loadConfig, saveConfig } from "@/services/configStore";
+import { normalizeHotkeys, type HudHotkeysConfig } from "@/features/hud/hotkeys";
 import { normalizeAccount, type AccountProfileConfig } from "@/stores/slices/automationSlice";
 import type {
   AppState,
@@ -57,6 +58,9 @@ export interface UiSlice {
   nicknameGlow: boolean;
   closeBehavior: CloseBehavior;
   alwaysOnTop: boolean;
+  /** 局内快捷键（设置页可改，Rust 钩子只读） */
+  hudHotkeys: HudHotkeysConfig;
+  setHudHotkeys: (config: HudHotkeysConfig) => void;
   toasts: ToastItem[];
   navigate: (page: NavPageId) => void;
   setPrimaryAndTab: (primary: PrimaryNavId, tab?: string) => void;
@@ -78,6 +82,7 @@ export const createUiSlice = (
     nicknameGlow: boolean;
     closeBehavior: CloseBehavior;
     alwaysOnTop: boolean;
+    hudHotkeys: HudHotkeysConfig;
   },
   persist: (state: AppState) => void,
 ): StateCreator<AppState, [], [], UiSlice> => (set, get) => ({
@@ -204,6 +209,16 @@ export const createUiSlice = (
     void desktopBridge.windowControl("setAlwaysOnTop", alwaysOnTop);
     set((s) => {
       const next = { ...s, alwaysOnTop };
+      persist(next);
+      return next;
+    });
+  },
+
+  setHudHotkeys: (hudHotkeys) => {
+    const config = normalizeHotkeys(hudHotkeys);
+    void desktopBridge.setHudHotkeys(config);
+    set((s) => {
+      const next = { ...s, hudHotkeys: config };
       persist(next);
       return next;
     });

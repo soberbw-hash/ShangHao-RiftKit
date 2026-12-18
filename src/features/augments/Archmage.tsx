@@ -406,9 +406,8 @@ export function Archmage({ hero }: { hero: number }) {
             </button>
           </div>
 
-          {/* 海克斯强化多选（带真实强化图标） */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-medium text-[var(--sg-ink-1)]">海克斯：</span>
+          {/* 强化多选（带真实强化图标）：去掉标题字样并压成单行 */}
+          <div className="flex flex-nowrap items-center gap-1 overflow-hidden" aria-label="海克斯强化">
             {boosts.map(([name, n, i]) => {
               const active = bonus.includes(name);
               const aug = findBoostAugment(name);
@@ -418,12 +417,22 @@ export function Archmage({ hero }: { hero: number }) {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setBonus(active ? bonus.filter((x) => x !== name) : [...bonus, name])}
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] border px-2 py-1 text-[11px] font-medium transition-all ${
+                  className={`inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-[8px] border px-1.5 py-1 text-[10.5px] font-medium leading-none transition-all ${
                     active
                       ? "border-[var(--sg-blue)] bg-[var(--sg-blue-soft)] font-semibold text-[var(--sg-blue-deep)] shadow-xs"
                       : "border-[var(--sg-glass-stroke)] bg-[var(--sg-surface-elevated)] text-[var(--sg-ink-0)] hover:border-[var(--sg-blue)]/50"
                   }`}
                 >
+                  <span
+                    aria-hidden="true"
+                    className={`inline-flex h-3 w-3 shrink-0 items-center justify-center rounded-[3px] border transition-colors ${
+                      active
+                        ? "border-[var(--sg-blue)] bg-[var(--sg-blue)] text-white"
+                        : "border-[var(--sg-ink-2)]/55 bg-[var(--sg-surface-elevated)]"
+                    }`}
+                  >
+                    {active ? <Check size={9} strokeWidth={3} /> : null}
+                  </span>
                   {aug ? (
                     <AugmentCrest
                       augmentId={aug.id}
@@ -435,9 +444,8 @@ export function Archmage({ hero }: { hero: number }) {
                     />
                   ) : null}
                   <span>
-                    {name} ({i >= 0 ? keys[i as 0 | 1 | 2 | 3] : "全"}+{n})
+                    {name} <span className="tabular-nums opacity-80">{i >= 0 ? keys[i as 0 | 1 | 2 | 3] : "全"}+{n}</span>
                   </span>
-                  {active ? <Check size={12} className="text-[var(--sg-blue-deep)]" /> : null}
                 </button>
               );
             })}

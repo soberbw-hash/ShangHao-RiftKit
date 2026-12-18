@@ -5,7 +5,7 @@
  * 从已缓存的真实对局里算近期战绩。所有「没有数据」的情况都明确返回空值，
  * 不编造胜率或战绩。
  */
-import { CHAMPIONS_DB } from "@/data/knowledgeBase";
+import { getModeBalance } from "@/features/modes/modeBalance";
 import { getHaidouHeroRank } from "@/data/haidouData";
 import type { DraftChampionCard } from "@/services/bridge";
 import type { LobbySlotAnalysis } from "@/features/prophet/types";
@@ -35,9 +35,8 @@ function signedPct(value: number, label: string): string | null {
 
 /** 海斗/大乱斗专属平衡调整，来自本地英雄库，不是推算的胜率 */
 export function formatBalanceAdjustment(championId: number): string {
-  const meta = CHAMPIONS_DB.find((c) => c.id === championId);
-  if (!meta) return "";
-  const m = meta.aramModifier;
+  const m = getModeBalance(championId);
+  if (!m) return "";
   return [
     signedPct(m.damageDealtPct, "输出"),
     signedPct(m.damageTakenPct, "承伤"),

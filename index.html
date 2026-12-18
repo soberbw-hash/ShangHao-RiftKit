@@ -44,7 +44,25 @@
       #boot-splash.is-error .dot {
         display: none;
       }
+      /* 局内 HUD 浮层启动占位也用深色底，避免亮色闪一下 */
+      html[data-shell="tactics-overlay"] #boot-splash,
+      html[data-shell="build-overlay"] #boot-splash,
+      html[data-shell="augment-overlay"] #boot-splash {
+        background: #061620;
+        color: #f0e6d2;
+      }
     </style>
+    <script>
+      // 尽早标记 HUD 浮层外壳，首帧就是深色底
+      (function () {
+        try {
+          var m = new URLSearchParams(location.search).get("mode");
+          if (m === "tactics-overlay" || m === "build-overlay" || m === "augment-overlay") {
+            document.documentElement.setAttribute("data-shell", m);
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

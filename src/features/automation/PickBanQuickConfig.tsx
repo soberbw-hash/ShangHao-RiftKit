@@ -300,48 +300,7 @@ export const PickBanQuickConfig = () => {
 
   return (
     <div className="space-y-2">
-      {/* 1. 分路英雄预置标签栏（只切编辑面板，不动房间位置配置，确保零位移） */}
-      <div className="flex h-9 min-h-[36px] flex-nowrap items-center justify-between gap-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] px-2.5">
-        <div className="flex min-w-0 flex-nowrap items-center gap-1">
-          <span className="mr-1 inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-medium text-[var(--sg-ink-1)]">
-            分路预置
-            <InfoHint text="「匹配/通用」作为自选/匹配与通用兜底预设；排位各分路默认独立保护（不常打的分路保持关闭不会乱选），也可切到「通用」直接套用「匹配/通用」。" />
-          </span>
-          {LANE_OPTIONS.map((lane) => {
-            const active = editLane === lane.id;
-            const laneCfg = lane.id === "FLEX" ? null : account.lanePresets[lane.id];
-            const hasActiveRule =
-              lane.id === "FLEX"
-                ? cfg.autoPick || cfg.autoBan
-                : Boolean(
-                    (!laneCfg?.inheritPick && laneCfg?.autoPick) ||
-                      (laneCfg?.customBan && laneCfg?.autoBan),
-                  );
-            return (
-              <button
-                key={lane.id}
-                type="button"
-                onClick={() => setEditLane(lane.id)}
-                className={`relative inline-flex h-[24px] shrink-0 items-center gap-1 whitespace-nowrap rounded-[7px] px-2 text-[11px] font-medium transition-colors ${
-                  active
-                    ? "bg-[var(--sg-blue-soft)] font-semibold text-[var(--sg-blue-deep)]"
-                    : "text-[var(--sg-ink-1)] hover:bg-[var(--sg-row-hover)]"
-                }`}
-              >
-                <span>{lane.label}</span>
-                {hasActiveRule ? (
-                  <span
-                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--sg-blue)]"
-                    aria-hidden="true"
-                  />
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 2. 独立固定的「进房间自动选位置」条：明显边框按钮区分可点区域，不随分路标签切换晃动 */}
+      {/* 1. 独立固定的「进房间自动选位置」条：明显边框按钮区分可点区域，不随分路标签切换晃动 */}
       <div className="flex h-10 min-h-[40px] flex-nowrap items-center justify-between gap-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] px-2.5 text-[11px]">
         <div className="flex items-center gap-2">
           <span className="inline-flex shrink-0 items-center gap-1 font-medium text-[var(--sg-ink-0)]">
@@ -386,6 +345,47 @@ export const PickBanQuickConfig = () => {
           onChange={toggleLobbyPos}
           ariaLabel="进房间自动选位置"
         />
+      </div>
+
+      {/* 2. 分路英雄预置标签栏（只切编辑面板，不动房间位置配置，确保零位移） */}
+      <div className="flex h-9 min-h-[36px] flex-nowrap items-center justify-between gap-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] px-2.5">
+        <div className="flex min-w-0 flex-nowrap items-center gap-1">
+          <span className="mr-1 inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-medium text-[var(--sg-ink-1)]">
+            分路预置
+            <InfoHint text="「匹配/通用」作为自选/匹配与通用兜底预设；排位各分路默认独立保护（不常打的分路保持关闭不会乱选），也可切到「通用」直接套用「匹配/通用」。" />
+          </span>
+          {LANE_OPTIONS.map((lane) => {
+            const active = editLane === lane.id;
+            const laneCfg = lane.id === "FLEX" ? null : account.lanePresets[lane.id];
+            const hasActiveRule =
+              lane.id === "FLEX"
+                ? cfg.autoPick || cfg.autoBan
+                : Boolean(
+                    (!laneCfg?.inheritPick && laneCfg?.autoPick) ||
+                      (laneCfg?.customBan && laneCfg?.autoBan),
+                  );
+            return (
+              <button
+                key={lane.id}
+                type="button"
+                onClick={() => setEditLane(lane.id)}
+                className={`relative inline-flex h-[24px] shrink-0 items-center gap-1 whitespace-nowrap rounded-[7px] px-2 text-[11px] font-medium transition-colors ${
+                  active
+                    ? "bg-[var(--sg-blue-soft)] font-semibold text-[var(--sg-blue-deep)]"
+                    : "text-[var(--sg-ink-1)] hover:bg-[var(--sg-row-hover)]"
+                }`}
+              >
+                <span>{lane.label}</span>
+                {hasActiveRule ? (
+                  <span
+                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--sg-blue)]"
+                    aria-hidden="true"
+                  />
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* 3. 自动选人与自动禁选 */}

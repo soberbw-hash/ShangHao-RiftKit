@@ -12,8 +12,13 @@ const CENTER = { x: 160, y: 112 };
 const RADIUS = 64;
 const LABEL_RADIUS = 88;
 
-/** 与综合评分统一采用 150..999 三位数分制，避免六维与右上角总分口径割裂 */
-const toRadarScaleScore = (ratio: number) => Math.round(150 + ratio * 849);
+/**
+ * 六维单项分统一 0–100（50 左右为基准线，随数据平滑升降、上限 95）。
+ * 以前把 ratio 硬映射到 150–999，和右上角综合评分看起来同一套分制、其实算法无关，
+ * 且一个维度顶满就显示 999，容易被当成报错。
+ */
+const toRadarScore = (ratio: number) =>
+  Math.round(Math.max(0, Math.min(1, Number.isFinite(ratio) ? ratio : 0)) * 100);
 
 const axisPoint = (index: number, radius: number) => {
   const angle = (Math.PI * 2 * index) / 6 - Math.PI / 2;
@@ -83,7 +88,7 @@ export const GrowthRadarCard = ({
           </div>
           <div className="mt-0.5 inline-flex items-center justify-end gap-1 text-[10px] text-[var(--sg-ink-2)]">
             <span>综合评分</span>
-            <InfoHint text="六维各边与右上角总分均采用 150–999 三位数分制（500 为均值基准）；综合评分会按英雄定位权重与胜负表现进一步加权核算。" />
+            <InfoHint text="六维为单项能力分（0–100，50 左右为基准线，按表现平滑换算、最高 95 分）；右上角为 150–999 三位数综合评分（500 为均值基准），按英雄定位权重与胜负表现加权核算，两者口径不同。" />
           </div>
         </div>
       </div>
@@ -99,7 +104,7 @@ export const GrowthRadarCard = ({
         )}
         role="img"
         aria-label={`${isAccount ? "账号" : profile.championName} 六维表现：${profile.dims
-          .map((d) => `${d.label} ${toRadarScaleScore(d.ratio)}`)
+          .map((d) => `${d.label} ${toRadarScore(d.ratio)}`)
           .join("，")}`}
       >
         {/* 网格：三圈 + 轴线 */}
@@ -138,7 +143,7 @@ export const GrowthRadarCard = ({
         />
         {profile.dims.map((dim, i) => {
           const p = axisPoint(i, RADIUS * Math.max(0.06, dim.ratio));
-          const score = toRadarScaleScore(dim.ratio);
+          const score = toRadarScore(dim.ratio);
           return (
             <circle key={dim.key} cx={p.x} cy={p.y} r={3} fill="var(--sg-blue)">
               <title>{`${dim.label}：${score} 分（${dim.detail}）`}</title>
@@ -151,7 +156,7 @@ export const GrowthRadarCard = ({
           const p = axisPoint(i, LABEL_RADIUS);
           const anchor =
             Math.abs(p.x - CENTER.x) < 6 ? "middle" : p.x > CENTER.x ? "start" : "end";
-          const score = toRadarScaleScore(dim.ratio);
+          const score = toRadarScore(dim.ratio);
           const labelY = i === 0 ? p.y - 10 : i === 3 ? p.y - 4 : p.y - 6;
           const scoreY = labelY + (variant === "fill" ? 11 : 12);
           return (

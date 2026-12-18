@@ -28,7 +28,7 @@ export const DataPatchBadge = () => {
   const title =
     status.relation === "behind"
       ? `客户端已更新到 ${status.client}，内置资料仍是 ${status.data}（整理于 ${STATIC_KNOWLEDGE_META.updatedAt}）。\n英雄数值、装备与推荐出装可能已过期；点此前往「设置 → 数据」导入新数据包。`
-      : `静态资料版本 ${status.data ?? STATIC_KNOWLEDGE_META.patch}，整理于 ${STATIC_KNOWLEDGE_META.updatedAt}。T 级与推荐出装为人工标注，不是实时胜率统计。`;
+      : `静态资料版本 ${status.data ?? STATIC_KNOWLEDGE_META.patch}，整理于 ${STATIC_KNOWLEDGE_META.updatedAt}。T 级与推荐出装来自已同步的排位统计快照（OP.GG，非官方）；来源与地区口径见「设置 → 数据」。`;
 
   const content = (
     <span className="inline-flex items-center gap-1 whitespace-nowrap">

@@ -1,0 +1,169 @@
+/**
+ * 局内快捷键：设置页的键位模型 + 浏览器按键到 Windows VK 的映射。
+ * 只保存 VK 数字，交给 Rust 的低级键盘钩子读取；不注入按键、不改游戏设置。
+ */
+
+export type HudHotkeyAction = "scoreboard" | "detail" | "build";
+
+export interface HudHotkeysConfig {
+  /** 总开关：关掉后局内面板和快捷键一起停用 */
+  enabled: boolean;
+  /** 0 = 跟随游戏内计分板键（默认 Tab） */
+  scoreboardVk: number;
+  detailVk: number;
+  buildVk: number;
+}
+
+export const DEFAULT_HUD_HOTKEYS: HudHotkeysConfig = {
+  enabled: true,
+  scoreboardVk: 0,
+  detailVk: 0x20,
+  buildVk: 0x77,
+};
+
+export const HOTKEY_FIELD: Record<HudHotkeyAction, "scoreboardVk" | "detailVk" | "buildVk"> = {
+  scoreboard: "scoreboardVk",
+  detail: "detailVk",
+  build: "buildVk",
+};
+
+export const HUD_HOTKEY_ACTIONS: ReadonlyArray<{
+  id: HudHotkeyAction;
+  label: string;
+  description: string;
+}> = [
+  { id: "scoreboard", label: "本局战力", description: "按住查看战力与胜率" },
+  { id: "detail", label: "战况分析", description: "切换详细战况" },
+  { id: "build", label: "出装跟随", description: "显示下一件出装" },
+];
+
+const CODE_TO_VK: Record<string, number> = {
+  Tab: 0x09,
+  Space: 0x20,
+  Enter: 0x0d,
+  NumpadEnter: 0x0d,
+  Backspace: 0x08,
+  CapsLock: 0x14,
+  Insert: 0x2d,
+  Delete: 0x2e,
+  Home: 0x24,
+  End: 0x23,
+  PageUp: 0x21,
+  PageDown: 0x22,
+  ArrowLeft: 0x25,
+  ArrowUp: 0x26,
+  ArrowRight: 0x27,
+  ArrowDown: 0x28,
+  Semicolon: 0xba,
+  Equal: 0xbb,
+  Comma: 0xbc,
+  Minus: 0xbd,
+  Period: 0xbe,
+  Slash: 0xbf,
+  Backquote: 0xc0,
+  BracketLeft: 0xdb,
+  Backslash: 0xdc,
+  BracketRight: 0xdd,
+  Quote: 0xde,
+  NumpadMultiply: 0x6a,
+  NumpadAdd: 0x6b,
+  NumpadSubtract: 0x6d,
+  NumpadDecimal: 0x6e,
+  NumpadDivide: 0x6f,
+};
+
+/** 这些键单独按住会破坏打字或系统快捷键，不允许作为局内快捷键 */
+const RESERVED_CODES = new Set([
+  "Escape",
+  "ShiftLeft",
+  "ShiftRight",
+  "ControlLeft",
+  "ControlRight",
+  "AltLeft",
+  "AltRight",
+  "MetaLeft",
+  "MetaRight",
+  "ContextMenu",
+  "PrintScreen",
+  "NumLock",
+  "ScrollLock",
+  "Unidentified",
+]);
+
+const VK_NAMES: Record<number, string> = {
+  0x08: "Backspace",
+  0x09: "Tab",
+  0x0d: "Enter",
+  0x14: "Caps Lock",
+  0x20: "Space",
+  0x21: "Page Up",
+  0x22: "Page Down",
+  0x23: "End",
+  0x24: "Home",
+  0x25: "←",
+  0x26: "↑",
+  0x27: "→",
+  0x28: "↓",
+  0x2d: "Insert",
+  0x2e: "Delete",
+  0xba: ";",
+  0xbb: "=",
+  0xbc: ",",
+  0xbd: "-",
+  0xbe: ".",
+  0xbf: "/",
+  0xc0: "`",
+  0xdb: "[",
+  0xdc: "\\",
+  0xdd: "]",
+  0xde: "'",
+};
+
+/** 从浏览器 keydown 里取 VK；返回 null 表示该键不能绑定 */
+export function keyEventToVk(event: Pick<KeyboardEvent, "code">): number | null {
+  const code = event.code;
+  if (!code || RESERVED_CODES.has(code)) return null;
+  if (CODE_TO_VK[code] !== undefined) return CODE_TO_VK[code];
+
+  const f = /^F(\d{1,2})$/.exec(code);
+  if (f) {
+    const n = Number(f[1]);
+    return n >= 1 && n <= 12 ? 0x70 + n - 1 : null;
+  }
+  const letter = /^Key([A-Z])$/.exec(code);
+  if (letter) return letter[1].charCodeAt(0);
+  const digit = /^Digit([0-9])$/.exec(code);
+  if (digit) return 0x30 + Number(digit[1]);
+  const numpad = /^Numpad([0-9])$/.exec(code);
+  if (numpad) return 0x60 + Number(numpad[1]);
+
+  return null;
+}
+
+export function hotkeyLabel(vk: number): string {
+  if (vk === 0) return "Tab";
+  if (VK_NAMES[vk]) return VK_NAMES[vk];
+  if (vk >= 0x70 && vk <= 0x7b) return `F${vk - 0x70 + 1}`;
+  if (vk >= 0x30 && vk <= 0x39) return String.fromCharCode(vk);
+  if (vk >= 0x41 && vk <= 0x5a) return String.fromCharCode(vk);
+  if (vk >= 0x60 && vk <= 0x69) return `小键盘 ${vk - 0x60}`;
+  return `键 ${vk}`;
+}
+
+function validVk(value: unknown, fallback: number, allowZero: boolean): number {
+  if (typeof value !== "number" || !Number.isInteger(value)) return fallback;
+  if (value < (allowZero ? 0 : 1) || value > 255) return fallback;
+  return value;
+}
+
+/** 本地存档可能来自旧版本或被手工改过，读取时统一收敛到合法值 */
+export function normalizeHotkeys(raw: unknown): HudHotkeysConfig {
+  if (!raw || typeof raw !== "object") return { ...DEFAULT_HUD_HOTKEYS };
+  const value = raw as Record<string, unknown>;
+  return {
+    enabled: typeof value.enabled === "boolean" ? value.enabled : DEFAULT_HUD_HOTKEYS.enabled,
+    scoreboardVk: validVk(value.scoreboardVk, DEFAULT_HUD_HOTKEYS.scoreboardVk, true),
+    detailVk: validVk(value.detailVk, DEFAULT_HUD_HOTKEYS.detailVk, false),
+    buildVk: validVk(value.buildVk, DEFAULT_HUD_HOTKEYS.buildVk, false),
+  };
+}

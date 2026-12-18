@@ -33,7 +33,7 @@ export const DamageMixBar = ({
     accentText: string,
     mix: { ad: number; ap: number; mixed: number } | null,
   ) => (
-    <div className="flex min-w-0 flex-col gap-1.5 rounded-[10px] bg-[var(--sg-glass-bg-soft)] px-3 py-2">
+    <div className="flex min-w-0 flex-col gap-1 rounded-[10px] bg-[var(--sg-glass-bg-soft)] px-2.5 py-1.5">
       <div className="flex items-center justify-between gap-2">
         <span className={`shrink-0 text-[11px] font-semibold ${accentText}`}>{label}</span>
         {mix === null ? (
@@ -61,7 +61,7 @@ export const DamageMixBar = ({
   );
 
   return (
-    <div className="grid gap-2.5 lg:grid-cols-2 lg:gap-4">
+    <div className="grid gap-2 lg:grid-cols-2">
       {renderBar("我方伤害构成", "text-[#4da3ff]", blue)}
       {renderBar("敌方抗性建议", "text-[#e25c69]", red)}
     </div>

@@ -322,7 +322,7 @@ export const RuneBadge = ({
   size = "sm",
 }: {
   runeRef: number | string;
-  size?: "xs" | "sm" | "md" | "lg";
+  size?: "2xs" | "xs" | "sm" | "md" | "lg";
 }) => {
   const dim =
     size === "lg"
@@ -331,7 +331,9 @@ export const RuneBadge = ({
         ? "h-8 w-8 p-1"
         : size === "xs"
           ? "h-4 w-4 p-0.5"
-          : "h-6 w-6 p-0.5";
+          : size === "2xs"
+            ? "h-5 w-5 p-0.5"
+            : "h-6 w-6 p-0.5";
   const src = getRuneIconUrl(runeRef);
   const name = getRuneDisplayName(runeRef);
   return (

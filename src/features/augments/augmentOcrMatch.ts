@@ -237,5 +237,5 @@ export function cardLabels(capture: OcrCapture, champion?: number, draft = false
     if (row.length > best.length) best = row;
   }
   if (draft && !best.some((item) => item.confidence === 1)) return [];
-  return best.length >= 2 && best.length <= 3 ? best.sort((a, b) => a.centerX - b.centerX) : [];
+  return best.length >= 2 && best.length <= 4 ? best.sort((a, b) => a.centerX - b.centerX) : [];
 }

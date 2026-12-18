@@ -29,6 +29,8 @@ InstallDir "$LOCALAPPDATA\Programs\ShangHao-RiftKit"
 InstallDirRegKey HKCU "${APP_REG_KEY}" "InstallDir"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
+; 加大 LZMA 字典（默认 8MB）让整份程序 + 辅助进程共享同一字典，进一步压缩安装包体积
+SetCompressorDictSize 64
 
 VIProductVersion "${APP_VERSION}.0"
 VIAddVersionKey "ProductName" "${APP_NAME}"

@@ -1,292 +1,223 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { ChampionAvatar } from "@/components/LoLAssets";
-import { CHAMPIONS_DB } from "@/data/knowledgeBase";
-import { mayhem } from "@/data/haidouData";
-import { getChampionDisplayName } from "@/data/lolAssets";
-import { aggregateScoutScore, selectQueueMatches } from "@/features/scoring/engine";
-import { recentDots } from "@/features/augments/hudText";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
-import { getActiveAccount, useAppStore } from "@/stores/appStore";
+import { useAppStore } from "@/stores/appStore";
+import { useOverlayCanvas } from "@/lib/overlayScale";
 import {
   buildAdvice,
   estimateWinOdds,
+  findSelfPlayer,
   formatClock,
   formatGold,
   matchupRows,
   parseLiveGame,
+  teamStatus,
   type LiveGame,
-  type LivePlayer,
   type LiveTeam,
 } from "@/features/prophet/liveTactics";
 
-/** 从中文称号（如「戏命师」）拿到英雄 id / 中文名 */
-function championOf(player: LivePlayer): { id: number; name: string } | null {
-  const cn = getChampionDisplayName(player.championName);
-  const meta = CHAMPIONS_DB.find((c) => c.name === cn);
-  return meta ? { id: meta.id, name: meta.name } : null;
-}
-
-function toneClass(label: string): string {
-  if (/通天|大腿/.test(label)) return "text-[var(--hud-gold)]";
-  if (/上等/.test(label)) return "text-[var(--hud-aqua)]";
-  if (/中等/.test(label)) return "text-[var(--hud-sub)]";
-  return "text-[var(--hud-danger)]";
-}
-
-function Panel({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="rounded-[8px] border border-[var(--hud-divider)] bg-[var(--hud-end)] p-2.5">
-      <h2 className="mb-1.5 text-[12px] font-semibold tracking-wide text-[var(--hud-gold)]">{title}</h2>
-      {children}
-    </section>
-  );
-}
+/** 设计稿尺寸 = 1080p 下浮窗（0.965H × 0.21H）的 CSS 尺寸，再整体 zoom 铺满实际窗口 */
+const DESIGN_W = 1042;
+const DESIGN_H = 227;
 
 /**
- * 局内 Tab 面板（一个窗口，两种形态）：
- * - 按住 Tab：紧凑「本局战力」——双方十人的马力档位、胜率、最近 5 场红绿点、KDA
- * - Tab + 空格：详细「战况分析」——胜率预测、接下来怎么赢、五路对位
+ * 局内 Tab + 空格的「战况分析」：
+ * 紧贴官方计分板下沿、比计分板略窄的长框（位置/尺寸由 hud.rs place_tactics 负责），
+ * 像计分板延伸出来的下半截。按住 Tab 的简单文字注释不在这里，走原生分层文字。
  *
- * 数据由后端进入对局后就开始预加载（riftkit://live-game），面板一打开就是现成的，不出现加载态。
+ * 可见状态与对局数据都由本页轮询，不依赖事件是否恰好送达（隐藏 WebView 偶发漏事件时
+ * 以前会停在一片空白）。数据由后端进局后预热，正常 1 秒内就是现成的。
  */
-export const TacticsOverlay = () => {
+export const TacticsOverlay = ({ demo = false }: { demo?: boolean } = {}) => {
   const [live, setLive] = useState<LiveGame | null>(null);
-  const [view, setView] = useState<{ show: boolean; detail: boolean }>({ show: false, detail: false });
-  const slots = useAppStore((s) => s.liveLobbySlots);
-  const tiers = useAppStore(getActiveAccount).horseTiers;
+  const [view, setView] = useState<{ show: boolean }>({ show: demo });
+  const canvas = useOverlayCanvas(DESIGN_H, DESIGN_W);
 
   useEffect(() => {
+    if (demo) {
+      void import("@/dev/demoPanels").then(({ DEMO_LIVE_RAW }) => {
+        const parsed = parseLiveGame(DEMO_LIVE_RAW);
+        if (parsed) setLive(parsed);
+      });
+      return;
+    }
     if (!isTauriRuntime()) return;
     let alive = true;
+    let shown = false;
+    const applyShow = (show: boolean) => {
+      setView((prev) => (prev.show === show ? prev : { show }));
+      if (show && !shown) void useAppStore.getState().restoreLobbySlots().catch(() => {});
+      shown = show;
+    };
     const unsubs = [
       listen<unknown>("riftkit://live-game", ({ payload }) => {
         if (!alive) return;
         const parsed = parseLiveGame(payload);
         if (parsed) setLive(parsed);
       }),
-      listen<{ show: boolean; detail?: boolean }>("riftkit://tactics-show", ({ payload }) => {
-        setView({ show: payload.show, detail: Boolean(payload.detail) });
-        // 预加载还没到（极少见）时兜底拉一次
-        if (payload.show) {
-          void desktopBridge.liveGameData().then((raw) => {
-            const parsed = parseLiveGame(raw);
-            if (alive && parsed) setLive((prev) => prev ?? parsed);
-          });
-        }
+      listen<{ show: boolean }>("riftkit://tactics-show", ({ payload }) => {
+        if (alive) applyShow(Boolean(payload.show));
       }),
       desktopBridge.onLobbySlots((payload) => useAppStore.getState().applyLobbySlotsEvent(payload)),
     ];
-    // 这个窗口独立于主窗口，进场时先恢复一次双方阵容（马力档位 / 胜率 / 红绿点的来源）
     void useAppStore.getState().restoreLobbySlots().catch(() => {});
+    // 轮询可见状态：即使 show 事件在 WebView 就绪前发出也不丢
+    const timer = window.setInterval(() => {
+      void invoke<boolean>("tactics_state")
+        .then((show) => { if (alive) applyShow(Boolean(show)); })
+        .catch(() => {});
+    }, 120);
     return () => {
       alive = false;
+      window.clearInterval(timer);
       for (const off of unsubs) void off.then((fn) => fn());
     };
-  }, []);
+  }, [demo]);
 
-  const allyTeam: LiveTeam = useMemo(() => {
-    const me = live?.players.find((p) => p.name === live.activeName);
-    return me?.team ?? "ORDER";
-  }, [live]);
-
-  const odds = live ? estimateWinOdds(live, allyTeam) : null;
-  const advice = live ? buildAdvice(live, allyTeam) : null;
-  const rows = live ? matchupRows(live, allyTeam) : [];
-
-  /** 每个玩家对应的选人期侦察数据（马力档位 / 胜率 / 红绿点） */
-  const scout = (p: LivePlayer) => {
-    const slot = slots.find((s) => s.championName === p.championCn);
-    if (!slot) return null;
-    const agg = aggregateScoutScore(selectQueueMatches(slot.matches, useAppStore.getState().clientStatus.currentQueueId), tiers);
-    if (agg.validCount <= 0) return null;
-    return { tier: agg.tier.label, winRate: agg.winRate, dots: recentDots(slot.matches, 5), isSelf: slot.isSelf };
-  };
+  // 可见时直接拉公开对局数据（1s 一次，保持时间/人头/复活倒计时新鲜）
+  useEffect(() => {
+    if (demo || !view.show) return;
+    let alive = true;
+    const load = async () => {
+      try {
+        const parsed = parseLiveGame(await desktopBridge.liveGameData());
+        if (alive && parsed) setLive(parsed);
+      } catch {
+        // 单次失败不影响下一次轮询
+      }
+    };
+    void load();
+    const timer = window.setInterval(() => { if (!document.hidden) void load(); }, 1000);
+    return () => { alive = false; window.clearInterval(timer); };
+  }, [demo, view.show]);
 
   if (!view.show) return null;
 
-  const enemyTeam: LiveTeam = allyTeam === "ORDER" ? "CHAOS" : "ORDER";
-
-  // ---------- 形态 ①：按住 Tab 的紧凑战力面板 ----------
-  if (!view.detail) {
-    const block = (team: LiveTeam, label: string) => (
-      <div className="flex min-h-0 flex-1 flex-col gap-1">
-        <div className="px-0.5 text-[10px] font-semibold tracking-wide text-[var(--hud-sub)]">{label}</div>
-        {live?.players
-          .filter((p) => p.team === team)
-          .slice(0, 5)
-          .map((p, i) => {
-            const champ = championOf(p);
-            const info = scout(p);
-            const fallbackRate = mayhem(p.championName)?.win;
-            const rate = info?.winRate ?? (typeof fallbackRate === "number" ? Math.round(fallbackRate) : undefined);
-            return (
-              <div
-                key={`${p.name}-${i}`}
-                className="flex min-h-0 flex-1 items-center gap-2 rounded-[6px] border border-[var(--hud-divider)]/60 bg-[var(--hud-end)] px-2"
-              >
-                <span className="w-3 shrink-0 text-[10px] tabular-nums text-[var(--hud-sub)]">{i + 1}</span>
-                <ChampionAvatar
-                  champRef={champ?.id ?? 0}
-                  name={champ?.name ?? p.championCn}
-                  size="sm"
-                  teamBorder={team === allyTeam ? "blue" : "red"}
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <span className="truncate text-[12px] font-semibold text-[var(--hud-ink)]">
-                      {info?.isSelf ? "我 · " : ""}
-                      {p.name}
-                    </span>
-                    <span className="shrink-0 text-[10px] text-[var(--hud-sub)]">{champ?.name ?? p.championCn}</span>
-                  </div>
-                  <div className="mt-0.5 flex items-center gap-[3px]">
-                    {info && info.dots.length > 0 ? (
-                      info.dots.map((win, k) => (
-                        <span
-                          key={k}
-                          className={`h-[5px] w-[5px] rounded-full ${win ? "bg-[var(--hud-aqua)]" : "bg-[var(--hud-danger)]"}`}
-                        />
-                      ))
-                    ) : (
-                      <span className="text-[10px] text-[var(--hud-sub)]">暂无近期战绩</span>
-                    )}
-                  </div>
-                </div>
-                <span className="shrink-0 text-[11px] tabular-nums text-[var(--hud-ink)]">
-                  {p.kills}/{p.deaths}/{p.assists}
-                </span>
-                {info && (
-                  <span className={`w-12 shrink-0 text-right text-[11px] font-semibold ${toneClass(info.tier)}`}>
-                    {info.tier}
-                  </span>
-                )}
-                <span className="w-9 shrink-0 text-right text-[11px] font-semibold tabular-nums text-[var(--hud-ink)]">
-                  {rate !== undefined ? `${rate}%` : "—"}
-                </span>
-              </div>
-            );
-          })}
-      </div>
-    );
-
+  if (!live) {
     return (
-      <div className="flex h-screen flex-col border-2 border-[var(--hud-divider)] bg-[var(--hud-start)] text-[var(--hud-ink)]">
-        <header className="flex items-center justify-between border-b border-[var(--hud-divider)] bg-[var(--hud-end)] px-3 py-2">
-          <div className="flex items-center gap-2">
-            <span className="text-[13px] font-bold text-[var(--hud-gold)]">上号 · 本局战力</span>
-            {live && <span className="text-[11px] tabular-nums text-[var(--hud-sub)]">{formatClock(live.gameTime)}</span>}
-          </div>
-          <span className="text-[10px] text-[var(--hud-sub)]">点一下空格看战况分析</span>
-        </header>
-        {live ? (
-          <div className="flex min-h-0 flex-1 flex-col gap-2 p-2.5">
-            {block(allyTeam, "我方")}
-            {block(enemyTeam, "敌方")}
-          </div>
-        ) : (
-          <div className="flex flex-1 items-center justify-center text-[12px] text-[var(--hud-sub)]">对局数据同步中…</div>
-        )}
-      </div>
-    );
-  }
-
-  // ---------- 形态 ②：Tab + 空格 的详细战况 ----------
-  if (!live || !odds || !advice) {
-    return (
-      <div className="flex h-screen items-center justify-center border-2 border-[var(--hud-divider)] bg-[var(--hud-start)] text-[12px] text-[var(--hud-sub)]">
+      <div className="flex h-screen w-screen items-center justify-center bg-[var(--hud-base)] text-[13px] text-[var(--hud-sub)]">
         对局数据同步中…
       </div>
     );
   }
 
-  const goldLead = formatGold(odds.edge.gold);
+  const allyTeam: LiveTeam = findSelfPlayer(live)?.team ?? "ORDER";
+  const enemyTeam: LiveTeam = allyTeam === "ORDER" ? "CHAOS" : "ORDER";
+  const odds = estimateWinOdds(live, allyTeam);
+  const advice = buildAdvice(live, allyTeam);
+  const rows = matchupRows(live, allyTeam);
+  const self = teamStatus(live, allyTeam);
+  const foe = teamStatus(live, enemyTeam);
+  const summaryTone =
+    advice.summary === "优势局" || advice.summary === "小优局"
+      ? "text-[var(--hud-aqua)]"
+      : advice.summary === "均势局"
+        ? "text-[var(--hud-ink)]"
+        : "text-[var(--hud-danger)]";
+
+  const chip = (label: string, value: string, tone = "text-[var(--hud-ink)]") => (
+    <div className="flex items-center gap-1 rounded-[6px] bg-[var(--hud-end)] px-1.5 py-0.5">
+      <span className="text-[10px] text-[var(--hud-sub)]">{label}</span>
+      <span className={`text-[12px] font-semibold tabular-nums ${tone}`}>{value}</span>
+    </div>
+  );
 
   return (
-    <div className="flex h-screen flex-col gap-2 overflow-hidden border-2 border-[var(--hud-divider)] bg-[var(--hud-start)] p-3 text-[var(--hud-ink)]">
-      <header className="flex items-center justify-between gap-3 rounded-[8px] border border-[var(--hud-divider)] bg-[var(--hud-end)] px-2.5 py-2">
-        <div className="min-w-0">
-          <div className="text-[13px] font-semibold text-[var(--hud-gold)]">上号 · 局中战况与战术洞察</div>
-          <div className="mt-0.5 text-[11px] text-[var(--hud-aqua)]">
-            {advice.summary} · {formatClock(live.gameTime)} · 装备估算 {goldLead}
+    <div className="h-screen w-screen overflow-hidden bg-[var(--hud-base)]">
+      <div
+        style={{ zoom: canvas.zoom, width: canvas.width, height: DESIGN_H }}
+        className="flex flex-col overflow-hidden border-2 border-t-0 border-[var(--hud-divider)] bg-[var(--hud-start)] px-3 py-1.5 text-[var(--hud-ink)]"
+      >
+        <header className="flex shrink-0 items-center gap-2 border-b border-[var(--hud-divider)] pb-1.5">
+          <span className="text-[14.5px] font-bold text-[var(--hud-gold)]">战况分析</span>
+          <span className={`text-[12px] font-semibold ${summaryTone}`}>{advice.summary}</span>
+          <span className="mr-1 text-[10.5px] tabular-nums text-[var(--hud-sub)]">{formatClock(live.gameTime)}</span>
+          <div className="flex items-center gap-1">
+            {chip("经济差", formatGold(odds.edge.gold), odds.edge.gold >= 0 ? "text-[var(--hud-aqua)]" : "text-[var(--hud-danger)]")}
+            {chip("等级差", `${odds.edge.level > 0 ? "+" : ""}${odds.edge.level}`, odds.edge.level >= 0 ? "text-[var(--hud-aqua)]" : "text-[var(--hud-danger)]")}
+            {chip("存活", `${self.alive} : ${foe.alive}`, self.alive >= foe.alive ? "text-[var(--hud-ink)]" : "text-[var(--hud-danger)]")}
+            {chip("小龙", `${self.dragons} : ${foe.dragons}`)}
+            {chip("推塔", `${self.towers} : ${foe.towers}`)}
           </div>
-        </div>
-        <div className="flex shrink-0 flex-col items-end gap-1 text-[11px]">
-          <div className="flex items-center gap-1.5">
-            <span className="text-[var(--hud-aqua)]">己方 {odds.ally}%</span>
-            <div className="h-2 w-28 overflow-hidden rounded-full bg-[var(--hud-divider)]" title="基于公开面板的估算">
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 text-[11px]">
+            <span className="font-semibold text-[var(--hud-aqua)]">己方 {odds.ally}%</span>
+            <div className="h-2 w-24 overflow-hidden rounded-full bg-[var(--hud-divider)]">
               <div className="h-full rounded-full bg-[var(--hud-gold)]" style={{ width: `${odds.ally}%` }} />
             </div>
-            <span className="text-[var(--hud-danger)]">敌方 {odds.enemy}%</span>
+            <span className="font-semibold text-[var(--hud-danger)]">敌方 {odds.enemy}%</span>
           </div>
-          <span className="text-[10px] text-[var(--hud-sub)]">再点空格回到本局战力</span>
-        </div>
-      </header>
+        </header>
 
-      <div className="grid min-h-0 flex-1 grid-cols-[1.05fr_1fr] gap-2">
-        <div className="flex min-h-0 flex-col gap-2 overflow-hidden">
-          <Panel title="1. 接下来怎么赢">
-            <ul className="space-y-1 text-[11px] leading-[17px]">
-              {advice.objectives.map((line) => (
-                <li key={line}>· {line}</li>
-              ))}
-            </ul>
-          </Panel>
-          <Panel title="2. 重点关照与突破口">
-            <ul className="space-y-1 text-[11px] leading-[17px]">
-              {advice.threats.map((line) => (
-                <li key={line}>· {line}</li>
-              ))}
-            </ul>
-          </Panel>
-          <Panel title="3. 针对出装建议">
-            <ul className="space-y-1 text-[11px] leading-[17px]">
+        <div className="mt-1.5 grid min-h-0 flex-1 grid-cols-[1fr_1fr_1.15fr] gap-2.5">
+          <div className="flex min-h-0 flex-col gap-1.5">
+            <section className="shrink-0 rounded-[7px] border border-[var(--hud-gold)]/45 bg-[var(--hud-end)] px-2.5 py-1.5">
+              <div className="mb-0.5 text-[10.5px] font-semibold tracking-wide text-[var(--hud-gold)]">现在怎么打</div>
+              <p className="text-[12.5px] font-semibold leading-[16px] text-[var(--hud-ink)]">{advice.call}</p>
+            </section>
+            <section className="min-h-0 flex-1 overflow-hidden rounded-[7px] bg-[var(--hud-end)] px-2.5 py-1.5">
+              <div className="mb-0.5 text-[10.5px] font-semibold tracking-wide text-[var(--hud-gold)]">重点人物</div>
+              <ul className="space-y-0.5 text-[11.5px] leading-[15px]">
+                {advice.threats.map((line) => (
+                  <li key={line}>· {line}</li>
+                ))}
+              </ul>
+            </section>
+          </div>
+
+          <section className="min-h-0 overflow-hidden rounded-[7px] bg-[var(--hud-end)] px-2.5 py-1.5">
+            <div className="mb-0.5 text-[10.5px] font-semibold tracking-wide text-[var(--hud-gold)]">针对出装</div>
+            <ul className="space-y-0.5 text-[11.5px] leading-[15px]">
               {advice.items.map((line) => (
                 <li key={line}>· {line}</li>
               ))}
-              <li className="text-[10px] text-[var(--hud-sub)]">
-                敌方构成：AD {advice.damage.ad} · AP {advice.damage.ap} · 混合 {advice.damage.mixed}
-              </li>
             </ul>
-          </Panel>
-        </div>
+            <div className="mt-1.5 text-[10px] text-[var(--hud-sub)]">
+              敌方构成：AD {advice.damage.ad} · AP {advice.damage.ap} · 混合 {advice.damage.mixed}
+            </div>
+          </section>
 
-        <Panel title="五路对位（实时 · 已花装备估算）">
-          <div className="space-y-1">
-            {rows.map((r) => (
-              <div
-                key={r.floor}
-                className="grid grid-cols-[14px_1fr_48px_1fr] items-center gap-1 rounded-[6px] px-1 py-1 text-[10px] odd:bg-[var(--hud-start)]"
-              >
-                <span className="text-[var(--hud-sub)]">{r.floor}</span>
-                <div className="min-w-0">
-                  <div className="truncate font-medium text-[var(--hud-aqua)]">
-                    {r.ally ? `${r.ally.championCn} · Lv${r.ally.level}` : "—"}
-                  </div>
-                  <div className="truncate text-[var(--hud-sub)]">
-                    {r.ally ? `${r.ally.kills}/${r.ally.deaths}/${r.ally.assists} · ${r.ally.cs} 刀` : ""}
-                  </div>
-                </div>
-                <span
-                  className={`text-center tabular-nums ${r.goldDiff >= 0 ? "text-[var(--hud-aqua)]" : "text-[var(--hud-danger)]"}`}
+          <section className="min-h-0 overflow-hidden rounded-[7px] bg-[var(--hud-end)] px-2 py-1.5">
+            <div className="mb-0.5 px-0.5 text-[10.5px] font-semibold tracking-wide text-[var(--hud-gold)]">五路对位</div>
+            <div className="space-y-[1px]">
+              {(rows.some((r) => r.ally || r.enemy) ? rows.filter((r) => r.ally || r.enemy) : rows).map((r) => (
+                <div
+                  key={r.floor}
+                  className="grid grid-cols-[13px_1fr_48px_1fr] items-center gap-1 rounded-[5px] px-1.5 py-[1px] text-[11px] odd:bg-[var(--hud-start)]"
                 >
-                  {formatGold(r.goldDiff)}
-                </span>
-                <div className="min-w-0 text-right">
-                  <div className="truncate font-medium text-[var(--hud-danger)]">
-                    {r.enemy ? `${r.enemy.championCn} · Lv${r.enemy.level}` : "—"}
+                  <span className="text-[10px] text-[var(--hud-sub)]">{r.floor}</span>
+                  <div className="min-w-0">
+                    <div className={`truncate font-medium leading-[14px] ${r.ally?.isDead ? "text-[var(--hud-sub)] line-through" : "text-[var(--hud-aqua)]"}`}>
+                      {r.ally ? `${r.ally.championCn} · Lv${r.ally.level}` : "—"}
+                    </div>
+                    <div className="truncate text-[9.5px] leading-[12px] text-[var(--hud-sub)]">
+                      {r.ally
+                        ? r.ally.isDead
+                          ? `阵亡 ${Math.ceil(r.ally.respawnTimer)}s`
+                          : `${r.ally.kills}/${r.ally.deaths}/${r.ally.assists} · ${r.ally.cs} 刀`
+                        : ""}
+                    </div>
                   </div>
-                  <div className="truncate text-[var(--hud-sub)]">
-                    {r.enemy ? `${r.enemy.kills}/${r.enemy.deaths}/${r.enemy.assists} · ${r.enemy.cs} 刀` : ""}
+                  <span className={`text-center text-[10.5px] tabular-nums ${r.goldDiff >= 0 ? "text-[var(--hud-aqua)]" : "text-[var(--hud-danger)]"}`}>
+                    {formatGold(r.goldDiff)}
+                  </span>
+                  <div className="min-w-0 text-right">
+                    <div className={`truncate font-medium leading-[14px] ${r.enemy?.isDead ? "text-[var(--hud-sub)] line-through" : "text-[var(--hud-danger)]"}`}>
+                      {r.enemy ? `${r.enemy.championCn} · Lv${r.enemy.level}` : "—"}
+                    </div>
+                    <div className="truncate text-[9.5px] leading-[12px] text-[var(--hud-sub)]">
+                      {r.enemy
+                        ? r.enemy.isDead
+                          ? `阵亡 ${Math.ceil(r.enemy.respawnTimer)}s`
+                          : `${r.enemy.kills}/${r.enemy.deaths}/${r.enemy.assists} · ${r.enemy.cs} 刀`
+                        : ""}
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
-          <p className="mt-1.5 text-[9px] leading-[13px] text-[var(--hud-sub)]">
-            胜率预测 = 已花装备估值差 + 等级差 + 资源事件 + 英雄强度先验（仅大乱斗/海斗），限制在 20%~80%；不含视野外信息。
-          </p>
-        </Panel>
+              ))}
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   );

@@ -63,7 +63,7 @@ export const AutomationConfigPage = () => {
           <div className="flex items-center justify-between gap-3">
             <span className="inline-flex items-center gap-1">
               自动接受对局
-              <InfoHint text="检测到对局就绪后，随机延迟 1.2s–2.9s 自动确认，避免固定秒接特征，绝不模拟键鼠点击。" />
+              <InfoHint text="检测到对局就绪后立即确认（不额外延迟），绝不模拟键鼠点击。" />
             </span>
             <Switch
               checked={cfg.autoAccept}
@@ -95,8 +95,8 @@ export const AutomationConfigPage = () => {
 
           <div className="flex items-center justify-between gap-3">
             <span className="inline-flex items-center gap-1">
-              选定自动导入全流派与符文
-              <InfoHint text="选人阶段检测到你选中或锁定英雄后，自动将全流派配装（含备选）与主推符文导入客户端。" />
+              导入全部装备与符文
+              <InfoHint text="选人阶段检测到你选中或锁定英雄后，自动将全部流派配装（含备选）与主推符文导入客户端。" />
             </span>
             <Switch
               checked={cfg.autoApplyLoadout}
@@ -224,23 +224,45 @@ export const AutomationConfigPage = () => {
           </div>
         </div>
         <div className="grid grid-cols-3 gap-2">
-          {tierDrafts.map((tier, idx) => (
-            <div key={tier.id} className="space-y-1">
-              <Input
-                value={tier.label}
-                aria-label={`战力档位 ${idx + 1}`}
-                onChange={(e) =>
-                  setTierDrafts((prev) =>
-                    prev.map((t) => (t.id === tier.id ? { ...t, label: e.target.value } : t)),
-                  )
-                }
-                className="h-8 text-center text-[12px] font-semibold"
-              />
-              <div className="text-center tabular-nums text-[11px] text-[var(--sg-ink-2)]">
-                ≥ {tier.minScore} 分
+          {tierDrafts.map((tier, idx) => {
+            const checked = cfg.sendTierIds.includes(tier.id);
+            return (
+              <div key={tier.id} className="flex items-start gap-1.5">
+                <label
+                  className="mt-[9px] inline-flex shrink-0 cursor-pointer items-center justify-center"
+                  title="勾选后该档位才会写进队内战报"
+                >
+                  <input
+                    type="checkbox"
+                    className="h-3.5 w-3.5 cursor-pointer accent-[var(--sg-blue)]"
+                    aria-label={`队内战报发送「${tier.label || `档位 ${idx + 1}`}」`}
+                    checked={checked}
+                    onChange={(e) => {
+                      const next = e.target.checked
+                        ? Array.from(new Set([...cfg.sendTierIds, tier.id]))
+                        : cfg.sendTierIds.filter((id) => id !== tier.id);
+                      updateProphetCfg({ sendTierIds: next });
+                    }}
+                  />
+                </label>
+                <div className="min-w-0 flex-1 space-y-1">
+                  <Input
+                    value={tier.label}
+                    aria-label={`战力档位 ${idx + 1}`}
+                    onChange={(e) =>
+                      setTierDrafts((prev) =>
+                        prev.map((t) => (t.id === tier.id ? { ...t, label: e.target.value } : t)),
+                      )
+                    }
+                    className="h-8 text-center text-[12px] font-semibold"
+                  />
+                  <div className="text-center tabular-nums text-[11px] text-[var(--sg-ink-2)]">
+                    ≥ {tier.minScore} 分
+                  </div>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         <div className="mt-2.5 border-t border-[var(--sg-divider)] pt-2.5">
@@ -255,7 +277,12 @@ export const AutomationConfigPage = () => {
           </div>
           <div className="mb-2.5 grid gap-x-4 gap-y-2 rounded-[10px] bg-[var(--sg-glass-bg-soft)] px-3 py-2 text-[12px] md:grid-cols-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-medium text-[var(--sg-ink-0)]">自动播报</span>
+              <span
+                className="font-medium text-[var(--sg-ink-0)]"
+                title="进入选人后自动发送一次队内战报；连接上号后，同一频道同一局只会由一个人发送，不会重复刷屏。"
+              >
+                自动播报
+              </span>
               <Switch
                 checked={cfg.autoSendLobbyMsg}
                 onChange={(v) => handleToggle("autoSendLobbyMsg", v, "自动播报")}
@@ -263,39 +290,18 @@ export const AutomationConfigPage = () => {
               />
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="font-medium text-[var(--sg-ink-0)]">战报附带自身战力标签</span>
+              <span
+                className="font-medium text-[var(--sg-ink-0)]"
+                title="开启后，队内战报里会包含你自己那一行（楼层 + 你的战力/评价标签）；关闭则只发其他队友，不含自己。"
+              >
+                战报里也包含我自己
+              </span>
               <Switch
                 checked={cfg.includeSelfHorse}
-                onChange={(v) => handleToggle("includeSelfHorse", v, "自身战力标签")}
-                ariaLabel="是否发送自身战力标签"
+                onChange={(v) => handleToggle("includeSelfHorse", v, "自身标签")}
+                ariaLabel="战报里是否包含自己"
               />
             </div>
-          </div>
-
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[12px] font-semibold text-[var(--sg-ink-0)]">发送哪些评价标签</span>
-            <span className="text-[11px] text-[var(--sg-ink-2)]">仅发送勾选档位</span>
-          </div>
-          <div className="mt-2 grid grid-cols-3 gap-x-2 gap-y-1.5 text-[12px]">
-            {account.horseTiers.map((tier) => {
-              const checked = cfg.sendTierIds.includes(tier.id);
-              return (
-                <label key={tier.id} className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap">
-                  <input
-                    type="checkbox"
-                    className="h-3.5 w-3.5 shrink-0 accent-[var(--sg-blue)]"
-                    checked={checked}
-                    onChange={(e) => {
-                      const next = e.target.checked
-                        ? [...cfg.sendTierIds, tier.id]
-                        : cfg.sendTierIds.filter((id) => id !== tier.id);
-                      updateProphetCfg({ sendTierIds: next });
-                    }}
-                  />
-                  <span>{tier.label}</span>
-                </label>
-              );
-            })}
           </div>
         </div>
 

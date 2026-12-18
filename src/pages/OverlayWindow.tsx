@@ -26,7 +26,7 @@ import { BrandMark, Button, IconButton, SegmentedControl, StatusPill, ToastStack
 import { applyThemeToDocument } from "@/design-system/tokens";
 import { recommendAugmentsForChampion } from "@/features/augments/championAugmentRecommender";
 import { buildLobbyCompTip, buildTidyLobbyReport, type ComputedScoutSlot } from "@/features/prophet/chatReportFormatter";
-import { DraftAssistPanel } from "@/features/prophet/DraftAssistPanel";
+import { BenchSwapStrip } from "@/features/prophet/BenchSwapStrip";
 import { applyPremadeAnnotations } from "@/features/prophet/premadeDetector";
 import { aggregateScoutScore, selectQueueMatches } from "@/features/scoring/engine";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
@@ -127,7 +127,7 @@ function AugmentGroup({ label, items, hero }: { label: string; items: Aug[]; her
 }
 
 export const OverlayWindow = () => {
-  const [tab, setTab] = useState<"team" | "draft" | "augments" | "build">("team");
+  const [tab, setTab] = useState<"team" | "augments" | "build">("team");
   const [augMode, setAugMode] = useState<"海克斯大乱斗" | "斗魂竞技场">("海克斯大乱斗");
   const [collapsed, setCollapsed] = useState(false);
   const [selectedChampId, setSelectedChampId] = useState<number>(103);
@@ -322,11 +322,12 @@ export const OverlayWindow = () => {
     const isHexMode = queue === 2400 || queue === 1700;
 
     let stageKey: string = phase;
-    let targetTab: "team" | "draft" | "augments" | "build" | null = null;
+    let targetTab: "team" | "augments" | "build" | null = null;
 
     if (phase === "champ-select") {
       if (lockedChamp > 0) {
         stageKey = `locked:${lockedChamp}`;
+        // 锁定后显示本英雄的推荐（攻略，可用英雄栏也在攻略页顶部）
         targetTab = "build";
       } else {
         stageKey = "picking";
@@ -338,12 +339,11 @@ export const OverlayWindow = () => {
     }
 
     if (targetTab && autoStageRef.current !== stageKey) {
-      const stageChanged = autoStageRef.current !== "";
       autoStageRef.current = stageKey;
-      if (stageChanged) manualTabRef.current = false;
+      // 玩家手动切过页签后，本局内不再自动抢走页面（换新局时才重置）
       if (!manualTabRef.current) {
         setTab(targetTab);
-        if (targetTab !== "team") setInspectSlotId(null);
+        setInspectSlotId(null);
       }
     }
   }, [
@@ -481,6 +481,7 @@ export const OverlayWindow = () => {
   const selected = clientStatus.phase === "champ-select" && clientStatus.currentChampionId === champMeta.id && clientStatus.currentQueueId !== 1700;
   const lane = self?.championId === champMeta.id ? self.roleLabel : undefined;
   const buildPage = useMemo(() => (<>
+            <BenchSwapStrip />
             <div className="flex items-center gap-2">
               <div className="min-w-0 flex-1"><ChampionPicker ariaLabel="选择当前英雄查看攻略" value={selectedChampId}
                 onChange={setSelectedChampId} className="h-8 text-[12px]" /></div>
@@ -554,18 +555,11 @@ export const OverlayWindow = () => {
               }}
               options={[
                 { value: "team", label: "队伍" },
-                { value: "draft", label: "选人" },
                 { value: "augments", label: "海克斯" },
                 { value: "build", label: "攻略" },
               ]}
             />
           </div>
-
-          {tab === "draft" ? (
-            <div className="flex min-h-0 flex-1 flex-col">
-              <DraftAssistPanel compact />
-            </div>
-          ) : null}
 
           {tab === "team" ? (
             inspectedSlot ? (
@@ -655,8 +649,8 @@ export const OverlayWindow = () => {
           </div>
         </div>
       ) : null}
+      <ToastStack items={toasts} onDismiss={dismissToast} inline />
       </div>
-      <ToastStack items={toasts} onDismiss={dismissToast} />
     </div>
   );
 };

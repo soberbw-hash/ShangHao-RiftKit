@@ -8,6 +8,7 @@ use base64::{engine::general_purpose::STANDARD, Engine};
 use std::{cell::RefCell, sync::Mutex, time::Instant};
 use std::{sync::Arc, time::Duration};
 use tauri::{Emitter, Manager, WebviewWindow};
+use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::{
     Foundation::{COLORREF, HWND, LPARAM, LRESULT, POINT, RECT, SIZE, WPARAM},
     Graphics::Gdi::{
@@ -91,8 +92,91 @@ static HOOK_SHOP_DOWN: AtomicBool = AtomicBool::new(false);
 /// Esc：商店被 Esc 关掉时同步收起出装面板
 static HOOK_BUILD_CLOSE: AtomicBool = AtomicBool::new(false);
 static HOOK_ESC_DOWN: AtomicBool = AtomicBool::new(false);
+/// 当前对局窗口句柄（由主循环在确认进入局内后写入；0 表示当前不在对局）
+static GAME_HWND: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+/// 详细战况框（Tab+Space）当前是否可见；前端轮询用，避免隐藏 WebView 漏事件后停在白屏
+static TACTICS_VISIBLE: AtomicBool = AtomicBool::new(false);
+/// 出装跟随浮窗是否可见；前端轮询用，避免隐藏 WebView 漏事件后停在「同步中」
+static BUILD_VISIBLE: AtomicBool = AtomicBool::new(false);
+
+/// 供前端轮询：详细战况框当前是否应显示（只读原子量，不碰窗口）
+pub fn tactics_visible() -> bool {
+    TACTICS_VISIBLE.load(Ordering::Relaxed)
+}
+
+/// 供前端轮询：出装跟随浮窗当前是否可见
+pub fn build_visible() -> bool {
+    BUILD_VISIBLE.load(Ordering::Relaxed)
+}
+
+fn game_in_foreground() -> bool {
+    let game = GAME_HWND.load(Ordering::Relaxed);
+    game != 0 && unsafe { GetForegroundWindow().0 as usize == game }
+}
+
+// 用户在软件里配置的键位。总开关关掉后钩子直接放行，不读取任何状态。
+static HOTKEYS_ENABLED: AtomicBool = AtomicBool::new(true);
+/// 0 = 跟随游戏内计分板键（默认 Tab），>0 = 用户指定的 VK
+static USER_SCOREBOARD_VK: AtomicI32 = AtomicI32::new(0);
+static USER_DETAIL_VK: AtomicI32 = AtomicI32::new(0x20);
+static USER_BUILD_VK: AtomicI32 = AtomicI32::new(0x77);
+
+/// 由前端设置页调用。只改原子状态，不注入按键、不改游戏配置。
+pub fn set_hotkeys(enabled: bool, scoreboard_vk: i32, detail_vk: i32, build_vk: i32) {
+    HOTKEYS_ENABLED.store(enabled, Ordering::Relaxed);
+    USER_SCOREBOARD_VK.store(scoreboard_vk.clamp(0, 255), Ordering::Relaxed);
+    USER_DETAIL_VK.store(detail_vk.clamp(1, 255), Ordering::Relaxed);
+    USER_BUILD_VK.store(build_vk.clamp(1, 255), Ordering::Relaxed);
+    // 改键时清掉按住状态，避免上一次的 Tab / Space 残留到新键位上
+    HOOK_TAB_DOWN.store(false, Ordering::Relaxed);
+    HOOK_SPACE_DOWN.store(false, Ordering::Relaxed);
+    HOOK_F8_DOWN.store(false, Ordering::Relaxed);
+    HOOK_SHOP_DOWN.store(false, Ordering::Relaxed);
+    HOOK_ESC_DOWN.store(false, Ordering::Relaxed);
+    HOOK_BUILD_TOGGLE.store(false, Ordering::Relaxed);
+    HOOK_SHOP_TOGGLE.store(false, Ordering::Relaxed);
+    HOOK_BUILD_CLOSE.store(false, Ordering::Relaxed);
+    crate::game_ui::diag(
+        "keys",
+        &format!(
+            "hotkeys updated enabled={enabled} scoreboard=0x{:X} detail=0x{:X} build=0x{:X}",
+            USER_SCOREBOARD_VK.load(Ordering::Relaxed),
+            USER_DETAIL_VK.load(Ordering::Relaxed),
+            USER_BUILD_VK.load(Ordering::Relaxed)
+        ),
+    );
+}
+
+/// 关闭快捷键或离开对局时，把两个局内面板直接收掉
+pub fn hide_panels(app: &tauri::AppHandle) {
+    TACTICS_VISIBLE.store(false, Ordering::Relaxed);
+    BUILD_VISIBLE.store(false, Ordering::Relaxed);
+    push_tab_state(app, &crate::game_ui::GameUiPrefs::default(), false, false);
+    let app2 = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        if let Some(win) = app2.get_webview_window("tactics-overlay") {
+            if let Ok(hwnd) = win.hwnd() {
+                hide_hwnd(hwnd);
+            }
+            let _ = app2.emit_to(
+                "tactics-overlay",
+                "riftkit://tactics-show",
+                serde_json::json!({ "show": false, "detail": false }),
+            );
+        }
+        if let Some(win) = app2.get_webview_window("build-overlay") {
+            if let Ok(hwnd) = win.hwnd() {
+                hide_hwnd(hwnd);
+            }
+            let _ = app2.emit_to("build-overlay", "riftkit://build-show", serde_json::json!({ "show": false }));
+        }
+    });
+}
 
 unsafe extern "system" fn keyboard_hook(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
+    if code >= 0 && !HOTKEYS_ENABLED.load(Ordering::Relaxed) {
+        return CallNextHookEx(None, code, wparam, lparam);
+    }
     if code >= 0 {
         let kb = &*(lparam.0 as *const KBDLLHOOKSTRUCT);
         let vk = kb.vkCode as i32;
@@ -105,14 +189,14 @@ unsafe extern "system" fn keyboard_hook(code: i32, wparam: WPARAM, lparam: LPARA
             } else if up {
                 HOOK_TAB_DOWN.store(false, Ordering::Relaxed);
             }
-        } else if vk == 0x20 {
+        } else if vk == USER_DETAIL_VK.load(Ordering::Relaxed) {
             if down {
                 HOOK_SPACE_DOWN.store(true, Ordering::Relaxed);
             } else if up {
                 HOOK_SPACE_DOWN.store(false, Ordering::Relaxed);
             }
-        } else if vk == 0x77 {
-            // VK_F8：出装跟随面板开关。长按的自动重复不能反复切换，所以只在按下沿记一次
+        } else if vk == USER_BUILD_VK.load(Ordering::Relaxed) {
+            // 出装跟随面板开关。长按的自动重复不能反复切换，所以只在按下沿记一次
             if down {
                 if !HOOK_F8_DOWN.swap(true, Ordering::Relaxed) {
                     HOOK_BUILD_TOGGLE.store(true, Ordering::Relaxed);
@@ -153,7 +237,8 @@ fn ensure_key_hook() {
             // 先强制创建本线程的消息队列：低级钩子要靠它接收按键消息
             let mut boot = MSG::default();
             let _ = PeekMessageW(&mut boot, None, 0, 0, PM_NOREMOVE);
-            let hook = match SetWindowsHookExW(WH_KEYBOARD_LL, Some(keyboard_hook), None, 0) {
+            let hmod = GetModuleHandleW(None).ok().map(|m| windows::Win32::Foundation::HINSTANCE(m.0));
+            let hook = match SetWindowsHookExW(WH_KEYBOARD_LL, Some(keyboard_hook), hmod, 0) {
                 Ok(h) => h,
                 Err(e) => {
                     crate::game_ui::diag("hook", &format!("SetWindowsHookExW failed: {e}"));
@@ -171,9 +256,8 @@ fn ensure_key_hook() {
     }
 }
 
-/// Tab 战力面板：贴在屏幕右侧空白区（不盖官方计分板中心）。
-/// - 按住 Tab：紧凑模式（本局十人战力 + 红绿点）
-/// - Tab + 空格：详细模式（胜率预测 / 建议 / 五路对位）
+/// Tab+Space 的「战况分析」长框：紧贴官方计分板下沿、与计分板同宽，像计分板的下半截。
+/// 按住 Tab 的轻量文字注释不由窗口渲染，而是原生分层文字（present_hud kind="tab"）。
 fn place_tactics(app: &tauri::AppHandle, f: &Frame, visible: bool, detail: bool) {
     let app2 = app.clone();
     let (x, y, w, h) = (f.x, f.y, f.width, f.height);
@@ -184,7 +268,8 @@ fn place_tactics(app: &tauri::AppHandle, f: &Frame, visible: bool, detail: bool)
         let Ok(hwnd) = win.hwnd() else {
             return;
         };
-        if !visible {
+        if !visible || !detail {
+            TACTICS_VISIBLE.store(false, Ordering::Relaxed);
             hide_hwnd(hwnd);
             let _ = app2.emit_to(
                 "tactics-overlay",
@@ -193,14 +278,13 @@ fn place_tactics(app: &tauri::AppHandle, f: &Frame, visible: bool, detail: bool)
             );
             return;
         }
-        // 贴右侧：距右边缘约 1.5% 屏宽；详细模式更宽更高，紧凑模式更窄
-        let (pw, ph, py_ratio) = if detail {
-            ((w as f64 * 0.34) as i32, (h as f64 * 0.78) as i32, 0.11)
-        } else {
-            ((w as f64 * 0.26) as i32, (h as f64 * 0.46) as i32, 0.27)
-        };
-        let px = x + w - pw - (w * 15 / 1000);
-        let py = y + (h as f64 * py_ratio) as i32;
+        TACTICS_VISIBLE.store(true, Ordering::Relaxed);
+        // 紧贴官方计分板下沿、比计分板略窄（0.965H），高度收到 0.21H，落在底部英雄/技能栏上方
+        let hh = h as f64;
+        let pw = (hh * 0.965).round() as i32;
+        let px = x + (w - pw) / 2;
+        let py = y + (hh * 0.645).round() as i32 - 2;
+        let ph = (hh * 0.21).max(220.0).round() as i32;
         unsafe {
             let _ = SetWindowPos(
                 hwnd,
@@ -215,12 +299,28 @@ fn place_tactics(app: &tauri::AppHandle, f: &Frame, visible: bool, detail: bool)
         let _ = app2.emit_to(
             "tactics-overlay",
             "riftkit://tactics-show",
-            serde_json::json!({ "show": true, "detail": detail }),
+            serde_json::json!({ "show": true, "detail": true }),
         );
     });
 }
 
-/// 出装跟随浮窗：贴着对局窗口右上区域摆放（避开小地图与官方计分板中心）
+/// 把 Tab 状态（按住/详细/计分板镜像）推给常驻的 augment-overlay 窗口：
+/// 它负责画 Tab 文字注释，不依赖弹出窗口。
+fn push_tab_state(app: &tauri::AppHandle, prefs: &crate::game_ui::GameUiPrefs, held: bool, detail: bool) {
+    let _ = app.emit_to(
+        "augment-overlay",
+        "riftkit://tab-state",
+        serde_json::json!({
+            "held": held,
+            "detail": detail,
+            "scale": prefs.clamped_scale(),
+            "mirrored": prefs.mirrored,
+        }),
+    );
+}
+
+/// 出装跟随浮窗：摆在计分板正上方的空区（水平居中、顶部时间条下方），
+/// 不压英雄/技能栏、不压小地图，也不和商店面板抢位置；尺寸按系统缩放保证可读。
 fn place_build_panel(app: &tauri::AppHandle, f: &Frame, visible: bool) {
     let app2 = app.clone();
     let (x, y, w, h) = (f.x, f.y, f.width, f.height);
@@ -232,6 +332,7 @@ fn place_build_panel(app: &tauri::AppHandle, f: &Frame, visible: bool) {
             return;
         };
         if !visible {
+            BUILD_VISIBLE.store(false, Ordering::Relaxed);
             hide_hwnd(hwnd);
             let _ = app2.emit_to(
                 "build-overlay",
@@ -240,10 +341,13 @@ fn place_build_panel(app: &tauri::AppHandle, f: &Frame, visible: bool) {
             );
             return;
         }
-        let pw = ((w as f64) * 0.135).max(300.0) as i32;
-        let ph = ((h as f64) * 0.30).max(260.0) as i32;
-        let px = x + w - pw - (w * 2 / 100);
-        let py = y + h * 18 / 100;
+        let scale = win.scale_factor().unwrap_or(1.0);
+        // 设计稿 320×136；按对局窗口宽度的 13.5% 取宽，最小 300 逻辑像素
+        let pw = ((w as f64) * 0.135).max(300.0 * scale).round() as i32;
+        let ph = ((pw as f64) * (136.0 / 320.0)).round() as i32;
+        let px = x + (w - pw) / 2;
+        let py = y + ((h as f64) * 0.066).round() as i32;
+        BUILD_VISIBLE.store(true, Ordering::Relaxed);
         unsafe {
             let _ = SetWindowPos(
                 hwnd,
@@ -314,6 +418,145 @@ fn only_hit_visible_portraits() {
     assert_eq!(portrait_at(bounds, POINT { x: 550, y: 632 }), None);
 }
 
+/// 独立的局内热键轮询任务（约 16ms 一次）。
+///
+/// 之前热键轮询塞在主循环里，被每 1.1 秒一次的 live-game 网络请求阻塞，且只在
+/// 短暂的 224ms 窗口里读键；按住 Tab 很容易正好落在请求等待里而完全没反应。
+/// 现在独立成任务：读键不再依赖网络请求，也不再用上一轮的窗口句柄做前台校验。
+fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
+    tauri::async_runtime::spawn(async move {
+        use windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState;
+        let mut tab_held = false;
+        let mut tab_detail = false;
+        let mut prev_space = false;
+        let mut build_open = false;
+        let mut prev_build_down = false;
+        let mut prev_shop_down = false;
+        let mut prev_esc_down = false;
+        let mut last_frame: Option<Frame> = None;
+        let mut poll_logged: u64 = 0;
+
+        while !service.is_stopped() {
+            tokio::time::sleep(Duration::from_millis(16)).await;
+            let current = ACTIVE.lock().ok().and_then(|g| g.clone());
+            let Some(f) = current.filter(|f| f.tab && !f.draft && game_in_foreground()) else {
+                if tab_held || tab_detail {
+                    tab_held = false;
+                    tab_detail = false;
+                    prev_space = false;
+                    push_tab_state(&app, &crate::game_ui::GameUiPrefs::default(), false, false);
+                    if let Some(lf) = last_frame.as_ref() {
+                        place_tactics(&app, lf, false, false);
+                    }
+                }
+                if build_open {
+                    build_open = false;
+                    if let Some(lf) = last_frame.as_ref() {
+                        place_build_panel(&app, lf, false);
+                    }
+                }
+                last_frame = None;
+                // 失焦/离开对局时清掉按住状态，避免切回来时卡在按下
+                HOOK_TAB_DOWN.store(false, Ordering::Relaxed);
+                HOOK_SPACE_DOWN.store(false, Ordering::Relaxed);
+                HOOK_F8_DOWN.store(false, Ordering::Relaxed);
+                HOOK_SHOP_DOWN.store(false, Ordering::Relaxed);
+                HOOK_ESC_DOWN.store(false, Ordering::Relaxed);
+                prev_build_down = false;
+                prev_shop_down = false;
+                prev_esc_down = false;
+                poll_logged = 0;
+                continue;
+            };
+
+            let prefs = service
+                .snapshot()
+                .status
+                .install_path
+                .as_deref()
+                .map(|p| crate::game_ui::load_prefs_cached(std::path::Path::new(p)))
+                .unwrap_or_default();
+            // 自定义键优先；默认 0 表示继续跟随玩家自己的游戏计分板键
+            let custom = USER_SCOREBOARD_VK.load(Ordering::Relaxed);
+            let vk = if custom > 0 { custom } else { prefs.scoreboard_vk() };
+            let shop_vk = prefs.shop_vk();
+            let detail_vk = USER_DETAIL_VK.load(Ordering::Relaxed);
+            let build_vk = USER_BUILD_VK.load(Ordering::Relaxed);
+            HOOK_VK.store(vk, Ordering::Relaxed);
+            HOOK_SHOP_VK.store(shop_vk, Ordering::Relaxed);
+            if poll_logged != f.epoch {
+                poll_logged = f.epoch;
+                crate::game_ui::diag(
+                    "keys",
+                    &format!(
+                        "polling epoch={} vk=0x{vk:X} detail=0x{detail_vk:X} build=0x{build_vk:X} client={}",
+                        f.epoch,
+                        GAME_HWND.load(Ordering::Relaxed)
+                    ),
+                );
+            }
+
+            // 低级钩子为主，GetAsyncKeyState 兜底（游戏非管理员时也能读）
+            let held = HOOK_TAB_DOWN.load(Ordering::Relaxed) || unsafe { GetAsyncKeyState(vk) < 0 };
+            let space = HOOK_SPACE_DOWN.load(Ordering::Relaxed) || unsafe { GetAsyncKeyState(detail_vk) < 0 };
+            let mut changed = false;
+            if held != tab_held {
+                tab_held = held;
+                if !held {
+                    tab_detail = false;
+                }
+                changed = true;
+            }
+            if tab_held && space && !prev_space {
+                tab_detail = !tab_detail;
+                changed = true;
+            }
+            prev_space = space;
+            if changed {
+                crate::game_ui::diag(
+                    "keys",
+                    &format!("held={tab_held} detail={tab_detail} vk=0x{vk:X}"),
+                );
+                push_tab_state(&app, &prefs, tab_held, tab_detail);
+                // 只有 Tab+Space 才显示长框；按住 Tab 只画文字注释（不弹窗口）
+                place_tactics(&app, &f, tab_held && tab_detail, tab_detail);
+            }
+
+            // F8 出装跟随开关
+            let build_down = HOOK_F8_DOWN.load(Ordering::Relaxed) || unsafe { GetAsyncKeyState(build_vk) < 0 };
+            if build_down && !prev_build_down {
+                build_open = !build_open;
+                crate::game_ui::diag("keys", &format!("build panel toggled open={build_open}"));
+                place_build_panel(&app, &f, build_open);
+            }
+            prev_build_down = build_down;
+
+            // 商店开关：开商店弹出出装跟随，再按一次收起
+            let shop_down = HOOK_SHOP_DOWN.load(Ordering::Relaxed) || unsafe { GetAsyncKeyState(shop_vk) < 0 };
+            if shop_down && !prev_shop_down {
+                build_open = !build_open;
+                crate::game_ui::diag("keys", &format!("shop toggled -> build panel open={build_open}"));
+                place_build_panel(&app, &f, build_open);
+            }
+            prev_shop_down = shop_down;
+
+            // Esc 收起出装跟随
+            let esc_down = HOOK_ESC_DOWN.load(Ordering::Relaxed) || unsafe { GetAsyncKeyState(0x1B) < 0 };
+            if esc_down && !prev_esc_down && build_open {
+                build_open = false;
+                crate::game_ui::diag("keys", "esc -> build panel closed");
+                place_build_panel(&app, &f, false);
+            }
+            prev_esc_down = esc_down;
+
+            HOOK_BUILD_TOGGLE.store(false, Ordering::Relaxed);
+            HOOK_SHOP_TOGGLE.store(false, Ordering::Relaxed);
+            HOOK_BUILD_CLOSE.store(false, Ordering::Relaxed);
+            last_frame = Some(f);
+        }
+    });
+}
+
 pub fn track(
     app: tauri::AppHandle,
     service: Arc<GameStateService>,
@@ -327,13 +570,9 @@ pub fn track(
         let mut active = false;
         let mut ticks = 0;
         let mut epoch = 0;
-        let mut tab_held = false;
-        let mut tab_detail = false;
-        let mut prev_space = false;
-        let mut build_open = false;
         crate::game_ui::diag("track", "hud track started");
         ensure_key_hook();
-        let mut poll_logged: u64 = 0;
+        spawn_hotkey_task(app.clone(), service.clone());
         let mut live_at: Option<Instant> = None;
         while !service.is_stopped() {
             if let Some(f) = last.as_ref().filter(|f| f.draft && f.team) {
@@ -363,77 +602,9 @@ pub fn track(
                         pressed = down;
                     }
                 }
-            } else if let Some(f) = last.as_ref().filter(|f| f.tab && !f.draft) {
-                // 局内：按住计分板键 → 贴附胶囊；按住期间点 Space 切换详细战况面板
-                use windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState;
-                let prefs = service
-                    .snapshot()
-                    .status
-                    .install_path
-                    .as_deref()
-                    .map(|p| crate::game_ui::load_prefs_cached(std::path::Path::new(p)))
-                    .unwrap_or_default();
-                let vk = prefs.scoreboard_vk();
-                HOOK_VK.store(vk, Ordering::Relaxed);
-                HOOK_SHOP_VK.store(prefs.shop_vk(), Ordering::Relaxed);
-                if poll_logged != f.epoch {
-                    poll_logged = f.epoch;
-                    let fg_match = unsafe { GetForegroundWindow().0 as usize == client };
-                    crate::game_ui::diag(
-                        "keys",
-                        &format!("polling epoch={} vk=0x{vk:X} client={client} fg_match={fg_match}", f.epoch),
-                    );
-                }
-                for _ in 0..8 {
-                    tokio::time::sleep(Duration::from_millis(28)).await;
-                    unsafe {
-                        if GetForegroundWindow().0 as usize != client {
-                            break;
-                        }
-                    }
-                    // 钩子状态为主；GetAsyncKeyState 仅在游戏非管理员时有效，留作兜底
-                    let held = HOOK_TAB_DOWN.load(Ordering::Relaxed) || unsafe { GetAsyncKeyState(vk) < 0 };
-                    let space = HOOK_SPACE_DOWN.load(Ordering::Relaxed) || unsafe { GetAsyncKeyState(0x20) < 0 };
-                    let mut changed = false;
-                    if held != tab_held {
-                        tab_held = held;
-                        if !held {
-                            tab_detail = false;
-                        }
-                        changed = true;
-                    }
-                    if tab_held && space && !prev_space {
-                        tab_detail = !tab_detail;
-                        changed = true;
-                    }
-                    prev_space = space;
-                    if changed {
-                        crate::game_ui::diag(
-                            "keys",
-                            &format!("held={tab_held} detail={tab_detail} vk=0x{vk:X} client={client}"),
-                        );
-                        place_tactics(&app, f, tab_held, tab_detail);
-                    }
-                    if HOOK_BUILD_TOGGLE.swap(false, Ordering::Relaxed) {
-                        build_open = !build_open;
-                        crate::game_ui::diag("keys", &format!("build panel toggled open={build_open}"));
-                        place_build_panel(&app, f, build_open);
-                    }
-                    if HOOK_SHOP_TOGGLE.swap(false, Ordering::Relaxed) {
-                        // 跟随商店开关：开商店弹出，再按一次关商店就收起
-                        build_open = !build_open;
-                        crate::game_ui::diag("keys", &format!("shop toggled -> build panel open={build_open}"));
-                        place_build_panel(&app, f, build_open);
-                    }
-                    if HOOK_BUILD_CLOSE.swap(false, Ordering::Relaxed) && build_open {
-                        build_open = false;
-                        crate::game_ui::diag("keys", "esc -> build panel closed");
-                        place_build_panel(&app, f, false);
-                    }
-                }
             } else {
                 pressed = false;
-                tokio::time::sleep(Duration::from_millis(if active { 240 } else { 800 })).await;
+                tokio::time::sleep(Duration::from_millis(if active { 120 } else { 400 })).await;
             }
             let snapshot = service.snapshot();
             let state = snapshot.status;
@@ -476,6 +647,11 @@ pub fn track(
             } else {
                 None
             };
+            if frame.as_ref().is_some_and(|f| f.tab && !f.draft) {
+                GAME_HWND.store(client, Ordering::Relaxed);
+            } else {
+                GAME_HWND.store(0, Ordering::Relaxed);
+            }
 
             if frame != last || active != playing {
                 crate::game_ui::diag(
@@ -493,20 +669,6 @@ pub fn track(
                 *ACTIVE.lock().unwrap() = frame.clone();
                 *CARDS_AT.lock().unwrap() = None;
                 dismiss(&app);
-                if tab_held || tab_detail {
-                    tab_held = false;
-                    tab_detail = false;
-                    prev_space = false;
-                }
-                if let Some(prev) = last.as_ref().or(frame.as_ref()) {
-                    place_tactics(&app, prev, false, false);
-                }
-                if build_open {
-                    build_open = false;
-                    if let Some(prev) = last.as_ref().or(frame.as_ref()) {
-                        place_build_panel(&app, prev, false);
-                    }
-                }
                 ticks = 0;
             }
             // OCR 超时、WebView 挂起也不让上一轮评级一直覆盖游戏。
@@ -564,8 +726,8 @@ impl Frame {
         match kind {
             "clear" => return labels.is_empty(),
             "history" => return self.draft && self.team && labels.is_empty(),
-            // team：左侧 5 行队友战绩条 + 顶部最多 10 个备战席胜率药丸
-            "team" if self.draft && self.team && (1..=15).contains(&labels.len()) => {}
+            // team：左侧 5 行队友战绩条 + 顶部备战席每个头像的「档位角标 + 小胜率」两个 label（最多 10×2=20），合计上限 25
+            "team" if self.draft && self.team && (1..=25).contains(&labels.len()) => {}
             "cards" if self.scan && (2..=3).contains(&labels.len()) => {}
             // tab：局内按住计分板键时，贴在官方计分板左右外侧的胶囊
             "tab" if !self.draft && self.tab && (1..=10).contains(&labels.len()) => {}
@@ -574,7 +736,7 @@ impl Frame {
         labels.iter().all(|l| {
             let base = l.w > 0
                 && l.h > 0
-                && l.w <= 640
+                && l.w <= 1100
                 && l.h <= 108
                 && l.x >= 0
                 && l.y >= 0
@@ -587,21 +749,22 @@ impl Frame {
             match kind {
                 "team" => {
                     let team_ok = l.x >= self.width / 12
-                        && l.x + l.w <= self.width / 4
-                        && l.h <= self.height / 40
+                        && l.x + l.w <= self.width * 3 / 8
+                        && l.h <= self.height / 20
                         && l.y >= self.height / 6
                         && l.y + l.h <= self.height * 7 / 10;
                     let bench_ok = l.y + l.h <= self.height * 18 / 100
                         && l.x >= self.width / 8
                         && l.x + l.w <= self.width * 7 / 8
                         && l.w <= self.width / 10
-                        && l.h <= self.height / 40;
+                        && l.h <= self.height / 20;
                     team_ok || bench_ok
                 }
                 "tab" => {
                     l.y >= self.height / 6
                         && l.y + l.h <= self.height * 5 / 6
                         && l.h <= self.height / 16
+                        && l.w <= self.height / 2
                 }
                 _ => l.w <= self.width / 4 && l.h <= self.height / 10 && l.y >= self.height / 4,
             }
@@ -887,7 +1050,7 @@ fn accepts_bench_badges_only_in_top_band() {
     bench[0].w = 200;
     assert!(!f.accepts("team", &bench));
     bench[0].w = 120;
-    // 混合「左侧 5 行战绩条 + 顶部 10 个药丸」共 15 个仍放行
+    // 混合「左侧 5 行战绩条 + 顶部备战席 10 个胜率」共 15 个仍放行
     let mut mixed: Vec<_> = (0..5)
         .map(|i| Label {
             x: 200,
@@ -899,7 +1062,19 @@ fn accepts_bench_badges_only_in_top_band() {
         .collect();
     mixed.extend(bench);
     assert!(f.accepts("team", &mixed));
-    // 超过 15 个拒绝
+    // 每个备战席头像再加一枚左上角角标（10 个）：共 25 个放行
+    let corners: Vec<_> = (0..10)
+        .map(|i| Label {
+            x: 320 + i * 130,
+            y: 82,
+            w: 24,
+            h: 24,
+            pixels: String::new(),
+        })
+        .collect();
+    mixed.extend(corners);
+    assert!(f.accepts("team", &mixed));
+    // 超过 25 个拒绝
     mixed.push(Label {
         x: 200,
         y: 400,

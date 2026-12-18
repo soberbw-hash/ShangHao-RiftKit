@@ -39,6 +39,8 @@ export function pickRoute(
   ownedItemNames: string[],
   currentGold: number,
   costOf: (name: string) => number = () => 0,
+  /** 海克斯等外部线索建议的装备：同分时优先走包含它们的路线 */
+  preferredItems: string[] = [],
 ): FollowRoute | null {
   if (!presets.length) return null;
   const owned = new Set(ownedItemNames.map(cleanItemName).filter(Boolean));
@@ -59,7 +61,12 @@ export function pickRoute(
         else prefixBroken = true;
       }
     }
-    const score = matched * 10 + prefix;
+    const prefSet = new Set(preferredItems.map(cleanItemName));
+    let prefHits = 0;
+    if (prefSet.size) {
+      for (const raw of preset.items) if (prefSet.has(cleanItemName(raw))) prefHits++;
+    }
+    const score = matched * 10 + prefix + prefHits * 4;
     if (score > bestScore) {
       best = preset;
       bestScore = score;

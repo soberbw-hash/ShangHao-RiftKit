@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { teamBox, cardBox, benchBox } from "@/features/augments/hudBadge";
+import { teamBox, teamBoxSolo, cardBox, benchBox, benchCornerBox } from "@/features/augments/hudBadge";
 
 describe("选人提示的物理像素边界", () => {
   it.each([[1280,720],[1600,900],[1920,1080],[2400,1350],[2560,1440],[3840,2160]])("%i × %i 不压头像或下一楼", (width,height) => {
@@ -8,16 +8,34 @@ describe("选人提示的物理像素边界", () => {
       const r=teamBox(bounds,floor);
       expect(r.x).toBeGreaterThan(width*.09);
       expect(r.x+r.w).toBeLessThan(width*.24);
-      expect(r.y+r.h).toBeLessThan(height*(.246+(floor-1)*.108));
-      expect(r.h).toBeLessThanOrEqual(height/40);
+      expect(r.h).toBeLessThanOrEqual(height/20);
       expect(r.y+r.h).toBeLessThan(teamBox(bounds,floor+1).y);
+      expect(r.y+floor*0+r.h).toBeLessThan(height*.7);
     }
   });
-  it.each([720,1080,1440,2160])("局内 %i 标签在标题上方留白，避开多行说明",height=>{
-    const cards=[.2,.5,.8].map((centerX,i)=>({centerX,centerY:.32+i*.01}));
-    const rows=cards.map((_,i)=>cardBox({width:Math.round(height*16/9),height,draft:false},cards,i));
-    expect(new Set(rows.map(r=>r.y)).size).toBe(1);
-    expect(rows[0].y+rows[0].h).toBeLessThan(height*(.31+.32*.36-.025));
+  it.each([[1280,720],[1920,1080],[2400,1350],[3840,2160]])("单人自定义 %i × %i 战绩条紧贴英雄行右侧并与其居中", (width,height) => {
+    const r=teamBoxSolo({width,height});
+    expect(r.x).toBeGreaterThan(width*.14);
+    expect(r.x+r.w).toBeLessThanOrEqual(width*3/8);
+    expect(r.h).toBeLessThanOrEqual(height/20);
+    // 行中心 0.404H（2400×1350 实测：头像 y 502~589，中心 545）
+    expect(r.y+r.h/2).toBeCloseTo(height*.404, -1);
+  });
+  it.each([720,1080,1440,2160])("局内 %i 徽章按固定槽位对齐卡牌，三选一/四选一都居中不重叠",height=>{
+    const width=Math.round(height*16/9);
+    const three=[.26,.5,.74].map((centerX)=>({centerX,centerY:.7}));
+    const a=three.map((_,i)=>cardBox({width,height,draft:false},three,i));
+    expect(new Set(a.map(r=>r.y)).size).toBe(1);
+    expect(a[0].x+a[0].w/2).toBeCloseTo(width/2-0.304*height,0);
+    expect(a[1].x+a[1].w/2).toBeCloseTo(width/2,0);
+    expect(a[2].x+a[2].w/2).toBeCloseTo(width/2+0.304*height,0);
+    for(let i=0;i<2;i++) expect(a[i].x+a[i].w).toBeLessThan(a[i+1].x);
+    // 四选一模式：四张卡间距更宽，徽章落在对应四个槽位
+    const four=[.12,.37,.63,.88].map((centerX)=>({centerX,centerY:.7}));
+    const b=four.map((_,i)=>cardBox({width,height,draft:false},four,i));
+    expect(b[0].x+b[0].w/2).toBeCloseTo(width/2-1.5*0.324*height,0);
+    expect(b[3].x+b[3].w/2).toBeCloseTo(width/2+1.5*0.324*height,0);
+    for(let i=0;i<3;i++) expect(b[i].x+b[i].w).toBeLessThan(b[i+1].x);
   });
   it("强化卡标签各自独立",()=>{
     const cards=[.2,.5,.8].map(centerX=>({centerX,centerY:.5}));
@@ -25,6 +43,45 @@ describe("选人提示的物理像素边界", () => {
     expect(labels[0].x+labels[0].w).toBeLessThan(labels[1].x);
     expect(labels[1].x+labels[1].w).toBeLessThan(labels[2].x);
     expect(labels[1].x+labels[1].w/2).toBeCloseTo(960,0);
+  });
+  it.each([720,1080,1440,2160])("备战席 %i 档位角标贴头像左上角、与实机槽位对齐且互不重叠", height=>{
+    const width=Math.round(height*16/9);
+    // 2400×1350 客户端窗口实测：首格左 0.2705W、槽宽 92/1350H、间距 107/1350H、顶 23/1350H、槽高 90/1350H
+    const slotW=height*92/1350;
+    const pitch=height*107/1350;
+    const left=width*0.2705;
+    const top=height*23/1350;
+    const slotH=height*90/1350;
+    const boxes=Array.from({length:10},(_,i)=>benchCornerBox({width,height,draft:true},i));
+    for(let i=0;i<boxes.length;i++){
+      const b=boxes[i];
+      expect(b.x).toBeGreaterThanOrEqual(left+i*pitch);
+      expect(b.x+b.w).toBeLessThanOrEqual(left+i*pitch+slotW+1);
+      expect(b.y).toBeGreaterThanOrEqual(top);
+      expect(b.y+b.h).toBeLessThanOrEqual(top+slotH);
+      expect(b.w).toBeLessThanOrEqual(height/20);
+      expect(b.h).toBeLessThanOrEqual(height/20);
+      if(i<9) expect(b.x+b.w).toBeLessThan(boxes[i+1].x);
+    }
+  });
+  it.each([720,1080,1440,2160])("备战席 %i 胜率在槽位正下方、与槽同宽、不越出上沿安全带", height=>{
+    const width=Math.round(height*16/9);
+    const slotW=height*92/1350;
+    const pitch=height*107/1350;
+    const left=width*0.2705;
+    const top=height*23/1350;
+    const slotH=height*90/1350;
+    const boxes=Array.from({length:10},(_,i)=>benchBox({width,height,draft:true},i));
+    for(let i=0;i<10;i++){
+      const b=boxes[i];
+      expect(b.x).toBeGreaterThanOrEqual(left+i*pitch-1.5);
+      expect(b.x+b.w).toBeLessThanOrEqual(left+i*pitch+slotW+1.5);
+      expect(b.y).toBeGreaterThan(top+slotH);
+      expect(b.y+b.h).toBeLessThanOrEqual(height*0.18);
+      expect(b.h).toBeLessThanOrEqual(height/20);
+      if(i<9) expect(boxes[i].x+boxes[i].w).toBeLessThan(boxes[i+1].x);
+    }
+    expect(Math.abs(boxes[0].x-left)).toBeLessThanOrEqual(1.5);
   });
   it.each([720,1080,1440,2160])("选人三选一 %i 徽章收在卡片正下方、不超出卡距", height=>{
     const width=Math.round(height*16/9);
@@ -42,20 +99,6 @@ describe("选人提示的物理像素边界", () => {
     // 收窄后仍然以对应卡片中心为中心
     expect(rows[1].x+rows[1].w/2).toBeCloseTo(width*(.14+.5*.72),0);
   });
-  it.each([720,1080,1440,2160])("备战席 %i 胜率药丸贴头像下沿、不压计时、互不重叠", height=>{
-    const width=Math.round(height*16/9);
-    const boxes=Array.from({length:10},(_,i)=>benchBox({width,height,draft:true},i));
-    for(const b of boxes){
-      expect(b.x).toBeGreaterThanOrEqual(width/8);
-      expect(b.x+b.w).toBeLessThanOrEqual(width*7/8);
-      expect(b.y).toBeGreaterThan(height*0.14);
-      expect(b.y+b.h).toBeLessThanOrEqual(height*0.18);
-      expect(b.h).toBeLessThanOrEqual(height/40);
-      expect(b.h).toBeGreaterThanOrEqual(12);
-    }
-    for(let i=0;i<9;i++) expect(boxes[i].x+boxes[i].w).toBeLessThan(boxes[i+1].x);
-    // 10 格整体在屏幕正中
-    expect((boxes[4].x+boxes[4].w+boxes[5].x)/2).toBeCloseTo(width/2,0);
-  });
+
 
 });

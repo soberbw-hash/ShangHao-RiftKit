@@ -1,10 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
+import { resolveSyncVersions } from "./sync-config.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const ASSET_OUT = path.join(ROOT, "public", "lol-assets");
 const DATA_OUT = path.join(ROOT, "src", "data");
-const DDRAGON_VER = "16.24.1";
+let DDRAGON_VER = process.env.DDRAGON_VER || "16.24.1";
+let CDRAGON_PATCH = process.env.CDRAGON_PATCH || DDRAGON_VER.split(".").slice(0, 2).join(".");
 
 async function fetchJson(url) {
   if (process.env.RIFTKIT_DATA_CACHE) {
@@ -92,16 +94,20 @@ function mapTagLabel(tags = []) {
 function cdragonAssetUrl(rawPath) {
   if (!rawPath) return null;
   const rel = String(rawPath).replace(/^\/lol-game-data\/assets\//i, "").replace(/^assets\//i, "").toLowerCase();
-  return `https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/assets/${rel}`;
+  return `https://raw.communitydragon.org/${CDRAGON_PATCH}/plugins/rcp-be-lol-game-data/global/default/assets/${rel}`;
 }
 
 async function main() {
+  const versions = await resolveSyncVersions();
+  DDRAGON_VER = versions.ddragon;
+  CDRAGON_PATCH = versions.cdragonPatch;
+  console.log(`数据版本：Data Dragon ${DDRAGON_VER} · CommunityDragon ${CDRAGON_PATCH}${versions.opggPatch ? ` · OP.GG ${versions.opggPatch}` : ""}`);
   console.log("Fetching DataDragon runesReforged & championFull, plus CommunityDragon augments...");
   const [runesTrees, champFull, cherryAugs, arenaData] = await Promise.all([
     fetchJson(`https://ddragon.leagueoflegends.com/cdn/${DDRAGON_VER}/data/zh_CN/runesReforged.json`),
     fetchJson(`https://ddragon.leagueoflegends.com/cdn/${DDRAGON_VER}/data/zh_CN/championFull.json`),
-    fetchJson("https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/zh_cn/v1/cherry-augments.json"),
-    fetchJson("https://raw.communitydragon.org/16.24/cdragon/arena/zh_cn.json"),
+    fetchJson(`https://raw.communitydragon.org/${CDRAGON_PATCH}/plugins/rcp-be-lol-game-data/global/zh_cn/v1/cherry-augments.json`),
+    fetchJson(`https://raw.communitydragon.org/${CDRAGON_PATCH}/cdragon/arena/zh_cn.json`),
   ]);
 
   // 1. 全量 62 符文

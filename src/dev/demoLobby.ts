@@ -1,5 +1,6 @@
 import type { LobbySlotAnalysis } from "@/features/prophet/types";
 import type { MatchParticipantStats } from "@/types/domain";
+import { desktopBridge, type DraftSnapshot } from "@/services/bridge";
 import { useAppStore } from "@/stores/appStore";
 
 /**
@@ -54,7 +55,7 @@ export function seedDemoLobby() {
     const line = LINES[i];
     slots.push({
       slotId: `b${i}`,
-      floorIndex: i,
+      floorIndex: i + 1,
       team: "blue",
       puuid: `puuid-${i}`,
       displayName: line.name,
@@ -73,7 +74,7 @@ export function seedDemoLobby() {
   for (let i = 0; i < 5; i++) {
     slots.push({
       slotId: `r${i}`,
-      floorIndex: 5 + i,
+      floorIndex: i + 1,
       team: "red",
       displayName: `召唤师 ${i + 1}（匿名保护）`,
       isAnonymous: true,
@@ -133,6 +134,43 @@ export function seedDemoLobby() {
     ...acc,
     featureToggles: { ...acc.featureToggles, "ai.coach": true },
   }));
+  // 选人助手示例：让浏览器预览也能看到选人阶段的紧凑布局
+  const demoDraft: DraftSnapshot = {
+    active: true,
+    gameId: 1,
+    queueId: 2400,
+    candidates: [145, 103, 81, 157, 22, 53, 25, 55, 64].map((id, i) => ({
+      championId: id,
+      displayName: null,
+      puuid: null,
+      isSelf: false,
+      locked: i === 0,
+      onBench: false,
+      cellId: -1,
+    })),
+    alliedTeam: LINES.map((l, i) => ({
+      championId: l.champId,
+      displayName: l.name,
+      puuid: `puuid-${i}`,
+      isSelf: i === 0,
+      locked: i === 0,
+      onBench: false,
+      cellId: i,
+    })),
+    enemyTeam: [],
+    bench: [145, 103, 81, 157, 22, 53, 25, 55, 64].map((id) => ({
+      championId: id,
+      displayName: null,
+      puuid: null,
+      isSelf: false,
+      locked: false,
+      onBench: true,
+      cellId: -1,
+    })),
+    myPickActionId: null,
+    myBanActionId: null,
+  };
+  desktopBridge.getDraftSnapshot = async () => demoDraft;
   demoSeedActive = true;
 }
 

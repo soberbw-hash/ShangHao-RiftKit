@@ -1,17 +1,37 @@
-import { Button, SectionCard } from "@/design-system/components";
+import { Button, SectionCard, StatusPill } from "@/design-system/components";
 import { gameDataStatus } from "@/data/gameDataPackage";
 import { AiModelSettingsCard } from "@/features/ai/AiModelSettingsCard";
 import { DataUpdateBlock } from "@/features/gamedata/DataUpdateBlock";
+import { dataQualityReport, datasetStatuses } from "@/features/data-quality/datasets";
+import { QUALITY_STATUS_LABEL } from "@/features/data-quality/quality";
 import { desktopBridge } from "@/services/bridge";
 import { useAppStore } from "@/stores/appStore";
+import type { DataQualityStatus } from "@/types/domain";
+
+const QUALITY_TONE: Record<DataQualityStatus, "success" | "blue" | "warning" | "danger" | "neutral"> = {
+  trusted: "success",
+  normal: "blue",
+  review: "warning",
+  anomaly: "danger",
+  conflict: "danger",
+};
+
+const REGION_LABEL: Record<string, string> = {
+  CN: "国服",
+  KR: "韩服",
+  GLOBAL: "全球",
+  MIXED: "混合",
+  UNKNOWN: "未标注",
+};
 
 /** 数据：游戏资料更新 + AI 复盘模型配置 */
 export const DataSettingsPage = () => {
   const data = gameDataStatus();
   const pushToast = useAppStore((s) => s.pushToast);
+  const report = dataQualityReport();
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
+    <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
       <SectionCard
         title="游戏资料"
         description="管理英雄、装备、符文与海克斯图鉴数据版本，支持在线更新或放入离线资料包。"
@@ -60,6 +80,39 @@ export const DataSettingsPage = () => {
             </Button>
           }
         />
+      </SectionCard>
+
+      <SectionCard
+        title="数据来源与可信度"
+        description="每条数据都标明来源、地区、版本与样本口径；未核验地区的来源不冒充国服统计。"
+        headerAction={
+          <span title={report.issues.length ? report.issues.join("\n") : `已检查 ${report.checked} 条数据，未发现异常`}>
+            <StatusPill tone={report.issues.length ? "warning" : "success"}>
+              数据质量 {report.issues.length ? `${report.issues.length} 项待看` : "正常"}
+            </StatusPill>
+          </span>
+        }
+      >
+        {/* 紧凑单行列表：整页在一屏内显示完整，长说明收进悬停提示，避免换行撑高页面 */}
+        <div className="flex flex-col gap-1">
+          {datasetStatuses().map((ds) => (
+            <div
+              key={ds.id}
+              title={`${ds.name}\n状态：${QUALITY_STATUS_LABEL[ds.status]}\n来源：${ds.source} · ${ds.patch} · ${REGION_LABEL[ds.region] ?? ds.region} · ${ds.updatedAt}\n样本口径：${ds.sampleUnit}\n${ds.note}\n核验：${ds.verifiedAt} · ${ds.verified}`}
+              className="flex h-[26px] items-center gap-1.5 rounded-[8px] border border-[var(--sg-divider)] bg-[var(--sg-fill-1)] px-2"
+            >
+              <span className="min-w-0 flex-1 truncate text-[11px] font-medium text-[var(--sg-ink-0)]">
+                {ds.name}
+              </span>
+              <span className="shrink-0 scale-90">
+                <StatusPill tone={QUALITY_TONE[ds.status]}>{QUALITY_STATUS_LABEL[ds.status]}</StatusPill>
+              </span>
+              <span className="max-w-[58%] shrink-0 truncate whitespace-nowrap text-[10px] tabular-nums text-[var(--sg-ink-2)]">
+                {ds.source} · {ds.patch} · {REGION_LABEL[ds.region] ?? ds.region} · {ds.updatedAt}
+              </span>
+            </div>
+          ))}
+        </div>
       </SectionCard>
 
       <AiModelSettingsCard />

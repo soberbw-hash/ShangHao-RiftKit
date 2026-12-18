@@ -905,63 +905,80 @@ export interface ToastItem {
 export const ToastStack = ({
   items,
   onDismiss,
+  inline = false,
 }: {
   items: ToastItem[];
   onDismiss: (id: string) => void;
+  /** 贴在被附着的面板下方（同宽、占文档流），用于悬浮窗不遮挡内容 */
+  inline?: boolean;
 }) => {
   if (items.length === 0) return null;
+  const cards = items.map((item) => (
+    <div
+      key={item.id}
+      className={cn(
+        "sg-glass-panel-strong sg-toast-in flex items-start gap-2.5",
+        inline ? "pointer-events-auto w-full rounded-[10px] p-2.5" : "pointer-events-auto rounded-[16px] p-3",
+      )}
+    >
+      {item.tone === "success" ? (
+        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--sg-success)]" />
+      ) : item.tone === "danger" || item.tone === "warning" ? (
+        <AlertCircle
+          className={cn(
+            "mt-0.5 h-4 w-4 shrink-0",
+            item.tone === "danger" ? "text-[var(--sg-danger)]" : "text-[var(--sg-warning)]",
+          )}
+        />
+      ) : (
+        <Loader2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--sg-blue)]" />
+      )}
+      <div className="min-w-0 flex-1">
+        <div className="break-words text-[12px] font-semibold text-[var(--sg-ink-0)]">{item.title}</div>
+        {item.detail ? (
+          <div className="sg-pretty mt-0.5 break-words text-[11px] leading-relaxed text-[var(--sg-ink-2)]">
+            {item.detail}
+          </div>
+        ) : null}
+        {item.action ? (
+          <button
+            type="button"
+            onClick={() => {
+              item.action?.onClick();
+              onDismiss(item.id);
+            }}
+            className="mt-1.5 inline-flex items-center gap-1 rounded-[8px] bg-[var(--sg-blue-soft)] px-2 py-1 text-[11px] font-semibold text-[var(--sg-blue-deep)] transition hover:brightness-95"
+          >
+            {item.action.label}
+          </button>
+        ) : null}
+      </div>
+      <button
+        type="button"
+        onClick={() => onDismiss(item.id)}
+        className="text-[var(--sg-ink-2)] hover:text-[var(--sg-ink-0)]"
+        aria-label="关闭通知"
+      >
+        <X className="h-3.5 w-3.5" />
+      </button>
+    </div>
+  ));
+  if (inline) {
+    return (
+      <div
+        className="flex flex-col gap-2 rounded-b-[10px] border-t border-[var(--sg-divider)] bg-[var(--sg-bg-1)] p-2.5"
+        aria-live="polite"
+      >
+        {cards}
+      </div>
+    );
+  }
   return (
     <div
       className="pointer-events-none fixed bottom-3 left-3 right-3 z-[90] flex max-w-[calc(100vw-24px)] flex-col gap-2 sm:bottom-4 sm:left-auto sm:right-4 sm:w-[320px]"
       aria-live="polite"
     >
-      {items.map((item) => (
-        <div
-          key={item.id}
-          className="sg-glass-panel-strong sg-toast-in pointer-events-auto flex items-start gap-2.5 rounded-[16px] p-3"
-        >
-          {item.tone === "success" ? (
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--sg-success)]" />
-          ) : item.tone === "danger" || item.tone === "warning" ? (
-            <AlertCircle
-              className={cn(
-                "mt-0.5 h-4 w-4 shrink-0",
-                item.tone === "danger" ? "text-[var(--sg-danger)]" : "text-[var(--sg-warning)]",
-              )}
-            />
-          ) : (
-            <Loader2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--sg-blue)]" />
-          )}
-          <div className="min-w-0 flex-1">
-            <div className="break-words text-[12px] font-semibold text-[var(--sg-ink-0)]">{item.title}</div>
-            {item.detail ? (
-              <div className="sg-pretty mt-0.5 break-words text-[11px] leading-relaxed text-[var(--sg-ink-2)]">
-                {item.detail}
-              </div>
-            ) : null}
-            {item.action ? (
-              <button
-                type="button"
-                onClick={() => {
-                  item.action?.onClick();
-                  onDismiss(item.id);
-                }}
-                className="mt-1.5 inline-flex items-center gap-1 rounded-[8px] bg-[var(--sg-blue-soft)] px-2 py-1 text-[11px] font-semibold text-[var(--sg-blue-deep)] transition hover:brightness-95"
-              >
-                {item.action.label}
-              </button>
-            ) : null}
-          </div>
-          <button
-            type="button"
-            onClick={() => onDismiss(item.id)}
-            className="text-[var(--sg-ink-2)] hover:text-[var(--sg-ink-0)]"
-            aria-label="关闭通知"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      ))}
+      {cards}
     </div>
   );
 };

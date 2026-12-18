@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { isFeatureEnabled } from "@/features/registry/featureState";
 import { FolderSearch, PowerOff, RefreshCw, ShieldCheck, Sparkles } from "lucide-react";
 import {
@@ -18,10 +18,10 @@ import { GameText } from "@/features/augments/BuildLab";
 import { recommendAugmentsForChampion } from "@/features/augments/championAugmentRecommender";
 import { buildTidyLobbyReport, type ComputedScoutSlot } from "@/features/prophet/chatReportFormatter";
 import { DamageMixBar } from "@/features/prophet/DamageMixBar";
-import { DraftAssistPanel } from "@/features/prophet/DraftAssistPanel";
 import { MatchHeaderBar } from "@/features/prophet/MatchHeaderBar";
 import { PlayerDetailDrawer } from "@/features/prophet/PlayerDetailDrawer";
 import { applyPremadeAnnotations } from "@/features/prophet/premadeDetector";
+import { reconcileInGameSlots } from "@/features/prophet/liveRoster";
 import { TeamSideColumn } from "@/features/prophet/TeamSideColumn";
 import type { LobbySlotAnalysis } from "@/features/prophet/types";
 import { aggregateScoutScore, selectQueueMatches } from "@/features/scoring/engine";
@@ -48,12 +48,12 @@ function emptyLobbyHeadline(phase: string): string {
 
 
 export const ProphetPage = () => {
-  const [teamTab, setTeamTab] = useState<"all" | "blue" | "red">("all");
-  const [sortByScore, setSortByScore] = useState(true);
   const session = useAppStore(s=>s.slotsSessionId);
   const [selected, select] = useState<{id:string; player:string; session:string|null} | null>(null);
   const selectedSlotId = selected?.session === session ? selected.id : null;
   const [pathDraft, setPathDraft] = useState("");
+  /** 对局中实时公开数据：用于补全 LCU gameflow 偶尔缺少的敌方玩家，保证 5v5 十人都在 */
+  const [liveGameRaw, setLiveGameRaw] = useState<unknown>(null);
   const [augHover, setAugHover] = useState<{
     name: string;
     tier: string;
@@ -101,14 +101,39 @@ export const ProphetPage = () => {
     [hostContext.connected, hostContext.members],
   );
 
-  const sourceSlots = useMemo(
+  useEffect(() => {
+    if (clientStatus.phase !== "in-game") {
+      setLiveGameRaw(null);
+      return;
+    }
+    let alive = true;
+    const load = () => {
+      void desktopBridge
+        .liveGameData()
+        .then((raw) => {
+          if (alive && raw) setLiveGameRaw(raw);
+        })
+        .catch(() => {});
+    };
+    load();
+    const timer = window.setInterval(load, 1200);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+    };
+  }, [clientStatus.phase]);
+
+  const baseSlots = useMemo(
     () => applyPremadeAnnotations(rawSlots, hostMemberNames),
     [hostMemberNames, rawSlots],
+  );
+  const sourceSlots = useMemo(
+    () => (liveGameRaw ? reconcileInGameSlots(baseSlots, liveGameRaw) : baseSlots),
+    [baseSlots, liveGameRaw],
   );
 
   const computedSlots = useMemo<ComputedScoutSlot[]>(() => {
     return sourceSlots
-      .filter((s) => teamTab === "all" || s.team === teamTab)
       .map((slot) => ({
         slot,
         agg: aggregateScoutScore(
@@ -116,10 +141,9 @@ export const ProphetPage = () => {
           account.horseTiers,
         ),
       }))
-      .sort((a, b) =>
-        sortByScore ? b.agg.adjustedScore - a.agg.adjustedScore : a.slot.floorIndex - b.slot.floorIndex,
-      );
-  }, [account.horseTiers, clientStatus.currentQueueId, sortByScore, sourceSlots, teamTab]);
+      // 固定按楼层从低到高排序（1楼 → 5楼）
+      .sort((a, b) => a.slot.floorIndex - b.slot.floorIndex);
+  }, [account.horseTiers, clientStatus.currentQueueId, sourceSlots]);
 
   const blueSlots = computedSlots.filter((x) => x.slot.team === "blue");
   const redSlots = computedSlots.filter((x) => x.slot.team === "red");
@@ -129,7 +153,7 @@ export const ProphetPage = () => {
     const lines = buildTidyLobbyReport(computedSlots, {
       allowedTierIds: new Set(account.prophetConfig.sendTierIds),
       includeSelf: account.prophetConfig.includeSelfHorse,
-      teamScope: teamTab,
+      teamScope: "all",
       format: account.prophetConfig.lobbyReportFormat,
       queueId: clientStatus.currentQueueId,
     });
@@ -146,29 +170,31 @@ export const ProphetPage = () => {
   };
 
   const sendLobbySummary = async () => {
+    const selfTeam = computedSlots.find((s) => s.slot.isSelf)?.slot.team === "red" ? "red" : "blue";
     const lines = buildTidyLobbyReport(computedSlots, {
       allowedTierIds: new Set(account.prophetConfig.sendTierIds),
       includeSelf: account.prophetConfig.includeSelfHorse,
-      teamScope: "blue",
+      teamScope: selfTeam,
       format: account.prophetConfig.lobbyReportFormat,
+      queueId: clientStatus.currentQueueId,
     });
     if (lines.length === 0) {
       pushToast({ tone: "warning", title: "没有符合勾选档位的己方战绩摘要可发送" });
       return;
     }
-    if (!isRealLobbyActive) {
+    if (!isRealLobbyActive || clientStatus.phase !== "champ-select") {
       void navigator.clipboard?.writeText(lines.join("\n"));
       pushToast({
         tone: "info",
-        title: "当前未在实机选人房间，已复制到剪贴板",
-        detail: lines.slice(0, 2).join(" / "),
+        title: "当前不在英雄选择阶段，已复制战报到剪贴板",
+        detail: "进入选人界面后才能发送到选人聊天室；选人时可再点「发到选人聊天」",
       });
       return;
     }
     const res = await desktopBridge.sendLcuLobbyChat(lines);
     pushToast({
       tone: res.ok ? "success" : "warning",
-      title: res.ok ? "已发送整齐战报至选人聊天室" : "选人聊天发送提示",
+      title: res.ok ? "已发送战报至选人聊天室" : "选人聊天发送提示",
       detail: res.message,
     });
   };
@@ -184,7 +210,7 @@ export const ProphetPage = () => {
           : "未识别游戏安装目录";
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2.5">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
       {clientStatus.phase === "not-installed" ? (
         <div className="flex flex-wrap items-center gap-2 rounded-[12px] bg-[var(--sg-glass-bg-soft)] px-3.5 py-2.5">
           <FolderSearch className="h-4 w-4 shrink-0 text-[var(--sg-blue)]" />
@@ -210,13 +236,11 @@ export const ProphetPage = () => {
 
       <OnboardingGuide />
 
-      {clientStatus.phase === "champ-select" ? <DraftAssistPanel /> : null}
-
       <SectionCard
         className={`flex min-h-[240px] flex-col ${
           isProphetEnabled && sourceSlots.length > 0 ? "shrink-0" : "flex-1"
         }`}
-        title="战局洞察 · 5v5"
+        title="战局洞察"
         headerAction={
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-1.5 rounded-full bg-[var(--sg-fill-1)] px-2.5 py-1">
@@ -281,10 +305,7 @@ export const ProphetPage = () => {
           <div className="mt-2 flex min-h-0 flex-1 flex-col gap-2">
             <MatchHeaderBar
               isRealLobbyActive={isRealLobbyActive}
-              teamTab={teamTab}
-              onTeamTabChange={setTeamTab}
-              sortByScore={sortByScore}
-              onToggleSort={() => setSortByScore((v) => !v)}
+              canSendLobbyChat={clientStatus.phase === "champ-select"}
               onCopySummary={copyTidyReport}
               onSendLobbySummary={sendLobbySummary}
               onToggleOverlay={() => {
@@ -304,9 +325,9 @@ export const ProphetPage = () => {
             />
 
             {/* 当前锁定英雄 · 海克斯即时推荐 */}
-            <div className="rounded-[10px] bg-[var(--sg-fill-1)] px-3 py-2">
-              <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
-                <div className="flex shrink-0 items-center gap-2.5">
+            <div className="rounded-[10px] bg-[var(--sg-fill-1)] px-2.5 py-1.5">
+              <div className="flex flex-col gap-1.5 lg:flex-row lg:items-center lg:justify-between lg:gap-3">
+                <div className="flex shrink-0 items-center gap-2">
                   <ChampionAvatar
                     champRef={heroAugRec.champion.id}
                     name={heroAugRec.champion.name}
@@ -325,7 +346,7 @@ export const ProphetPage = () => {
                   </div>
                 </div>
 
-                <div className="grid min-w-0 flex-1 grid-cols-2 gap-1.5 sm:grid-cols-4">
+                <div className="grid min-w-0 flex-1 grid-cols-2 gap-1 sm:grid-cols-4">
                   {[...heroAugRec.prismatic.slice(0, 2), ...heroAugRec.gold.slice(0, 2)].map((aug) => (
                     <div
                       key={aug.id}
@@ -355,7 +376,7 @@ export const ProphetPage = () => {
                         );
                       }}
                       onMouseLeave={() => setAugHover(null)}
-                      className="flex min-w-0 cursor-default items-center gap-2 rounded-[8px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-2 py-1 text-[11px] transition-colors hover:border-[var(--sg-blue)]/40"
+                      className="flex min-w-0 cursor-default items-center gap-1.5 rounded-[8px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-1.5 py-1 text-[11px] transition-colors hover:border-[var(--sg-blue)]/40"
                     >
                       <AugmentCrest
                         augmentId={aug.id}
@@ -391,32 +412,22 @@ export const ProphetPage = () => {
               </div>
             </div>
 
-            {teamTab === "all" ? (
-              <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-2">
-                <TeamSideColumn
-                  team="blue"
-                  items={blueSlots}
-                  playerNotes={account.playerNotes}
-                  selectedSlotId={selectedSlotId}
-                  onSelectSlot={(it) => select({id:it.slot.slotId,player:it.slot.puuid || it.slot.displayName,session})}
-                />
-                <TeamSideColumn
-                  team="red"
-                  items={redSlots}
-                  playerNotes={account.playerNotes}
-                  selectedSlotId={selectedSlotId}
-                  onSelectSlot={(it) => select({id:it.slot.slotId,player:it.slot.puuid || it.slot.displayName,session})}
-                />
-              </div>
-            ) : (
+            <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-2">
               <TeamSideColumn
-                team={teamTab}
-                items={computedSlots}
+                team="blue"
+                items={blueSlots}
                 playerNotes={account.playerNotes}
                 selectedSlotId={selectedSlotId}
                 onSelectSlot={(it) => select({id:it.slot.slotId,player:it.slot.puuid || it.slot.displayName,session})}
               />
-            )}
+              <TeamSideColumn
+                team="red"
+                items={redSlots}
+                playerNotes={account.playerNotes}
+                selectedSlotId={selectedSlotId}
+                onSelectSlot={(it) => select({id:it.slot.slotId,player:it.slot.puuid || it.slot.displayName,session})}
+              />
+            </div>
           </div>
         )}
       </SectionCard>

@@ -4,12 +4,51 @@ import { desktopBridge, isTauriRuntime } from "@/services/bridge";
 import { aggregateScoutScore } from "@/features/scoring/engine";
 import { useAppStore, getActiveAccount } from "@/stores/appStore";
 import type { MatchParticipantStats } from "@/types/domain";
-import { ShieldAlert, Sparkles, Star, X } from "lucide-react";
+import { Check, Copy, ShieldAlert, Sparkles, Star, X } from "lucide-react";
 import { Button, Input, SegmentedControl, StatusPill } from "@/design-system/components";
 import { AugmentCrest, ChampionAvatar, ItemIcon, RankCrestBadge, RuneBadge } from "@/components/LoLAssets";
 import { CHAMPIONS_DB } from "@/data/knowledgeBase";
 import { recommendAugmentsForChampion } from "@/features/augments/championAugmentRecommender";
 import type { ComputedScoutSlot } from "./chatReportFormatter";
+import { PowerRadarCard } from "./PowerRadarCard";
+import { roleLabel } from "@/data/roleLabels";
+import { modeLabel } from "@/data/modeLabels";
+
+const LANE_ROLES = new Set(["TOP", "JUNGLE", "MID", "ADC", "SUPPORT"]);
+
+/** 顶部名字后的彩色小字：一句话概括这个人擅长什么、近期打得怎么样 */
+function playerVibeSummary(item: ComputedScoutSlot): string {
+  const { slot, agg } = item;
+  if (slot.isAnonymous) return "匿名玩家 · 不查询个人战绩";
+  if (!agg.validCount) return "暂无公开战绩";
+  const matches = slot.matches;
+  const roleCounts = new Map<string, number>();
+  const modeCounts = new Map<string, number>();
+  for (const m of matches) {
+    if (LANE_ROLES.has(m.role)) roleCounts.set(m.role, (roleCounts.get(m.role) ?? 0) + 1);
+    if (m.mode) modeCounts.set(m.mode, (modeCounts.get(m.mode) ?? 0) + 1);
+  }
+  const topRoleEntries = [...roleCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2);
+  const topRoles = topRoleEntries.map(([role]) => roleLabel(role));
+  const topMode = [...modeCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+  const parts: string[] = [];
+  if (topRoles.length >= 2 || (topRoleEntries[0]?.[1] ?? 0) >= 2) {
+    parts.push(`擅长 ${topRoles.join("/")}`);
+  } else if (topMode) {
+    parts.push(`常玩 ${modeLabel(topMode)}`);
+  }
+  parts.push(`近 ${agg.validCount} 场胜率 ${agg.winRate}%`);
+  parts.push(`KDA ${agg.kdaRatio.toFixed(1)}`);
+  if (slot.championId) {
+    const personal = aggregateScoutScore(matches.filter((m) => m.championId === slot.championId));
+    parts.push(
+      personal.validCount
+        ? `本英雄 ${personal.validCount} 场 ${personal.winRate}%`
+        : "本英雄 0 场",
+    );
+  }
+  return parts.join(" · ");
+}
 
 export const PlayerDetailDrawer = ({
   item: initial,
@@ -27,6 +66,8 @@ export const PlayerDetailDrawer = ({
   const [extra,setExtra]=useState<MatchParticipantStats[] | null>(null);
   const [busy,setBusy]=useState(false);
   const [hint,setHint]=useState("");
+  const [copied,setCopied]=useState(false);
+  const pushToast=useAppStore(s=>s.pushToast);
   const tiers=useAppStore(getActiveAccount).horseTiers;
   const item=extra ? {slot:{...initial.slot,matches:extra},agg:aggregateScoutScore(extra,tiers)} : initial;
   const {slot}=initial;
@@ -48,6 +89,20 @@ export const PlayerDetailDrawer = ({
   const champMeta =
     CHAMPIONS_DB.find((c) => c.id === item.slot.championId || c.name === item.slot.championName) ?? null;
   const augRec = champMeta ? recommendAugmentsForChampion(champMeta.id, "海克斯大乱斗") : null;
+  const vibeSummary = playerVibeSummary(item);
+
+  const copyPlayerId = async () => {
+    const id = item.slot.displayName;
+    if (!id || item.slot.isAnonymous) return;
+    try {
+      await navigator.clipboard?.writeText(id);
+      setCopied(true);
+      pushToast({ tone: "success", title: "已复制玩家 ID", detail: id });
+      window.setTimeout(() => setCopied(false), 1200);
+    } catch {
+      pushToast({ tone: "warning", title: "复制失败，请手动选择文本复制" });
+    }
+  };
 
   return (
     <dialog className="rk-profile" aria-label="玩家详细战绩" ref={dialog} onCancel={onClose}
@@ -61,18 +116,29 @@ export const PlayerDetailDrawer = ({
             size="lg"
             teamBorder={item.slot.team}
           />
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-[16px] font-semibold text-[var(--sg-ink-0)]">
-                {item.slot.displayName}
-              </span>
-              {!item.slot.isAnonymous ? <RankCrestBadge tierText={item.slot.rankTier} compact /> : null}
-              <StatusPill tone="blue">{item.slot.championName}</StatusPill>
-            </div>
-            <div className="mt-0.5 tabular-nums text-[12px] text-[var(--sg-ink-2)]">
-              {slot.isAnonymous ? "匿名玩家 · 不查询个人战绩" : item.agg.validCount ?
-                <>近 {item.agg.validCount} 场有效对局 · 胜率 {item.agg.winRate}% · KDA {item.agg.kdaRatio.toFixed(1)}</> : "暂无公开战绩"}
-            </div>
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="rk-player-id text-[16px] font-semibold text-[var(--sg-ink-0)]">
+              {item.slot.displayName}
+            </span>
+            {!slot.isAnonymous ? (
+              <button
+                type="button"
+                onClick={() => void copyPlayerId()}
+                title={`复制 ID：${item.slot.displayName}`}
+                aria-label="复制玩家 ID"
+                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] text-[var(--sg-ink-2)] transition-colors hover:bg-[var(--sg-fill-2)] hover:text-[var(--sg-blue)]"
+              >
+                {copied ? <Check className="h-3.5 w-3.5 text-[var(--sg-success)]" /> : <Copy className="h-3.5 w-3.5" />}
+              </button>
+            ) : null}
+            {!item.slot.isAnonymous ? <RankCrestBadge tierText={item.slot.rankTier} compact /> : null}
+            <StatusPill tone="blue">{item.slot.championName}</StatusPill>
+            <span
+              className="ml-1.5 min-w-0 truncate text-[11px] font-medium tabular-nums text-[var(--sg-blue-deep)]"
+              title={vibeSummary}
+            >
+              {vibeSummary}
+            </span>
           </div>
         </div>
         <div className="ml-auto flex items-center gap-2 text-xs">
@@ -88,8 +154,8 @@ export const PlayerDetailDrawer = ({
       <div className="rk-profile-body mt-3 grid gap-4">
         <div className="rk-profile-list min-w-0"><RecentMatches key={item.slot.slotId} item={item} /></div>
 
-        {/* 右侧：避坑/大腿快速标记 + 对局实时符文出装联动 */}
-        <div className="space-y-3">
+        {/* 右侧：避坑/大腿快速标记 + 对局实时符文出装联动 + 个人战力总览 */}
+        <div className="space-y-2.5">
           {!item.slot.isAnonymous ? (
             <div className="space-y-2 rounded-[10px] bg-[var(--sg-fill-2)] p-3">
               <div className="flex items-center justify-between text-[12px] font-semibold">
@@ -179,6 +245,8 @@ export const PlayerDetailDrawer = ({
               ) : null}
             </div>
           ) : null}
+
+          <PowerRadarCard item={item} />
         </div>
       </div>
       </div>

@@ -4,6 +4,7 @@ import { Button, Input, SectionCard, SegmentedControl, StatusPill } from "@/desi
 import { desktopBridge } from "@/services/bridge";
 import { useAppStore } from "@/stores/appStore";
 import { formatClientPhaseLabel } from "@/features/client/phaseLabels";
+import { HudHotkeySettings } from "@/features/hud/HotkeyControls";
 
 type Diagnostics = {
   processes: { pid: number; name: string; exe: string | null }[];
@@ -58,7 +59,7 @@ export const SettingsPage = () => {
           : `阶段：${formatClientPhaseLabel(clientStatus.phase)}`;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
+    <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
       <SectionCard title="当前连接" description="查看当前游戏客户端与登录账号连接状态。">
         <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
           <div>
@@ -124,7 +125,9 @@ export const SettingsPage = () => {
         ) : null}
       </SectionCard>
 
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <HudHotkeySettings />
+
+      <div className="grid gap-3 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <SectionCard title="安装路径" description="自动检测失败时手动指定英雄联盟安装目录。">
           <div className="flex flex-wrap items-center gap-2">
             <Input
@@ -166,6 +169,7 @@ export const SettingsPage = () => {
           </div>
         </SectionCard>
       </div>
+
     </div>
   );
 };

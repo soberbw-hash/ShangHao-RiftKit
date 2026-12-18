@@ -69,6 +69,12 @@ describe("局内出装跟随：路线识别与下一件", () => {
     expect(r.next).toBe("三");
   });
 
+  it("海克斯推荐的装备可在同分时把路线切到包含它的那一套", () => {
+    const r = pickRoute(PRESETS, [], 0, costOf, ["巫妖之祸"]);
+    expect(r?.preset.id).toBe("alt-ap");
+    expect(r?.next).toBe("巫妖之祸");
+  });
+
   it("空路线列表返回 null；短名去掉模式前缀", () => {
     expect(pickRoute([], ["三相之力"], 0, costOf)).toBeNull();
     expect(shortRouteName("海斗 · 战士流")).toBe("战士流");

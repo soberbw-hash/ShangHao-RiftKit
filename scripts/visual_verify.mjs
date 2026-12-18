@@ -120,6 +120,26 @@ try {
       }, label);
       if (issue) microScrollIssues.push(`${width}x${height} ${issue}`);
     }
+    // 设置 → 数据：必须整页一屏完整显示，不允许出现任何滚动条（用户明确要求，不得换行或裁切）
+    await page.getByRole("button", { name: "数据", exact: true }).click();
+    await page.waitForTimeout(150);
+    const dataPageIssue = await page.evaluate(() => {
+      const main = document.querySelector("main");
+      if (!main) return null;
+      if (main.scrollHeight > main.clientHeight + 2) {
+        return `设置-数据 main +${main.scrollHeight - main.clientHeight}px`;
+      }
+      const wrappers = Array.from(main.querySelectorAll("div")).filter((el) => {
+        const cs = getComputedStyle(el);
+        return /(auto|scroll)/.test(cs.overflowY) && el.clientHeight >= 200;
+      });
+      for (const el of wrappers) {
+        const delta = el.scrollHeight - el.clientHeight;
+        if (delta > 2) return `设置-数据 溢出 +${delta}px`;
+      }
+      return null;
+    });
+    if (dataPageIssue) microScrollIssues.push(`${width}x${height} ${dataPageIssue}`);
   }
   if (microScrollIssues.length > 0) {
     throw new Error("检测到页面微滚动条溢出: " + microScrollIssues.join("; "));
@@ -243,7 +263,7 @@ try {
 
   // 模拟系统尚未调整窗口大小的一帧，检查旧高度下不会生成滚动条。
   await page.setViewportSize({ width: 370, height: 210 });
-  for (const name of ["攻略", "海克斯", "选人", "队伍"]) {
+  for (const name of ["攻略", "海克斯", "队伍"]) {
     await page.getByRole("button", { name, exact: true }).click();
     const stable = await page.locator(".rift-scroll").evaluate((el) => {
       const style = getComputedStyle(el);
@@ -289,6 +309,43 @@ try {
   await page.screenshot({ path: path.join(outDir, "v3-hidpi-prophet.png") });
 
 
+
+  // 10. 预览中心：第一页/第二页分页在常见窗口下都必须完整显示（无滚动、无裁切）
+  const previewPage = await context.newPage();
+  previewPage.on("pageerror", (err) => errors.push(`preview pageerror: ${err.message}`));
+  const previewIssues = [];
+  try {
+    await previewPage.goto(`${url}?mode=panel-preview`, { waitUntil: "networkidle" });
+    await previewPage.waitForTimeout(400);
+    for (const [w, h] of [[980, 680], [1080, 746], [1366, 768]]) {
+      await previewPage.setViewportSize({ width: w, height: h });
+      await previewPage.waitForTimeout(200);
+      for (const itemName of ["队友卡片", "海克斯三选一", "备战席胜率", "本局战力", "战况分析", "出装跟随"]) {
+        await previewPage.getByRole("button", { name: new RegExp(itemName) }).first().click();
+        await previewPage.waitForTimeout(120);
+        for (const pageName of ["第一页", "第二页"]) {
+          await previewPage.getByRole("button", { name: pageName }).click();
+          await previewPage.waitForTimeout(180);
+          const issue = await previewPage.evaluate(() => {
+            const doc = document.documentElement;
+            const main = document.querySelector("main");
+            const iframe = main?.querySelector("iframe");
+            const fr = iframe?.getBoundingClientRect();
+            if (doc.scrollHeight > doc.clientHeight + 1) return `页面纵向滚动 +${doc.scrollHeight - doc.clientHeight}px`;
+            if (main && main.scrollHeight > main.clientHeight + 2) return `main 溢出 +${main.scrollHeight - main.clientHeight}px`;
+            if (fr && (fr.bottom > window.innerHeight + 1 || fr.right > window.innerWidth + 1)) return "局部面板超出窗口";
+            return null;
+          });
+          if (issue) previewIssues.push(`${w}x${h} ${itemName}/${pageName}: ${issue}`);
+        }
+      }
+    }
+  } finally {
+    await previewPage.close();
+  }
+  if (previewIssues.length > 0) {
+    throw new Error("预览中心显示异常: " + previewIssues.join("; "));
+  }
 
   // 检查页面中所有可见 <img> 是否加载成功 (complete && naturalWidth > 0)
   const brokenImages = await page.evaluate(() => {

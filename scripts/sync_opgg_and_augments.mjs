@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { resolveSyncVersions } from "./sync-config.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const DATA_DIR = path.join(ROOT, "src", "data");
@@ -152,6 +153,8 @@ function inferDamageType(cid, prevType, core, situational) {
 }
 
 async function main() {
+  const versions = await resolveSyncVersions();
+  const ddragonVer = versions.ddragon;
   const itemsArr = loadGeneratedJson("generatedItems.ts", "GENERATED_ITEMS_DB: GeneratedItemMeta[] = ");
   const itemById = new Map(itemsArr.map((i) => [i.id, { ...i }]));
   const overridesRaw = fs.readFileSync(path.join(DATA_DIR, "itemOverrides.ts"), "utf8");
@@ -180,12 +183,12 @@ async function main() {
     if (m) champNameById.set(cid, m[1]);
   }
 
-  // 1. 拉取 OP.GG 16.24 实时排位统计
+  // 1. 拉取 OP.GG 实时排位统计
   const [rankedEmerald, rankedAll] = await Promise.all([
     fetchJson("https://lol-api-champion.op.gg/api/kr/champions/ranked?tier=emerald_plus"),
     fetchJson("https://lol-api-champion.op.gg/api/global/champions/ranked?tier=all"),
   ]);
-  const opggVersion = rankedEmerald?.meta?.version ?? rankedAll?.meta?.version ?? "16.24";
+  const opggVersion = rankedEmerald?.meta?.version ?? rankedAll?.meta?.version ?? versions.patch;
   const summaryById = new Map();
   for (const row of rankedAll?.data ?? []) summaryById.set(row.id, row);
   for (const row of rankedEmerald?.data ?? []) {
@@ -199,52 +202,11 @@ async function main() {
     return Boolean(it && (it.tier === "传说" || it.gold >= 2000));
   };
 
-  const opggHeroes = {};
-  const allIds = [...champNameById.keys()];
-  const BATCH = 10;
-  for (let i = 0; i < allIds.length; i += BATCH) {
-    const slice = allIds.slice(i, i + BATCH);
-    await Promise.all(
-      slice.map(async (cid) => {
-        const sum = summaryById.get(cid);
-        const positions = (sum?.positions ?? []).map((p) => p.name).filter((n) => n in OPGG_POS_TO_ROLE);
-        const primaryPos = positions[0] ?? "MID";
-        const posSlug = primaryPos.toLowerCase();
-
-        let detail = await fetchJson(
-          `https://lol-api-champion.op.gg/api/kr/champions/ranked/${cid}/${posSlug}?tier=emerald_plus`,
-        );
-        let syn = await fetchJson(
-          `https://lol-api-champion.op.gg/api/kr/champions/ranked/${cid}/${posSlug}/synergies?tier=emerald_plus`,
-        );
-        if (!detail?.data?.core_items?.length) {
-          detail = await fetchJson(
-            `https://lol-api-champion.op.gg/api/global/champions/ranked/${cid}/${posSlug}?tier=all`,
-          );
-          syn = await fetchJson(
-            `https://lol-api-champion.op.gg/api/global/champions/ranked/${cid}/${posSlug}/synergies?tier=all`,
-          );
-        }
-        if (!detail?.data) {
-          for (const fallbackPos of ["top", "mid", "jungle", "adc", "support"]) {
-            if (fallbackPos === posSlug) continue;
-            const d2 = await fetchJson(
-              `https://lol-api-champion.op.gg/api/global/champions/ranked/${cid}/${fallbackPos}?tier=all`,
-            );
-            if (d2?.data?.core_items?.length) {
-              detail = d2;
-              syn = await fetchJson(
-                `https://lol-api-champion.op.gg/api/global/champions/ranked/${cid}/${fallbackPos}/synergies?tier=all`,
-              );
-              break;
-            }
-          }
-        }
-
-        const d = detail?.data;
-        const posTierNum = sum?.positions?.[0]?.stats?.tier_data?.tier ?? sum?.average_stats?.tier ?? 3;
+  const summarizeRole = (cid, row, sum) => {
+    const d = row.d;
+    const syn = { data: row.syn };
+        const posTierNum = row.posSummary?.stats?.tier_data?.tier ?? sum?.average_stats?.tier ?? 3;
         const tier = posTierNum === 1 ? "T1" : posTierNum === 2 ? "T2" : "T3";
-        const roles = positions.length ? positions.slice(0, 2).map((p) => OPGG_POS_TO_ROLE[p]) : undefined;
 
         const rawCounters = Array.isArray(d?.counters) ? d.counters : [];
         let validCounters = rawCounters.filter((x) => x.play >= 100 && champNameById.has(x.champion_id));
@@ -363,6 +325,55 @@ async function main() {
           }
         }
 
+    return { tier, counters, synergies, starter, core, situational: sitNames.slice(0, 3), skillOrder, recommendedRunes };
+  };
+
+  const opggHeroes = {};
+  const allIds = [...champNameById.keys()];
+  const BATCH = 10;
+  for (let i = 0; i < allIds.length; i += BATCH) {
+    const slice = allIds.slice(i, i + BATCH);
+    await Promise.all(
+      slice.map(async (cid) => {
+        const sum = summaryById.get(cid);
+        const positions = (sum?.positions ?? []).map((p) => p.name).filter((n) => n in OPGG_POS_TO_ROLE);
+        // 没有分路数据就跳过该英雄，不再默认补成 MID
+        if (!positions.length) return;
+
+        // 每个分路独立抓取：KR 翡翠+ 优先，失败才回退 Global All，并记录实际来源
+        const roleRows = [];
+        for (const pos of positions) {
+          const posSlug = pos.toLowerCase();
+          let region = "KR";
+          let rankTier = "emerald_plus";
+          let detail = await fetchJson(
+            `https://lol-api-champion.op.gg/api/kr/champions/ranked/${cid}/${posSlug}?tier=emerald_plus`,
+          );
+          let synRes = await fetchJson(
+            `https://lol-api-champion.op.gg/api/kr/champions/ranked/${cid}/${posSlug}/synergies?tier=emerald_plus`,
+          );
+          if (!detail?.data?.core_items?.length) {
+            region = "GLOBAL";
+            rankTier = "all";
+            detail = await fetchJson(
+              `https://lol-api-champion.op.gg/api/global/champions/ranked/${cid}/${posSlug}?tier=all`,
+            );
+            synRes = await fetchJson(
+              `https://lol-api-champion.op.gg/api/global/champions/ranked/${cid}/${posSlug}/synergies?tier=all`,
+            );
+          }
+          // 该分路没有有效数据就跳过，不借用其它分路冒充
+          if (!detail?.data?.core_items?.length) continue;
+          const posSummary = (sum?.positions ?? []).find((p) => p.name === pos);
+          roleRows.push({ pos, region, rankTier, d: detail.data, syn: Array.isArray(synRes?.data) ? synRes.data : [], posSummary });
+        }
+        if (!roleRows.length) return;
+
+        const roles = positions.map((p) => OPGG_POS_TO_ROLE[p]);
+        const detailByRole = roleRows.map((row) => ({ row, ...summarizeRole(cid, row, sum) }));
+        const main = detailByRole[0];
+        const { tier, counters, synergies, starter, core, situational, skillOrder, recommendedRunes } = main;
+
         opggHeroes[cid] = {
           tier,
           roles,
@@ -370,9 +381,37 @@ async function main() {
           synergies,
           starter,
           core,
-          situational: sitNames.slice(0, 3),
+          situational,
           skillOrder,
           recommendedRunes,
+          provenance: {
+            source: "OP.GG",
+            sourceUrl: `https://lol-api-champion.op.gg/api/${main.row.region === "KR" ? "kr" : "global"}/champions/ranked/${cid}/${main.row.pos.toLowerCase()}`,
+            region: main.row.region,
+            patch: String(opggVersion),
+            mode: "ranked_solo",
+            role: OPGG_POS_TO_ROLE[main.row.pos],
+            rankTier: main.row.rankTier,
+            sampleUnit: "unknown",
+            updatedAt: new Date().toISOString(),
+            authorization: "public",
+            ttlSeconds: 86400,
+            isStale: false,
+          },
+          roleBuilds: detailByRole.map((r) => ({
+            role: OPGG_POS_TO_ROLE[r.row.pos],
+            region: r.row.region,
+            rankTier: r.row.rankTier,
+            sampleSize: r.row.d?.play_count ?? r.row.d?.sample_count ?? null,
+            winRate: r.row.d?.win_rate ?? r.row.d?.winRate ?? null,
+            pickRate: r.row.d?.pick_rate ?? r.row.d?.pickRate ?? null,
+            tier: r.tier,
+            starter: r.starter,
+            core: r.core,
+            situational: r.situational,
+            skillOrder: r.skillOrder ?? null,
+            recommendedRunes: r.recommendedRunes,
+          })),
         };
       }),
     );
@@ -386,12 +425,14 @@ async function main() {
     if (row.roles?.length) champ.roles = row.roles;
     if (row.counters?.length) champ.counters = row.counters;
     if (row.synergies?.length) champ.synergies = row.synergies;
+    if (row.provenance) champ.provenance = row.provenance;
+    if (row.roleBuilds) champ.roleBuilds = row.roleBuilds;
     if (row.core.length >= 3) {
       champ.recommendedBuilds = {
         starter: row.starter.length ? row.starter : champ.recommendedBuilds.starter,
         core: row.core,
         situational: row.situational.length ? row.situational : champ.recommendedBuilds.situational,
-        skillOrder: row.skillOrder ?? champ.recommendedBuilds.skillOrder,
+        skillOrder: row.skillOrder ?? "暂无可靠加点",
       };
       champ.damageType = inferDamageType(
         champ.id,
@@ -403,7 +444,7 @@ async function main() {
     if (row.recommendedRunes) {
       champ.recommendedRunes = row.recommendedRunes;
     }
-    champ.patchNotes = `数据来源 Data Dragon 16.24.1 & OP.GG ${opggVersion} 排位实时统计。`;
+    champ.patchNotes = `数据来源 Data Dragon ${ddragonVer} & OP.GG ${opggVersion} 排位统计（${row.provenance?.region === "KR" ? "KR 翡翠+" : "Global All"} · ${row.provenance?.role ?? "未知分路"}${row.skillOrder ? "" : " · 加点未更新"}）。`;
   }
 
   fs.writeFileSync(
@@ -438,7 +479,7 @@ async function main() {
           starter: row.starter.length ? row.starter : ["多兰之戒", "生命药水"],
           core: row.core,
           situational: row.situational,
-          skillOrder: row.skillOrder ?? "主Q副W，有R点R",
+          skillOrder: row.skillOrder ?? "暂无可靠加点",
         };
         updated = updated.replace(
           /recommendedBuilds:\s*\{[\s\S]*?\}/,
@@ -450,7 +491,7 @@ async function main() {
   }
   nextKb = nextKb.replace(
     /source:\s*"[^"]+"/,
-    `source: "Data Dragon 16.24.1 · OP.GG ${opggVersion} 排位统计 · 阿伦海斗 16.24"`,
+    `source: "Data Dragon ${ddragonVer} · OP.GG ${opggVersion} 排位统计 · 阿伦海斗 ${versions.patch}"`,
   );
 
   // 4. 拉取 Alunhex + CDragon latest 更新海克斯说明（修复 45 张空缺与 @spell*KeyBind@ / 若干）

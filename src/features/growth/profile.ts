@@ -41,6 +41,20 @@ const DIMENSION_LABELS = [
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
 
+/**
+ * 平滑能力换算：指标等于 bench（基准值）时约 0.5，越高越趋近 1 但永远到不了 1。
+ * 以前用「指标 / 固定阈值再 clamp01」，常见优秀值（输出 1100/分、参团 72%、海斗金币 520/分…）
+ * 会直接顶成 1.0，在雷达图上变成整排 999 分，既没区分度也像是在报错。
+ */
+const smooth = (value: number, bench: number) => {
+  const x = Math.max(0, Number.isFinite(value) ? value : 0) / bench;
+  return x / (x + 1);
+};
+
+/** 单项能力比率上限：最高 95 分，雷达图不出现「满分封顶」 */
+const MAX_DIM_RATIO = 0.95;
+const capDim = (v: number) => clamp01(Math.min(MAX_DIM_RATIO, v));
+
 /** 大乱斗/斗魂没有补刀概念，发育维度改用金币效率 */
 const isAramLike = (mode: string) => mode.startsWith("aram") || mode.startsWith("arena");
 
@@ -143,7 +157,7 @@ function summarizeProfile(
   const ratings = samples.map(matchRating);
   const ratingMean = ratings.reduce((s, v) => s + v, 0) / n;
   // 波动越小越稳定；样本只有 1 场时不给满分
-  const consistency = n < 2 ? 0.5 : clamp01(1 - stdev(ratings) / Math.max(0.08, ratingMean));
+  const consistencyRaw = n < 2 ? 0.5 : clamp01(1 - stdev(ratings) / Math.max(0.08, ratingMean));
 
   // 大乱斗/斗魂没有补刀概念：按每局各自的模式归一，混合模式汇总时才不会失真
   const aramCount = samples.filter((m) => isAramLike(m.mode)).length;
@@ -151,8 +165,8 @@ function summarizeProfile(
     const gold = perMinute(m.gold, m.durationSec);
     const cs = perMinute(m.cs, m.durationSec);
     return isAramLike(m.mode)
-      ? clamp01(gold / 520)
-      : clamp01(cs / 8.5) * 0.6 + clamp01(gold / 430) * 0.4;
+      ? smooth(gold, 560)
+      : smooth(cs, 7) * 0.6 + smooth(gold, 450) * 0.4;
   });
   const farming = farmingPerMatch.reduce((s, v) => s + v, 0) / n;
   const mostlyAram = aramCount * 2 >= n;
@@ -166,8 +180,8 @@ function summarizeProfile(
       const util =
         ((m.healingDone ?? 0) + (m.shieldDone ?? 0)) / 12000 + (m.ccScore ?? 0) / 45;
       const ratio = isAramLike(m.mode)
-        ? clamp01(aPerMin / 0.9) * 0.7 + clamp01(util) * 0.3
-        : clamp01(aPerMin / 0.55) * 0.55 + clamp01(vPerMin / 1.4) * 0.3 + clamp01(util) * 0.15;
+        ? smooth(aPerMin, 0.5) * 0.7 + smooth(util, 0.8) * 0.3
+        : smooth(aPerMin, 0.35) * 0.55 + smooth(vPerMin, 0.9) * 0.3 + smooth(util, 0.8) * 0.15;
       return s + ratio;
     }, 0) / n;
 
@@ -175,19 +189,21 @@ function summarizeProfile(
     {
       key: "damage",
       label: DIMENSION_LABELS[0],
-      ratio: clamp01(damagePerMin / 1100),
+      // 900/分 ≈ 0.5；1200/分 ≈ 0.57；1800/分 ≈ 0.67
+      ratio: capDim(smooth(damagePerMin, 900)),
       detail: `每分钟 ${Math.round(damagePerMin)} 伤害`,
     },
     {
       key: "survival",
       label: DIMENSION_LABELS[1],
-      ratio: clamp01(1 - deathsPerMin / 0.45),
+      // 越低越好：0.18 次/分（约 20 分钟 3.6 次）≈ 0.5；零阵亡封顶 95
+      ratio: capDim(0.18 / (0.18 + Math.max(0, deathsPerMin))),
       detail: `每分钟 ${deathsPerMin.toFixed(2)} 次阵亡`,
     },
     {
       key: "farming",
       label: DIMENSION_LABELS[2],
-      ratio: farming,
+      ratio: capDim(farming),
       detail: mostlyAram
         ? `每分钟 ${Math.round(goldPerMin)} 金币`
         : `每分钟 ${csPerMin.toFixed(1)} 补刀 · ${Math.round(goldPerMin)} 金币`,
@@ -195,7 +211,8 @@ function summarizeProfile(
     {
       key: "teamfight",
       label: DIMENSION_LABELS[3],
-      ratio: hasTeamKills ? clamp01(kpRaw / 0.72) : teamContribFallback,
+      // 参团率是有上限的指标（0~1），线性换算到 15~93 更直观：50%≈54，70%≈70，90%≈85
+      ratio: capDim(hasTeamKills ? 0.15 + 0.78 * clamp01(kpRaw) : teamContribFallback),
       detail: hasTeamKills
         ? `参团率 ${Math.round(kpRaw * 100)}%`
         : mostlyAram
@@ -205,13 +222,14 @@ function summarizeProfile(
     {
       key: "participation",
       label: DIMENSION_LABELS[4],
-      ratio: clamp01(killParticipationPerMin / 1.1),
+      // 0.7 次击杀参与/分 ≈ 0.5；1.4/分 ≈ 0.67
+      ratio: capDim(smooth(killParticipationPerMin, 0.7)),
       detail: `每分钟 ${killParticipationPerMin.toFixed(2)} 次击杀参与`,
     },
     {
       key: "consistency",
       label: DIMENSION_LABELS[5],
-      ratio: consistency,
+      ratio: capDim(consistencyRaw * 0.9),
       detail: n < 2 ? "样本不足" : `单局波动 ${(stdev(ratings) * 100).toFixed(1)}`,
     },
   ];

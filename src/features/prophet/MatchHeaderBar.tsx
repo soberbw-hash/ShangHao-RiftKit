@@ -1,50 +1,32 @@
 import { AutoReportToggle } from "./AutoReportToggle";
 import { Copy, PanelLeft, RefreshCw, Send } from "lucide-react";
-import { Button, IconButton, SegmentedControl, StatusPill } from "@/design-system/components";
+import { Button, IconButton, StatusPill } from "@/design-system/components";
 import { SCORING_RULE_VERSION } from "@/features/scoring/engine";
 
 export const MatchHeaderBar = ({
   isRealLobbyActive,
-  teamTab,
-  onTeamTabChange,
-  sortByScore,
-  onToggleSort,
+  canSendLobbyChat,
   onCopySummary,
   onSendLobbySummary,
   onToggleOverlay,
   onRefresh,
 }: {
   isRealLobbyActive: boolean;
-  teamTab: "all" | "blue" | "red";
-  onTeamTabChange: (tab: "all" | "blue" | "red") => void;
-  sortByScore: boolean;
-  onToggleSort: () => void;
+  canSendLobbyChat: boolean;
   onCopySummary: () => void;
   onSendLobbySummary: () => void;
   onToggleOverlay: () => void;
   onRefresh: () => void;
 }) => (
-  <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--sg-divider)] pb-3">
+  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--sg-divider)] pb-2">
     <div className="flex flex-wrap items-center gap-2">
-      <SegmentedControl
-        value={teamTab}
-        onChange={onTeamTabChange}
-        options={[
-          { value: "all", label: "5v5" },
-          { value: "blue", label: "己方" },
-          { value: "red", label: "敌方" },
-        ]}
-      />
       <StatusPill tone={isRealLobbyActive ? "success" : "neutral"} dot>
-        {isRealLobbyActive ? "真实 LCU 对局" : "等待进入对局"}
+        {isRealLobbyActive ? "正在对局中" : "等待进入对局"}
       </StatusPill>
       <span className="hidden text-[11px] text-[var(--sg-ink-2)] xl:inline">{SCORING_RULE_VERSION}</span>
     </div>
 
     <div className="flex flex-wrap items-center gap-1.5">
-      <Button size="sm" variant={sortByScore ? "primary" : "secondary"} onClick={onToggleSort}>
-        {sortByScore ? "评分排序" : "楼层顺序"}
-      </Button>
       <Button
         size="sm"
         variant="secondary"
@@ -65,10 +47,15 @@ export const MatchHeaderBar = ({
       <Button
         size="sm"
         variant="primary"
+        disabled={!canSendLobbyChat}
         onClick={onSendLobbySummary}
-        title="通过 LCU 选人聊天通道发送整齐队内摘要（仅在选人期有效）"
+        title={
+          canSendLobbyChat
+            ? "把上面这份队内战报发送到英雄联盟的选人聊天室，队友在选人界面就能看到"
+            : "仅英雄选择阶段能发送到聊天室；当前不在选人阶段，点击会改为复制到剪贴板"
+        }
       >
-        <Send className="h-3.5 w-3.5" /> 发送队内
+        <Send className="h-3.5 w-3.5" /> 发到选人聊天
       </Button>
       <IconButton size="sm" onClick={onRefresh} title="刷新快照" aria-label="刷新快照">
         <RefreshCw className="h-3.5 w-3.5" />

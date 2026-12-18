@@ -6,9 +6,8 @@
  *
  * 全部基于已有数据，不新造结论；「联动」标签只在样本够厚且明显高于英雄自身胜率时亮起。
  */
-import { mayhem } from "@/data/haidouData";
 import { suggestGear } from "./BuildLab";
-import { matchingGear, matchingPairs } from "./seaStats";
+import { aramHeroBase, matchingGear, matchingPairs } from "./seaStats";
 
 export interface SynergyItem {
   name: string;
@@ -30,7 +29,9 @@ const SYNERGY_MIN_GAMES = 200;
 const SYNERGY_MIN_DELTA = 2;
 
 export function augmentSynergy(heroId: number, augName: string): AugmentSynergy {
-  const heroWin = mayhem(heroId)?.win ?? Number.NaN;
+  // 联动组合胜率来自 ARAMKit，必须用 ARAMKit 自己的英雄基础胜率做基准；
+  // 不能拿阿伦海斗（Alunhex）的胜率跨源比较（统计口径/人群不同）。
+  const heroWin = aramHeroBase(heroId) ?? Number.NaN;
 
   const pairs = matchingPairs(heroId, [{ name: augName }]).filter((p) => p.hits >= 1 && p.n >= 100);
   pairs.sort((a, b) => b.win - a.win || b.n - a.n);

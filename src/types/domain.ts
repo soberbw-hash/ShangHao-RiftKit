@@ -37,11 +37,33 @@ export type GameModeId = "ranked_solo" | "ranked_flex" | "normal" | "aram" | "ar
 export type LaneRole = "TOP" | "JUNGLE" | "MID" | "ADC" | "SUPPORT" | "FLEX";
 export type ChampionArchetype = "tank" | "fighter" | "assassin" | "mage" | "marksman" | "support";
 
+/** 数据可信度状态（数据质量机制的四个处置等级 + 正常） */
+export type DataQualityStatus = "trusted" | "normal" | "review" | "anomaly" | "conflict";
+
+/** 数据地区口径：KR/Global 不能冒充国服 */
+type DataRegionCode = "CN" | "KR" | "GLOBAL" | "MIXED" | "UNKNOWN";
+
 export interface DataProvenance {
   source: string;
-  region: string;
+  sourceUrl?: string;
+  region: DataRegionCode | string;
   patch: string;
+  /** 适用游戏模式；不区分时省略 */
+  mode?: GameModeId | "all";
+  /** 适用分路；一条推荐跨分路混用时省略或标 all */
+  role?: LaneRole | "all";
+  /** 适用段位（如 emerald_plus / all） */
+  rankTier?: string;
   sampleSize?: number;
+  /** 样本单位：对局数 / 强化选取次数，不能混用 */
+  sampleUnit?: "match" | "augment_pick" | "unknown";
+  /** 我们实际抓取 / 生成的时间 */
+  collectedAt?: string;
+  /** 来源自身标注的更新时间 */
+  sourceUpdatedAt?: string;
+  /** 我们转换规则的版本，便于追溯 */
+  transformVersion?: string;
+  status?: DataQualityStatus;
   updatedAt: string;
   authorization: string;
   ttlSeconds: number;
@@ -179,6 +201,23 @@ export interface ChampionMeta {
   synergies: string[];
   patchNotes: string;
   skins: Array<{ id: string; name: string; series: string; rarity: string }>;
+  /** 主要推荐的来源口径（旧数据可能没有） */
+  provenance?: DataProvenance;
+  /** 各分路独立推荐（出装/符文/加点/来源），旧数据可能没有 */
+  roleBuilds?: Array<{
+    role: LaneRole;
+    region: string;
+    rankTier: string;
+    sampleSize: number | null;
+    winRate: number | null;
+    pickRate: number | null;
+    tier?: "T1" | "T2" | "T3";
+    starter?: string[];
+    core?: string[];
+    situational?: string[];
+    skillOrder?: string | null;
+    recommendedRunes?: ChampionMeta["recommendedRunes"];
+  }>;
 }
 
 export interface AugmentMeta {

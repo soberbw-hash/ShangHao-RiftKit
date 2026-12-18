@@ -121,6 +121,25 @@ export function parseLiveGame(raw: unknown): LiveGame | null {
   };
 }
 
+/**
+ * 找「当前客户端玩家」。对局数据里 activePlayer 与 allPlayers 的名字格式并不总是完全一致
+ * （带不带 #标签、大小写），严格相等会让自定义/海斗里找不到自己；这里按去标签、忽略大小写逐级回退，
+ * 单人自定义直接取唯一玩家。
+ */
+export function findSelfPlayer(live: LiveGame): LivePlayer | null {
+  const active = live.activeName.trim().toLowerCase();
+  const head = active.split("#")[0];
+  if (active) {
+    const exact = live.players.find((p) => p.name.trim().toLowerCase() === active);
+    if (exact) return exact;
+    if (head) {
+      const byBase = live.players.find((p) => p.name.trim().toLowerCase().split("#")[0] === head);
+      if (byBase) return byBase;
+    }
+  }
+  return live.players.length === 1 ? live.players[0] : null;
+}
+
 /* ---------------------------- 胜率预测 ---------------------------- */
 
 export interface OddsEdge {
@@ -205,10 +224,42 @@ export function formatClock(seconds: number): string {
   return `${m}:${String(r).padStart(2, "0")}`;
 }
 
+/* ---------------------------- 团队状态 ---------------------------- */
+
+export interface TeamStatus {
+  kills: number;
+  goldSpent: number;
+  towers: number;
+  dragons: number;
+  barons: number;
+  alive: number;
+  /** 当前阵亡的玩家与剩余复活秒数 */
+  dead: Array<{ championCn: string; remaining: number }>;
+}
+
+/** 从公开玩家面板与资源事件汇总一方实时状态（存活/复活、资源数、经济） */
+export function teamStatus(game: LiveGame, team: LiveTeam): TeamStatus {
+  const players = game.players.filter((p) => p.team === team);
+  const eventCount = (name: string) => game.events.filter((e) => e.name === name && e.team === team).length;
+  return {
+    kills: players.reduce((s, p) => s + p.kills, 0),
+    goldSpent: players.reduce((s, p) => s + p.goldSpent, 0),
+    towers: eventCount("TurretKilled"),
+    dragons: eventCount("DragonKill"),
+    barons: eventCount("BaronKill"),
+    alive: players.filter((p) => !p.isDead).length,
+    dead: players
+      .filter((p) => p.isDead)
+      .map((p) => ({ championCn: p.championCn, remaining: Math.max(0, Math.ceil(p.respawnTimer)) })),
+  };
+}
+
 /* ---------------------------- 建议 ---------------------------- */
 
 export interface TacticsAdvice {
   summary: string;
+  /** 一句话直接行动建议（基于人数差/资源计时/经济差） */
+  call: string;
   objectives: string[];
   threats: string[];
   items: string[];
@@ -244,25 +295,32 @@ export function damageMix(players: LivePlayer[]): { ad: number; ap: number; mixe
   return { ad, ap, mixed };
 }
 
+function fmtDead(list: Array<{ championCn: string; remaining: number }>): string {
+  return list.map((d) => (d.remaining > 0 ? `${d.championCn} ${d.remaining}s` : d.championCn)).join("、");
+}
+
 export function buildAdvice(game: LiveGame, ally: LiveTeam): TacticsAdvice {
   const enemy: LiveTeam = ally === "ORDER" ? "CHAOS" : "ORDER";
   const odds = estimateWinOdds(game, ally);
+  const self = teamStatus(game, ally);
+  const foe = teamStatus(game, enemy);
   const summary =
     odds.ally >= 55 ? "优势局" : odds.ally >= 52 ? "小优局" : odds.ally >= 48 ? "均势局" : odds.ally >= 45 ? "小劣局" : "劣势局";
 
-  const objectives: string[] = [];
   const dragon = nextSpawn(game, "DragonKill", 300, 300);
+  const baron = nextSpawn(game, "BaronKill", 1200, 360);
+  const dragonSoon = dragon.ready || dragon.eta <= 45;
+  const baronSoon = game.gameTime >= 900 && (baron.ready || baron.eta <= 45);
+
+  const objectives: string[] = [];
   objectives.push(
     dragon.ready
-      ? "小龙已刷新：先推中线再落位河道，别让对手无代价拿龙。"
-      : `小龙 ${dragon.label}：${formatClock(game.gameTime + dragon.eta)}（${Math.ceil(dragon.eta / 60)} 分钟内）`,
+      ? "小龙已刷新"
+      : `小龙 ${dragon.eta <= 45 ? "即将刷新" : "下次刷新"}：${formatClock(game.gameTime + dragon.eta)}`,
   );
-  const baron = nextSpawn(game, "BaronKill", 1200, 360);
   if (game.gameTime >= 900) {
     objectives.push(
-      baron.ready
-        ? "大龙已刷新：带线牵制后开龙，注意对面抢龙/绕后。"
-        : `大龙 ${baron.label}：${formatClock(game.gameTime + baron.eta)}`,
+      baron.ready ? "大龙已刷新" : `大龙 ${baron.eta <= 45 ? "即将刷新" : "下次刷新"}：${formatClock(game.gameTime + baron.eta)}`,
     );
   }
 
@@ -275,30 +333,57 @@ export function buildAdvice(game: LiveGame, ally: LiveTeam): TacticsAdvice {
   const threats: string[] = [];
   const top = sortedEnemy[0];
   if (top) {
-    threats.push(`敌方核心：${top.championCn}（${top.kills}/${top.deaths}/${top.assists}，已花 ${formatGold(top.goldSpent).replace("+", "")}）`);
+    const topItems = top.items.slice(0, 2).join(" / ");
+    threats.push(
+      `敌方核心：${top.championCn} ${top.kills}/${top.deaths}/${top.assists} · ${Math.round(top.goldSpent).toLocaleString("zh-CN")}G${topItems ? ` · ${topItems}` : ""}`,
+    );
   }
-  const weak = sortedEnemy[sortedEnemy.length - 1];
-  if (weak && weak.deaths >= 2) {
-    threats.push(`可突破口：${weak.championCn}（阵亡 ${weak.deaths} 次，装备落后）`);
+  const weak = [...enemies].sort((a, b) => a.goldSpent - b.goldSpent)[0];
+  if (weak) {
+    const avg = enemies.length ? foe.goldSpent / enemies.length : 0;
+    const behind = Math.round((avg - weak.goldSpent) / 100) * 100;
+    if (weak.deaths >= 2 || behind >= 500) {
+      threats.push(
+        `突破口：${weak.championCn}（阵亡 ${weak.deaths} 次${behind >= 500 ? ` · 装备落后约 ${behind.toLocaleString("zh-CN")}G` : ""}）`,
+      );
+    }
   }
   const carry = sortedAlly[0];
   if (carry) {
-    threats.push(`己方核心：${carry.championCn}（${carry.kills}/${carry.deaths}/${carry.assists}），团战围绕其输出环境打。`);
+    threats.push(`己方核心：${carry.championCn} ${carry.kills}/${carry.deaths}/${carry.assists}，团战围绕他打。`);
   }
 
   const mix = damageMix(enemies);
   const items: string[] = [];
   if (enemies.length > 0) {
     if (mix.ap > mix.ad) {
-      items.push(`敌方 ${mix.ap} 人法术伤害为主：优先补魔抗（智慧末刃 / 饮魔刀 / 自然之力）。`);
+      items.push(`敌方法术伤害为主（AP ${mix.ap}）：补魔抗，智慧末刃 / 自然之力。`);
     } else if (mix.ad > mix.ap) {
-      items.push(`敌方 ${mix.ad} 人物理伤害为主：优先补护甲（兰顿之兆 / 铁板靴 / 反甲）。`);
+      items.push(`敌方物理伤害为主（AD ${mix.ad}）：补护甲，兰顿 / 铁板靴 / 反甲。`);
     } else {
-      items.push("敌方物理/法术接近对半：优先做带双抗或生命值的过渡装。");
+      items.push("敌方物法接近对半：补双抗或生命值过渡装。");
     }
   }
 
-  return { summary, objectives, threats, items, damage: mix };
+  // 一句话行动建议：人数差 > 资源计时 > 局势
+  let call: string;
+  if (foe.dead.length >= 2 && self.dead.length + 1 < foe.dead.length) {
+    const target = baronSoon ? "大龙" : dragonSoon ? "小龙" : "团战或推塔";
+    call = `对面 ${foe.dead.length} 人阵亡（${fmtDead(foe.dead)}）——趁人数差直接拿${target}。`;
+  } else if (foe.dead.length === 1 && self.dead.length === 0) {
+    call = `对面 ${foe.dead[0].championCn} 阵亡${foe.dead[0].remaining > 0 ? ` ${foe.dead[0].remaining}s` : ""}：可以压一波线或开龙。`;
+  } else if (self.dead.length >= 2 && foe.dead.length === 0) {
+    call = `己方 ${self.dead.length} 人阵亡（${fmtDead(self.dead)}）：先避战发育，等复活再打。`;
+  } else if (odds.ally >= 55) {
+    const next = baronSoon ? "大龙" : dragonSoon ? "小龙" : "防御塔";
+    call = `领先 ${formatGold(odds.edge.gold).replace("+", "")}：逼${next}、抱团推进，别给对面抓单翻盘。`;
+  } else if (odds.ally <= 45) {
+    call = `落后 ${formatGold(Math.abs(odds.edge.gold))}：别接正面 5v5，抓单 + 换资源，拖核心装。`;
+  } else {
+    call = dragonSoon ? "小龙即将刷新：先推中线再落位，别让对手白拿。" : "均势：等对手先手失误，控龙扩大优势。";
+  }
+
+  return { summary, call, objectives, threats, items, damage: mix };
 }
 
 /* ---------------------------- 五路对位 ---------------------------- */

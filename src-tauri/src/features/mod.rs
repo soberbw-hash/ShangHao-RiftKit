@@ -14,21 +14,21 @@ pub enum HumanDelayKind {
     AramBenchSwap,
 }
 
-/// 生成贴近真人反应节奏的随机毫秒延迟：
-/// - 自动接受对局：1180 ~ 2860 ms（3 秒内错峰确认）
-/// - 选人预选亮英雄：240 ~ 620 ms
-/// - 自动禁选：360 ~ 940 ms（1 秒内）
-/// - 自动选定锁定：420 ~ 960 ms（1 秒内）
-/// - 大乱斗替补秒抢：180 ~ 460 ms（兼顾抢位速度与随机抖动）
+/// 自动化动作的随机毫秒延迟（用户要求整体缩短一半以下，接受对局直接立即确认）：
+/// - 自动接受对局：0 ms（不延迟，直接接受）
+/// - 选人预选亮英雄：120 ~ 310 ms
+/// - 自动禁选：180 ~ 470 ms
+/// - 自动选定锁定：210 ~ 480 ms
+/// - 大乱斗替补秒抢：90 ~ 230 ms
 pub fn random_human_delay_ms(kind: HumanDelayKind) -> u64 {
     use rand::Rng;
     let mut rng = rand::thread_rng();
     match kind {
-        HumanDelayKind::ReadyAccept => rng.gen_range(1180..=2860),
-        HumanDelayKind::DraftIntent => rng.gen_range(240..=620),
-        HumanDelayKind::DraftBan => rng.gen_range(360..=940),
-        HumanDelayKind::DraftPick => rng.gen_range(420..=960),
-        HumanDelayKind::AramBenchSwap => rng.gen_range(180..=460),
+        HumanDelayKind::ReadyAccept => 0,
+        HumanDelayKind::DraftIntent => rng.gen_range(120..=310),
+        HumanDelayKind::DraftBan => rng.gen_range(180..=470),
+        HumanDelayKind::DraftPick => rng.gen_range(210..=480),
+        HumanDelayKind::AramBenchSwap => rng.gen_range(90..=230),
     }
 }
 
@@ -129,6 +129,9 @@ static CHAT_SENT_SESSIONS: LazyLock<Mutex<Vec<i64>>> = LazyLock::new(|| Mutex::n
 /// 发送失败后的节流：同一局至少间隔 6 秒再试，既不刷接口也不至于错过选人阶段。
 static CHAT_ATTEMPTS: LazyLock<Mutex<Vec<(i64, Instant)>>> =
     LazyLock::new(|| Mutex::new(Vec::new()));
+/// 同局多人同时开软件时的错峰发送：按「上号房间顺序 / 队友顺序」给每个实例排一个发送时间。
+static CHAT_ELIGIBLE: LazyLock<Mutex<Vec<(i64, Instant)>>> =
+    LazyLock::new(|| Mutex::new(Vec::new()));
 
 /// 播报只留文件日志（不占界面）：出问题时能看出是没数据、没登录还是接口拒绝。
 fn broadcast_log(message: &str) {
@@ -182,6 +185,83 @@ fn pick_log_once(key: &str, message: &str) {
     }
     drop(guard);
     pick_log(message);
+}
+
+/// 第一次遇到这局时登记「最早可发送时间」，之后每轮检查是否到点。
+/// 返回 true 表示现在可以尝试发送（rank 0 立即发，其余人错峰等待后再看聊天室）。
+fn chat_delay_ready(session_id: i64, delay_ms: u64) -> bool {
+    let Ok(mut guard) = CHAT_ELIGIBLE.lock() else {
+        return true;
+    };
+    let now = Instant::now();
+    if let Some((_, at)) = guard.iter().find(|(id, _)| *id == session_id) {
+        return now >= *at;
+    }
+    let ready_at = now + Duration::from_millis(delay_ms);
+    guard.push((session_id, ready_at));
+    if guard.len() > 32 {
+        guard.remove(0);
+    }
+    now >= ready_at
+}
+
+/// 队友内稳定排序：按 puuid（没有就 summonerId）字典序，所有客户端看到同一份名单。
+fn roster_speaker_rank(session: &Value) -> usize {
+    let Some(cell) = session["localPlayerCellId"].as_i64().filter(|c| *c >= 0) else {
+        return 0;
+    };
+    let Some(team) = session["myTeam"].as_array() else {
+        return 0;
+    };
+    let mut rows: Vec<(String, i64)> = team
+        .iter()
+        .filter_map(|m| {
+            let cid = m["cellId"].as_i64()?;
+            let key = m["puuid"]
+                .as_str()
+                .filter(|s| !s.is_empty())
+                .or_else(|| m["summonerId"].as_str())
+                .unwrap_or("")
+                .to_string();
+            Some((key, cid))
+        })
+        .collect();
+    if rows.len() < 2 || rows.iter().any(|(k, _)| k.is_empty()) {
+        return 0;
+    }
+    rows.sort_by(|a, b| a.0.cmp(&b.0));
+    rows.iter().position(|(_, cid)| *cid == cell).unwrap_or(0)
+}
+
+/// 上号语音房成员顺序：同一频道的成员看到同一份 members 列表，按序号决定谁先发。
+/// 优先只看「游戏中」成员；不足 2 人时退回全体成员顺序。
+fn host_speaker_rank(members: &[Value]) -> Option<usize> {
+    let self_idx = members
+        .iter()
+        .position(|m| m.get("isSelf").and_then(|v| v.as_bool()) == Some(true))?;
+    let in_game: Vec<&Value> = members
+        .iter()
+        .filter(|m| m.get("presence").and_then(|v| v.as_str()) == Some("in-game"))
+        .collect();
+    if in_game.len() >= 2 {
+        if let Some(idx) = in_game
+            .iter()
+            .position(|m| m.get("isSelf").and_then(|v| v.as_bool()) == Some(true))
+        {
+            return Some(idx);
+        }
+    }
+    Some(self_idx)
+}
+
+/// 自动战报错峰延迟：连了上号就按语音房成员顺序排主次，再用队友顺序做细调；
+/// 没连上号就只按队友顺序。不同实例的延迟必然不同，先到的人发完后，后面的人读聊天室跳过。
+fn broadcast_delay_ms(session: &Value, host_members: &[Value]) -> u64 {
+    let roster = roster_speaker_rank(session) as u64;
+    match host_speaker_rank(host_members) {
+        Some(host) => (host.min(6) as u64) * 900 + roster * 150,
+        None => roster * 900,
+    }
 }
 
 fn chat_retry_allowed(session_id: i64) -> bool {
@@ -267,7 +347,7 @@ pub async fn accept_ready_check(lcu: &LcuService, cred: &LcuLockfile) -> Result<
     Ok(())
 }
 
-/// 异步安排一次带随机毫秒延迟（1180~2860ms）的自动接受对局，不阻塞后台轮询线程。
+/// 自动接受对局：不延迟，直接确认（仍先读一次 ready-check 避免重复/已拒绝）。
 pub fn schedule_ready_check_accept(lcu: Arc<LcuService>, cred: LcuLockfile) {
     if READY_ACCEPT_ACTIVE
         .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
@@ -276,15 +356,7 @@ pub fn schedule_ready_check_accept(lcu: Arc<LcuService>, cred: LcuLockfile) {
         return;
     }
     let epoch = READY_ACCEPT_EPOCH.load(Ordering::SeqCst);
-    let delay_ms = if cfg!(test) {
-        0
-    } else {
-        random_human_delay_ms(HumanDelayKind::ReadyAccept)
-    };
     tokio::spawn(async move {
-        if delay_ms > 0 {
-            tokio::time::sleep(Duration::from_millis(delay_ms)).await;
-        }
         if READY_ACCEPT_EPOCH.load(Ordering::SeqCst) != epoch {
             return;
         }
@@ -541,7 +613,9 @@ pub async fn tick_champ_select_automation(
             .lock()
             .map(|g| g.contains(&session_id))
             .unwrap_or(true);
-        if !already_sent && chat_retry_allowed(session_id) {
+        let host_members = crate::host::current_host_context().members;
+        let delay_ms = broadcast_delay_ms(&session, &host_members);
+        if !already_sent && chat_retry_allowed(session_id) && chat_delay_ready(session_id, delay_ms) {
             match lcu
                 .send_chat_in_session(
                     cred,
@@ -551,14 +625,19 @@ pub async fn tick_champ_select_automation(
                 .await
             {
                 Ok(msg) => {
-                    broadcast_log(&format!("已发送（{session_id}）：{msg}"));
-                    crate::notify_desktop(crate::DesktopNoticePayload {
-                        title: "已发送队内战报".into(),
-                        detail: Some("队友近况摘要已发至选人聊天室".into()),
-                        badge: Some("自动播报".into()),
-                        tone: Some("info".into()),
-                        champion_id: None,
-                    });
+                    let skipped = msg.contains("不重复");
+                    if skipped {
+                        broadcast_log(&format!("跳过（{session_id}）：{msg}"));
+                    } else {
+                        broadcast_log(&format!("已发送（{session_id}）：{msg}"));
+                        crate::notify_desktop(crate::DesktopNoticePayload {
+                            title: "已发送队内战报".into(),
+                            detail: Some("队友近况摘要已发至选人聊天室".into()),
+                            badge: Some("自动播报".into()),
+                            tone: Some("info".into()),
+                            champion_id: None,
+                        });
+                    }
                     if let Ok(mut guard) = CHAT_SENT_SESSIONS.lock() {
                         guard.push(session_id);
                         if guard.len() > 32 {
@@ -1259,12 +1338,12 @@ mod tests {
             let pick = random_human_delay_ms(HumanDelayKind::DraftPick);
             let intent = random_human_delay_ms(HumanDelayKind::DraftIntent);
             let aram_swap = random_human_delay_ms(HumanDelayKind::AramBenchSwap);
-            assert!((1180..=2860).contains(&accept));
-            assert!((360..=940).contains(&ban));
-            assert!((420..=960).contains(&pick));
-            assert!((240..=620).contains(&intent));
-            assert!((180..=460).contains(&aram_swap));
-            accept_samples.push(accept);
+            assert_eq!(accept, 0);
+            assert!((180..=470).contains(&ban));
+            assert!((210..=480).contains(&pick));
+            assert!((120..=310).contains(&intent));
+            assert!((90..=230).contains(&aram_swap));
+            accept_samples.push(pick);
         }
         let first = accept_samples[0];
         assert!(accept_samples.iter().any(|&v| v != first));
@@ -1389,5 +1468,37 @@ mod tests {
         });
         assert_eq!(effective_turn_flags(&ranked_mid, &cfg), (false, true));
         assert_eq!(resolve_candidates(&ranked_mid, &cfg, true), vec![777]);
+    }
+
+    #[test]
+    fn broadcast_delay_staggers_by_room_and_roster_order() {
+        // 队友名单按 puuid 排序：a(cell2) → b(cell3) → c(cell1)
+        let self_cell2 = json!({
+            "localPlayerCellId": 2,
+            "myTeam": [
+                {"cellId": 1, "puuid": "c"},
+                {"cellId": 2, "puuid": "a"},
+                {"cellId": 3, "puuid": "b"}
+            ]
+        });
+        let self_cell3 = json!({
+            "localPlayerCellId": 3,
+            "myTeam": [
+                {"cellId": 1, "puuid": "c"},
+                {"cellId": 2, "puuid": "a"},
+                {"cellId": 3, "puuid": "b"}
+            ]
+        });
+        // 离线：队友顺序决定错峰，第一个立即发，第二个晚 0.9s
+        assert_eq!(broadcast_delay_ms(&self_cell2, &[]), 0);
+        assert_eq!(broadcast_delay_ms(&self_cell3, &[]), 900);
+
+        // 连上上号：同一频道成员顺序优先（self 排第 2），再加队友顺序细调
+        let members_self_second = vec![
+            json!({"id": "u1", "isSelf": false, "presence": "in-game"}),
+            json!({"id": "u2", "isSelf": true, "presence": "in-game"}),
+        ];
+        assert_eq!(broadcast_delay_ms(&self_cell3, &members_self_second), 900 + 150);
+        assert_eq!(broadcast_delay_ms(&self_cell2, &members_self_second), 900);
     }
 }

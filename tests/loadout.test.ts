@@ -11,7 +11,6 @@ import {
   buildPresets,
   dedupeBuildPresets,
   ITEM_SET_TITLE,
-  resolveSeaStarterItems,
   shopBlocks,
   suggestComplementaryBuild,
 } from "@/features/augments/shop";
@@ -122,45 +121,32 @@ it("自动导入出装与符文默认关闭，避免未授权修改玩家赛前�
   expect(DEFAULT_ACCOUNT_CONFIG.prophetConfig.autoApplyLoadout).toBe(false);
 });
 
-it("出门装始终置顶且保留英雄标记；海斗出门装剔除红药水与红水晶并支持单独设置", () => {
+it("峡谷出门装置顶；海斗不再有出门装，只按流派列成装大件且不串模式", () => {
   const kata = CHAMPIONS_DB.find((c) => c.id === 55)!;
   const presets = buildPresets(kata);
   const adPreset = presets.find((p) => p.id === "kata-ad")!;
-  const seaOrOther = presets.find((p) => p.id !== adPreset.id)!;
+  const otherCanyon = presets.find((p) => !p.isSea && p.id !== adPreset.id)!;
   expect(adPreset).toBeTruthy();
-  expect(seaOrOther).toBeTruthy();
+  expect(otherCanyon).toBeTruthy();
 
-  // 1. 排位/峡谷：第一栏永远是带英雄名的出门装，第二栏为选中流派
+  // 1. 排位/峡谷：第一栏永远是带英雄名的出门装，第二栏为选中流派，且只导峡谷流派
   const blocks = shopBlocks(kata, adPreset.id);
   expect(ITEM_SET_TITLE).toBe("峡谷工具箱");
   expect(ITEM_SET_TITLE).not.toContain("上号");
   expect(blocks[0].type).toBe(`★ ${kata.name} · 出门装`);
   expect(blocks[1].type).toBe(`★ ${adPreset.label}`);
-  expect(blocks.some((b) => b.type === seaOrOther.label)).toBe(true);
+  expect(blocks.some((b) => b.type === otherCanyon.label)).toBe(true);
+  expect(blocks.some((b) => /海斗/.test(b.type))).toBe(false);
 
-  // 2. 海斗默认（950守护者 + 散件）：置顶且绝不含红药水(2003)/复用药(2031)/红水晶(1028)
+  // 2. 海斗：不再有出门装栏，第一栏直接是选中流派的大件；也不混入峡谷流派
   const corki = CHAMPIONS_DB.find((c) => c.id === 42)!;
-  const seaPresets = buildPresets(corki, true);
+  const seaPresets = buildPresets(corki, true).filter((p) => p.isSea);
   const seaBlocks = shopBlocks(corki, seaPresets[0].id, true);
-  expect(seaBlocks[0].type).toBe(`★ ${corki.name} · 海斗出门装`);
-  expect(seaBlocks[1].type).toBe(`★ ${seaPresets[0].label}`);
-  const forbiddenIds = new Set(["2003", "2031", "1028"]);
-  expect(seaBlocks[0].items.some((it) => forbiddenIds.has(it.id))).toBe(false);
-  expect(seaBlocks[0].items.some((it) => ["3184", "3177", "3112", "2051"].includes(it.id))).toBe(true);
-
-  // 3. 海斗直憋大件模式 & 自定义模式 & 关闭出门装模式
-  const rushItems = resolveSeaStarterItems(corki, seaPresets[0], { mode: "rush" });
-  expect(rushItems.some((n) => /守护者|红水晶|生命药水/.test(n))).toBe(false);
-  expect(rushItems[0]).toBe(seaPresets[0].items[0]);
-
-  const customItems = resolveSeaStarterItems(corki, seaPresets[0], {
-    mode: "custom",
-    customItems: ["守护者战锤", "耀光", "红水晶", "生命药水"],
-  });
-  expect(customItems).toEqual(["守护者战锤", "耀光"]);
-
-  const offBlocks = shopBlocks(corki, seaPresets[0].id, true, { mode: "off" });
-  expect(offBlocks[0].type).toBe(`★ ${corki.name} · ${seaPresets[0].label}`);
+  expect(seaBlocks[0].type).toBe(`★ ${corki.name} · ${seaPresets[0].label}`);
+  expect(seaBlocks.some((b) => /海斗出门|出门装/.test(b.type))).toBe(false);
+  expect(seaBlocks.some((b) => /^峡谷/.test(b.type))).toBe(false);
+  const starterIds = new Set(["2003", "2031", "1028", "3184", "3177", "3112", "2051", "1055", "1054"]);
+  expect(seaBlocks.every((b) => b.items.every((it) => !starterIds.has(it.id)))).toBe(true);
 
   const runePlans = buildRunePresets(kata);
   expect(matchRunePlanForBuild(adPreset, runePlans)?.keystone).toBe("征服者");

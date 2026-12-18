@@ -1476,17 +1476,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "黛安娜"
     ],
     "synergies": [
-      "雷克顿",
+      "纳亚菲利",
       "普朗克",
-      "纳亚菲利"
+      "雷克顿"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "127000",
         "name": "经典 丽桑卓",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/127/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:42.141Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "残疫",
+          "影焰",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "黯炎火炬",
+          "海克斯科技火箭腰带"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "奥术彗星",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "主宰",
+          "secondaryRunes": [
+            "终极猎人",
+            "恶意中伤"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -1574,17 +1633,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "杰斯"
     ],
     "synergies": [
-      "库奇",
       "维克托",
-      "崔斯特"
+      "库奇",
+      "阿卡丽"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "77000",
         "name": "经典 乌迪尔",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/77/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:41.768Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "风行狐幼体",
+          "生命药水"
+        ],
+        "core": [
+          "朔极之矛",
+          "海克斯注力刚壁",
+          "死亡之舞"
+        ],
+        "situational": [
+          "轻灵之靴",
+          "黑色切割者",
+          "挺进破坏者"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "强攻",
+          "subRunes": [
+            "凯旋",
+            "传说：急速",
+            "恩赐解脱"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "行近速率"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -1673,17 +1791,118 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "洛克"
     ],
     "synergies": [
-      "泽丽",
       "蕾欧娜",
-      "艾瑞莉娅"
+      "艾瑞莉娅",
+      "纳亚菲利"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "7000",
         "name": "经典 乐芙兰",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/7/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:43.597Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "卢登的回声",
+          "影焰",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "风暴狂涌",
+          "灭世者的死亡之帽"
+        ],
+        "skillOrder": "主W副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+            "猛然冲击",
+            "可怖纪念品",
+            "无情猎手"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "超然",
+            "风暴聚集"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "卢登的回声",
+          "风暴狂涌",
+          "影焰"
+        ],
+        "situational": [
+          "法师之靴",
+          "中娅沙漏",
+          "灭世者的死亡之帽"
+        ],
+        "skillOrder": "主W副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+            "猛然冲击",
+            "可怖纪念品",
+            "无情猎手"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "超然",
+            "风暴聚集"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -1774,15 +1993,117 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "synergies": [
       "泽丽",
       "阿狸",
-      "崔斯特"
+      "阿利斯塔"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "904000",
         "name": "经典 亚恒",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/904/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:44.749Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "三相之力",
+          "挺进破坏者",
+          "死亡之舞"
+        ],
+        "situational": [
+          "铁板靴",
+          "玛莫提乌斯之噬",
+          "黑色切割者"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：急速",
+            "恩赐解脱"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "复苏",
+            "骸骨镀层"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "固定生命"
+          ]
+        }
+      },
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "风行狐幼体",
+          "生命药水"
+        ],
+        "core": [
+          "三相之力",
+          "挺进破坏者",
+          "死亡之舞"
+        ],
+        "situational": [
+          "铁板靴",
+          "焚天",
+          "无穷饥渴"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：急速",
+            "恩赐解脱"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "星界洞悉"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -1875,13 +2196,115 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "霞",
       "阿利斯塔"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "266000",
         "name": "经典 亚托克斯",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/266/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:43.989Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "多兰之盾",
+          "生命药水"
+        ],
+        "core": [
+          "朔极之矛",
+          "焚天",
+          "死亡之舞"
+        ],
+        "situational": [
+          "铁板靴",
+          "星蚀",
+          "黑色切割者"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：急速",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "复苏",
+            "骸骨镀层"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "焰爪猫幼崽",
+          "生命药水"
+        ],
+        "core": [
+          "电震涡流剑",
+          "焚天",
+          "死亡之舞"
+        ],
+        "situational": [
+          "铁板靴",
+          "朔极之矛",
+          "黑色切割者"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：急速",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "星界洞悉"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -1893,7 +2316,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "tier": "T3",
     "roles": [
       "MID",
-      "TOP"
+      "TOP",
+      "ADC"
     ],
     "archetype": "fighter",
     "damageType": "AD",
@@ -1974,13 +2398,158 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "布里茨",
       "莉莉娅"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "157000",
         "name": "经典 亚索",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/157/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:45.639Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之弓",
+          "生命药水 x2"
+        ],
+        "core": [
+          "不朽盾弓",
+          "无尽之刃",
+          "死亡之舞"
+        ],
+        "situational": [
+          "狂战士胫甲",
+          "破败王者之刃",
+          "多米尼克领主的致意"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+            "吸收生命力",
+            "传说：欢欣",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "复苏之风",
+            "过度生长"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之弓",
+          "生命药水 x2"
+        ],
+        "core": [
+          "破败王者之刃",
+          "不朽盾弓",
+          "无尽之刃"
+        ],
+        "situational": [
+          "狂战士胫甲",
+          "多米尼克领主的致意",
+          "死亡之舞"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+            "吸收生命力",
+            "传说：欢欣",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "复苏之风",
+            "过度生长"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T1",
+        "starter": [
+          "多兰之弓",
+          "生命药水 x2"
+        ],
+        "core": [
+          "不朽盾弓",
+          "无尽之刃",
+          "死亡之舞"
+        ],
+        "situational": [
+          "狂战士胫甲",
+          "破败王者之刃",
+          "海妖杀手"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+            "吸收生命力",
+            "传说：欢欣",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "复苏之风",
+            "过度生长"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -2069,17 +2638,119 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "薇恩"
     ],
     "synergies": [
+      "奥拉夫",
       "蕾欧娜",
-      "崔斯特",
-      "纳亚菲利"
+      "菲奥娜"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · ADC）。",
     "skins": [
       {
         "id": "81000",
         "name": "经典 伊泽瑞尔",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/81/adc",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "ADC",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:43.193Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之弓",
+          "生命药水 x2"
+        ],
+        "core": [
+          "三相之力",
+          "魔切",
+          "朔极之矛"
+        ],
+        "situational": [
+          "明朗之靴",
+          "无穷饥渴",
+          "赛瑞尔达的怨恨"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+            "气定神闲",
+            "传说：急速",
+            "砍倒"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "多面手",
+            "返现"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "固定生命"
+          ]
+        }
+      },
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "海克斯科技枪刃",
+          "风暴狂涌",
+          "巫妖之祸"
+        ],
+        "situational": [
+          "法师之靴",
+          "影焰",
+          "灭世者的死亡之帽"
+        ],
+        "skillOrder": "主E副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+            "猛然冲击",
+            "可怖纪念品",
+            "寻宝猎人"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "超然",
+            "风暴聚集"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -2168,16 +2839,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "厄斐琉斯",
-      "洛",
-      "布里茨"
+      "布里茨",
+      "库奇"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "28000",
         "name": "经典 伊芙琳",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/28/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:42.601Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "风行狐幼体",
+          "生命药水"
+        ],
+        "core": [
+          "巫妖之祸",
+          "影焰",
+          "灭世者的死亡之帽"
+        ],
+        "situational": [
+          "法师之靴",
+          "虚空之杖",
+          "女妖面纱"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+            "猛然冲击",
+            "第六感",
+            "无情猎手"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "恩赐解脱",
+            "凯旋"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -2266,17 +2996,118 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "纳亚菲利"
     ],
     "synergies": [
-      "劫",
-      "亚索",
-      "布里茨"
+      "艾瑞莉娅",
+      "布里茨",
+      "劫"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "60000",
         "name": "经典 伊莉丝",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/60/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:43.338Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "焰爪猫幼崽",
+          "生命药水"
+        ],
+        "core": [
+          "巫妖之祸",
+          "影焰",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "风暴狂涌",
+          "虚空之杖"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "黑暗收割",
+          "subRunes": [
+            "恶意中伤",
+            "可怖纪念品",
+            "无情猎手"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "恩赐解脱",
+            "凯旋"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "风暴狂涌",
+          "影焰",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "钢铁烈阳之匣",
+          "海克斯科技火箭腰带"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+            "猛然冲击",
+            "深入守卫",
+            "无情猎手"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "恩赐解脱",
+            "凯旋"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -2365,17 +3196,118 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "丽桑卓"
     ],
     "synergies": [
-      "奥拉夫",
+      "泽丽",
       "锤石",
-      "泽丽"
+      "霞"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "142000",
         "name": "经典 佐伊",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/142/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:42.808Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "卢登的回声",
+          "巫妖之祸",
+          "影焰"
+        ],
+        "situational": [
+          "法师之靴",
+          "中娅沙漏",
+          "灭世者的死亡之帽"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+            "血之滋味",
+            "可怖纪念品",
+            "无情猎手"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "焦灼",
+            "灵光披风"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "固定生命"
+          ]
+        }
+      },
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "舒瑞娅的战歌",
+          "帝国指令",
+          "视界专注"
+        ],
+        "situational": [
+          "明朗之靴",
+          "卢登的回声",
+          "影焰"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+            "血之滋味",
+            "可怖纪念品",
+            "寻宝猎人"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "法力流系带",
+            "焦灼"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -2464,17 +3396,119 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "莉莉娅"
     ],
     "synergies": [
-      "普朗克",
+      "墨菲特",
       "布里茨",
-      "墨菲特"
+      "加里奥"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "234000",
         "name": "经典 佛耶戈",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/234/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:46.522Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "风行狐幼体",
+          "生命药水"
+        ],
+        "core": [
+          "海妖杀手",
+          "收集者",
+          "不朽盾弓"
+        ],
+        "situational": [
+          "铁板靴",
+          "多米尼克领主的致意",
+          "无尽之刃"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "恩赐解脱"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "星界洞悉"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之弓",
+          "生命药水 x2"
+        ],
+        "core": [
+          "不朽盾弓",
+          "收集者",
+          "无尽之刃"
+        ],
+        "situational": [
+          "狂战士胫甲",
+          "海妖杀手",
+          "多米尼克领主的致意"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "复苏之风",
+            "过度生长"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -2562,17 +3596,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "永恩"
     ],
     "synergies": [
-      "劫",
       "布里茨",
-      "阿利斯塔"
+      "阿利斯塔",
+      "劫"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "420000",
         "name": "经典 俄洛伊",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/420/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:46.960Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "黑色切割者",
+          "冰脉护手",
+          "斯特拉克的挑战护手"
+        ],
+        "situational": [
+          "铁板靴",
+          "振奋盔甲",
+          "死亡之舞"
+        ],
+        "skillOrder": "主E副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "不灭之握",
+          "subRunes": [
+            "爆破",
+            "骸骨镀层",
+            "过度生长"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "气定神闲",
+            "坚毅不倒"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -2660,17 +3753,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "伊泽瑞尔"
     ],
     "synergies": [
-      "嘉文四世",
+      "艾瑞莉娅",
       "加里奥",
-      "奎桑提"
+      "嘉文四世"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · ADC）。",
     "skins": [
       {
         "id": "96000",
         "name": "经典 克格莫",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/96/adc",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "ADC",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:47.084Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之弓",
+          "生命药水 x2"
+        ],
+        "core": [
+          "鬼索的狂暴之刃",
+          "纳沃利烁刃",
+          "界弓"
+        ],
+        "situational": [
+          "狂战士胫甲",
+          "卢安娜的飓风",
+          "千变者贾修"
+        ],
+        "skillOrder": "主W副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+            "凯旋",
+            "传说：血统",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "调节",
+            "过度生长"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -2759,16 +3911,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "巴德",
-      "卡尔玛",
-      "塞拉斯"
+      "芸阿娜",
+      "卡尔玛"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "240000",
         "name": "经典 克烈",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/240/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:46.149Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "巨型九头蛇",
+          "黑色切割者",
+          "斯特拉克的挑战护手"
+        ],
+        "situational": [
+          "铁板靴",
+          "亵渎九头蛇",
+          "霸王血铠"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "爆破",
+            "骸骨镀层"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -2856,17 +4067,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "提莫"
     ],
     "synergies": [
+      "洛",
       "塞拉斯",
-      "布里茨",
-      "洛"
+      "布里茨"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "68000",
         "name": "经典 兰博",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/68/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:46.778Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "兰德里的折磨",
+          "放血者的诅咒",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "影焰",
+          "裂隙制造者"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "冥火之触",
+          "subRunes": [
+            "灵光披风",
+            "绝对专注",
+            "焦灼"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "坚定",
+            "骸骨镀层"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -2955,16 +4225,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "加里奥",
-      "卡尔玛",
-      "布里茨"
+      "布里茨",
+      "阿狸"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "75000",
         "name": "经典 内瑟斯",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/75/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:46.095Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之盾",
+          "生命药水"
+        ],
+        "core": [
+          "三相之力",
+          "冰霜之心",
+          "振奋盔甲"
+        ],
+        "situational": [
+          "明朗之靴",
+          "冰脉护手",
+          "荆棘之甲"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "迅捷步法",
+          "subRunes": [
+            "凯旋",
+            "传说：急速",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "坚定",
+            "复苏之风"
+          ],
+          "shards": [
+            "技能急速",
+            "成长生命",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -3053,16 +4382,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "塞拉斯",
-      "加里奥",
-      "纳亚菲利"
+      "阿狸",
+      "诺提勒斯"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "85000",
         "name": "经典 凯南",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/85/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:46.322Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T1",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "海克斯科技火箭腰带",
+          "影焰",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "海克斯科技枪刃",
+          "灭世者的死亡之帽"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+            "血之滋味",
+            "可怖纪念品",
+            "终极猎人"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "绝对专注",
+            "焦灼"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -3151,16 +4539,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "布里茨",
-      "阿卡丽",
-      "厄斐琉斯"
+      "厄斐琉斯",
+      "阿卡丽"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "10000",
         "name": "经典 凯尔",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/10/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:46.366Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "纳什之牙",
+          "黄昏与黎明",
+          "灭世者的死亡之帽"
+        ],
+        "situational": [
+          "轻灵之靴",
+          "影焰",
+          "鬼索的狂暴之刃"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "强攻",
+          "subRunes": [
+            "吸收生命力",
+            "传说：欢欣",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "迅捷",
+            "风暴聚集"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -3249,16 +4696,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "锤石",
-      "阿狸",
-      "布里茨"
+      "纳亚菲利",
+      "阿狸"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · ADC）。",
     "skins": [
       {
         "id": "51000",
         "name": "经典 凯特琳",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/51/adc",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "ADC",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:46.152Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之弓",
+          "生命药水 x2"
+        ],
+        "core": [
+          "海克斯镜片 C44",
+          "无尽之刃",
+          "疾射火炮"
+        ],
+        "situational": [
+          "狂战士胫甲",
+          "收集者",
+          "多米尼克领主的致意"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+            "气定神闲",
+            "传说：血统",
+            "恩赐解脱"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "绝对专注",
+            "风暴聚集"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -3346,17 +4852,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "嘉文四世"
     ],
     "synergies": [
-      "永恩",
       "阿利斯塔",
-      "布里茨"
+      "布里茨",
+      "永恩"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "141000",
         "name": "经典 凯隐",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/141/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:46.156Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "焰爪猫幼崽",
+          "生命药水"
+        ],
+        "core": [
+          "电震涡流剑",
+          "黑色切割者",
+          "死亡之舞"
+        ],
+        "situational": [
+          "明朗之靴",
+          "公理圆弧",
+          "夜之锋刃"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "黑暗收割",
+          "subRunes": [
+            "猛然冲击",
+            "可怖纪念品",
+            "寻宝猎人"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "星界洞悉"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -3445,17 +5010,118 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "彗"
     ],
     "synergies": [
+      "泽丽",
       "巴德",
-      "塞拉斯",
-      "泽丽"
+      "蕾欧娜"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "3000",
         "name": "经典 加里奥",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/3/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:48.651Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "海克斯科技火箭腰带",
+          "帝国指令",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "水银之靴",
+          "璀璨回响",
+          "败魔"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "风暴掠袭者的狂涌",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "坚定",
+            "复苏之风"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "固定生命"
+          ]
+        }
+      },
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "钢铁烈阳之匣",
+          "帝国指令",
+          "骑士之誓"
+        ],
+        "situational": [
+          "铁板靴",
+          "基克的聚合",
+          "荆棘之甲"
+        ],
+        "skillOrder": "主W副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "余震",
+          "subRunes": [
+            "护盾猛击",
+            "骸骨镀层",
+            "坚定"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "超然",
+            "灵光披风"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -3547,13 +5213,114 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "厄斐琉斯",
       "璐璐"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "20000",
         "name": "经典 努努和威朗普",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/20/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:48.482Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "风行狐幼体"
+        ],
+        "core": [
+          "兰德里的折磨",
+          "亡者的板甲",
+          "振奋盔甲"
+        ],
+        "situational": [
+          "水银之靴",
+          "海克斯科技火箭腰带",
+          "中娅沙漏"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "风暴掠袭者的狂涌",
+          "subRunes": [
+            "灵光披风",
+            "迅捷",
+            "水上行走"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "传说：急速",
+            "凯旋"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "风暴狂涌",
+          "海克斯科技火箭腰带",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "轻灵之靴",
+          "影焰",
+          "灭世者的死亡之帽"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+            "恶意中伤",
+            "第六感",
+            "无情猎手"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "海克斯科技闪现罗网",
+            "三重补药"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -3565,7 +5332,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "tier": "T2",
     "roles": [
       "MID",
-      "JUNGLE"
+      "JUNGLE",
+      "TOP"
     ],
     "archetype": "assassin",
     "damageType": "AD",
@@ -3644,15 +5412,160 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "synergies": [
       "伊莉丝",
       "雷克顿",
-      "莉莉娅"
+      "泽丽"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "238000",
         "name": "经典 劫",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/238/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:50.176Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "电震涡流剑",
+          "破垒者",
+          "多米尼克领主的致意"
+        ],
+        "situational": [
+          "明朗之靴",
+          "公理圆弧",
+          "夜之锋刃"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "启迪",
+          "keystone": "先攻",
+          "subRunes": [
+            "返现",
+            "三重补药",
+            "多面手"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "砍倒",
+            "传说：急速"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "焰爪猫幼崽",
+          "生命药水"
+        ],
+        "core": [
+          "电震涡流剑",
+          "破垒者",
+          "多米尼克领主的致意"
+        ],
+        "situational": [
+          "明朗之靴",
+          "夜之锋刃",
+          "公理圆弧"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "启迪",
+          "keystone": "先攻",
+          "subRunes": [
+            "返现",
+            "三重补药",
+            "星界洞悉"
+          ],
+          "secondaryTree": "主宰",
+          "secondaryRunes": [
+            "寻宝猎人",
+            "猛然冲击"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "电震涡流剑",
+          "破垒者",
+          "多米尼克领主的致意"
+        ],
+        "situational": [
+          "明朗之靴",
+          "星蚀",
+          "巨蛇之牙"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "启迪",
+          "keystone": "先攻",
+          "subRunes": [
+            "返现",
+            "三重补药",
+            "星界洞悉"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "砍倒",
+            "传说：急速"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -3740,17 +5653,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "蔚"
     ],
     "synergies": [
-      "布里茨",
       "阿利斯塔",
-      "亚托克斯"
+      "奥拉夫",
+      "厄斐琉斯"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "203000",
         "name": "经典 千珏",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/203/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:48.708Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "焰爪猫幼崽",
+          "生命药水"
+        ],
+        "core": [
+          "海妖杀手",
+          "收集者",
+          "多米尼克领主的致意"
+        ],
+        "situational": [
+          "铁板靴",
+          "三相之力",
+          "无尽之刃"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "强攻",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "恩赐解脱"
+          ],
+          "secondaryTree": "主宰",
+          "secondaryRunes": [
+            "寻宝猎人",
+            "猛然冲击"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -3838,17 +5810,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "扎克"
     ],
     "synergies": [
-      "奥拉夫",
-      "巴德",
-      "乐芙兰"
+      "菲奥娜",
+      "丽桑卓",
+      "巴德"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "200000",
         "name": "经典 卑尔维斯",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/200/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:47.453Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "风行狐幼体",
+          "生命药水"
+        ],
+        "core": [
+          "海妖杀手",
+          "破败王者之刃",
+          "死亡之舞"
+        ],
+        "situational": [
+          "铁板靴",
+          "鬼索的狂暴之刃",
+          "不朽盾弓"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "恩赐解脱"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "三重补药",
+            "返现"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -3936,17 +5967,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧"
     ],
     "synergies": [
-      "霞",
-      "布里茨",
-      "墨菲特"
+      "阿利斯塔",
+      "墨菲特",
+      "霞"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "121000",
         "name": "经典 卡兹克",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/121/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:47.646Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "风行狐幼体",
+          "生命药水"
+        ],
+        "core": [
+          "黯影阔剑",
+          "电震涡流剑",
+          "夜之锋刃"
+        ],
+        "situational": [
+          "明朗之靴",
+          "破垒者",
+          "赛瑞尔达的怨恨"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "启迪",
+          "keystone": "先攻",
+          "subRunes": [
+            "返现",
+            "三重补药",
+            "星界洞悉"
+          ],
+          "secondaryTree": "主宰",
+          "secondaryRunes": [
+            "寻宝猎人",
+            "猛然冲击"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -4034,16 +6124,74 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "艾瑞莉娅",
-      "霞",
-      "崔斯特"
+      "泽丽",
+      "烬"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "43000",
         "name": "经典 卡尔玛",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/43/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:47.637Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "海力亚的回响",
+          "月石再生器",
+          "救赎"
+        ],
+        "situational": [
+          "明朗之靴",
+          "米凯尔的祝福",
+          "舒瑞娅的战歌"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "召唤：艾黎",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "风暴聚集"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "复苏",
+            "生命源泉"
+          ],
+          "shards": [
+            "技能急速",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -4135,13 +6283,72 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "菲奥娜",
       "阿克尚"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "30000",
         "name": "经典 卡尔萨斯",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/30/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:47.883Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "焰爪猫幼崽",
+          "生命药水"
+        ],
+        "core": [
+          "黯炎火炬",
+          "影焰",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "灭世者的死亡之帽",
+          "兰德里的折磨"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "黑暗收割",
+          "subRunes": [
+            "恶意中伤",
+            "可怖纪念品",
+            "寻宝猎人"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "气定神闲",
+            "恩赐解脱"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -4230,16 +6437,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "塞拉斯",
-      "泽丽",
-      "艾瑞莉娅"
+      "巴德",
+      "霞"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "55000",
         "name": "经典 卡特琳娜",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/55/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:48.683Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T1",
+        "starter": [
+          "黑暗封印",
+          "复用型药水"
+        ],
+        "core": [
+          "巫妖之祸",
+          "影焰",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "灭世者的死亡之帽",
+          "海妖杀手"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+            "猛然冲击",
+            "可怖纪念品",
+            "无情猎手"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "恩赐解脱",
+            "凯旋"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -4327,17 +6593,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "斯莫德"
     ],
     "synergies": [
-      "墨菲特",
       "孙悟空",
+      "墨菲特",
       "布里茨"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · ADC）。",
     "skins": [
       {
         "id": "429000",
         "name": "经典 卡莉丝塔",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/429/adc",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "ADC",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:48.296Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之弓",
+          "生命药水 x2"
+        ],
+        "core": [
+          "斯塔缇克电刃",
+          "鬼索的狂暴之刃",
+          "界弓"
+        ],
+        "situational": [
+          "暴食胫甲",
+          "千变者贾修",
+          "智慧末刃"
+        ],
+        "skillOrder": "主E副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "主宰",
+          "secondaryRunes": [
+            "寻宝猎人",
+            "猛然冲击"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -4425,17 +6750,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "劫"
     ],
     "synergies": [
-      "奎桑提",
+      "纳亚菲利",
       "库奇",
-      "纳亚菲利"
+      "孙悟空"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "38000",
         "name": "经典 卡萨丁",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/38/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:50.732Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "黑暗封印",
+          "复用型药水"
+        ],
+        "core": [
+          "残疫",
+          "炽天使之拥",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "时光之杖",
+          "灭世者的死亡之帽"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+            "猛然冲击",
+            "可怖纪念品",
+            "终极猎人"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "气定神闲",
+            "坚毅不倒"
+          ],
+          "shards": [
+            "适应之力",
+            "成长生命",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -4528,13 +6912,114 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "孙悟空",
       "派克"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "164000",
         "name": "经典 卡蜜尔",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/164/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:51.090Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "三相之力",
+          "贪欲九头蛇",
+          "死亡之舞"
+        ],
+        "situational": [
+          "铁板靴",
+          "斯特拉克的挑战护手",
+          "朔极之矛"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "不灭之握",
+          "subRunes": [
+            "护盾猛击",
+            "骸骨镀层",
+            "坚定"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "饼干配送"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "海克斯注力刚壁",
+          "基克的聚合",
+          "守护天使"
+        ],
+        "situational": [
+          "铁板靴",
+          "星蚀",
+          "黯影阔剑"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "丛刃",
+          "subRunes": [
+            "猛然冲击",
+            "深入守卫",
+            "寻宝猎人"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "护盾猛击",
+            "骸骨镀层"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -4623,17 +7108,119 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "阿狸"
     ],
     "synergies": [
+      "蔚",
       "奎桑提",
-      "塞拉斯",
-      "贾克斯"
+      "塞拉斯"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "69000",
         "name": "经典 卡西奥佩娅",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/69/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:51.917Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "时光之杖",
+          "炽天使之拥",
+          "瑞莱的冰晶节杖"
+        ],
+        "situational": [
+          "轻灵之靴",
+          "兰德里的折磨",
+          "中娅沙漏"
+        ],
+        "skillOrder": "主E副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "冥火之触",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "气定神闲",
+            "恩赐解脱"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "时光之杖",
+          "炽天使之拥",
+          "瑞莱的冰晶节杖"
+        ],
+        "situational": [
+          "轻灵之靴",
+          "黯炎火炬",
+          "兰德里的折磨"
+        ],
+        "skillOrder": "主E副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "气定神闲",
+            "传说：急速",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "超然",
+            "法力流系带"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -4721,17 +7308,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "斯莫德"
     ],
     "synergies": [
-      "普朗克",
       "布里茨",
+      "普朗克",
       "贾克斯"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · ADC）。",
     "skins": [
       {
         "id": "236000",
         "name": "经典 卢锡安",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/236/adc",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "ADC",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:50.531Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之弓",
+          "生命药水 x2"
+        ],
+        "core": [
+          "夺萃之镰",
+          "纳沃利烁刃",
+          "无尽之刃"
+        ],
+        "situational": [
+          "暴食胫甲",
+          "多米尼克领主的致意",
+          "黑色切割者"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "强攻",
+          "subRunes": [
+            "气定神闲",
+            "传说：血统",
+            "恩赐解脱"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "饼干配送"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -4820,16 +7466,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "奥莉安娜",
-      "巴德",
-      "塞拉斯"
+      "塞拉斯",
+      "丽桑卓"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "6000",
         "name": "经典 厄加特",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/6/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:50.554Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "黑色切割者",
+          "斯特拉克的挑战护手",
+          "千变者贾修"
+        ],
+        "situational": [
+          "铁板靴",
+          "破舰者",
+          "荆棘之甲"
+        ],
+        "skillOrder": "主W副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "强攻",
+          "subRunes": [
+            "凯旋",
+            "传说：急速",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "过度生长",
+            "骸骨镀层"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -4918,16 +7623,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "布隆",
-      "墨菲特",
-      "纳亚菲利"
+      "雷克顿",
+      "菲奥娜"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · ADC）。",
     "skins": [
       {
         "id": "523000",
         "name": "经典 厄斐琉斯",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/523/adc",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "ADC",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:51.527Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之弓",
+          "生命药水 x2"
+        ],
+        "core": [
+          "海克斯镜片 C44",
+          "幻影之舞",
+          "无尽之刃"
+        ],
+        "situational": [
+          "狂战士胫甲",
+          "收集者",
+          "多米尼克领主的致意"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "强攻",
+          "subRunes": [
+            "凯旋",
+            "传说：血统",
+            "砍倒"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "三重补药",
+            "返现"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -5019,13 +7783,72 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "芮尔",
       "普朗克"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · ADC）。",
     "skins": [
       {
         "id": "21000",
         "name": "经典 厄运小姐",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/21/adc",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "ADC",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:50.533Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "饮血剑",
+          "收集者",
+          "无尽之刃"
+        ],
+        "situational": [
+          "轻灵之靴",
+          "多米尼克领主的致意",
+          "幽梦之灵"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "强攻",
+          "subRunes": [
+            "气定神闲",
+            "传说：血统",
+            "恩赐解脱"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "饼干配送"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -5114,17 +7937,119 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "亚托克斯"
     ],
     "synergies": [
-      "厄斐琉斯",
       "佛耶戈",
-      "阿卡丽"
+      "崔斯特",
+      "霞"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "79000",
         "name": "经典 古拉加斯",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/79/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:51.223Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "时光之杖",
+          "末日寒冬",
+          "星界驱驰"
+        ],
+        "situational": [
+          "明朗之靴",
+          "炽天使之拥",
+          "巫妖之祸"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "风暴掠袭者的狂涌",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "饼干配送",
+            "星界洞悉"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "风行狐幼体",
+          "生命药水"
+        ],
+        "core": [
+          "巫妖之祸",
+          "影焰",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "风暴狂涌",
+          "海克斯科技火箭腰带"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "黑暗收割",
+          "subRunes": [
+            "猛然冲击",
+            "可怖纪念品",
+            "寻宝猎人"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "星界洞悉"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -5212,17 +8137,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "伊泽瑞尔"
     ],
     "synergies": [
-      "孙悟空",
       "赛娜",
+      "潘森",
       "亚托克斯"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · ADC）。",
     "skins": [
       {
         "id": "115000",
         "name": "经典 吉格斯",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/115/adc",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "ADC",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:51.098Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "卢登的回声",
+          "影焰",
+          "灭世者的死亡之帽"
+        ],
+        "situational": [
+          "法师之靴",
+          "黯炎火炬",
+          "中娅沙漏"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "奥术彗星",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "气定神闲",
+            "恩赐解脱"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -5312,15 +8296,74 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "synergies": [
       "墨菲特",
       "金克丝",
-      "贾克斯"
+      "布里茨"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "59000",
         "name": "经典 嘉文四世",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/59/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:50.535Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "焰爪猫幼崽",
+          "生命药水"
+        ],
+        "core": [
+          "黑色切割者",
+          "死亡之舞",
+          "守护天使"
+        ],
+        "situational": [
+          "铁板靴",
+          "亵渎九头蛇",
+          "电震涡流剑"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "恩赐解脱"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "星界洞悉"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -5408,17 +8451,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "库奇"
     ],
     "synergies": [
+      "布隆",
       "墨菲特",
-      "卡尔玛",
-      "纳亚菲利"
+      "布里茨"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · ADC）。",
     "skins": [
       {
         "id": "29000",
         "name": "经典 图奇",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/29/adc",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "ADC",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:52.270Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之弓",
+          "生命药水 x2"
+        ],
+        "core": [
+          "收集者",
+          "猎魔人弩箭",
+          "无尽之刃"
+        ],
+        "situational": [
+          "狂战士胫甲",
+          "多米尼克领主的致意",
+          "卢安娜的飓风"
+        ],
+        "skillOrder": "主E副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "砍倒"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "公理秘术",
+            "风暴聚集"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -5505,17 +8607,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "诺提勒斯"
     ],
     "synergies": [
-      "劫",
-      "凯特琳",
-      "库奇"
+      "嘉文四世",
+      "卡莎",
+      "阿卡丽"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "26000",
         "name": "经典 基兰",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/26/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:52.467Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "舒瑞娅的战歌",
+          "班德尔音管",
+          "帝国指令"
+        ],
+        "situational": [
+          "明朗之靴",
+          "米凯尔的祝福",
+          "钢铁烈阳之匣"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "召唤：艾黎",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "水上行走"
+          ],
+          "secondaryTree": "主宰",
+          "secondaryRunes": [
+            "无情猎手",
+            "恶意中伤"
+          ],
+          "shards": [
+            "技能急速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -5603,17 +8763,118 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "巴德"
     ],
     "synergies": [
-      "亚托克斯",
-      "崔斯特",
-      "孙悟空"
+      "金克丝",
+      "卡蜜尔",
+      "普朗克"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "223000",
         "name": "经典 塔姆",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/223/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:53.088Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "心之钢",
+          "荆棘之甲",
+          "振奋盔甲"
+        ],
+        "situational": [
+          "铁板靴",
+          "钢铁烈阳之匣",
+          "骑士之誓"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "不灭之握",
+          "subRunes": [
+            "护盾猛击",
+            "复苏之风",
+            "坚定"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "传说：欢欣",
+            "凯旋"
+          ],
+          "shards": [
+            "攻速",
+            "成长生命",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之盾",
+          "生命药水"
+        ],
+        "core": [
+          "心之钢",
+          "黄昏与黎明",
+          "荆棘之甲"
+        ],
+        "situational": [
+          "铁板靴",
+          "日炎圣盾",
+          "振奋盔甲"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "不灭之握",
+          "subRunes": [
+            "护盾猛击",
+            "复苏之风",
+            "坚定"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "传说：欢欣",
+            "凯旋"
+          ],
+          "shards": [
+            "攻速",
+            "成长生命",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -5625,7 +8886,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "tier": "T2",
     "roles": [
       "JUNGLE",
-      "MID"
+      "MID",
+      "ADC"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -5702,17 +8964,162 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "艾克"
     ],
     "synergies": [
-      "加里奥",
       "派克",
+      "加里奥",
       "阿利斯塔"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "163000",
         "name": "经典 塔莉垭",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/163/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:52.954Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "焰爪猫幼崽",
+          "生命药水"
+        ],
+        "core": [
+          "黯炎火炬",
+          "影焰",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "灭世者的死亡之帽",
+          "瑞莱的冰晶节杖"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "黑暗收割",
+          "subRunes": [
+            "恶意中伤",
+            "第六感",
+            "寻宝猎人"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "恩赐解脱",
+            "传说：急速"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "黯炎火炬",
+          "瑞莱的冰晶节杖",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "明朗之靴",
+          "影焰",
+          "炽天使之拥"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "风暴掠袭者的狂涌",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "气定神闲",
+            "传说：急速"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "黯炎火炬",
+          "瑞莱的冰晶节杖",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "影焰",
+          "灭世者的死亡之帽"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "风暴掠袭者的狂涌",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "砍倒",
+            "传说：急速"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -5799,17 +9206,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "巴德"
     ],
     "synergies": [
-      "阿狸",
       "阿卡丽",
-      "嘉文四世"
+      "芸阿娜",
+      "塞拉斯"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "44000",
         "name": "经典 塔里克",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/44/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:52.295Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "钢铁烈阳之匣",
+          "末日寒冬",
+          "骑士之誓"
+        ],
+        "situational": [
+          "明朗之靴",
+          "基克的聚合",
+          "米凯尔的祝福"
+        ],
+        "skillOrder": "主E副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "启迪",
+          "keystone": "冰川增幅",
+          "subRunes": [
+            "神奇之鞋",
+            "饼干配送",
+            "星界洞悉"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "调节",
+            "复苏"
+          ],
+          "shards": [
+            "攻速",
+            "成长生命",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -5821,7 +9286,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "tier": "T3",
     "roles": [
       "MID",
-      "JUNGLE"
+      "JUNGLE",
+      "SUPPORT",
+      "TOP"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -5900,15 +9367,202 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "synergies": [
       "普朗克",
       "墨菲特",
-      "巴德"
+      "布里茨"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "517000",
         "name": "经典 塞拉斯",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/517/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:54.616Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "海克斯科技火箭腰带",
+          "裂隙制造者",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "影焰",
+          "灭世者的死亡之帽"
+        ],
+        "skillOrder": "主W副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "气定神闲",
+            "传说：急速",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "坚定",
+            "复苏之风"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "焰爪猫幼崽",
+          "生命药水"
+        ],
+        "core": [
+          "海克斯科技火箭腰带",
+          "裂隙制造者",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "影焰",
+          "灭世者的死亡之帽"
+        ],
+        "skillOrder": "主W副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：急速",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "星界洞悉"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "海克斯科技火箭腰带",
+          "风暴狂涌",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "影焰",
+          "裂隙制造者"
+        ],
+        "skillOrder": "主W副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+            "猛然冲击",
+            "可怖纪念品",
+            "无情猎手"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "超然",
+            "焦灼"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "海克斯科技火箭腰带",
+          "裂隙制造者",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "明朗之靴",
+          "影焰",
+          "时光之杖"
+        ],
+        "skillOrder": "主W副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "气定神闲",
+            "传说：急速",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "坚定",
+            "复苏之风"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -5999,15 +9653,117 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "synergies": [
       "库奇",
       "巴德",
-      "嘉文四世"
+      "纳亚菲利"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "54000",
         "name": "经典 墨菲特",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/54/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:53.420Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T1",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "日炎圣盾",
+          "荆棘之甲",
+          "冰霜之心"
+        ],
+        "situational": [
+          "铁板靴",
+          "败魔",
+          "璀璨回响"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "奥术彗星",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "复苏之风",
+            "过度生长"
+          ],
+          "shards": [
+            "攻速",
+            "成长生命",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "残疫",
+          "风暴狂涌",
+          "影焰"
+        ],
+        "situational": [
+          "铁板靴",
+          "荆棘之甲",
+          "日炎圣盾"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "奥术彗星",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "复苏之风",
+            "过度生长"
+          ],
+          "shards": [
+            "攻速",
+            "成长生命",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -6096,17 +9852,119 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "塔莉垭"
     ],
     "synergies": [
-      "阿利斯塔",
+      "卡蜜尔",
       "奥拉夫",
-      "布里茨"
+      "阿利斯塔"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "246000",
         "name": "经典 奇亚娜",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/246/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:52.935Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "焰爪猫幼崽",
+          "生命药水"
+        ],
+        "core": [
+          "电震涡流剑",
+          "破垒者",
+          "夜之锋刃"
+        ],
+        "situational": [
+          "明朗之靴",
+          "多米尼克领主的致意",
+          "巨蛇之牙"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "启迪",
+          "keystone": "先攻",
+          "subRunes": [
+            "返现",
+            "三重补药",
+            "星界洞悉"
+          ],
+          "secondaryTree": "主宰",
+          "secondaryRunes": [
+            "寻宝猎人",
+            "猛然冲击"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "固定生命"
+          ]
+        }
+      },
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "亵渎九头蛇",
+          "电震涡流剑",
+          "赛瑞尔达的怨恨"
+        ],
+        "situational": [
+          "明朗之靴",
+          "狂妄",
+          "巨蛇之牙"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+            "猛然冲击",
+            "可怖纪念品",
+            "寻宝猎人"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "气定神闲",
+            "坚毅不倒"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -6194,17 +10052,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "嘉文四世"
     ],
     "synergies": [
-      "艾瑞莉娅",
+      "泽丽",
       "蕾欧娜",
-      "卡尔玛"
+      "崔斯特"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "76000",
         "name": "经典 奈德丽",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/76/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:53.417Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "焰爪猫幼崽",
+          "生命药水"
+        ],
+        "core": [
+          "巫妖之祸",
+          "海克斯科技火箭腰带",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "影焰",
+          "灭世者的死亡之帽"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "黑暗收割",
+          "subRunes": [
+            "猛然冲击",
+            "可怖纪念品",
+            "寻宝猎人"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "超然",
+            "水上行走"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -6292,17 +10209,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "凯南"
     ],
     "synergies": [
-      "崔斯特",
       "布里茨",
+      "崔斯特",
       "卡尔玛"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "133000",
         "name": "经典 奎因",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/133/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:52.273Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "亵渎九头蛇",
+          "收集者",
+          "多米尼克领主的致意"
+        ],
+        "situational": [
+          "狂战士胫甲",
+          "海妖杀手",
+          "夜之锋刃"
+        ],
+        "skillOrder": "主W副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+            "猛然冲击",
+            "可怖纪念品",
+            "寻宝猎人"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "绝对专注",
+            "风暴聚集"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -6390,17 +10366,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "赛恩"
     ],
     "synergies": [
+      "阿利斯塔",
       "崔斯特",
-      "布里茨",
-      "佛耶戈"
+      "烬"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "897000",
         "name": "经典 奎桑提",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/897/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:54.977Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之盔",
+          "生命药水"
+        ],
+        "core": [
+          "冰脉护手",
+          "无终恨意",
+          "千变者贾修"
+        ],
+        "situational": [
+          "铁板靴",
+          "荆棘之甲",
+          "败魔"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "不灭之握",
+          "subRunes": [
+            "护盾猛击",
+            "复苏之风",
+            "过度生长"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "坚毅不倒",
+            "凯旋"
+          ],
+          "shards": [
+            "攻速",
+            "成长生命",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -6488,17 +10523,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "安蓓萨"
     ],
     "synergies": [
-      "诺提勒斯",
+      "巴德",
       "泽丽",
-      "锤石"
+      "诺提勒斯"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "516000",
         "name": "经典 奥恩",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/516/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:55.454Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之盾",
+          "生命药水"
+        ],
+        "core": [
+          "日炎圣盾",
+          "荆棘之甲",
+          "千变者贾修"
+        ],
+        "situational": [
+          "铁板靴",
+          "璀璨回响",
+          "无终恨意"
+        ],
+        "skillOrder": "主W副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "不灭之握",
+          "subRunes": [
+            "爆破",
+            "骸骨镀层",
+            "过度生长"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "饼干配送"
+          ],
+          "shards": [
+            "攻速",
+            "成长生命",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -6588,15 +10682,74 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "synergies": [
       "泽丽",
       "卢锡安",
-      "洛"
+      "阿狸"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "2000",
         "name": "经典 奥拉夫",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/2/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:55.229Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T1",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "挺进破坏者",
+          "海克斯注力刚壁",
+          "死亡之舞"
+        ],
+        "situational": [
+          "铁板靴",
+          "玛莫提乌斯之噬",
+          "贪欲九头蛇"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "饼干配送",
+            "行近速率"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -6685,16 +10838,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "永恩",
-      "布里茨",
-      "蕾欧娜"
+      "霞",
+      "布里茨"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "136000",
         "name": "经典 奥瑞利安·索尔",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/136/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:54.950Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "黯炎火炬",
+          "瑞莱的冰晶节杖",
+          "兰德里的折磨"
+        ],
+        "situational": [
+          "法师之靴",
+          "中娅沙漏",
+          "放血者的诅咒"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "冥火之触",
+          "subRunes": [
+            "法力流系带",
+            "绝对专注",
+            "焦灼"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "过度生长",
+            "骸骨镀层"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -6782,17 +10994,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "彗"
     ],
     "synergies": [
-      "墨菲特",
       "蕾欧娜",
-      "佛耶戈"
+      "佛耶戈",
+      "墨菲特"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "61000",
         "name": "经典 奥莉安娜",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/61/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:55.301Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "黯炎火炬",
+          "海克斯科技火箭腰带",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "明朗之靴",
+          "影焰",
+          "卢登的回声"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "召唤：艾黎",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "气定神闲",
+            "恩赐解脱"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -6883,13 +11154,71 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "佛耶戈",
       "雷克顿"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "518000",
         "name": "经典 妮蔻",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/518/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:56.965Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "海克斯科技火箭腰带",
+          "中娅沙漏",
+          "莫雷洛秘典"
+        ],
+        "situational": [
+          "明朗之靴",
+          "冰霜之心",
+          "帝国指令"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "奥术彗星",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "饼干配送",
+            "星界洞悉"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -6976,17 +11305,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "布里茨"
     ],
     "synergies": [
+      "奥拉夫",
       "墨菲特",
-      "芸阿娜",
-      "奥拉夫"
+      "普朗克"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "37000",
         "name": "经典 娑娜",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/37/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:55.170Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "海力亚的回响",
+          "歌之权冠",
+          "月石再生器"
+        ],
+        "situational": [
+          "轻灵之靴",
+          "流水法杖",
+          "炽热香炉"
+        ],
+        "skillOrder": "主W副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "召唤：艾黎",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "风暴聚集"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "调节",
+            "复苏"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -7073,17 +11460,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "索拉卡"
     ],
     "synergies": [
-      "崔斯特",
-      "墨菲特",
-      "安蓓萨"
+      "韦鲁斯",
+      "阿狸",
+      "崔斯特"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "267000",
         "name": "经典 娜美",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/267/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:55.571Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "海力亚的回响",
+          "月石再生器",
+          "炽热香炉"
+        ],
+        "situational": [
+          "明朗之靴",
+          "米凯尔的祝福",
+          "舒瑞娅的战歌"
+        ],
+        "skillOrder": "主W副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "召唤：艾黎",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "复苏",
+            "骸骨镀层"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -7173,16 +11618,117 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "卡蜜尔",
-      "布里茨",
+      "菲奥娜",
       "芮尔"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "143000",
         "name": "经典 婕拉",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/143/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:55.525Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T1",
+        "starter": [
+          "焰爪猫幼崽",
+          "生命药水"
+        ],
+        "core": [
+          "兰德里的折磨",
+          "影焰",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "瑞莱的冰晶节杖",
+          "灭世者的死亡之帽"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+            "恶意中伤",
+            "第六感",
+            "寻宝猎人"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "砍倒",
+            "传说：急速"
+          ],
+          "shards": [
+            "技能急速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "兰德里的折磨",
+          "瑞莱的冰晶节杖",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "莫雷洛秘典",
+          "黯炎火炬"
+        ],
+        "skillOrder": "主E副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "奥术彗星",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "主宰",
+          "secondaryRunes": [
+            "无情猎手",
+            "血之滋味"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -7272,16 +11818,118 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "奥拉夫",
-      "墨菲特",
-      "布里茨"
+      "布里茨",
+      "巴德"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "62000",
         "name": "经典 孙悟空",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/62/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:55.341Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "焰爪猫幼崽",
+          "生命药水"
+        ],
+        "core": [
+          "三相之力",
+          "黑色切割者",
+          "死亡之舞"
+        ],
+        "situational": [
+          "铁板靴",
+          "守护天使",
+          "玛莫提乌斯之噬"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "星界洞悉"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "三相之力",
+          "黑色切割者",
+          "死亡之舞"
+        ],
+        "situational": [
+          "铁板靴",
+          "亵渎九头蛇",
+          "星蚀"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "坚定",
+            "骸骨镀层"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -7369,17 +12017,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "奥莉安娜"
     ],
     "synergies": [
-      "奎桑提",
-      "塞拉斯",
-      "嘉文四世"
+      "泽丽",
+      "嘉文四世",
+      "奎桑提"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "1000",
         "name": "经典 安妮",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/1/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:57.541Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "残疫",
+          "海克斯科技火箭腰带",
+          "影焰"
+        ],
+        "situational": [
+          "法师之靴",
+          "风暴狂涌",
+          "中娅沙漏"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+            "恶意中伤",
+            "可怖纪念品",
+            "无情猎手"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "公理秘术",
+            "绝对专注"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -7472,13 +12179,115 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "阿狸",
       "孙悟空"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "799000",
         "name": "经典 安蓓萨",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/799/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:58.376Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之盾",
+          "生命药水"
+        ],
+        "core": [
+          "星蚀",
+          "黑色切割者",
+          "死亡之舞"
+        ],
+        "situational": [
+          "铁板靴",
+          "朔极之矛",
+          "电震涡流剑"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "不灭之握",
+          "subRunes": [
+            "护盾猛击",
+            "复苏之风",
+            "过度生长"
+          ],
+          "secondaryTree": "主宰",
+          "secondaryRunes": [
+            "终极猎人",
+            "猛然冲击"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "固定生命"
+          ]
+        }
+      },
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "焰爪猫幼崽",
+          "生命药水"
+        ],
+        "core": [
+          "亵渎九头蛇",
+          "电震涡流剑",
+          "死亡之舞"
+        ],
+        "situational": [
+          "铁板靴",
+          "无穷饥渴",
+          "公理圆弧"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：急速",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "星界洞悉"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -7570,13 +12379,72 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "盲僧",
       "悠米"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · ADC）。",
     "skins": [
       {
         "id": "895000",
         "name": "经典 尼菈",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/895/adc",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "ADC",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:57.502Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "收集者",
+          "无尽之刃",
+          "多米尼克领主的致意"
+        ],
+        "situational": [
+          "暴食胫甲",
+          "不朽盾弓",
+          "死亡之舞"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "返现",
+            "星界洞悉"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -7664,17 +12532,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "烬"
     ],
     "synergies": [
-      "崔斯特",
       "艾瑞莉娅",
-      "贾克斯"
+      "普朗克",
+      "崔斯特"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · ADC）。",
     "skins": [
       {
         "id": "18000",
         "name": "经典 崔丝塔娜",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/18/adc",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "ADC",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:57.325Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之弓",
+          "生命药水 x2"
+        ],
+        "core": [
+          "育恩塔尔荒野箭",
+          "纳沃利烁刃",
+          "无尽之刃"
+        ],
+        "situational": [
+          "狂战士胫甲",
+          "收集者",
+          "多米尼克领主的致意"
+        ],
+        "skillOrder": "主E副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "砍倒"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "饼干配送"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -7763,16 +12690,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "普朗克",
-      "库奇",
-      "安蓓萨"
+      "巴德",
+      "纳亚菲利"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "4000",
         "name": "经典 崔斯特",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/4/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:57.483Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T1",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "时光之杖",
+          "巫妖之祸",
+          "疾射火炮"
+        ],
+        "situational": [
+          "轻灵之靴",
+          "中娅沙漏",
+          "海克斯科技火箭腰带"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "奥术彗星",
+          "subRunes": [
+            "法力流系带",
+            "迅捷",
+            "焦灼"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "坚定",
+            "骸骨镀层"
+          ],
+          "shards": [
+            "攻速",
+            "移动速度",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -7860,16 +12846,74 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "墨菲特",
-      "希维尔",
-      "阿狸"
+      "加里奥",
+      "崔斯特"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "432000",
         "name": "经典 巴德",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/432/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:57.567Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "亡者的板甲",
+          "钢铁烈阳之匣",
+          "米凯尔的祝福"
+        ],
+        "situational": [
+          "轻灵之靴",
+          "班德尔音管",
+          "骑士之誓"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+            "恶意中伤",
+            "深入守卫",
+            "无情猎手"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "迅捷",
+            "焦灼"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -7956,17 +13000,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "璐璐"
     ],
     "synergies": [
-      "嘉文四世",
       "塞拉斯",
-      "库奇"
+      "菲奥娜",
+      "嘉文四世"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "63000",
         "name": "经典 布兰德",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/63/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:57.377Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "瑞莱的冰晶节杖",
+          "兰德里的折磨",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "黯炎火炬",
+          "莫雷洛秘典"
+        ],
+        "skillOrder": "主W副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "冥火之触",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "气定神闲",
+            "砍倒"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -8053,17 +13155,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "芮尔"
     ],
     "synergies": [
+      "阿狸",
       "金克丝",
-      "霞",
-      "纳亚菲利"
+      "芸阿娜"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "53000",
         "name": "经典 布里茨",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/53/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:57.766Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T1",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "钢铁烈阳之匣",
+          "基克的聚合",
+          "班德尔音管"
+        ],
+        "situational": [
+          "轻灵之靴",
+          "骑士之誓",
+          "冰霜之心"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "启迪",
+          "keystone": "冰川增幅",
+          "subRunes": [
+            "海克斯科技闪现罗网",
+            "饼干配送",
+            "星界洞悉"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "迅捷",
+            "灵光披风"
+          ],
+          "shards": [
+            "技能急速",
+            "成长生命",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -8151,16 +13311,74 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "芸阿娜",
-      "孙悟空",
-      "佛耶戈"
+      "普朗克",
+      "孙悟空"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "201000",
         "name": "经典 布隆",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/201/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:57.416Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "钢铁烈阳之匣",
+          "骑士之誓",
+          "班德尔音管"
+        ],
+        "situational": [
+          "铁板靴",
+          "荆棘之甲",
+          "米凯尔的祝福"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "守护者",
+          "subRunes": [
+            "生命源泉",
+            "骸骨镀层",
+            "坚定"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "饼干配送",
+            "星界洞悉"
+          ],
+          "shards": [
+            "攻速",
+            "成长生命",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -8248,17 +13466,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "塞拉斯"
     ],
     "synergies": [
-      "锤石",
+      "塞拉斯",
       "诺提勒斯",
-      "永恩"
+      "锤石"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "102000",
         "name": "经典 希瓦娜",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/102/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:57.346Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "焰爪猫幼崽",
+          "生命药水"
+        ],
+        "core": [
+          "三相之力",
+          "朔极之矛",
+          "死亡之舞"
+        ],
+        "situational": [
+          "水银之靴",
+          "海妖杀手",
+          "黄昏与黎明"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "强攻",
+          "subRunes": [
+            "凯旋",
+            "传说：急速",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "星界洞悉"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -8348,15 +13625,74 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "synergies": [
       "蕾欧娜",
       "墨菲特",
-      "卡蜜尔"
+      "阿狸"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · ADC）。",
     "skins": [
       {
         "id": "15000",
         "name": "经典 希维尔",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/15/adc",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "ADC",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:58.737Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之弓",
+          "生命药水 x2"
+        ],
+        "core": [
+          "育恩塔尔荒野箭",
+          "纳沃利烁刃",
+          "无尽之刃"
+        ],
+        "situational": [
+          "狂战士胫甲",
+          "夺萃之镰",
+          "多米尼克领主的致意"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+            "气定神闲",
+            "传说：血统",
+            "砍倒"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "三重补药",
+            "返现"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -8446,15 +13782,74 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "synergies": [
       "墨菲特",
       "菲奥娜",
-      "崔斯特"
+      "布里茨"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · ADC）。",
     "skins": [
       {
         "id": "42000",
         "name": "经典 库奇",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/42/adc",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "ADC",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:59.363Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T1",
+        "starter": [
+          "多兰之弓",
+          "生命药水 x2"
+        ],
+        "core": [
+          "夺萃之镰",
+          "收集者",
+          "无尽之刃"
+        ],
+        "situational": [
+          "铁板靴",
+          "海克斯镜片 C44",
+          "多米尼克领主的致意"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "气定神闲",
+            "传说：欢欣",
+            "砍倒"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "三重补药",
+            "返现"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -8547,13 +13942,115 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "阿利斯塔",
       "库奇"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "8000",
         "name": "经典 弗拉基米尔",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/8/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:00.076Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "风暴狂涌",
+          "灭世者的死亡之帽",
+          "裂隙制造者"
+        ],
+        "situational": [
+          "法师之靴",
+          "星界驱驰",
+          "兰德里的折磨"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "风暴掠袭者的狂涌",
+          "subRunes": [
+            "灵光披风",
+            "超然",
+            "风暴聚集"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "坚毅不倒",
+            "传说：急速"
+          ],
+          "shards": [
+            "技能急速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "风暴狂涌",
+          "灭世者的死亡之帽",
+          "影焰"
+        ],
+        "situational": [
+          "明朗之靴",
+          "星界驱驰",
+          "裂隙制造者"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "风暴掠袭者的狂涌",
+          "subRunes": [
+            "灵光披风",
+            "超然",
+            "风暴聚集"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "坚毅不倒",
+            "传说：急速"
+          ],
+          "shards": [
+            "技能急速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -8565,7 +14062,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "tier": "T2",
     "roles": [
       "MID",
-      "ADC"
+      "ADC",
+      "SUPPORT"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -8644,15 +14142,159 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "synergies": [
       "阿利斯塔",
       "锤石",
-      "泽丽"
+      "孙悟空"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "910000",
         "name": "经典 彗",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/910/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:00.519Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "黯炎火炬",
+          "影焰",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "明朗之靴",
+          "兰德里的折磨",
+          "海克斯科技火箭腰带"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "奥术彗星",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "砍倒",
+            "传说：急速"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "黯炎火炬",
+          "影焰",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "海克斯科技火箭腰带",
+          "兰德里的折磨"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "奥术彗星",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "砍倒",
+            "传说：急速"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "舒瑞娅的战歌",
+          "帝国指令",
+          "莫雷洛秘典"
+        ],
+        "situational": [
+          "明朗之靴",
+          "黯炎火炬",
+          "兰德里的折磨"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "奥术彗星",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "气定神闲",
+            "传说：急速"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -8740,17 +14382,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "卡莎"
     ],
     "synergies": [
-      "墨菲特",
+      "菲奥娜",
       "蕾欧娜",
-      "辛德拉"
+      "墨菲特"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · ADC）。",
     "skins": [
       {
         "id": "119000",
         "name": "经典 德莱文",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/119/adc",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "ADC",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:59.167Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之弓",
+          "生命药水 x2"
+        ],
+        "core": [
+          "饮血剑",
+          "收集者",
+          "无尽之刃"
+        ],
+        "situational": [
+          "狂战士胫甲",
+          "多米尼克领主的致意",
+          "海克斯镜片 C44"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+            "气定神闲",
+            "传说：欢欣",
+            "砍倒"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "三重补药",
+            "返现"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -8839,15 +14540,73 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "synergies": [
       "崔丝塔娜",
       "卢锡安",
-      "希维尔"
+      "嘉文四世"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "350000",
         "name": "经典 悠米",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/350/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:58.938Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "米凯尔的祝福",
+          "炽热香炉",
+          "月石再生器"
+        ],
+        "situational": [
+          "明朗之靴",
+          "骑士之誓",
+          "歌之权冠"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "召唤：艾黎",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "复苏",
+            "生命源泉"
+          ],
+          "shards": [
+            "技能急速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -8936,17 +14695,118 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "莫德凯撒"
     ],
     "synergies": [
-      "悠米",
-      "派克",
-      "芸阿娜"
+      "泽丽",
+      "璐璐",
+      "辛德拉"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "98000",
         "name": "经典 慎",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/98/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:00.915Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "多兰之盾",
+          "生命药水"
+        ],
+        "core": [
+          "巨型九头蛇",
+          "黄昏与黎明",
+          "荆棘之甲"
+        ],
+        "situational": [
+          "铁板靴",
+          "日炎圣盾",
+          "璀璨回响"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "不灭之握",
+          "subRunes": [
+            "护盾猛击",
+            "复苏之风",
+            "过度生长"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "饼干配送",
+            "行近速率"
+          ],
+          "shards": [
+            "攻速",
+            "成长生命",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "基克的聚合",
+          "钢铁烈阳之匣",
+          "原生质护带"
+        ],
+        "situational": [
+          "铁板靴",
+          "心之钢",
+          "荆棘之甲"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "余震",
+          "subRunes": [
+            "护盾猛击",
+            "复苏之风",
+            "复苏"
+          ],
+          "secondaryTree": "主宰",
+          "secondaryRunes": [
+            "终极猎人",
+            "恶意中伤"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -9034,17 +14894,118 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "杰斯"
     ],
     "synergies": [
-      "贾克斯",
-      "诺提勒斯",
-      "奥莉安娜"
+      "萨勒芬妮",
+      "阿利斯塔",
+      "奥拉夫"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "154000",
         "name": "经典 扎克",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/154/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:00.756Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "焰爪猫幼崽"
+        ],
+        "core": [
+          "海克斯科技火箭腰带",
+          "日炎圣盾",
+          "振奋盔甲"
+        ],
+        "situational": [
+          "明朗之靴",
+          "荆棘之甲",
+          "兰顿之兆"
+        ],
+        "skillOrder": "主E副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：急速",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "星界洞悉"
+          ],
+          "shards": [
+            "技能急速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之盾",
+          "生命药水"
+        ],
+        "core": [
+          "日炎圣盾",
+          "荆棘之甲",
+          "振奋盔甲"
+        ],
+        "situational": [
+          "铁板靴",
+          "无终恨意",
+          "兰顿之兆"
+        ],
+        "skillOrder": "主W副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "不灭之握",
+          "subRunes": [
+            "爆破",
+            "复苏之风",
+            "复苏"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "坚毅不倒",
+            "传说：急速"
+          ],
+          "shards": [
+            "攻速",
+            "成长生命",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -9136,13 +15097,114 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "阿卡丽",
       "阿狸"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "99000",
         "name": "经典 拉克丝",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/99/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:00.708Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "卢登的回声",
+          "风暴狂涌",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "影焰",
+          "残疫"
+        ],
+        "skillOrder": "主E副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "奥术彗星",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "主宰",
+          "secondaryRunes": [
+            "终极猎人",
+            "恶意中伤"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "卢登的回声",
+          "风暴狂涌",
+          "影焰"
+        ],
+        "situational": [
+          "法师之靴",
+          "中娅沙漏",
+          "残疫"
+        ],
+        "skillOrder": "主E副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "奥术彗星",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "主宰",
+          "secondaryRunes": [
+            "终极猎人",
+            "恶意中伤"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -9230,17 +15292,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "塞拉斯"
     ],
     "synergies": [
-      "卡尔玛",
-      "永恩",
-      "阿狸"
+      "泽丽",
+      "阿狸",
+      "永恩"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "33000",
         "name": "经典 拉莫斯",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/33/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:43:58.737Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "风行狐幼体",
+          "生命药水"
+        ],
+        "core": [
+          "荆棘之甲",
+          "日炎圣盾",
+          "千变者贾修"
+        ],
+        "situational": [
+          "铁板靴",
+          "璀璨回响",
+          "亡者的板甲"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "余震",
+          "subRunes": [
+            "生命源泉",
+            "调节",
+            "坚定"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "传说：欢欣",
+            "凯旋"
+          ],
+          "shards": [
+            "攻速",
+            "成长生命",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -9329,17 +15450,119 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "亚托克斯"
     ],
     "synergies": [
-      "布里茨",
       "卡尔玛",
-      "库奇"
+      "阿狸",
+      "芸阿娜"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "17000",
         "name": "经典 提莫",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/17/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:02.536Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "斯塔缇克电刃",
+          "兰德里的折磨",
+          "残疫"
+        ],
+        "situational": [
+          "轻灵之靴",
+          "影焰",
+          "灭世者的死亡之帽"
+        ],
+        "skillOrder": "主E副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "强攻",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "过度生长",
+            "骸骨镀层"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "黑暗封印",
+          "复用型药水"
+        ],
+        "core": [
+          "斯塔缇克电刃",
+          "残疫",
+          "兰德里的折磨"
+        ],
+        "situational": [
+          "暴食胫甲",
+          "影焰",
+          "蜕生"
+        ],
+        "skillOrder": "主E副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "黑暗收割",
+          "subRunes": [
+            "血之滋味",
+            "第六感",
+            "终极猎人"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "三重补药",
+            "返现"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -9429,15 +15652,74 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "synergies": [
       "璐璐",
       "锤石",
-      "泽丽"
+      "塞拉斯"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "72000",
         "name": "经典 斯卡纳",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/72/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:03.845Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "风行狐幼体",
+          "生命药水"
+        ],
+        "core": [
+          "心之钢",
+          "无终恨意",
+          "振奋盔甲"
+        ],
+        "situational": [
+          "铁板靴",
+          "荆棘之甲",
+          "千变者贾修"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "不灭之握",
+          "subRunes": [
+            "护盾猛击",
+            "调节",
+            "过度生长"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "行近速率"
+          ],
+          "shards": [
+            "技能急速",
+            "成长生命",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -9449,7 +15731,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "tier": "T3",
     "roles": [
       "SUPPORT",
-      "ADC"
+      "ADC",
+      "MID"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -9527,15 +15810,159 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "synergies": [
       "纳亚菲利",
       "维克托",
-      "墨菲特"
+      "卢锡安"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "50000",
         "name": "经典 斯维因",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/50/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:03.048Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "瑞莱的冰晶节杖",
+          "兰德里的折磨",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "铁板靴",
+          "残疫",
+          "振奋盔甲"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "气定神闲",
+            "传说：急速",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "调节",
+            "过度生长"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T1",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "残疫",
+          "瑞莱的冰晶节杖",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "铁板靴",
+          "兰德里的折磨",
+          "黯炎火炬"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "气定神闲",
+            "传说：急速",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "超然",
+            "公理秘术"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "黯炎火炬",
+          "瑞莱的冰晶节杖",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "水银之靴",
+          "兰德里的折磨",
+          "残疫"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "气定神闲",
+            "传说：急速",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "调节",
+            "过度生长"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -9623,17 +16050,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "金克丝"
     ],
     "synergies": [
-      "劫",
+      "布里茨",
       "阿利斯塔",
-      "布里茨"
+      "劫"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · ADC）。",
     "skins": [
       {
         "id": "901000",
         "name": "经典 斯莫德",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/901/adc",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "ADC",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:01.548Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之盔",
+          "生命药水"
+        ],
+        "core": [
+          "夺萃之镰",
+          "黑色切割者",
+          "朔极之矛"
+        ],
+        "situational": [
+          "暴食胫甲",
+          "疾射火炮",
+          "无尽之刃"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "冥火之触",
+          "subRunes": [
+            "灵光披风",
+            "迅捷",
+            "风暴聚集"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "多面手"
+          ],
+          "shards": [
+            "适应之力",
+            "移动速度",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -9720,17 +16206,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "莉莉娅"
     ],
     "synergies": [
-      "阿利斯塔",
       "加里奥",
+      "巴德",
       "墨菲特"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "11000",
         "name": "经典 易",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/11/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:01.652Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "风行狐幼体"
+        ],
+        "core": [
+          "海妖杀手",
+          "鬼索的狂暴之刃",
+          "海克斯注力刚壁"
+        ],
+        "situational": [
+          "狂战士胫甲",
+          "收集者",
+          "破败王者之刃"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "丛刃",
+          "subRunes": [
+            "猛然冲击",
+            "可怖纪念品",
+            "寻宝猎人"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "传说：欢欣",
+            "凯旋"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -9820,15 +16364,74 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "synergies": [
       "阿利斯塔",
       "塞拉斯",
-      "布里茨"
+      "蕾欧娜"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "41000",
         "name": "经典 普朗克",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/41/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:02.023Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T1",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "夺萃之镰",
+          "收集者",
+          "无尽之刃"
+        ],
+        "situational": [
+          "铁板靴",
+          "不朽盾弓",
+          "多米尼克领主的致意"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "冥火之触",
+          "subRunes": [
+            "灵光披风",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "砍倒",
+            "传说：急速"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -9917,17 +16520,119 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "沃里克"
     ],
     "synergies": [
-      "阿狸",
+      "蕾欧娜",
       "塞拉斯",
-      "蕾欧娜"
+      "布里茨"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "126000",
         "name": "经典 杰斯",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/126/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:02.127Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "幽梦之灵",
+          "魔切",
+          "电震涡流剑"
+        ],
+        "situational": [
+          "明朗之靴",
+          "巨蛇之牙",
+          "星蚀"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "风暴掠袭者的狂涌",
+          "subRunes": [
+            "法力流系带",
+            "绝对专注",
+            "风暴聚集"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "饼干配送"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "焰爪猫幼崽",
+          "生命药水"
+        ],
+        "core": [
+          "电震涡流剑",
+          "破垒者",
+          "夜之锋刃"
+        ],
+        "situational": [
+          "明朗之靴",
+          "巨蛇之牙",
+          "幽梦之灵"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "启迪",
+          "keystone": "先攻",
+          "subRunes": [
+            "返现",
+            "三重补药",
+            "星界洞悉"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "砍倒",
+            "传说：急速"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -10016,16 +16721,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "崔斯特",
-      "阿利斯塔",
-      "纳亚菲利"
+      "纳亚菲利",
+      "阿利斯塔"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "887000",
         "name": "经典 格温",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/887/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:01.501Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "裂隙制造者",
+          "纳什之牙",
+          "影焰"
+        ],
+        "situational": [
+          "铁板靴",
+          "黄昏与黎明",
+          "中娅沙漏"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "气定神闲",
+            "传说：欢欣",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "坚定",
+            "骸骨镀层"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -10113,17 +16877,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "扎克"
     ],
     "synergies": [
-      "锤石",
+      "墨菲特",
       "崔斯特",
       "乐芙兰"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "104000",
         "name": "经典 格雷福斯",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/104/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:01.722Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "焰爪猫幼崽",
+          "生命药水"
+        ],
+        "core": [
+          "幽梦之灵",
+          "收集者",
+          "多米尼克领主的致意"
+        ],
+        "situational": [
+          "铁板靴",
+          "不朽盾弓",
+          "狂妄"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "黑暗收割",
+          "subRunes": [
+            "猛然冲击",
+            "可怖纪念品",
+            "寻宝猎人"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "传说：欢欣",
+            "凯旋"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -10211,17 +17034,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "永恩"
     ],
     "synergies": [
+      "塞拉斯",
       "芸阿娜",
-      "贾克斯",
-      "嘉文四世"
+      "阿利斯塔"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "800000",
         "name": "经典 梅尔",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/800/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:01.308Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "卢登的回声",
+          "影焰",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "黯炎火炬",
+          "灭世者的死亡之帽"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "奥术彗星",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "气定神闲",
+            "恩赐解脱"
+          ],
+          "shards": [
+            "技能急速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -10313,13 +17195,72 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "阿利斯塔",
       "阿狸"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "106000",
         "name": "经典 沃利贝尔",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/106/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:04.583Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "斯塔缇克电刃",
+          "基克的聚合",
+          "死亡之舞"
+        ],
+        "situational": [
+          "铁板靴",
+          "海克斯科技枪刃",
+          "振奋盔甲"
+        ],
+        "skillOrder": "主W副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+            "凯旋",
+            "传说：急速",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "爆破",
+            "复苏"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -10409,15 +17350,116 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "synergies": [
       "劫",
       "艾瑞莉娅",
-      "萨勒芬妮"
+      "亚托克斯"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "19000",
         "name": "经典 沃里克",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/19/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:05.047Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "风行狐幼体"
+        ],
+        "core": [
+          "挺进破坏者",
+          "破败王者之刃",
+          "死亡之舞"
+        ],
+        "situational": [
+          "水银之靴",
+          "海妖杀手",
+          "荆棘之甲"
+        ],
+        "skillOrder": "主W副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "水上行走",
+            "迅捷"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T1",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "海妖杀手",
+          "海克斯注力刚壁",
+          "斯特拉克的挑战护手"
+        ],
+        "situational": [
+          "铁板靴",
+          "挺进破坏者",
+          "破败王者之刃"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+            "气定神闲",
+            "传说：欢欣",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "复苏之风",
+            "复苏"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -10506,16 +17548,117 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "加里奥",
-      "奥拉夫",
-      "墨菲特"
+      "墨菲特",
+      "嘉文四世"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "78000",
         "name": "经典 波比",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/78/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:05.936Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "亡者的板甲",
+          "钢铁烈阳之匣",
+          "班德尔音管"
+        ],
+        "situational": [
+          "轻灵之靴",
+          "骑士之誓",
+          "荆棘之甲"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "余震",
+          "subRunes": [
+            "生命源泉",
+            "骸骨镀层",
+            "坚定"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "海克斯科技闪现罗网",
+            "星界洞悉"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "多兰之盾",
+          "生命药水"
+        ],
+        "core": [
+          "焚天",
+          "末日寒冬",
+          "荆棘之甲"
+        ],
+        "situational": [
+          "铁板靴",
+          "日炎圣盾",
+          "振奋盔甲"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "不灭之握",
+          "subRunes": [
+            "护盾猛击",
+            "复苏之风",
+            "过度生长"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "气定神闲",
+            "坚毅不倒"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -10604,16 +17747,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "霞",
-      "布里茨",
-      "阿卡丽"
+      "阿卡丽",
+      "维克托"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "23000",
         "name": "经典 泰达米尔",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/23/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:04.321Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "贪欲九头蛇",
+          "幻影之舞",
+          "无尽之刃"
+        ],
+        "situational": [
+          "狂战士胫甲",
+          "纳沃利烁刃",
+          "多米尼克领主的致意"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "丛刃",
+          "subRunes": [
+            "猛然冲击",
+            "可怖纪念品",
+            "寻宝猎人"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "坚毅不倒",
+            "传说：欢欣"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -10702,17 +17904,119 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "千珏"
     ],
     "synergies": [
+      "锤石",
       "厄斐琉斯",
-      "崔斯特",
-      "锤石"
+      "崔斯特"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "91000",
         "name": "经典 泰隆",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/91/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:04.981Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "风行狐幼体",
+          "生命药水"
+        ],
+        "core": [
+          "幽梦之灵",
+          "黯影阔剑",
+          "夜之锋刃"
+        ],
+        "situational": [
+          "明朗之靴",
+          "电震涡流剑",
+          "破垒者"
+        ],
+        "skillOrder": "主W副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "启迪",
+          "keystone": "先攻",
+          "subRunes": [
+            "返现",
+            "三重补药",
+            "星界洞悉"
+          ],
+          "secondaryTree": "主宰",
+          "secondaryRunes": [
+            "寻宝猎人",
+            "猛然冲击"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "狂妄",
+          "黑色切割者",
+          "死亡之舞"
+        ],
+        "situational": [
+          "明朗之靴",
+          "幽梦之灵",
+          "黯影阔剑"
+        ],
+        "skillOrder": "主W副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "主宰",
+          "secondaryRunes": [
+            "寻宝猎人",
+            "猛然冲击"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -10800,17 +18104,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "德莱文"
     ],
     "synergies": [
+      "阿利斯塔",
       "诺提勒斯",
-      "蕾欧娜",
-      "塞拉斯"
+      "蕾欧娜"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · ADC）。",
     "skins": [
       {
         "id": "221000",
         "name": "经典 泽丽",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/221/adc",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "ADC",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:04.527Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T1",
+        "starter": [
+          "多兰之弓",
+          "生命药水 x2"
+        ],
+        "core": [
+          "育恩塔尔荒野箭",
+          "卢安娜的飓风",
+          "无尽之刃"
+        ],
+        "situational": [
+          "暴食胫甲",
+          "岚切",
+          "多米尼克领主的致意"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+            "凯旋",
+            "传说：血统",
+            "砍倒"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "三重补药",
+            "返现"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -10822,7 +18185,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "tier": "T3",
     "roles": [
       "SUPPORT",
-      "MID"
+      "MID",
+      "ADC"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -10899,16 +18263,160 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "希维尔",
-      "墨菲特",
-      "维克托"
+      "崔斯特",
+      "墨菲特"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "101000",
         "name": "经典 泽拉斯",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/101/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:06.397Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "卢登的回声",
+          "视界专注",
+          "影焰"
+        ],
+        "situational": [
+          "法师之靴",
+          "风暴狂涌",
+          "中娅沙漏"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "奥术彗星",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "气定神闲",
+            "恩赐解脱"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "卢登的回声",
+          "影焰",
+          "灭世者的死亡之帽"
+        ],
+        "situational": [
+          "法师之靴",
+          "视界专注",
+          "风暴狂涌"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "奥术彗星",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "气定神闲",
+            "恩赐解脱"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "黯炎火炬",
+          "视界专注",
+          "影焰"
+        ],
+        "situational": [
+          "法师之靴",
+          "卢登的回声",
+          "灭世者的死亡之帽"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "奥术彗星",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "气定神闲",
+            "恩赐解脱"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -10996,16 +18504,74 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "厄运小姐",
-      "贾克斯",
-      "奥拉夫"
+      "阿狸",
+      "辛德拉"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "497000",
         "name": "经典 洛",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/497/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:04.884Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "基克的聚合",
+          "钢铁烈阳之匣",
+          "骑士之誓"
+        ],
+        "situational": [
+          "明朗之靴",
+          "舒瑞娅的战歌",
+          "米凯尔的祝福"
+        ],
+        "skillOrder": "主W副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "守护者",
+          "subRunes": [
+            "生命源泉",
+            "骸骨镀层",
+            "坚定"
+          ],
+          "secondaryTree": "主宰",
+          "secondaryRunes": [
+            "终极猎人",
+            "第六感"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -11095,16 +18661,118 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "泽丽",
-      "布里茨",
-      "芸阿娜"
+      "锤石",
+      "蔚"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "805000",
         "name": "经典 洛克",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/805/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:04.966Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "巫妖之祸",
+          "影焰",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "风暴狂涌",
+          "灭世者的死亡之帽"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+            "猛然冲击",
+            "第六感",
+            "终极猎人"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "复苏",
+            "骸骨镀层"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "焰爪猫幼崽",
+          "生命药水"
+        ],
+        "core": [
+          "巫妖之祸",
+          "影焰",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "灭世者的死亡之帽",
+          "风暴狂涌"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "黑暗收割",
+          "subRunes": [
+            "猛然冲击",
+            "第六感",
+            "寻宝猎人"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "传说：急速",
+            "凯旋"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -11193,15 +18861,73 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "synergies": [
       "芸阿娜",
       "普朗克",
-      "嘉文四世"
+      "卡莉丝塔"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "555000",
         "name": "经典 派克",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/555/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:04.250Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "黯影阔剑",
+          "幽梦之灵",
+          "夜之锋刃"
+        ],
+        "situational": [
+          "轻灵之靴",
+          "电震涡流剑",
+          "公理圆弧"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "丛刃",
+          "subRunes": [
+            "恶意中伤",
+            "第六感",
+            "终极猎人"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "坚定",
+            "骸骨镀层"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -11213,7 +18939,9 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "tier": "T3",
     "roles": [
       "SUPPORT",
-      "TOP"
+      "TOP",
+      "JUNGLE",
+      "MID"
     ],
     "archetype": "fighter",
     "damageType": "AD",
@@ -11290,16 +19018,203 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "普朗克",
-      "劫",
+      "奈德丽",
       "辛德拉"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "80000",
         "name": "经典 潘森",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/80/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:08.915Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "黯影阔剑",
+          "星蚀",
+          "黑色切割者"
+        ],
+        "situational": [
+          "铁板靴",
+          "电震涡流剑",
+          "巨蛇之牙"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "强攻",
+          "subRunes": [
+            "凯旋",
+            "传说：急速",
+            "恩赐解脱"
+          ],
+          "secondaryTree": "主宰",
+          "secondaryRunes": [
+            "无情猎手",
+            "恶意中伤"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "破垒者",
+          "电震涡流剑",
+          "多米尼克领主的致意"
+        ],
+        "situational": [
+          "铁板靴",
+          "黑色切割者",
+          "星蚀"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "风暴掠袭者的狂涌",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "砍倒",
+            "凯旋"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "固定生命"
+          ]
+        }
+      },
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "焰爪猫幼崽",
+          "生命药水"
+        ],
+        "core": [
+          "黑色切割者",
+          "死亡之舞",
+          "守护天使"
+        ],
+        "situational": [
+          "水银之靴",
+          "电震涡流剑",
+          "星蚀"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "恩赐解脱"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "星界洞悉"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "幽梦之灵",
+          "电震涡流剑",
+          "破垒者"
+        ],
+        "situational": [
+          "水银之靴",
+          "星蚀",
+          "黑色切割者"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+            "猛然冲击",
+            "第六感",
+            "寻宝猎人"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "饼干配送",
+            "星界洞悉"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -11386,17 +19301,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "阿利斯塔"
     ],
     "synergies": [
-      "德莱文",
       "孙悟空",
+      "德莱文",
       "烬"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "888000",
         "name": "经典 烈娜塔 · 戈拉斯克",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/888/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:07.972Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "钢铁烈阳之匣",
+          "骑士之誓",
+          "舒瑞娅的战歌"
+        ],
+        "situational": [
+          "明朗之靴",
+          "米凯尔的祝福",
+          "帝国指令"
+        ],
+        "skillOrder": "主E副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "守护者",
+          "subRunes": [
+            "护盾猛击",
+            "骸骨镀层",
+            "坚定"
+          ],
+          "secondaryTree": "主宰",
+          "secondaryRunes": [
+            "无情猎手",
+            "第六感"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -11485,16 +19458,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "阿利斯塔",
-      "雷克顿",
-      "普朗克"
+      "普朗克",
+      "墨菲特"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · ADC）。",
     "skins": [
       {
         "id": "202000",
         "name": "经典 烬",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/202/adc",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "ADC",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:08.546Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之盔",
+          "生命药水"
+        ],
+        "core": [
+          "狂妄",
+          "幻影之舞",
+          "无尽之刃"
+        ],
+        "situational": [
+          "轻灵之靴",
+          "疾射火炮",
+          "多米尼克领主的致意"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "迅捷步法",
+          "subRunes": [
+            "气定神闲",
+            "传说：血统",
+            "砍倒"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "多面手",
+            "返现"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -11583,16 +19615,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "卢锡安",
-      "库奇",
-      "璐璐"
+      "布里茨",
+      "阿狸"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "48000",
         "name": "经典 特朗德尔",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/48/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:08.056Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "贪欲九头蛇",
+          "三相之力",
+          "破舰者"
+        ],
+        "situational": [
+          "铁板靴",
+          "破败王者之刃",
+          "死亡之舞"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "爆破",
+            "骸骨镀层"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -11684,13 +19775,72 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "蕾欧娜",
       "凯特琳"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "90000",
         "name": "经典 玛尔扎哈",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/90/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:07.134Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "黯炎火炬",
+          "瑞莱的冰晶节杖",
+          "兰德里的折磨"
+        ],
+        "situational": [
+          "法师之靴",
+          "中娅沙漏",
+          "影焰"
+        ],
+        "skillOrder": "主E副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "冥火之触",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "星界洞悉"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -11780,16 +19930,118 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "阿利斯塔",
-      "嘉文四世",
-      "萨勒芬妮"
+      "孙悟空",
+      "嘉文四世"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "13000",
         "name": "经典 瑞兹",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/13/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:08.166Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "时光之杖",
+          "炽天使之拥",
+          "实现器"
+        ],
+        "situational": [
+          "水银之靴",
+          "中娅沙漏",
+          "灭世者的死亡之帽"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "冥火之触",
+          "subRunes": [
+            "法力流系带",
+            "迅捷",
+            "焦灼"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "过度生长",
+            "骸骨镀层"
+          ],
+          "shards": [
+            "攻速",
+            "移动速度",
+            "固定生命"
+          ]
+        }
+      },
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "时光之杖",
+          "炽天使之拥",
+          "实现器"
+        ],
+        "situational": [
+          "法师之靴",
+          "中娅沙漏",
+          "灭世者的死亡之帽"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "风暴掠袭者的狂涌",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "风暴聚集"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "过度生长",
+            "骸骨镀层"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -11881,13 +20133,72 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "泽丽",
       "阿狸"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "113000",
         "name": "经典 瑟庄妮",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/113/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:06.969Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "踏苔蜥幼苗",
+          "生命药水"
+        ],
+        "core": [
+          "心之钢",
+          "无终恨意",
+          "荆棘之甲"
+        ],
+        "situational": [
+          "铁板靴",
+          "败魔",
+          "日炎圣盾"
+        ],
+        "skillOrder": "主W副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "余震",
+          "subRunes": [
+            "生命源泉",
+            "调节",
+            "过度生长"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "传说：欢欣",
+            "凯旋"
+          ],
+          "shards": [
+            "攻速",
+            "成长生命",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -11975,17 +20286,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "潘森"
     ],
     "synergies": [
-      "蕾欧娜",
+      "崔斯特",
       "锤石",
-      "崔斯特"
+      "泽丽"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "875000",
         "name": "经典 瑟提",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/875/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:06.944Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "挺进破坏者",
+          "霸王血铠",
+          "斯特拉克的挑战护手"
+        ],
+        "situational": [
+          "铁板靴",
+          "狂徒铠甲",
+          "破舰者"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "护盾猛击",
+            "复苏之风"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -12073,17 +20443,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "纳尔"
     ],
     "synergies": [
-      "孙悟空",
       "巴德",
+      "孙悟空",
       "崔斯特"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "86000",
         "name": "经典 盖伦",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/86/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:08.159Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之盾",
+          "生命药水"
+        ],
+        "core": [
+          "挺进破坏者",
+          "幻影之舞",
+          "凡性的提醒"
+        ],
+        "situational": [
+          "狂战士胫甲",
+          "亡者的板甲",
+          "幽梦之灵"
+        ],
+        "skillOrder": "主E副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：急速",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "公理秘术",
+            "迅捷"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -12173,16 +20602,118 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "泽丽",
-      "布里茨",
-      "卢锡安"
+      "卢锡安",
+      "布里茨"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "31000",
         "name": "经典 科加斯",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/31/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:07.381Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "风行狐幼体",
+          "生命药水"
+        ],
+        "core": [
+          "心之钢",
+          "亡者的板甲",
+          "自然之力"
+        ],
+        "situational": [
+          "轻灵之靴",
+          "荆棘之甲",
+          "无终恨意"
+        ],
+        "skillOrder": "主E副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "丛刃",
+          "subRunes": [
+            "恶意中伤",
+            "可怖纪念品",
+            "终极猎人"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "公理秘术",
+            "迅捷"
+          ],
+          "shards": [
+            "适应之力",
+            "移动速度",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "海克斯科技火箭腰带",
+          "裂隙制造者",
+          "亡者的板甲"
+        ],
+        "situational": [
+          "铁板靴",
+          "心之钢",
+          "无终恨意"
+        ],
+        "skillOrder": "主E副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "丛刃",
+          "subRunes": [
+            "恶意中伤",
+            "可怖纪念品",
+            "终极猎人"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "公理秘术",
+            "迅捷"
+          ],
+          "shards": [
+            "适应之力",
+            "移动速度",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -12269,17 +20800,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "赛娜"
     ],
     "synergies": [
-      "雷克顿",
       "墨菲特",
+      "雷克顿",
       "崔斯特"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "902000",
         "name": "经典 米利欧",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/902/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:09.440Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "海力亚的回响",
+          "月石再生器",
+          "炽热香炉"
+        ],
+        "situational": [
+          "明朗之靴",
+          "米凯尔的祝福",
+          "舒瑞娅的战歌"
+        ],
+        "skillOrder": "主E副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "召唤：艾黎",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "复苏",
+            "骸骨镀层"
+          ],
+          "shards": [
+            "技能急速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -12366,17 +20955,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "布里茨"
     ],
     "synergies": [
-      "孙悟空",
       "永恩",
-      "泽丽"
+      "孙悟空",
+      "斯莫德"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "16000",
         "name": "经典 索拉卡",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/16/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:09.462Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "月石再生器",
+          "救赎",
+          "黎明核心"
+        ],
+        "situational": [
+          "明朗之靴",
+          "米凯尔的祝福",
+          "炽热香炉"
+        ],
+        "skillOrder": "主W副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "召唤：艾黎",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "复苏",
+            "骸骨镀层"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -12465,16 +21112,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "辛德拉",
-      "阿利斯塔",
-      "蕾欧娜"
+      "蕾欧娜",
+      "阿利斯塔"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "83000",
         "name": "经典 约里克",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/83/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:09.604Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之盾",
+          "生命药水"
+        ],
+        "core": [
+          "三相之力",
+          "黑色切割者",
+          "朔极之矛"
+        ],
+        "situational": [
+          "铁板靴",
+          "星蚀",
+          "电震涡流剑"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "不灭之握",
+          "subRunes": [
+            "爆破",
+            "骸骨镀层",
+            "过度生长"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "气定神闲",
+            "传说：血统"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -12564,15 +21270,74 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "synergies": [
       "墨菲特",
       "崔斯特",
-      "乐芙兰"
+      "厄斐琉斯"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "950000",
         "name": "经典 纳亚菲利",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/950/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:09.831Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "焰爪猫幼崽",
+          "生命药水"
+        ],
+        "core": [
+          "电震涡流剑",
+          "黑色切割者",
+          "死亡之舞"
+        ],
+        "situational": [
+          "明朗之靴",
+          "守护天使",
+          "巨蛇之牙"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "恩赐解脱"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "星界洞悉"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -12660,17 +21425,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "墨菲特"
     ],
     "synergies": [
-      "布里茨",
       "崔斯特",
-      "格雷福斯"
+      "格雷福斯",
+      "布里茨"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "150000",
         "name": "经典 纳尔",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/150/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:11.340Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "三相之力",
+          "黑色切割者",
+          "斯特拉克的挑战护手"
+        ],
+        "situational": [
+          "铁板靴",
+          "智慧末刃",
+          "兰顿之兆"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "过度生长",
+            "骸骨镀层"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -12682,7 +21506,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "tier": "T3",
     "roles": [
       "SUPPORT",
-      "ADC"
+      "ADC",
+      "MID"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -12759,16 +21584,160 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "墨菲特",
-      "崔斯特",
-      "塞拉斯"
+      "塞拉斯",
+      "崔斯特"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "161000",
         "name": "经典 维克兹",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/161/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:10.469Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "舒瑞娅的战歌",
+          "视界专注",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "卢登的回声",
+          "影焰"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "奥术彗星",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "主宰",
+          "secondaryRunes": [
+            "终极猎人",
+            "恶意中伤"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "卢登的回声",
+          "影焰",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "轻灵之靴",
+          "视界专注",
+          "灭世者的死亡之帽"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "奥术彗星",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "风暴聚集"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "砍倒",
+            "传说：急速"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "卢登的回声",
+          "影焰",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "轻灵之靴",
+          "黯炎火炬",
+          "灭世者的死亡之帽"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "奥术彗星",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "砍倒",
+            "传说：急速"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -12857,17 +21826,119 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "劫"
     ],
     "synergies": [
-      "布里茨",
       "墨菲特",
+      "布里茨",
       "派克"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "112000",
         "name": "经典 维克托",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/112/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:10.895Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "黯炎火炬",
+          "巫妖之祸",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "海克斯科技火箭腰带",
+          "影焰"
+        ],
+        "skillOrder": "主E副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "冥火之触",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "护盾猛击",
+            "骸骨镀层"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "黯炎火炬",
+          "巫妖之祸",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "影焰",
+          "海克斯科技火箭腰带"
+        ],
+        "skillOrder": null,
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "冥火之触",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "护盾猛击",
+            "骸骨镀层"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -12955,17 +22026,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "菲兹"
     ],
     "synergies": [
+      "亚托克斯",
       "巴德",
-      "阿利斯塔",
-      "布里茨"
+      "阿利斯塔"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "45000",
         "name": "经典 维迦",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/45/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:09.448Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "卢登的回声",
+          "风暴狂涌",
+          "灭世者的死亡之帽"
+        ],
+        "situational": [
+          "法师之靴",
+          "时光之杖",
+          "炽天使之拥"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "启迪",
+          "keystone": "先攻",
+          "subRunes": [
+            "神奇之鞋",
+            "饼干配送",
+            "星界洞悉"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "超然",
+            "法力流系带"
+          ],
+          "shards": [
+            "技能急速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -13056,15 +22186,117 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "synergies": [
       "泰隆",
       "艾瑞莉娅",
-      "贾克斯"
+      "巴德"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "245000",
         "name": "经典 艾克",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/245/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:10.001Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "焰爪猫幼崽",
+          "生命药水"
+        ],
+        "core": [
+          "黄昏与黎明",
+          "影焰",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "灭世者的死亡之帽",
+          "纳什之牙"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "黑暗收割",
+          "subRunes": [
+            "猛然冲击",
+            "可怖纪念品",
+            "寻宝猎人"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "星界洞悉"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "黄昏与黎明",
+          "影焰",
+          "灭世者的死亡之帽"
+        ],
+        "situational": [
+          "法师之靴",
+          "风暴狂涌",
+          "中娅沙漏"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "丛刃",
+          "subRunes": [
+            "猛然冲击",
+            "可怖纪念品",
+            "无情猎手"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "砍倒",
+            "传说：急速"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -13076,7 +22308,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "tier": "T3",
     "roles": [
       "MID",
-      "TOP"
+      "TOP",
+      "SUPPORT"
     ],
     "archetype": "mage",
     "damageType": "AP",
@@ -13155,15 +22388,159 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "synergies": [
       "纳亚菲利",
       "贾克斯",
-      "墨菲特"
+      "锤石"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "34000",
         "name": "经典 艾尼维亚",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/34/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:11.503Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "时光之杖",
+          "炽天使之拥",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "轻灵之靴",
+          "残疫",
+          "兰德里的折磨"
+        ],
+        "skillOrder": "主E副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+            "恶意中伤",
+            "可怖纪念品",
+            "无情猎手"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "气定神闲",
+            "恩赐解脱"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "时光之杖",
+          "炽天使之拥",
+          "兰德里的折磨"
+        ],
+        "situational": [
+          "轻灵之靴",
+          "残疫",
+          "中娅沙漏"
+        ],
+        "skillOrder": "主E副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "冥火之触",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "气定神闲",
+            "砍倒"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "固定生命"
+          ]
+        }
+      },
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "时光之杖",
+          "残疫",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "轻灵之靴",
+          "兰德里的折磨",
+          "炽天使之拥"
+        ],
+        "skillOrder": "主E副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+            "恶意中伤",
+            "可怖纪念品",
+            "无情猎手"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "气定神闲",
+            "恩赐解脱"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -13251,17 +22628,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "崔丝塔娜"
     ],
     "synergies": [
-      "奥拉夫",
+      "孙悟空",
       "墨菲特",
-      "纳亚菲利"
+      "奥拉夫"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · ADC）。",
     "skins": [
       {
         "id": "22000",
         "name": "经典 艾希",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/22/adc",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "ADC",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:12.035Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之弓",
+          "生命药水 x2"
+        ],
+        "core": [
+          "海克斯镜片 C44",
+          "幻影之舞",
+          "无尽之刃"
+        ],
+        "situational": [
+          "狂战士胫甲",
+          "海妖杀手",
+          "多米尼克领主的致意"
+        ],
+        "skillOrder": "主W副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+            "气定神闲",
+            "传说：欢欣",
+            "砍倒"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "饼干配送",
+            "行近速率"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -13350,17 +22786,119 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "瑟提"
     ],
     "synergies": [
-      "崔斯特",
       "阿利斯塔",
-      "库奇"
+      "布里茨",
+      "崔斯特"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "39000",
         "name": "经典 艾瑞莉娅",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/39/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:12.664Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T1",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "破败王者之刃",
+          "破舰者",
+          "智慧末刃"
+        ],
+        "situational": [
+          "铁板靴",
+          "死亡之舞",
+          "海妖杀手"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "三重补药",
+            "多面手"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "固定生命"
+          ]
+        }
+      },
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "破败王者之刃",
+          "海妖杀手",
+          "死亡之舞"
+        ],
+        "situational": [
+          "水银之靴",
+          "智慧末刃",
+          "破舰者"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "三重补药",
+            "多面手"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -13448,16 +22986,74 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "厄斐琉斯",
-      "崔斯特",
-      "永恩"
+      "永恩",
+      "辛德拉"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "427000",
         "name": "经典 艾翁",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/427/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:12.052Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "风行狐幼体"
+        ],
+        "core": [
+          "残疫",
+          "海力亚的回响",
+          "月石再生器"
+        ],
+        "situational": [
+          "明朗之靴",
+          "救赎",
+          "炽热香炉"
+        ],
+        "skillOrder": "主E副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "召唤：艾黎",
+          "subRunes": [
+            "灵光披风",
+            "超然",
+            "水上行走"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "返现",
+            "星界洞悉"
+          ],
+          "shards": [
+            "技能急速",
+            "移动速度",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -13544,17 +23140,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "派克"
     ],
     "synergies": [
+      "泽丽",
       "奈德丽",
-      "菲奥娜",
-      "泽丽"
+      "安蓓萨"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "526000",
         "name": "经典 芮尔",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/526/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:12.398Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "基克的聚合",
+          "钢铁烈阳之匣",
+          "骑士之誓"
+        ],
+        "situational": [
+          "铁板靴",
+          "荆棘之甲",
+          "原生质护带"
+        ],
+        "skillOrder": "主W副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "余震",
+          "subRunes": [
+            "护盾猛击",
+            "骸骨镀层",
+            "坚定"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "海克斯科技闪现罗网",
+            "星界洞悉"
+          ],
+          "shards": [
+            "技能急速",
+            "成长生命",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -13643,16 +23297,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "布隆",
-      "纳亚菲利",
+      "布里茨",
       "蕾欧娜"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · ADC）。",
     "skins": [
       {
         "id": "804000",
         "name": "经典 芸阿娜",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/804/adc",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "ADC",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:12.045Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "多兰之弓",
+          "生命药水 x2"
+        ],
+        "core": [
+          "海妖杀手",
+          "卢安娜的飓风",
+          "无尽之刃"
+        ],
+        "situational": [
+          "暴食胫甲",
+          "海克斯镜片 C44",
+          "多米尼克领主的致意"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+            "凯旋",
+            "传说：血统",
+            "砍倒"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "返现",
+            "星界洞悉"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -13664,7 +23377,8 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "tier": "T3",
     "roles": [
       "SUPPORT",
-      "TOP"
+      "TOP",
+      "JUNGLE"
     ],
     "archetype": "tank",
     "damageType": "AP",
@@ -13740,17 +23454,161 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "巴德"
     ],
     "synergies": [
-      "菲奥娜",
       "卢锡安",
+      "菲奥娜",
       "普朗克"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "57000",
         "name": "经典 茂凯",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/57/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:13.125Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "钢铁烈阳之匣",
+          "班德尔音管",
+          "骑士之誓"
+        ],
+        "situational": [
+          "轻灵之靴",
+          "亡者的板甲",
+          "荆棘之甲"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "余震",
+          "subRunes": [
+            "生命源泉",
+            "骸骨镀层",
+            "坚定"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "饼干配送",
+            "星界洞悉"
+          ],
+          "shards": [
+            "适应之力",
+            "成长生命",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之盾",
+          "生命药水"
+        ],
+        "core": [
+          "无终恨意",
+          "末日寒冬",
+          "振奋盔甲"
+        ],
+        "situational": [
+          "铁板靴",
+          "日炎圣盾",
+          "璀璨回响"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "不灭之握",
+          "subRunes": [
+            "爆破",
+            "复苏之风",
+            "过度生长"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "超然",
+            "法力流系带"
+          ],
+          "shards": [
+            "攻速",
+            "成长生命",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "焰爪猫幼崽",
+          "生命药水"
+        ],
+        "core": [
+          "兰德里的折磨",
+          "帝国指令",
+          "放血者的诅咒"
+        ],
+        "situational": [
+          "明朗之靴",
+          "振奋盔甲",
+          "无终恨意"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "启迪",
+          "keystone": "先攻",
+          "subRunes": [
+            "神奇之鞋",
+            "三重补药",
+            "星界洞悉"
+          ],
+          "secondaryTree": "主宰",
+          "secondaryRunes": [
+            "终极猎人",
+            "恶意中伤"
+          ],
+          "shards": [
+            "技能急速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -13839,16 +23697,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "蕾欧娜",
-      "泰隆",
-      "阿利斯塔"
+      "艾瑞莉娅",
+      "泰隆"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "876000",
         "name": "经典 莉莉娅",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/876/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:12.540Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "风行狐幼体",
+          "生命药水"
+        ],
+        "core": [
+          "兰德里的折磨",
+          "裂隙制造者",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "瑞莱的冰晶节杖",
+          "灭世者的死亡之帽"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：急速",
+            "恩赐解脱"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "星界洞悉"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -13936,17 +23853,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "库奇"
     ],
     "synergies": [
-      "蔚",
-      "茂凯",
+      "墨菲特",
+      "奈德丽",
       "诺提勒斯"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · ADC）。",
     "skins": [
       {
         "id": "360000",
         "name": "经典 莎弥拉",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/360/adc",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "ADC",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:12.073Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "收集者",
+          "无尽之刃",
+          "多米尼克领主的致意"
+        ],
+        "situational": [
+          "暴食胫甲",
+          "不朽盾弓",
+          "守护天使"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：血统",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "主宰",
+          "secondaryRunes": [
+            "寻宝猎人",
+            "血之滋味"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -14036,15 +24012,74 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "synergies": [
       "阿狸",
       "布里茨",
-      "霞"
+      "泽丽"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "82000",
         "name": "经典 莫德凯撒",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/82/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:12.131Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "裂隙制造者",
+          "黄昏与黎明",
+          "海克斯科技火箭腰带"
+        ],
+        "situational": [
+          "铁板靴",
+          "瑞莱的冰晶节杖",
+          "海克斯注力刚壁"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：急速",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "复苏",
+            "骸骨镀层"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -14131,17 +24166,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "拉克丝"
     ],
     "synergies": [
-      "奇亚娜",
       "孙悟空",
-      "阿狸"
+      "劫",
+      "奇亚娜"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "25000",
         "name": "经典 莫甘娜",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/25/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:12.077Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "兰德里的折磨",
+          "中娅沙漏",
+          "瑞莱的冰晶节杖"
+        ],
+        "situational": [
+          "明朗之靴",
+          "黯炎火炬",
+          "帝国指令"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "奥术彗星",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "主宰",
+          "secondaryRunes": [
+            "终极猎人",
+            "恶意中伤"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -14230,17 +24323,119 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "泰隆"
     ],
     "synergies": [
-      "亚托克斯",
-      "蕾欧娜",
-      "泽丽"
+      "泽丽",
+      "阿利斯塔",
+      "墨菲特"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "105000",
         "name": "经典 菲兹",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/105/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:14.514Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "黯炎火炬",
+          "中娅沙漏",
+          "巫妖之祸"
+        ],
+        "situational": [
+          "法师之靴",
+          "影焰",
+          "灭世者的死亡之帽"
+        ],
+        "skillOrder": "主E副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+            "猛然冲击",
+            "可怖纪念品",
+            "寻宝猎人"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "超然",
+            "焦灼"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "焰爪猫幼崽",
+          "生命药水"
+        ],
+        "core": [
+          "黄昏与黎明",
+          "纳什之牙",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "明朗之靴",
+          "影焰",
+          "灭世者的死亡之帽"
+        ],
+        "skillOrder": "主W副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "强攻",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "恩赐解脱"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "星界洞悉"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -14330,15 +24525,74 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "synergies": [
       "阿利斯塔",
       "库奇",
-      "阿卡丽"
+      "加里奥"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "114000",
         "name": "经典 菲奥娜",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/114/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:13.644Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T1",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "贪欲九头蛇",
+          "三相之力",
+          "死亡之舞"
+        ],
+        "situational": [
+          "铁板靴",
+          "破舰者",
+          "无穷饥渴"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "强攻",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "多面手",
+            "饼干配送"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -14425,17 +24679,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "莫甘娜"
     ],
     "synergies": [
+      "卡蜜尔",
       "盲僧",
-      "芸阿娜",
-      "厄运小姐"
+      "芸阿娜"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "147000",
         "name": "经典 萨勒芬妮",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/147/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:14.082Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "海力亚的回响",
+          "歌之权冠",
+          "月石再生器"
+        ],
+        "situational": [
+          "明朗之靴",
+          "瑞莱的冰晶节杖",
+          "帝国指令"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "召唤：艾黎",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "风暴聚集"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "复苏",
+            "生命源泉"
+          ],
+          "shards": [
+            "技能急速",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -14524,17 +24836,118 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "孙悟空"
     ],
     "synergies": [
+      "艾瑞莉娅",
       "阿狸",
-      "崔斯特",
       "阿利斯塔"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "35000",
         "name": "经典 萨科",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/35/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:14.709Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "风行狐幼体",
+          "生命药水"
+        ],
+        "core": [
+          "幽梦之灵",
+          "收集者",
+          "无尽之刃"
+        ],
+        "situational": [
+          "轻灵之靴",
+          "电震涡流剑",
+          "多米尼克领主的致意"
+        ],
+        "skillOrder": "主E副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "丛刃",
+          "subRunes": [
+            "猛然冲击",
+            "可怖纪念品",
+            "无情猎手"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "恩赐解脱",
+            "传说：欢欣"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "黯炎火炬",
+          "帝国指令",
+          "兰德里的折磨"
+        ],
+        "situational": [
+          "明朗之靴",
+          "黯影阔剑",
+          "电震涡流剑"
+        ],
+        "skillOrder": "主W副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "丛刃",
+          "subRunes": [
+            "猛然冲击",
+            "可怖纪念品",
+            "无情猎手"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "恩赐解脱",
+            "传说：欢欣"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -14622,17 +25035,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "亚托克斯"
     ],
     "synergies": [
-      "塞拉斯",
       "蕾欧娜",
-      "阿狸"
+      "巴德",
+      "派克"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "36000",
         "name": "经典 蒙多医生",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/36/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:13.636Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "多兰之盾",
+          "生命药水"
+        ],
+        "core": [
+          "心之钢",
+          "狂徒铠甲",
+          "振奋盔甲"
+        ],
+        "situational": [
+          "轻灵之靴",
+          "荆棘之甲",
+          "无终恨意"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "不灭之握",
+          "subRunes": [
+            "爆破",
+            "复苏之风",
+            "过度生长"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "行近速率"
+          ],
+          "shards": [
+            "攻速",
+            "成长生命",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -14720,17 +25192,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "沃里克"
     ],
     "synergies": [
-      "雷克顿",
+      "泽丽",
       "阿狸",
-      "普朗克"
+      "雷克顿"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "254000",
         "name": "经典 蔚",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/254/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:14.442Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "风行狐幼体",
+          "生命药水"
+        ],
+        "core": [
+          "三相之力",
+          "黑色切割者",
+          "死亡之舞"
+        ],
+        "situational": [
+          "铁板靴",
+          "守护天使",
+          "玛莫提乌斯之噬"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：急速",
+            "恩赐解脱"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "星界洞悉"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -14819,15 +25350,73 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "synergies": [
       "奈德丽",
       "厄运小姐",
-      "纳亚菲利"
+      "劫"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "89000",
         "name": "经典 蕾欧娜",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/89/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:13.764Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "钢铁烈阳之匣",
+          "骑士之誓",
+          "班德尔音管"
+        ],
+        "situational": [
+          "铁板靴",
+          "荆棘之甲",
+          "原生质护带"
+        ],
+        "skillOrder": "主W副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "余震",
+          "subRunes": [
+            "生命源泉",
+            "骸骨镀层",
+            "坚定"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "饼干配送",
+            "星界洞悉"
+          ],
+          "shards": [
+            "技能急速",
+            "成长生命",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -14915,17 +25504,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "阿克尚"
     ],
     "synergies": [
-      "厄斐琉斯",
       "泽丽",
-      "悠米"
+      "厄斐琉斯",
+      "锤石"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "711000",
         "name": "经典 薇古丝",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/711/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:14.366Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "卢登的回声",
+          "影焰",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "风暴狂涌",
+          "灭世者的死亡之帽"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+            "血之滋味",
+            "可怖纪念品",
+            "终极猎人"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "超然",
+            "法力流系带"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -15015,16 +25663,118 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "派克",
-      "纳亚菲利",
-      "奥莉安娜"
+      "奥莉安娜",
+      "纳亚菲利"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "67000",
         "name": "经典 薇恩",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/67/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:14.365Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之弓",
+          "生命药水 x2"
+        ],
+        "core": [
+          "海克斯注力刚壁",
+          "夺萃之镰",
+          "岚切"
+        ],
+        "situational": [
+          "狂战士胫甲",
+          "破败王者之刃",
+          "鬼索的狂暴之刃"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "恩赐解脱"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "调节",
+            "过度生长"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之弓",
+          "生命药水 x2"
+        ],
+        "core": [
+          "破败王者之刃",
+          "鬼索的狂暴之刃",
+          "界弓"
+        ],
+        "situational": [
+          "狂战士胫甲",
+          "夺萃之镰",
+          "海克斯注力刚壁"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "恩赐解脱"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "调节",
+            "过度生长"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -15112,16 +25862,74 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "莎弥拉",
-      "奈德丽",
-      "奥拉夫"
+      "墨菲特",
+      "奈德丽"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "111000",
         "name": "经典 诺提勒斯",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/111/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:13.493Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "钢铁烈阳之匣",
+          "骑士之誓",
+          "班德尔音管"
+        ],
+        "situational": [
+          "铁板靴",
+          "荆棘之甲",
+          "原生质护带"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "余震",
+          "subRunes": [
+            "护盾猛击",
+            "骸骨镀层",
+            "坚定"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "饼干配送",
+            "星界洞悉"
+          ],
+          "shards": [
+            "技能急速",
+            "成长生命",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -15208,17 +26016,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "佛耶戈"
     ],
     "synergies": [
+      "奎桑提",
       "金克丝",
-      "蕾欧娜",
-      "派克"
+      "崔斯特"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "233000",
         "name": "经典 贝蕾亚",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/233/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:15.285Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "焰爪猫幼崽"
+        ],
+        "core": [
+          "收集者",
+          "巨型九头蛇",
+          "多米尼克领主的致意"
+        ],
+        "situational": [
+          "铁板靴",
+          "黑色切割者",
+          "死亡之舞"
+        ],
+        "skillOrder": "主W副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "强攻",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "恩赐解脱"
+          ],
+          "secondaryTree": "主宰",
+          "secondaryRunes": [
+            "寻宝猎人",
+            "猛然冲击"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -15305,17 +26171,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "杰斯"
     ],
     "synergies": [
-      "贾克斯",
-      "塞拉斯",
-      "崔斯特"
+      "崔斯特",
+      "雷克顿",
+      "阿利斯塔"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "9000",
         "name": "经典 费德提克",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/9/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:15.323Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "风行狐幼体"
+        ],
+        "core": [
+          "残疫",
+          "影焰",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "海克斯科技火箭腰带",
+          "兰德里的折磨"
+        ],
+        "skillOrder": "主W副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+            "恶意中伤",
+            "可怖纪念品",
+            "终极猎人"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "超然",
+            "公理秘术"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -15404,16 +26328,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "泽丽",
-      "孙悟空",
-      "萨勒芬妮"
+      "萨勒芬妮",
+      "孙悟空"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "24000",
         "name": "经典 贾克斯",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/24/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:15.279Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T1",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "三相之力",
+          "焚天",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "铁板靴",
+          "死亡之舞",
+          "破败王者之刃"
+        ],
+        "skillOrder": "主W副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "坚定",
+            "骸骨镀层"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -15500,17 +26483,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "拉克丝"
     ],
     "synergies": [
-      "加里奥",
       "孙悟空",
-      "崔斯特"
+      "加里奥",
+      "卡莎"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "235000",
         "name": "经典 赛娜",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/235/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:15.917Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "黑色切割者",
+          "斯塔缇克电刃",
+          "疾射火炮"
+        ],
+        "situational": [
+          "轻灵之靴",
+          "巨蛇之牙",
+          "无尽之刃"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "冥火之触",
+          "subRunes": [
+            "法力流系带",
+            "迅捷",
+            "风暴聚集"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "多面手"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -15599,17 +26640,119 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "安蓓萨"
     ],
     "synergies": [
+      "锤石",
       "悠米",
-      "孙悟空",
-      "霞"
+      "纳亚菲利"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "14000",
         "name": "经典 赛恩",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/14/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:15.778Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T1",
+        "starter": [
+          "多兰之盾",
+          "生命药水"
+        ],
+        "core": [
+          "璀璨回响",
+          "无终恨意",
+          "千变者贾修"
+        ],
+        "situational": [
+          "铁板靴",
+          "心之钢",
+          "荆棘之甲"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "不灭之握",
+          "subRunes": [
+            "爆破",
+            "调节",
+            "过度生长"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "返现",
+            "行近速率"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之盾",
+          "生命药水"
+        ],
+        "core": [
+          "璀璨回响",
+          "无终恨意",
+          "千变者贾修"
+        ],
+        "situational": [
+          "铁板靴",
+          "心之钢",
+          "巨型九头蛇"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "不灭之握",
+          "subRunes": [
+            "爆破",
+            "调节",
+            "过度生长"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "返现",
+            "行近速率"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -15698,16 +26841,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "墨菲特",
-      "洛克",
-      "加里奥"
+      "泽丽",
+      "洛克"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "120000",
         "name": "经典 赫卡里姆",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/120/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:15.474Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "风行狐幼体",
+          "生命药水"
+        ],
+        "core": [
+          "朔极之矛",
+          "黑色切割者",
+          "死亡之舞"
+        ],
+        "situational": [
+          "明朗之靴",
+          "无穷饥渴",
+          "玛莫提乌斯之噬"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "风暴掠袭者的狂涌",
+          "subRunes": [
+            "灵光披风",
+            "迅捷",
+            "水上行走"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "传说：急速",
+            "凯旋"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -15795,17 +26997,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "奇亚娜"
     ],
     "synergies": [
-      "萨勒芬妮",
-      "加里奥",
-      "布里茨"
+      "布里茨",
+      "卡蜜尔",
+      "萨勒芬妮"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "5000",
         "name": "经典 赵信",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/5/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:15.487Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "风行狐幼体",
+          "生命药水"
+        ],
+        "core": [
+          "巨型九头蛇",
+          "黑色切割者",
+          "死亡之舞"
+        ],
+        "situational": [
+          "铁板靴",
+          "守护天使",
+          "玛莫提乌斯之噬"
+        ],
+        "skillOrder": "主W副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "恩赐解脱"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "星界洞悉"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -15895,15 +27156,74 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "synergies": [
       "阿利斯塔",
       "劫",
-      "烬"
+      "阿狸"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "27000",
         "name": "经典 辛吉德",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/27/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:16.577Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "兰德里的折磨",
+          "瑞莱的冰晶节杖",
+          "原生质护带"
+        ],
+        "situational": [
+          "轻灵之靴",
+          "亡者的板甲",
+          "放血者的诅咒"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "冥火之触",
+          "subRunes": [
+            "灵光披风",
+            "迅捷",
+            "焦灼"
+          ],
+          "secondaryTree": "精密",
+          "secondaryRunes": [
+            "坚毅不倒",
+            "凯旋"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -15993,15 +27313,74 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "synergies": [
       "泽丽",
       "奥拉夫",
-      "墨菲特"
+      "锤石"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "134000",
         "name": "经典 辛德拉",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/134/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:15.877Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "卢登的回声",
+          "影焰",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "黯炎火炬",
+          "海克斯科技火箭腰带"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "奥术彗星",
+          "subRunes": [
+            "法力流系带",
+            "超然",
+            "焦灼"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "三重补药",
+            "星界洞悉"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -16088,17 +27467,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "巴德"
     ],
     "synergies": [
-      "安蓓萨",
+      "纳尔",
       "希维尔",
       "库奇"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "40000",
         "name": "经典 迦娜",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/40/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:15.906Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "月石再生器",
+          "救赎",
+          "舒瑞娅的战歌"
+        ],
+        "situational": [
+          "轻灵之靴",
+          "米凯尔的祝福",
+          "炽热香炉"
+        ],
+        "skillOrder": "主W副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "巫术",
+          "keystone": "召唤：艾黎",
+          "subRunes": [
+            "法力流系带",
+            "迅捷",
+            "风暴聚集"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "复苏",
+            "生命源泉"
+          ],
+          "shards": [
+            "适应之力",
+            "移动速度",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -16186,17 +27623,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "永恩"
     ],
     "synergies": [
-      "厄斐琉斯",
       "巴德",
-      "崔斯特"
+      "崔斯特",
+      "泽丽"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "92000",
         "name": "经典 锐雯",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/92/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:17.080Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "死亡之舞",
+          "无穷饥渴",
+          "多米尼克领主的致意"
+        ],
+        "situational": [
+          "明朗之靴",
+          "星蚀",
+          "黑色切割者"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：急速",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "多面手",
+            "返现"
+          ],
+          "shards": [
+            "技能急速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -16284,17 +27780,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "黛安娜"
     ],
     "synergies": [
-      "巴德",
       "墨菲特",
-      "布里茨"
+      "芸阿娜",
+      "塔莉垭"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "166000",
         "name": "经典 阿克尚",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/166/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:17.067Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "海妖杀手",
+          "收集者",
+          "无尽之刃"
+        ],
+        "situational": [
+          "狂战士胫甲",
+          "多米尼克领主的致意",
+          "疾射火炮"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "强攻",
+          "subRunes": [
+            "气定神闲",
+            "传说：欢欣",
+            "砍倒"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "绝对专注",
+            "风暴聚集"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -16386,13 +27941,72 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "塞拉斯",
       "墨菲特"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "268000",
         "name": "经典 阿兹尔",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/268/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:17.279Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "纳什之牙",
+          "影焰",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "灭世者的死亡之帽",
+          "兰德里的折磨"
+        ],
+        "skillOrder": "主W副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+            "气定神闲",
+            "传说：欢欣",
+            "砍倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "过度生长",
+            "骸骨镀层"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -16479,17 +28093,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "莫甘娜"
     ],
     "synergies": [
-      "普朗克",
       "泽丽",
-      "菲奥娜"
+      "芸阿娜",
+      "卡蜜尔"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · SUPPORT）。",
     "skins": [
       {
         "id": "12000",
         "name": "经典 阿利斯塔",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/12/support",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "SUPPORT",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:17.956Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "基克的聚合",
+          "钢铁烈阳之匣",
+          "骑士之誓"
+        ],
+        "situational": [
+          "轻灵之靴",
+          "荆棘之甲",
+          "班德尔音管"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "余震",
+          "subRunes": [
+            "生命源泉",
+            "骸骨镀层",
+            "坚定"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "海克斯科技闪现罗网",
+            "星界洞悉"
+          ],
+          "shards": [
+            "技能急速",
+            "成长生命",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -16578,17 +28250,119 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "加里奥"
     ],
     "synergies": [
+      "阿利斯塔",
       "霞",
-      "锤石",
-      "派克"
+      "布里茨"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "84000",
         "name": "经典 阿卡丽",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/84/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:17.827Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "海克斯科技枪刃",
+          "影焰",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "灭世者的死亡之帽",
+          "风暴狂涌"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+            "猛然冲击",
+            "可怖纪念品",
+            "终极猎人"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "复苏之风",
+            "过度生长"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "海克斯科技枪刃",
+          "影焰",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "灭世者的死亡之帽",
+          "风暴狂涌"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+            "猛然冲击",
+            "可怖纪念品",
+            "终极猎人"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "复苏之风",
+            "过度生长"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -16679,15 +28453,116 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "synergies": [
       "阿卡丽",
       "劫",
-      "贾克斯"
+      "亚托克斯"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "32000",
         "name": "经典 阿木木",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/32/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:17.645Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "踏苔蜥幼苗",
+          "生命药水"
+        ],
+        "core": [
+          "兰德里的折磨",
+          "日炎圣盾",
+          "荆棘之甲"
+        ],
+        "situational": [
+          "铁板靴",
+          "深渊面具",
+          "千变者贾修"
+        ],
+        "skillOrder": "主E副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：急速",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "主宰",
+          "secondaryRunes": [
+            "终极猎人",
+            "恶意中伤"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "SUPPORT",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "生命药水 x2"
+        ],
+        "core": [
+          "基克的聚合",
+          "钢铁烈阳之匣",
+          "骑士之誓"
+        ],
+        "situational": [
+          "铁板靴",
+          "荆棘之甲",
+          "帝国指令"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "坚决",
+          "keystone": "余震",
+          "subRunes": [
+            "生命源泉",
+            "骸骨镀层",
+            "坚定"
+          ],
+          "secondaryTree": "主宰",
+          "secondaryRunes": [
+            "终极猎人",
+            "恶意中伤"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -16776,16 +28651,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "贾克斯",
-      "布里茨",
-      "嘉文四世"
+      "嘉文四世",
+      "霞"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "893000",
         "name": "经典 阿萝拉",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/893/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:17.099Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "风暴狂涌",
+          "影焰",
+          "灭世者的死亡之帽"
+        ],
+        "situational": [
+          "法师之靴",
+          "卢登的回声",
+          "中娅沙漏"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+            "猛然冲击",
+            "第六感",
+            "终极猎人"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "法力流系带",
+            "焦灼"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "固定生命"
+          ]
+        }
       }
     ]
   },
@@ -16874,16 +28808,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "卡特琳娜",
-      "霞",
-      "辛德拉"
+      "蕾欧娜",
+      "卡蜜尔"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "421000",
         "name": "经典 雷克塞",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/421/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:17.323Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "焰爪猫幼崽",
+          "生命药水"
+        ],
+        "core": [
+          "挺进破坏者",
+          "朔极之矛",
+          "斯特拉克的挑战护手"
+        ],
+        "situational": [
+          "铁板靴",
+          "死亡之舞",
+          "黑色切割者"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "恩赐解脱"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "星界洞悉"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -16971,17 +28964,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "菲奥娜"
     ],
     "synergies": [
+      "嘉文四世",
       "泽丽",
-      "阿狸",
-      "嘉文四世"
+      "阿狸"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "58000",
         "name": "经典 雷克顿",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/58/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:18.348Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T1",
+        "starter": [
+          "多兰之刃",
+          "生命药水"
+        ],
+        "core": [
+          "星蚀",
+          "黑色切割者",
+          "死亡之舞"
+        ],
+        "situational": [
+          "铁板靴",
+          "斯特拉克的挑战护手",
+          "挺进破坏者"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "坚定",
+            "骸骨镀层"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -17071,15 +29123,74 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "synergies": [
       "维克托",
       "布里茨",
-      "崔斯特"
+      "辛德拉"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "107000",
         "name": "经典 雷恩加尔",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/107/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:17.021Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "风行狐幼体",
+          "生命药水"
+        ],
+        "core": [
+          "黯影阔剑",
+          "夜之锋刃",
+          "多米尼克领主的致意"
+        ],
+        "situational": [
+          "明朗之靴",
+          "亵渎九头蛇",
+          "巨蛇之牙"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "迅捷步法",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "砍倒"
+          ],
+          "secondaryTree": "主宰",
+          "secondaryRunes": [
+            "终极猎人",
+            "猛然冲击"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -17169,15 +29280,74 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     "synergies": [
       "布里茨",
       "亚托克斯",
-      "崔斯特"
+      "墨菲特"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · ADC）。",
     "skins": [
       {
         "id": "498000",
         "name": "经典 霞",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/498/adc",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "ADC",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:18.908Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T2",
+        "starter": [
+          "多兰之弓",
+          "生命药水 x2"
+        ],
+        "core": [
+          "育恩塔尔荒野箭",
+          "纳沃利烁刃",
+          "无尽之刃"
+        ],
+        "situational": [
+          "狂战士胫甲",
+          "多米尼克领主的致意",
+          "夺萃之镰"
+        ],
+        "skillOrder": "主E副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+            "气定神闲",
+            "传说：血统",
+            "恩赐解脱"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "饼干配送"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -17267,16 +29437,118 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "布隆",
-      "孙悟空",
-      "菲奥娜"
+      "菲奥娜",
+      "蕾欧娜"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · ADC）。",
     "skins": [
       {
         "id": "110000",
         "name": "经典 韦鲁斯",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/110/adc",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "ADC",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:19.735Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "ADC",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之弓",
+          "生命药水 x2"
+        ],
+        "core": [
+          "斯塔缇克电刃",
+          "鬼索的狂暴之刃",
+          "界弓"
+        ],
+        "situational": [
+          "暴食胫甲",
+          "千变者贾修",
+          "幽梦之灵"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "致命节奏",
+          "subRunes": [
+            "吸收生命力",
+            "传说：欢欣",
+            "砍倒"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "饼干配送",
+            "星界洞悉"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "固定生命"
+          ]
+        }
+      },
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之弓",
+          "生命药水 x2"
+        ],
+        "core": [
+          "海克斯注力刚壁",
+          "黄昏与黎明",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "铁板靴",
+          "斯塔缇克电刃",
+          "鬼索的狂暴之刃"
+        ],
+        "skillOrder": "主W副Q，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "强攻",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "过度生长",
+            "骸骨镀层"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -17365,16 +29637,75 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "卡蜜尔",
-      "芸阿娜",
-      "墨菲特"
+      "墨菲特",
+      "霞"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · JUNGLE）。",
     "skins": [
       {
         "id": "56000",
         "name": "经典 魔腾",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/56/jungle",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "JUNGLE",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:19.008Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "焰爪猫幼崽",
+          "生命药水"
+        ],
+        "core": [
+          "海克斯注力刚壁",
+          "挺进破坏者",
+          "黑色切割者"
+        ],
+        "situational": [
+          "铁板靴",
+          "公理圆弧",
+          "亵渎九头蛇"
+        ],
+        "skillOrder": "主Q副E，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "坚毅不倒"
+          ],
+          "secondaryTree": "主宰",
+          "secondaryRunes": [
+            "终极猎人",
+            "可怖纪念品"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -17462,17 +29793,76 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
       "提莫"
     ],
     "synergies": [
+      "悠米",
       "纳亚菲利",
-      "佛耶戈",
-      "诺提勒斯"
+      "佛耶戈"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · TOP）。",
     "skins": [
       {
         "id": "74000",
         "name": "经典 黑默丁格",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/74/top",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "TOP",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:18.918Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "TOP",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "黯炎火炬",
+          "兰德里的折磨",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "灭世者的死亡之帽",
+          "瑞莱的冰晶节杖"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "气定神闲",
+            "传说：急速",
+            "砍倒"
+          ],
+          "secondaryTree": "巫术",
+          "secondaryRunes": [
+            "绝对专注",
+            "风暴聚集"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   },
@@ -17562,16 +29952,118 @@ export const GENERATED_CHAMPIONS_META: ChampionMeta[] = [
     ],
     "synergies": [
       "墨菲特",
-      "厄斐琉斯",
+      "奥拉夫",
       "安蓓萨"
     ],
-    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位实时统计。",
+    "patchNotes": "数据来源 Data Dragon 16.24.1 & OP.GG 16.24 排位统计（KR 翡翠+ · MID）。",
     "skins": [
       {
         "id": "131000",
         "name": "经典 黛安娜",
         "series": "经典",
         "rarity": "经典"
+      }
+    ],
+    "provenance": {
+      "source": "OP.GG",
+      "sourceUrl": "https://lol-api-champion.op.gg/api/kr/champions/ranked/131/mid",
+      "region": "KR",
+      "patch": "16.24",
+      "mode": "ranked_solo",
+      "role": "MID",
+      "rankTier": "emerald_plus",
+      "sampleUnit": "unknown",
+      "updatedAt": "2026-12-18T12:44:19.776Z",
+      "authorization": "public",
+      "ttlSeconds": 86400,
+      "isStale": false
+    },
+    "roleBuilds": [
+      {
+        "role": "MID",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "多兰之戒",
+          "生命药水 x2"
+        ],
+        "core": [
+          "风暴狂涌",
+          "影焰",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "巫妖之祸",
+          "海克斯科技火箭腰带"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "主宰",
+          "keystone": "电刑",
+          "subRunes": [
+            "猛然冲击",
+            "可怖纪念品",
+            "寻宝猎人"
+          ],
+          "secondaryTree": "坚决",
+          "secondaryRunes": [
+            "护盾猛击",
+            "骸骨镀层"
+          ],
+          "shards": [
+            "适应之力",
+            "适应之力",
+            "成长生命"
+          ]
+        }
+      },
+      {
+        "role": "JUNGLE",
+        "region": "KR",
+        "rankTier": "emerald_plus",
+        "sampleSize": null,
+        "winRate": null,
+        "pickRate": null,
+        "tier": "T3",
+        "starter": [
+          "焰爪猫幼崽",
+          "生命药水"
+        ],
+        "core": [
+          "黄昏与黎明",
+          "裂隙制造者",
+          "中娅沙漏"
+        ],
+        "situational": [
+          "法师之靴",
+          "海克斯科技火箭腰带",
+          "影焰"
+        ],
+        "skillOrder": "主Q副W，有R点R",
+        "recommendedRunes": {
+          "primaryTree": "精密",
+          "keystone": "征服者",
+          "subRunes": [
+            "凯旋",
+            "传说：欢欣",
+            "恩赐解脱"
+          ],
+          "secondaryTree": "启迪",
+          "secondaryRunes": [
+            "神奇之鞋",
+            "星界洞悉"
+          ],
+          "shards": [
+            "攻速",
+            "适应之力",
+            "成长生命"
+          ]
+        }
       }
     ]
   }

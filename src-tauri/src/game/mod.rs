@@ -2057,6 +2057,17 @@ impl LcuService {
         }
         let path = format!("/lol-chat/v1/conversations/{conv_id}/messages");
 
+        // 同一局里别的队友（同样开着工具箱）已经发过战报时不再重复刷屏：
+        // 发送前先读聊天室最近消息，看到固定品牌头就跳过。
+        if let Ok(recent) = self
+            .lcu_request(cred, reqwest::Method::GET, &path, None)
+            .await
+        {
+            if chat_has_riftkit_report(&recent) {
+                return Ok("同局战报已存在，本次不重复发送".into());
+            }
+        }
+
         // 国服客户端要求带 type=chat；个别版本不接受额外字段，因此失败后降级为只发 body
         let body_for_retry = text.clone();
         let mut delivered = false;
@@ -2558,4 +2569,40 @@ fn non_lane_modes_never_receive_lane_role() {
     assert_eq!(parsed[0]["role"], "FLEX");
     assert_eq!(parsed[1]["mode"], "ranked_solo");
     assert_eq!(parsed[1]["role"], "MID");
+}
+
+
+/// 最近消息里是否已经有一条 RiftKit 队内战报（固定首行品牌头）。
+/// 只检查最近 30 条，避免历史消息误判；选人聊天室按房间隔离，不会串到别的对局。
+pub(crate) fn chat_has_riftkit_report(messages: &Value) -> bool {
+    const REPORT_HEADER: &str = "【RiftKit｜峡谷工具箱】";
+    messages
+        .as_array()
+        .map(|arr| {
+            arr.iter().rev().take(30).any(|m| {
+                m.get("body")
+                    .and_then(|b| b.as_str())
+                    .is_some_and(|b| b.contains(REPORT_HEADER))
+            })
+        })
+        .unwrap_or(false)
+}
+
+#[cfg(test)]
+mod chat_dedupe_tests {
+    use super::chat_has_riftkit_report;
+    use serde_json::json;
+
+    #[test]
+    fn detects_existing_riftkit_report_in_recent_messages() {
+        let empty = json!([]);
+        assert!(!chat_has_riftkit_report(&empty));
+        let tip_only = json!([{"body": "【RiftKit｜阵容提示】当前阵容伤害与前排比较均衡"}]);
+        assert!(!chat_has_riftkit_report(&tip_only));
+        let report = json!([
+            {"body": "hello"},
+            {"body": "【RiftKit｜峡谷工具箱】\n1楼 上路 58%"}
+        ]);
+        assert!(chat_has_riftkit_report(&report));
+    }
 }

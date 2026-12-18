@@ -95,6 +95,54 @@ describe("buildGrowthProfile", () => {
     const swingyScore = swingy.dims.find((d) => d.key === "consistency")!.ratio;
     expect(swingyScore).toBeLessThan(steadyScore);
   });
+
+  it("六维不再顶成满分：高光数据每条边都 ≤ 95 分", () => {
+    const carry = base({
+      kills: 20,
+      deaths: 0,
+      assists: 25,
+      cs: 300,
+      gold: 20000,
+      damageDealt: 60000,
+      damageTaken: 30000,
+      visionScore: 60,
+      teamKills: 30,
+      teamDamage: 80000,
+    });
+    const beast = buildGrowthProfile([carry, carry, carry])!;
+    for (const dim of beast.dims) {
+      expect(dim.ratio).toBeLessThanOrEqual(0.95);
+      expect(Math.round(dim.ratio * 100)).toBeLessThanOrEqual(95);
+    }
+  });
+
+  it("普通表现与高光表现能拉开梯度", () => {
+    const rough = base({
+      kills: 1,
+      deaths: 8,
+      assists: 2,
+      cs: 80,
+      gold: 6000,
+      damageDealt: 9000,
+      teamKills: 30,
+      teamDamage: 90000,
+    });
+    const great = base({
+      kills: 12,
+      deaths: 1,
+      assists: 14,
+      cs: 260,
+      gold: 16000,
+      damageDealt: 42000,
+      teamKills: 30,
+      teamDamage: 90000,
+    });
+    const avg = (profile: NonNullable<ReturnType<typeof buildGrowthProfile>>) =>
+      profile.dims.reduce((s, d) => s + d.ratio, 0) / profile.dims.length;
+    const low = buildGrowthProfile([rough, rough, rough])!;
+    const high = buildGrowthProfile([great, great, great])!;
+    expect(avg(high)).toBeGreaterThan(avg(low) + 0.15);
+  });
 });
 
 describe("listPlayedChampions", () => {

@@ -3,6 +3,7 @@ import {
   cardInsight,
   getHaidouHeroStat,
 } from "@/data/haidouData";
+import { wilsonLowerBound } from "@/features/data-quality/quality";
 import type { AugmentMeta, ChampionMeta } from "@/types/domain";
 
 /** 带海斗真实数据的推荐项：在原有 AugmentMeta 上补充胜率、评级和适配理由 */
@@ -93,8 +94,8 @@ export function recommendAugmentsForChampion(
       continue;
     }
     if (!r.reliable || r.grade === "C") continue;
-    // 小样本向英雄平均胜率收缩，避免低频极值占据首位。
-    const score = (r.win * r.count + heroStat.winRate * 500) / (r.count + 500);
+    // Wilson 95% 置信下界排序：样本越少下界越低，避免小样本极端胜率霸榜。
+    const score = wilsonLowerBound(r.win, r.count);
     scored.push({ aug, score });
   }
   scored.sort((a, b) => b.score - a.score);

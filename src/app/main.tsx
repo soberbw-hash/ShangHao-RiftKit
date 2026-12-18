@@ -11,6 +11,8 @@ const modeParam =
     : null;
 const isOverlayMode = modeParam === "overlay";
 const isToastMode = modeParam === "toast";
+const query = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : new URLSearchParams();
+const panelDemo = query.get("demo") === "1";
 
 /** 移除 index.html 里的启动占位；失败时用它显示错误，避免用户只看到一片纯白 */
 function clearBootSplash(errorText?: string) {
@@ -86,19 +88,38 @@ async function bootstrap() {
     return;
   }
 
+  // 界面预览中心：真实组件 + 示例数据，不需要进游戏
+  if (modeParam === "panel-preview") {
+    const { PanelPreviewPage } = await import("@/pages/PanelPreviewPage");
+    clearBootSplash();
+    ReactDOM.createRoot(document.getElementById("root")!).render(<PanelPreviewPage />);
+    return;
+  }
+  // 预览中心里的快捷键提示条（独立小窗，避免加载整个主界面）
+  if (modeParam === "shortcuts-demo") {
+    const { HudHotkeyStrip } = await import("@/features/hud/HotkeyControls");
+    clearBootSplash();
+    ReactDOM.createRoot(document.getElementById("root")!).render(
+      <div className="p-2"><HudHotkeyStrip demo /></div>,
+    );
+    return;
+  }
+
   // 局内出装跟随浮窗（默认隐藏，F8 呼出）
   if (modeParam === "build-overlay") {
     const { BuildFollowOverlay } = await import("@/pages/BuildFollowOverlay");
     clearBootSplash();
-    ReactDOM.createRoot(document.getElementById("root")!).render(<BuildFollowOverlay />);
+    ReactDOM.createRoot(document.getElementById("root")!).render(<BuildFollowOverlay demo={panelDemo} />);
     return;
   }
 
-  // 局内 Tab+Space 的详细战况面板（独立隐藏浮窗，按需显示）
+  // 局内 Tab 战力面板（按住 Tab）/ Tab+Space 战况分析（独立隐藏浮窗）
   if (modeParam === "tactics-overlay") {
     const { TacticsOverlay } = await import("@/pages/TacticsOverlay");
     clearBootSplash();
-    ReactDOM.createRoot(document.getElementById("root")!).render(<TacticsOverlay />);
+    ReactDOM.createRoot(document.getElementById("root")!).render(
+      <TacticsOverlay demo={panelDemo} />,
+    );
     return;
   }
 

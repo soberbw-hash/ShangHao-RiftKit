@@ -22,7 +22,7 @@ describe("16.24 全英雄检查", () => {
       if (picks.some((a) => traps.includes(a.name))) errors.push(c.name + " 冲突");
       for (const t of traps) if (![...rec.traps, ...rec.cautions].some((a) => a.name === t && a.iconUrl)) errors.push("避坑缺图 " + t);
       try {
-        if (!shopBlocks(c).some((b) => b.type.startsWith("海斗"))) errors.push(c.name + " 配装为空");
+        if (!shopBlocks(c, undefined, true).some((b) => b.type.includes("海斗"))) errors.push(c.name + " 海斗配装为空");
       } catch (e) { errors.push(String(e)); }
     }
     for (const a of AUGMENTS_DB.filter((i) => i.mode === "海克斯大乱斗")) {
