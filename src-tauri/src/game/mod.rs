@@ -1730,6 +1730,103 @@ impl LcuService {
     }
 
     /// 实机按召唤师名称#Tag 或当前本人查询最近 15 场对局详情
+    /// 大厅玩家卡片只叠加在匹配制大厅（匹配 / 排位 / 大乱斗 / 斗魂等）：
+    /// 云顶、自定义游戏、训练模式的大厅页面布局不同，不叠。
+    /// 返回 Some(queueId) 表示支持，None 表示不支持（队列号必须 > 0，自定义/训练通常是 0）。
+    pub(crate) fn lobby_card_queue_id(lobby: &Value) -> Option<i64> {
+        let cfg = lobby.get("gameConfig")?;
+        let mode = cfg.get("gameMode").and_then(|v| v.as_str()).unwrap_or("");
+        if mode.eq_ignore_ascii_case("TFT") {
+            return None;
+        }
+        for key in ["isCustom", "isPracticeTool", "isLobbyPractice"] {
+            if cfg.get(key).and_then(|v| v.as_bool()).unwrap_or(false) {
+                return None;
+            }
+        }
+        let queue_id = cfg
+            .get("queueId")
+            .and_then(|v| v.as_i64())
+            .filter(|q| *q > 0)?;
+        // 云顶之弈各队列（排位/匹配/狂暴/双人/新手）
+        if matches!(queue_id, 1090 | 1100 | 1110 | 1130 | 6000 | 6100) {
+            return None;
+        }
+        Some(queue_id)
+    }
+
+    /// 客户端此刻是否停在「匹配大厅」：是则返回 { queueId, lobbyId }，主页/自定义/云顶/失联返回 None。
+    /// 只读 LCU，不碰游戏也不写任何东西。
+    pub async fn lobby_card_info(&self) -> Option<Value> {
+        let (cred_opt, _, _) = self.discover_credentials_with_diag(None).await;
+        let (_dir, cred) = cred_opt?;
+        let lobby = self
+            .lcu_request(&cred, reqwest::Method::GET, "/lol-lobby/v2/lobby", None)
+            .await
+            .ok()?;
+        let queue_id = Self::lobby_card_queue_id(&lobby)?;
+        Some(json!({
+            "queueId": queue_id,
+            "lobbyId": lobby.get("lobbyId").cloned().unwrap_or(Value::Null)
+        }))
+    }
+
+    /// 大厅玩家卡片数据：当前匹配大厅里本人的近期战绩（按当前队列筛选由前端做）。
+    /// 不在大厅 / 不支持的大厅类型 / 拿不到召唤师时返回 None。
+    pub async fn fetch_lobby_card_scout(&self) -> Option<Value> {
+        let (cred_opt, _, _) = self.discover_credentials_with_diag(None).await;
+        let (_dir, cred) = cred_opt?;
+        let lobby = self
+            .lcu_request(&cred, reqwest::Method::GET, "/lol-lobby/v2/lobby", None)
+            .await
+            .ok()?;
+        let queue_id = Self::lobby_card_queue_id(&lobby)?;
+        let summoner = self
+            .lcu_request(
+                &cred,
+                reqwest::Method::GET,
+                "/lol-summoner/v1/current-summoner",
+                None,
+            )
+            .await
+            .ok()?;
+        let puuid = summoner
+            .get("puuid")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
+        if puuid.is_empty() {
+            return None;
+        }
+        let gname = summoner
+            .get("gameName")
+            .or_else(|| summoner.get("displayName"))
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        let tag = summoner
+            .get("tagLine")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        let display_name = if tag.is_empty() {
+            gname.to_string()
+        } else {
+            format!("{gname}#{tag}")
+        };
+        let raw_games = self
+            .fetch_recent_matches_by_puuid(&cred, &puuid, SCOUT_MATCH_SAMPLE)
+            .await
+            .unwrap_or_default();
+        let matches = Self::parse_lcu_match_list(
+            &raw_games,
+            &puuid,
+            &display_name,
+            "FLEX",
+            100,
+            SCOUT_MATCH_SAMPLE,
+        );
+        Some(json!({ "queueId": queue_id, "matches": matches }))
+    }
+
     pub async fn lookup_summoner_matches(
         self: &Arc<Self>,
         custom_path: Option<&str>,
@@ -2571,7 +2668,6 @@ fn non_lane_modes_never_receive_lane_role() {
     assert_eq!(parsed[1]["role"], "MID");
 }
 
-
 /// 最近消息里是否已经有一条 RiftKit 队内战报（固定首行品牌头）。
 /// 只检查最近 30 条，避免历史消息误判；选人聊天室按房间隔离，不会串到别的对局。
 pub(crate) fn chat_has_riftkit_report(messages: &Value) -> bool {
@@ -2604,5 +2700,75 @@ mod chat_dedupe_tests {
             {"body": "【RiftKit｜峡谷工具箱】\n1楼 上路 58%"}
         ]);
         assert!(chat_has_riftkit_report(&report));
+    }
+}
+
+#[cfg(test)]
+mod lobby_card_tests {
+    use super::LcuService;
+    use serde_json::json;
+
+    #[test]
+    fn lobby_card_only_for_matchmade_lobbies() {
+        // 匹配/排位大厅（自选模式 queue 430、单双排 420、海斗 2400）支持
+        assert_eq!(
+            LcuService::lobby_card_queue_id(&json!({
+                "gameConfig": { "gameMode": "CLASSIC", "queueId": 430, "isCustom": false }
+            })),
+            Some(430)
+        );
+        assert_eq!(
+            LcuService::lobby_card_queue_id(&json!({
+                "gameConfig": { "gameMode": "CLASSIC", "queueId": 420 }
+            })),
+            Some(420)
+        );
+        assert_eq!(
+            LcuService::lobby_card_queue_id(&json!({
+                "gameConfig": { "gameMode": "KIWI", "queueId": 2400 }
+            })),
+            Some(2400)
+        );
+        // 自定义 / 训练 / 云顶大厅布局不同，不叠
+        assert_eq!(
+            LcuService::lobby_card_queue_id(&json!({
+                "gameConfig": { "gameMode": "CLASSIC", "queueId": 430, "isCustom": true }
+            })),
+            None
+        );
+        assert_eq!(
+            LcuService::lobby_card_queue_id(&json!({
+                "gameConfig": { "gameMode": "CLASSIC", "isPracticeTool": true }
+            })),
+            None
+        );
+        // 队列号为 0（自定义/训练大厅常见）不叠
+        assert_eq!(
+            LcuService::lobby_card_queue_id(&json!({
+                "gameConfig": { "gameMode": "CLASSIC", "queueId": 0 }
+            })),
+            None
+        );
+        // 缺队列号不叠
+        assert_eq!(
+            LcuService::lobby_card_queue_id(&json!({
+                "gameConfig": { "gameMode": "CLASSIC" }
+            })),
+            None
+        );
+        assert_eq!(
+            LcuService::lobby_card_queue_id(&json!({
+                "gameConfig": { "gameMode": "TFT", "queueId": 1100 }
+            })),
+            None
+        );
+        assert_eq!(
+            LcuService::lobby_card_queue_id(&json!({
+                "gameConfig": { "gameMode": "CLASSIC", "queueId": 1100 }
+            })),
+            None
+        );
+        // 不在大厅（LCU 返回错误体/空对象）也不支持
+        assert_eq!(LcuService::lobby_card_queue_id(&json!({})), None);
     }
 }

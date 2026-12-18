@@ -621,7 +621,8 @@ pub async fn tick_champ_select_automation(
             .unwrap_or(true);
         let host_members = crate::host::current_host_context().members;
         let delay_ms = broadcast_delay_ms(&session, &host_members);
-        if !already_sent && chat_retry_allowed(session_id) && chat_delay_ready(session_id, delay_ms) {
+        if !already_sent && chat_retry_allowed(session_id) && chat_delay_ready(session_id, delay_ms)
+        {
             match lcu
                 .send_chat_in_session(
                     cred,
@@ -1504,7 +1505,10 @@ mod tests {
             json!({"id": "u1", "isSelf": false, "presence": "in-game"}),
             json!({"id": "u2", "isSelf": true, "presence": "in-game"}),
         ];
-        assert_eq!(broadcast_delay_ms(&self_cell3, &members_self_second), 900 + 150);
+        assert_eq!(
+            broadcast_delay_ms(&self_cell3, &members_self_second),
+            900 + 150
+        );
         assert_eq!(broadcast_delay_ms(&self_cell2, &members_self_second), 900);
     }
 }

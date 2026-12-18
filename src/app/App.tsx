@@ -22,7 +22,6 @@ import { buildPresets } from "@/features/augments/shop";
 
 export const App = () => {
   const activePrimaryNav = useAppStore((s) => s.activePrimaryNav);
-  const closeBehavior = useAppStore((s) => s.closeBehavior);
   const clientPhase = useAppStore((s) => s.clientStatus.phase);
   const currentChampionId = useAppStore((s) => s.clientStatus.currentChampionId ?? 0);
   const currentQueueId = useAppStore((s) => s.clientStatus.currentQueueId);
@@ -53,12 +52,10 @@ export const App = () => {
   }, []);
 
   useEffect(() => {
-    // 启动时把前端的关闭行为同步给 Rust，避免「点 X」与「任务栏关闭窗口」两套逻辑不一致
-    if (!isTauriRuntime()) return;
-    void desktopBridge.setCloseBehavior(closeBehavior);
     // 快捷键配置真源在前端本地存储；进程启动后先把当前值交给原生键盘钩子
+    if (!isTauriRuntime()) return;
     void desktopBridge.setHudHotkeys(useAppStore.getState().hudHotkeys);
-  }, [closeBehavior]);
+  }, []);
 
   useEffect(() => {
     if (!isTauriRuntime()) return;

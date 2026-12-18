@@ -169,36 +169,6 @@ export const ProphetPage = () => {
     });
   };
 
-  const sendLobbySummary = async () => {
-    const selfTeam = computedSlots.find((s) => s.slot.isSelf)?.slot.team === "red" ? "red" : "blue";
-    const lines = buildTidyLobbyReport(computedSlots, {
-      allowedTierIds: new Set(account.prophetConfig.sendTierIds),
-      includeSelf: account.prophetConfig.includeSelfHorse,
-      teamScope: selfTeam,
-      format: account.prophetConfig.lobbyReportFormat,
-      queueId: clientStatus.currentQueueId,
-    });
-    if (lines.length === 0) {
-      pushToast({ tone: "warning", title: "没有符合勾选档位的己方战绩摘要可发送" });
-      return;
-    }
-    if (!isRealLobbyActive || clientStatus.phase !== "champ-select") {
-      void navigator.clipboard?.writeText(lines.join("\n"));
-      pushToast({
-        tone: "info",
-        title: "当前不在英雄选择阶段，已复制战报到剪贴板",
-        detail: "进入选人界面后才能发送到选人聊天室；选人时可再点「发到选人聊天」",
-      });
-      return;
-    }
-    const res = await desktopBridge.sendLcuLobbyChat(lines);
-    pushToast({
-      tone: res.ok ? "success" : "warning",
-      title: res.ok ? "已发送战报至选人聊天室" : "选人聊天发送提示",
-      detail: res.message,
-    });
-  };
-
   const clientLabel = clientStatus.summonerName
     ? `${clientStatus.summonerName}${clientStatus.summonerTag ? ` #${clientStatus.summonerTag}` : ""}`
     : clientStatus.phase === "login"
@@ -305,9 +275,7 @@ export const ProphetPage = () => {
           <div className="mt-2 flex min-h-0 flex-1 flex-col gap-2">
             <MatchHeaderBar
               isRealLobbyActive={isRealLobbyActive}
-              canSendLobbyChat={clientStatus.phase === "champ-select"}
               onCopySummary={copyTidyReport}
-              onSendLobbySummary={sendLobbySummary}
               onToggleOverlay={() => {
                 void (async () => {
                   const res = await desktopBridge.toggleOverlayWindow();

@@ -178,6 +178,67 @@ pub fn verify_pending_manifest(
     Ok(manifest)
 }
 
+/// 自更新文件路径约束：辅助进程只能替换自己旁边的本程序，且暂存包必须来自应用目录。
+///
+/// `pending-update.json` 与命令行参数都是本地可改的，所以不能只信里面的路径：
+/// - 目标名只允许正式版 `ShangHao-RiftKit.exe` 与开发构建 `shanghao-lol.exe`
+/// - 目标必须与辅助进程位于同一目录（辅助进程就放在主程序旁边）
+/// - 暂存包必须位于 `ShangHao-LoL\updates\` 且路径不得包含 `..`
+pub fn validate_update_paths(
+    helper_exe: &Path,
+    target: &Path,
+    source: &Path,
+) -> Result<(), String> {
+    const TARGET_NAMES: [&str; 2] = ["shanghao-riftkit.exe", "shanghao-lol.exe"];
+    let target_name = target
+        .file_name()
+        .map(|n| n.to_string_lossy().to_ascii_lowercase())
+        .unwrap_or_default();
+    if !TARGET_NAMES.contains(&target_name.as_str()) {
+        return Err(format!(
+            "目标文件名不是 {}，拒绝替换：{}",
+            TARGET_NAMES.join(" / "),
+            target.display()
+        ));
+    }
+    let same_dir = match (helper_exe.parent(), target.parent()) {
+        (Some(helper_dir), Some(target_dir)) => {
+            let canon = |p: &Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
+            canon(helper_dir)
+                .to_string_lossy()
+                .eq_ignore_ascii_case(&canon(target_dir).to_string_lossy())
+        }
+        _ => false,
+    };
+    if !same_dir {
+        return Err(format!(
+            "目标程序与更新辅助进程不在同一目录，拒绝替换：{}",
+            target.display()
+        ));
+    }
+
+    let source_lower = source
+        .to_string_lossy()
+        .replace('/', "\\")
+        .to_ascii_lowercase();
+    if !source_lower.contains("shanghao-lol\\updates\\") {
+        return Err(format!(
+            "暂存包不在应用的 updates 目录，拒绝替换：{}",
+            source.display()
+        ));
+    }
+    if source
+        .components()
+        .any(|c| matches!(c, std::path::Component::ParentDir))
+    {
+        return Err("暂存路径包含 ..，拒绝替换".into());
+    }
+    if !source.is_file() {
+        return Err("暂存包不存在，取消更新".into());
+    }
+    Ok(())
+}
+
 /// 内置发布者公钥（hex 解码后供验签使用）
 pub fn default_public_key_bytes() -> Result<[u8; 32], String> {
     let raw = hex::decode(service::DEFAULT_PUBLIC_KEY_HEX).map_err(|_| "内置公钥不是合法 hex")?;
@@ -457,6 +518,46 @@ mod tests {
             Path::new("C:\\Temp")
         )
         .is_ok());
+    }
+
+    #[test]
+    fn update_paths_require_same_dir_and_known_exe_name() {
+        let base = std::env::temp_dir().join(format!("sh_upd_paths_{}", rand::random::<u32>()));
+        let app_dir = base.join("Programs").join("ShangHao-RiftKit");
+        let updates = base.join("ShangHao-LoL").join("updates");
+        std::fs::create_dir_all(&app_dir).unwrap();
+        std::fs::create_dir_all(&updates).unwrap();
+        let helper = app_dir.join("riftkit-updater.exe");
+        std::fs::write(&helper, b"helper").unwrap();
+        let target = app_dir.join("ShangHao-RiftKit.exe");
+        std::fs::write(&target, b"old").unwrap();
+        let source = updates.join("staged-0.9.0.exe");
+        std::fs::write(&source, b"new").unwrap();
+
+        assert!(validate_update_paths(&helper, &target, &source).is_ok());
+        // 开发构建文件名也允许替换
+        let dev_target = app_dir.join("shanghao-lol.exe");
+        assert!(validate_update_paths(&helper, &dev_target, &source).is_ok());
+
+        // 别的目录里的同名 exe 拒绝（防止辅助进程被当成任意文件替换器）
+        let other_dir = base.join("Other");
+        std::fs::create_dir_all(&other_dir).unwrap();
+        let other_target = other_dir.join("ShangHao-RiftKit.exe");
+        std::fs::write(&other_target, b"old").unwrap();
+        assert!(validate_update_paths(&helper, &other_target, &source).is_err());
+
+        // 任意文件名拒绝
+        let evil = app_dir.join("notepad.exe");
+        assert!(validate_update_paths(&helper, &evil, &source).is_err());
+
+        // 暂存包不在 updates 目录或带 .. 时拒绝
+        let foreign_source = app_dir.join("staged-0.9.0.exe");
+        std::fs::write(&foreign_source, b"new").unwrap();
+        assert!(validate_update_paths(&helper, &target, &foreign_source).is_err());
+        let dotted = updates.join("..").join("staged-0.9.0.exe");
+        assert!(validate_update_paths(&helper, &target, &dotted).is_err());
+
+        let _ = std::fs::remove_dir_all(base);
     }
 
     #[test]

@@ -25,7 +25,7 @@ import {
 import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
 import { aggregatePlayerScore, scoreSingleMatch } from "@/features/scoring/engine";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
-import { kdaToneClass, kdaToneHint, MatchTags } from "@/features/prophet/matchDisplay";
+import { kdaToneClass, kdaToneHint, MatchBadges } from "@/features/prophet/matchDisplay";
 import type { MatchParticipantStats } from "@/types/domain";
 
 
@@ -185,7 +185,7 @@ export const MatchHistoryPage = () => {
             ) : (
               <div className="sg-scroll min-h-0 flex-1 space-y-2 overflow-y-auto pb-3 pr-1 [scrollbar-gutter:auto]">
                 {/* 列头：与下方每一行使用同一套网格列宽，保证纵向对齐 */}
-                <div className="grid grid-cols-[76px_minmax(84px,1fr)_44px_116px_140px_70px] items-center gap-x-2 pl-4 pr-3 text-[11px] font-semibold text-[var(--sg-ink-2)]">
+                <div className="grid grid-cols-[68px_minmax(96px,1fr)_46px_106px_140px_52px] items-center gap-x-2 pl-4 pr-3 text-[11px] font-semibold text-[var(--sg-ink-2)]">
                   <span>英雄</span>
                   <span>对局</span>
                   <span>结果</span>
@@ -207,7 +207,7 @@ export const MatchHistoryPage = () => {
                         setSelectedMatchId(matchKey(m));
                         setShowReview(false);
                       }}
-                      className={`group relative grid w-full grid-cols-[76px_minmax(84px,1fr)_44px_116px_140px_70px] items-center gap-x-2 gap-y-0.5 overflow-hidden rounded-[14px] border pl-4 pr-3 py-2.5 text-left transition-[background,border-color,box-shadow] duration-150 ${
+                      className={`group relative grid w-full grid-cols-[68px_minmax(96px,1fr)_46px_106px_140px_52px] items-center gap-x-2 gap-y-1 overflow-hidden rounded-[14px] border pl-4 pr-3 py-2.5 text-left transition-[background,border-color,box-shadow] duration-150 ${
                         active
                           ? "sg-liquid-pill-active border-[var(--sg-blue)]/40"
                           : m.win
@@ -231,19 +231,10 @@ export const MatchHistoryPage = () => {
                         <SpellRuneCluster spells={m.summonerSpells} keystoneRune={m.keystoneRune} size="xs" />
                       </div>
 
-                      {/* 第 2 列：英雄名 + 高光标注 / 下方 KDA 明细（亮眼战绩变色） */}
-                      <div className="col-start-2 row-start-1 flex min-w-0 items-center gap-1.5">
-                        <span className="truncate text-[14px] font-semibold text-[var(--sg-ink-0)]">
+                      {/* 第 2 列第 1 行：英雄名（标注徽章挪到第 2 行右侧，名字不再被挤） */}
+                      <div className="col-start-2 row-start-1 min-w-0">
+                        <span className="block truncate text-[14px] font-semibold leading-[20px] text-[var(--sg-ink-0)]">
                           {m.championName}
-                        </span>
-                        <MatchTags match={m} limit={2} className="shrink-0" />
-                      </div>
-                      <div className="col-span-3 col-start-2 row-start-2 flex min-w-0 items-center gap-1.5 truncate text-[12px] font-medium tabular-nums text-[var(--sg-ink-1)]">
-                        <span className={`shrink-0 font-bold ${kdaToneClass(m)}`} title={kdaToneHint(m)}>
-                          {m.kills}/{m.deaths}/{m.assists}
-                        </span>
-                        <span className="truncate">
-                          {m.cs} 刀 · {(m.damageDealt / 1000).toFixed(1)}k 伤害
                         </span>
                       </div>
 
@@ -263,8 +254,29 @@ export const MatchHistoryPage = () => {
                       </div>
 
                       {/* 第 6 列：评分 / 时间 */}
-                      <div className="col-start-6 row-start-1 text-right tabular-nums text-[16px] font-bold text-[var(--sg-blue-deep)]">
+                      <div className="col-start-6 row-start-1 text-right tabular-nums text-[17px] font-bold leading-[20px] text-[var(--sg-blue-deep)]">
                         {res.score}
+                      </div>
+
+                      {/* 第 2 行：KDA / 补刀 / 伤害 分块留白，右侧空白放图标徽章（超神/五杀/四杀/三杀/MVP 等） */}
+                      <div className="col-span-4 col-start-2 row-start-2 flex min-w-0 items-center gap-2.5 text-[12px] tabular-nums">
+                        <span className="flex shrink-0 items-center gap-1.5">
+                          <span className="text-[10px] font-medium text-[var(--sg-ink-2)]">KDA</span>
+                          <span className={`font-bold ${kdaToneClass(m)}`} title={kdaToneHint(m)}>
+                            {m.kills}/{m.deaths}/{m.assists}
+                          </span>
+                        </span>
+                        <span aria-hidden="true" className="h-3 w-px shrink-0 bg-[var(--sg-divider)]" />
+                        <span className="shrink-0 whitespace-nowrap text-[11.5px] text-[var(--sg-ink-1)]">
+                          {m.cs}
+                          <span className="ml-1 text-[10px] text-[var(--sg-ink-2)]">刀</span>
+                        </span>
+                        <span aria-hidden="true" className="h-3 w-px shrink-0 bg-[var(--sg-divider)]" />
+                        <span className="shrink-0 whitespace-nowrap text-[11.5px] text-[var(--sg-ink-1)]">
+                          {(m.damageDealt / 1000).toFixed(1)}k
+                          <span className="ml-1 text-[10px] text-[var(--sg-ink-2)]">伤害</span>
+                        </span>
+                        <MatchBadges match={m} className="ml-auto min-w-0 justify-end" />
                       </div>
                       <div className="col-start-6 row-start-2 whitespace-nowrap text-right text-[10px] tabular-nums text-[var(--sg-ink-2)]">
                         {formatPlayedAt(m.playedAt)}
@@ -317,12 +329,14 @@ export const MatchHistoryPage = () => {
                             {clientStatus.rankedTier ? (
                               <RankCrestBadge tierText={clientStatus.rankedTier} compact />
                             ) : null}
-                            <MatchTags match={selectedMatch} className="shrink-0" />
+                            <MatchBadges match={selectedMatch} className="shrink-0" />
                           </div>
-                          <div className="mt-1 flex min-w-0 items-center gap-1.5 truncate text-[12px] tabular-nums text-[var(--sg-ink-2)]">
+                          <div className="mt-1 flex min-w-0 items-center gap-2 truncate text-[12px] tabular-nums text-[var(--sg-ink-2)]">
+                            <span className="text-[10px] font-medium text-[var(--sg-ink-2)]">KDA</span>
                             <span className={`shrink-0 font-bold ${kdaToneClass(selectedMatch)}`} title={kdaToneHint(selectedMatch)}>
                               {selectedMatch.kills}/{selectedMatch.deaths}/{selectedMatch.assists}
                             </span>
+                            <span aria-hidden="true" className="h-3 w-px shrink-0 bg-[var(--sg-divider)]" />
                             <span className="truncate">
                               经济 {selectedMatch.gold} · 视野 {selectedMatch.visionScore} · 承伤 {selectedMatch.damageTaken}
                             </span>

@@ -25,8 +25,6 @@ type FocusTarget =
   | { kind: "setting"; tab: string };
 
 
-export type CloseBehavior = "minimize-to-tray" | "exit";
-
 export interface UiSlice {
   activePage: NavPageId;
   activePrimaryNav: PrimaryNavId;
@@ -56,7 +54,6 @@ export interface UiSlice {
   particlesEnabled: boolean;
   entertainmentRank: string;
   nicknameGlow: boolean;
-  closeBehavior: CloseBehavior;
   alwaysOnTop: boolean;
   /** 局内快捷键（设置页可改，Rust 钩子只读） */
   hudHotkeys: HudHotkeysConfig;
@@ -66,7 +63,6 @@ export interface UiSlice {
   setPrimaryAndTab: (primary: PrimaryNavId, tab?: string) => void;
   setSidebarCollapsed: (collapsed: boolean) => void;
   setGlobalSearch: (q: string) => void;
-  setCloseBehavior: (behavior: CloseBehavior) => void;
   setAlwaysOnTop: (pinned: boolean) => void;
   pushToast: (toast: Omit<ToastItem, "id">) => void;
   dismissToast: (id: string) => void;
@@ -80,7 +76,6 @@ export const createUiSlice = (
     particlesEnabled: boolean;
     entertainmentRank: string;
     nicknameGlow: boolean;
-    closeBehavior: CloseBehavior;
     alwaysOnTop: boolean;
     hudHotkeys: HudHotkeysConfig;
   },
@@ -188,21 +183,6 @@ export const createUiSlice = (
       (payload.accounts ? Object.values(payload.accounts)[0] : undefined);
     if (!extracted) return;
     set({ profile: normalizeAccount(extracted) });
-  },
-
-  setCloseBehavior: (closeBehavior) => {
-    void desktopBridge.setCloseBehavior(closeBehavior);
-    // 记住这是用户明确选择，下次启动不再按默认覆盖
-    try {
-      localStorage.setItem("shanghao-close-behavior-explicit-v2", "1");
-    } catch {
-      // 忽略存储失败
-    }
-    set((s) => {
-      const next = { ...s, closeBehavior };
-      persist(next);
-      return next;
-    });
   },
 
   setAlwaysOnTop: (alwaysOnTop) => {

@@ -167,8 +167,8 @@ if ($LocalOnly) {
 Step "提交并打标签 $tag"
 Push-Location $root
 try {
-    & $git add -u
-    # 构建产物不进源码仓库（release/ 已忽略），只提交版本号与文档变更
+    & $git add -A
+    # 构建产物不进源码仓库（release/ 已忽略），只提交源码、素材与文档变更（含新增文件）
     if (& $git status --porcelain) {
         & $git -c user.name="sober" -c user.email="sober@local" commit -q -m "release: $tag"
         Write-Host "    已提交"

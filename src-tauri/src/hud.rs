@@ -67,6 +67,8 @@ pub struct Frame {
     draft: bool,
     /// 局内 Tab 附着条：进入 InGame 即为 true（是否显示由玩家是否按住计分板键决定）
     tab: bool,
+    /// 客户端匹配大厅：玩家卡牌（头像/称号/徽章）下方叠加大厅战绩卡
+    lobby_card: bool,
     champion: Option<i64>,
     generation: u64,
     epoch: u64,
@@ -92,12 +94,21 @@ static HOOK_SHOP_DOWN: AtomicBool = AtomicBool::new(false);
 /// Esc：商店被 Esc 关掉时同步收起出装面板
 static HOOK_BUILD_CLOSE: AtomicBool = AtomicBool::new(false);
 static HOOK_ESC_DOWN: AtomicBool = AtomicBool::new(false);
+/// 回城键：按下沿（消费一次置回 false），用来在回城引导完成后自动弹出出装跟随
+static HOOK_RECALL_PRESS: AtomicBool = AtomicBool::new(false);
+static HOOK_RECALL_DOWN: AtomicBool = AtomicBool::new(false);
 /// 当前对局窗口句柄（由主循环在确认进入局内后写入；0 表示当前不在对局）
 static GAME_HWND: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 /// 详细战况框（Tab+Space）当前是否可见；前端轮询用，避免隐藏 WebView 漏事件后停在白屏
 static TACTICS_VISIBLE: AtomicBool = AtomicBool::new(false);
 /// 出装跟随浮窗是否可见；前端轮询用，避免隐藏 WebView 漏事件后停在「同步中」
 static BUILD_VISIBLE: AtomicBool = AtomicBool::new(false);
+/// 当前玩家是否阵亡（由主循环轮询 live client 数据写入；出装跟随在阵亡期间自动显示）
+static LIVE_SELF_DEAD: AtomicBool = AtomicBool::new(false);
+/// 当前模式能不能回城（大乱斗/海斗/斗魂没有回城，按回城键不该触发出装面板）
+static LIVE_CAN_RECALL: AtomicBool = AtomicBool::new(true);
+/// 回城按键（默认 B，读自游戏 PersistedSettings 的 evtUseItem7）
+static HOOK_RECALL_VK: AtomicI32 = AtomicI32::new(0x42);
 
 /// 供前端轮询：详细战况框当前是否应显示（只读原子量，不碰窗口）
 pub fn tactics_visible() -> bool {
@@ -133,6 +144,8 @@ pub fn set_hotkeys(enabled: bool, scoreboard_vk: i32, detail_vk: i32, build_vk: 
     HOOK_F8_DOWN.store(false, Ordering::Relaxed);
     HOOK_SHOP_DOWN.store(false, Ordering::Relaxed);
     HOOK_ESC_DOWN.store(false, Ordering::Relaxed);
+    HOOK_RECALL_PRESS.store(false, Ordering::Relaxed);
+    HOOK_RECALL_DOWN.store(false, Ordering::Relaxed);
     HOOK_BUILD_TOGGLE.store(false, Ordering::Relaxed);
     HOOK_SHOP_TOGGLE.store(false, Ordering::Relaxed);
     HOOK_BUILD_CLOSE.store(false, Ordering::Relaxed);
@@ -168,7 +181,11 @@ pub fn hide_panels(app: &tauri::AppHandle) {
             if let Ok(hwnd) = win.hwnd() {
                 hide_hwnd(hwnd);
             }
-            let _ = app2.emit_to("build-overlay", "riftkit://build-show", serde_json::json!({ "show": false }));
+            let _ = app2.emit_to(
+                "build-overlay",
+                "riftkit://build-show",
+                serde_json::json!({ "show": false }),
+            );
         }
     });
 }
@@ -213,6 +230,15 @@ unsafe extern "system" fn keyboard_hook(code: i32, wparam: WPARAM, lparam: LPARA
             } else if up {
                 HOOK_SHOP_DOWN.store(false, Ordering::Relaxed);
             }
+        } else if vk == HOOK_RECALL_VK.load(Ordering::Relaxed) {
+            // 回城键：只记按下沿，交给热键任务起 8 秒引导计时
+            if down {
+                if !HOOK_RECALL_DOWN.swap(true, Ordering::Relaxed) {
+                    HOOK_RECALL_PRESS.store(true, Ordering::Relaxed);
+                }
+            } else if up {
+                HOOK_RECALL_DOWN.store(false, Ordering::Relaxed);
+            }
         } else if vk == 0x1B {
             // Esc 关闭商店时，出装面板跟着收起
             if down {
@@ -237,7 +263,9 @@ fn ensure_key_hook() {
             // 先强制创建本线程的消息队列：低级钩子要靠它接收按键消息
             let mut boot = MSG::default();
             let _ = PeekMessageW(&mut boot, None, 0, 0, PM_NOREMOVE);
-            let hmod = GetModuleHandleW(None).ok().map(|m| windows::Win32::Foundation::HINSTANCE(m.0));
+            let hmod = GetModuleHandleW(None)
+                .ok()
+                .map(|m| windows::Win32::Foundation::HINSTANCE(m.0));
             let hook = match SetWindowsHookExW(WH_KEYBOARD_LL, Some(keyboard_hook), hmod, 0) {
                 Ok(h) => h,
                 Err(e) => {
@@ -306,7 +334,12 @@ fn place_tactics(app: &tauri::AppHandle, f: &Frame, visible: bool, detail: bool)
 
 /// 把 Tab 状态（按住/详细/计分板镜像）推给常驻的 augment-overlay 窗口：
 /// 它负责画 Tab 文字注释，不依赖弹出窗口。
-fn push_tab_state(app: &tauri::AppHandle, prefs: &crate::game_ui::GameUiPrefs, held: bool, detail: bool) {
+fn push_tab_state(
+    app: &tauri::AppHandle,
+    prefs: &crate::game_ui::GameUiPrefs,
+    held: bool,
+    detail: bool,
+) {
     let _ = app.emit_to(
         "augment-overlay",
         "riftkit://tab-state",
@@ -319,8 +352,89 @@ fn push_tab_state(app: &tauri::AppHandle, prefs: &crate::game_ui::GameUiPrefs, h
     );
 }
 
-/// 出装跟随浮窗：摆在计分板正上方的空区（水平居中、顶部时间条下方），
-/// 不压英雄/技能栏、不压小地图，也不和商店面板抢位置；尺寸按系统缩放保证可读。
+/// 出装跟随浮窗的位置与尺寸：左侧中部空区（顶部队友栏/计分条下方、聊天框上方、
+/// Tab 计分板左侧之外），不压技能栏与小地图，也不和商店面板抢位置。
+/// 设计稿 320×136；按对局窗口宽度的 13.5% 取宽，最小 300 逻辑像素。
+fn build_panel_rect(x: i32, y: i32, w: i32, h: i32, scale: f64) -> (i32, i32, i32, i32) {
+    let wf = w as f64;
+    let hf = h as f64;
+    let pw = (wf * 0.135).max(300.0 * scale).round() as i32;
+    let ph = ((pw as f64) * (136.0 / 320.0)).round() as i32;
+    let px = x + (wf * 0.012).round() as i32;
+    let py = y + (hf * 0.44).round() as i32;
+    (px, py, pw, ph)
+}
+
+/// 从 live client 的 allgamedata 里读当前玩家是否阵亡。
+/// activePlayer 与 allPlayers 的名字格式可能不一致（带不带 #标签），与前端 findSelfPlayer 同样逐级回退。
+fn self_is_dead(data: &serde_json::Value) -> Option<bool> {
+    let active = data.get("activePlayer")?;
+    let name_of = |v: &serde_json::Value| -> String {
+        v.get("riotIdGameName")
+            .and_then(|x| x.as_str())
+            .filter(|s| !s.is_empty())
+            .or_else(|| v.get("summonerName").and_then(|x| x.as_str()))
+            .unwrap_or("")
+            .trim()
+            .to_lowercase()
+    };
+    let active_name = name_of(active);
+    let players = data.get("allPlayers")?.as_array()?;
+    let head = active_name.split('#').next().unwrap_or("").to_string();
+    let mut matched: Option<&serde_json::Value> = None;
+    if !active_name.is_empty() {
+        matched = players.iter().find(|p| name_of(p) == active_name);
+        if matched.is_none() && !head.is_empty() {
+            matched = players
+                .iter()
+                .find(|p| name_of(p).split('#').next().unwrap_or("") == head);
+        }
+    }
+    if matched.is_none() && players.len() == 1 {
+        matched = players.first();
+    }
+    let target = matched?;
+    Some(
+        target
+            .get("isDead")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false),
+    )
+}
+
+/// 当前模式是否存在回城：大乱斗(ARAM)、海斗(KIWI)、斗魂竞技场(CHERRY) 没有回城键，
+/// 读不到模式时按可以回城处理（排位/匹配默认是 CLASSIC）。
+fn game_allows_recall(data: &serde_json::Value) -> bool {
+    let mode = data
+        .get("gameData")
+        .and_then(|g| g.get("gameMode"))
+        .and_then(|m| m.as_str())
+        .unwrap_or("")
+        .to_uppercase();
+    if mode.is_empty() {
+        return true;
+    }
+    !matches!(mode.as_str(), "ARAM" | "KIWI" | "CHERRY")
+}
+
+/// 回城引导期间会打断回城的输入：右键移动、S 停止、技能键、召唤师技能键、物品栏 1~7。
+/// 读不到游戏内改键，按常见默认键粗判；返回按下的位掩码，交给调用方做「新按下」判断
+/// （起手前就按着的键，比如刚点完右键再按 B，不算打断）。
+fn recall_key_mask() -> u32 {
+    use windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState;
+    const VKS: [i32; 15] = [
+        0x02, 0x53, 0x51, 0x57, 0x45, 0x52, 0x44, 0x46, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37,
+    ];
+    let mut mask = 0u32;
+    for (i, vk) in VKS.iter().enumerate() {
+        if unsafe { GetAsyncKeyState(*vk) < 0 } {
+            mask |= 1 << i;
+        }
+    }
+    mask
+}
+
+/// 出装跟随浮窗：左侧中部空区。回城完成 / 阵亡 / 打开商店时自动显示。
 fn place_build_panel(app: &tauri::AppHandle, f: &Frame, visible: bool) {
     let app2 = app.clone();
     let (x, y, w, h) = (f.x, f.y, f.width, f.height);
@@ -342,11 +456,7 @@ fn place_build_panel(app: &tauri::AppHandle, f: &Frame, visible: bool) {
             return;
         }
         let scale = win.scale_factor().unwrap_or(1.0);
-        // 设计稿 320×136；按对局窗口宽度的 13.5% 取宽，最小 300 逻辑像素
-        let pw = ((w as f64) * 0.135).max(300.0 * scale).round() as i32;
-        let ph = ((pw as f64) * (136.0 / 320.0)).round() as i32;
-        let px = x + (w - pw) / 2;
-        let py = y + ((h as f64) * 0.066).round() as i32;
+        let (px, py, pw, ph) = build_panel_rect(x, y, w, h, scale);
         BUILD_VISIBLE.store(true, Ordering::Relaxed);
         unsafe {
             let _ = SetWindowPos(
@@ -418,6 +528,21 @@ fn only_hit_visible_portraits() {
     assert_eq!(portrait_at(bounds, POINT { x: 550, y: 632 }), None);
 }
 
+/// 出装跟随浮窗的四个来源：任一成立就显示（F8 手动 / 商店 / 阵亡 / 回城完成）。
+#[derive(Default, Clone, Copy)]
+struct BuildSources {
+    manual: bool,
+    shop: bool,
+    death: bool,
+    recall: bool,
+}
+
+impl BuildSources {
+    fn any(&self) -> bool {
+        self.manual || self.shop || self.death || self.recall
+    }
+}
+
 /// 独立的局内热键轮询任务（约 16ms 一次）。
 ///
 /// 之前热键轮询塞在主循环里，被每 1.1 秒一次的 live-game 网络请求阻塞，且只在
@@ -429,7 +554,13 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
         let mut tab_held = false;
         let mut tab_detail = false;
         let mut prev_space = false;
-        let mut build_open = false;
+        let mut build = BuildSources::default();
+        let mut build_shown = false;
+        let mut prev_dead = false;
+        let mut prev_recall_down = false;
+        let mut recall_due: Option<Instant> = None;
+        let mut recall_hide_at: Option<Instant> = None;
+        let mut prev_cancel_mask: u32 = 0;
         let mut prev_build_down = false;
         let mut prev_shop_down = false;
         let mut prev_esc_down = false;
@@ -449,8 +580,11 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
                         place_tactics(&app, lf, false, false);
                     }
                 }
-                if build_open {
-                    build_open = false;
+                if build_shown || build.any() {
+                    build = BuildSources::default();
+                    build_shown = false;
+                    recall_due = None;
+                    recall_hide_at = None;
                     if let Some(lf) = last_frame.as_ref() {
                         place_build_panel(&app, lf, false);
                     }
@@ -462,9 +596,13 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
                 HOOK_F8_DOWN.store(false, Ordering::Relaxed);
                 HOOK_SHOP_DOWN.store(false, Ordering::Relaxed);
                 HOOK_ESC_DOWN.store(false, Ordering::Relaxed);
+                HOOK_RECALL_PRESS.store(false, Ordering::Relaxed);
+                HOOK_RECALL_DOWN.store(false, Ordering::Relaxed);
                 prev_build_down = false;
                 prev_shop_down = false;
                 prev_esc_down = false;
+                prev_dead = false;
+                prev_recall_down = false;
                 poll_logged = 0;
                 continue;
             };
@@ -478,12 +616,18 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
                 .unwrap_or_default();
             // 自定义键优先；默认 0 表示继续跟随玩家自己的游戏计分板键
             let custom = USER_SCOREBOARD_VK.load(Ordering::Relaxed);
-            let vk = if custom > 0 { custom } else { prefs.scoreboard_vk() };
+            let vk = if custom > 0 {
+                custom
+            } else {
+                prefs.scoreboard_vk()
+            };
             let shop_vk = prefs.shop_vk();
+            let recall_vk = prefs.recall_vk();
             let detail_vk = USER_DETAIL_VK.load(Ordering::Relaxed);
             let build_vk = USER_BUILD_VK.load(Ordering::Relaxed);
             HOOK_VK.store(vk, Ordering::Relaxed);
             HOOK_SHOP_VK.store(shop_vk, Ordering::Relaxed);
+            HOOK_RECALL_VK.store(recall_vk, Ordering::Relaxed);
             if poll_logged != f.epoch {
                 poll_logged = f.epoch;
                 crate::game_ui::diag(
@@ -498,7 +642,8 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
 
             // 低级钩子为主，GetAsyncKeyState 兜底（游戏非管理员时也能读）
             let held = HOOK_TAB_DOWN.load(Ordering::Relaxed) || unsafe { GetAsyncKeyState(vk) < 0 };
-            let space = HOOK_SPACE_DOWN.load(Ordering::Relaxed) || unsafe { GetAsyncKeyState(detail_vk) < 0 };
+            let space = HOOK_SPACE_DOWN.load(Ordering::Relaxed)
+                || unsafe { GetAsyncKeyState(detail_vk) < 0 };
             let mut changed = false;
             if held != tab_held {
                 tab_held = held;
@@ -522,32 +667,99 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
                 place_tactics(&app, &f, tab_held && tab_detail, tab_detail);
             }
 
-            // F8 出装跟随开关
-            let build_down = HOOK_F8_DOWN.load(Ordering::Relaxed) || unsafe { GetAsyncKeyState(build_vk) < 0 };
+            // ---- 出装跟随：阵亡期间一直显示，复活即收起 ----
+            let dead_now = LIVE_SELF_DEAD.load(Ordering::Relaxed);
+            if dead_now != prev_dead {
+                prev_dead = dead_now;
+                build.death = dead_now;
+                if dead_now {
+                    recall_due = None;
+                    recall_hide_at = None;
+                }
+                crate::game_ui::diag("keys", &format!("self dead={dead_now}"));
+            }
+
+            // ---- 回城：按回城键开始约 8 秒引导，走完（没被打断）自动弹出 15 秒 ----
+            let can_recall = LIVE_CAN_RECALL.load(Ordering::Relaxed);
+            let recall_down = HOOK_RECALL_PRESS.swap(false, Ordering::Relaxed)
+                || unsafe { GetAsyncKeyState(recall_vk) < 0 };
+            if recall_down && !prev_recall_down && !dead_now && can_recall {
+                recall_due = Some(Instant::now() + Duration::from_millis(7850));
+                // 起手时已按着的键（比如刚点完地再按 B）不当作打断
+                prev_cancel_mask = recall_key_mask();
+                crate::game_ui::diag("keys", "recall started");
+            }
+            if !can_recall && recall_due.is_some() {
+                recall_due = None;
+            }
+            prev_recall_down = recall_down;
+            if let Some(due) = recall_due {
+                let mask = recall_key_mask();
+                let new_press = mask & !prev_cancel_mask;
+                prev_cancel_mask = mask;
+                if dead_now {
+                    recall_due = None;
+                } else if new_press != 0 {
+                    recall_due = None;
+                    crate::game_ui::diag("keys", &format!("recall interrupted mask={new_press}"));
+                } else if Instant::now() >= due {
+                    recall_due = None;
+                    build.recall = true;
+                    recall_hide_at = Some(Instant::now() + Duration::from_secs(15));
+                    crate::game_ui::diag("keys", "recall complete -> build panel open");
+                }
+            }
+            if let Some(hide_at) = recall_hide_at {
+                if Instant::now() >= hide_at {
+                    recall_hide_at = None;
+                    build.recall = false;
+                    crate::game_ui::diag("keys", "recall panel timeout");
+                }
+            }
+
+            // F8：可见时一键收起，不可见时手动呼出
+            let build_down =
+                HOOK_F8_DOWN.load(Ordering::Relaxed) || unsafe { GetAsyncKeyState(build_vk) < 0 };
             if build_down && !prev_build_down {
-                build_open = !build_open;
-                crate::game_ui::diag("keys", &format!("build panel toggled open={build_open}"));
-                place_build_panel(&app, &f, build_open);
+                if build.any() {
+                    build = BuildSources::default();
+                    recall_due = None;
+                    recall_hide_at = None;
+                } else {
+                    build.manual = true;
+                }
+                crate::game_ui::diag("keys", &format!("build panel toggled open={}", build.any()));
             }
             prev_build_down = build_down;
 
             // 商店开关：开商店弹出出装跟随，再按一次收起
-            let shop_down = HOOK_SHOP_DOWN.load(Ordering::Relaxed) || unsafe { GetAsyncKeyState(shop_vk) < 0 };
+            let shop_down =
+                HOOK_SHOP_DOWN.load(Ordering::Relaxed) || unsafe { GetAsyncKeyState(shop_vk) < 0 };
             if shop_down && !prev_shop_down {
-                build_open = !build_open;
-                crate::game_ui::diag("keys", &format!("shop toggled -> build panel open={build_open}"));
-                place_build_panel(&app, &f, build_open);
+                build.shop = !build.shop;
+                crate::game_ui::diag(
+                    "keys",
+                    &format!("shop toggled -> build panel open={}", build.any()),
+                );
             }
             prev_shop_down = shop_down;
 
-            // Esc 收起出装跟随
-            let esc_down = HOOK_ESC_DOWN.load(Ordering::Relaxed) || unsafe { GetAsyncKeyState(0x1B) < 0 };
-            if esc_down && !prev_esc_down && build_open {
-                build_open = false;
+            // Esc 收起出装跟随（阵亡期间也不会反复弹回来，等下一次阵亡再触发）
+            let esc_down =
+                HOOK_ESC_DOWN.load(Ordering::Relaxed) || unsafe { GetAsyncKeyState(0x1B) < 0 };
+            if esc_down && !prev_esc_down && build.any() {
+                build = BuildSources::default();
+                recall_due = None;
+                recall_hide_at = None;
                 crate::game_ui::diag("keys", "esc -> build panel closed");
-                place_build_panel(&app, &f, false);
             }
             prev_esc_down = esc_down;
+
+            let visible = build.any();
+            if visible != build_shown {
+                build_shown = visible;
+                place_build_panel(&app, &f, visible);
+            }
 
             HOOK_BUILD_TOGGLE.store(false, Ordering::Relaxed);
             HOOK_SHOP_TOGGLE.store(false, Ordering::Relaxed);
@@ -574,6 +786,9 @@ pub fn track(
         ensure_key_hook();
         spawn_hotkey_task(app.clone(), service.clone());
         let mut live_at: Option<Instant> = None;
+        // 大厅战绩卡：确认客户端真的停在匹配大厅里（不是主页/自定义/云顶），1.5s 查一次
+        let mut lobby_at: Option<Instant> = None;
+        let mut lobby_card = false;
         while !service.is_stopped() {
             if let Some(f) = last.as_ref().filter(|f| f.draft && f.team) {
                 use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
@@ -609,7 +824,9 @@ pub fn track(
             let snapshot = service.snapshot();
             let state = snapshot.status;
             let draft = state.phase == ClientPhase::ChampSelect;
-            let playing = draft || matches!(state.phase, ClientPhase::InGame);
+            let in_game = matches!(state.phase, ClientPhase::InGame);
+            let lobby_phase = matches!(state.phase, ClientPhase::Lobby | ClientPhase::Matchmaking);
+            let playing = draft || in_game || lobby_phase;
             if !playing && !active {
                 continue;
             }
@@ -622,14 +839,24 @@ pub fn track(
             };
             let cfg = rules.read().await;
             let team = draft && cfg.team_hud;
-            let in_game = matches!(state.phase, ClientPhase::InGame);
-            let scan = cfg.haidou_hud
-                && (draft || in_game)
-                && state.current_queue_id == Some(2400);
+            let scan = cfg.haidou_hud && (draft || in_game) && state.current_queue_id == Some(2400);
             drop(cfg);
+            if lobby_phase {
+                let due = lobby_at
+                    .map(|t| t.elapsed() >= Duration::from_millis(1500))
+                    .unwrap_or(true);
+                if due {
+                    lobby_at = Some(Instant::now());
+                    lobby_card = lcu.lobby_card_info().await.is_some();
+                }
+            } else if lobby_at.is_some() || lobby_card {
+                lobby_at = None;
+                lobby_card = false;
+            }
+            let show_lobby_card = lobby_card && !draft && !in_game;
             client = unsafe { GetForegroundWindow().0 as usize };
-            let mut frame = if playing && (team || scan || in_game) {
-                foreground(draft).map(|[x, y, width, height]| Frame {
+            let mut frame = if playing && (team || scan || in_game || show_lobby_card) {
+                foreground(draft || show_lobby_card).map(|[x, y, width, height]| Frame {
                     x,
                     y,
                     width,
@@ -638,6 +865,7 @@ pub fn track(
                     scan,
                     draft,
                     tab: in_game,
+                    lobby_card: show_lobby_card,
                     champion: state.current_champion_id,
                     generation: snapshot.session_id,
                     lobby: state.lobby_session_id,
@@ -659,7 +887,16 @@ pub fn track(
                     &format!(
                         "epoch={} -> {:?}",
                         epoch + 1,
-                        frame.as_ref().map(|f| (f.draft, f.tab, f.scan, f.x, f.y, f.width, f.height))
+                        frame.as_ref().map(|f| (
+                            f.draft,
+                            f.tab,
+                            f.scan,
+                            f.lobby_card,
+                            f.x,
+                            f.y,
+                            f.width,
+                            f.height
+                        ))
                     ),
                 );
                 epoch += 1;
@@ -686,11 +923,17 @@ pub fn track(
             }
             // 预加载对局公开数据：进对局后就开始拉，面板一打开就是现成的，不出现「加载中」
             if in_game && frame.is_some() {
-                let due = live_at.map(|t| t.elapsed() >= Duration::from_millis(1100)).unwrap_or(true);
+                let due = live_at
+                    .map(|t| t.elapsed() >= Duration::from_millis(1100))
+                    .unwrap_or(true);
                 if due {
                     live_at = Some(Instant::now());
                     match lcu.live_all_game_data().await {
                         Ok(data) => {
+                            if let Some(dead) = self_is_dead(&data) {
+                                LIVE_SELF_DEAD.store(dead, Ordering::Relaxed);
+                            }
+                            LIVE_CAN_RECALL.store(game_allows_recall(&data), Ordering::Relaxed);
                             let _ = app.emit_to("tactics-overlay", "riftkit://live-game", &data);
                             let _ = app.emit_to("build-overlay", "riftkit://live-game", &data);
                         }
@@ -699,6 +942,8 @@ pub fn track(
                 }
             } else if !in_game {
                 live_at = None;
+                LIVE_SELF_DEAD.store(false, Ordering::Relaxed);
+                LIVE_CAN_RECALL.store(true, Ordering::Relaxed);
             }
             if ticks == 0 {
                 let _ = win.emit_to("augment-overlay", "riftkit://hud-frame", &frame);
@@ -729,15 +974,17 @@ impl Frame {
             // team：左侧 5 行队友战绩条 + 顶部备战席每个头像的「档位角标 + 小胜率」两个 label（最多 10×2=20），合计上限 25
             "team" if self.draft && self.team && (1..=25).contains(&labels.len()) => {}
             "cards" if self.scan && (2..=3).contains(&labels.len()) => {}
-            // tab：局内按住计分板键时，贴在官方计分板左右外侧的胶囊
-            "tab" if !self.draft && self.tab && (1..=10).contains(&labels.len()) => {}
+            // tab：局内按住计分板键时，行外「胜率 / KD」小字 + 行内 ID 右侧档位称号，最多 10 人 × 2
+            "tab" if !self.draft && self.tab && (1..=20).contains(&labels.len()) => {}
+            // lobby：客户端匹配大厅玩家卡牌下方的战绩卡（单张）
+            "lobby" if self.lobby_card && labels.len() == 1 => {}
             _ => return false,
         }
         labels.iter().all(|l| {
             let base = l.w > 0
                 && l.h > 0
                 && l.w <= 1100
-                && l.h <= 108
+                && l.h <= 256
                 && l.x >= 0
                 && l.y >= 0
                 && l.x <= self.width - l.w
@@ -765,6 +1012,15 @@ impl Frame {
                         && l.y + l.h <= self.height * 5 / 6
                         && l.h <= self.height / 16
                         && l.w <= self.height / 2
+                }
+                "lobby" => {
+                    // 中央卡牌列（0.25W~0.6W）中下部（0.6H~0.8H），不能飘到别处
+                    l.x >= self.width / 5
+                        && l.x + l.w <= self.width * 3 / 5
+                        && l.y >= self.height * 3 / 5
+                        && l.y + l.h <= self.height * 4 / 5
+                        && l.w <= self.width / 5
+                        && l.h <= self.height / 10
                 }
                 _ => l.w <= self.width / 4 && l.h <= self.height / 10 && l.y >= self.height / 4,
             }
@@ -875,17 +1131,22 @@ pub fn present(
             return;
         };
         let snapshot = win.state::<crate::AppRuntime>().state.snapshot();
-        let expected = if f.draft {
-            ClientPhase::ChampSelect
+        let phase_ok = if f.draft {
+            snapshot.status.phase == ClientPhase::ChampSelect
+        } else if f.lobby_card {
+            matches!(
+                snapshot.status.phase,
+                ClientPhase::Lobby | ClientPhase::Matchmaking
+            )
         } else {
-            ClientPhase::InGame
+            snapshot.status.phase == ClientPhase::InGame
         };
         let bounds = [f.x, f.y, f.width, f.height];
         let reject = if snapshot.session_id != f.generation {
             Some("session")
-        } else if snapshot.status.phase != expected {
+        } else if !phase_ok {
             Some("phase")
-        } else if foreground(f.draft) != Some(bounds) {
+        } else if foreground(f.draft || f.lobby_card) != Some(bounds) {
             Some("foreground")
         } else if kind == "cards" && snapshot.status.current_queue_id != Some(2400) {
             Some("queue")
@@ -895,7 +1156,10 @@ pub fn present(
         if let Some(reason) = reject {
             crate::game_ui::diag(
                 "present",
-                &format!("reject kind={kind} epoch={epoch} reason={reason} draft={} tab={}", f.draft, f.tab),
+                &format!(
+                    "reject kind={kind} epoch={epoch} reason={reason} draft={} tab={}",
+                    f.draft, f.tab
+                ),
             );
             clear_badges();
             hide_history(&win);
@@ -988,6 +1252,7 @@ fn no_draft_badges_in_game() {
         epoch: 1,
         generation: 1,
         lobby: None,
+        lobby_card: false,
         match_id: None,
     };
     let mut rows: Vec<_> = (0..5)
@@ -1030,6 +1295,7 @@ fn accepts_bench_badges_only_in_top_band() {
         epoch: 1,
         generation: 1,
         lobby: None,
+        lobby_card: false,
         match_id: None,
     };
     let mut bench: Vec<_> = (0..10)
@@ -1084,7 +1350,16 @@ fn accepts_bench_badges_only_in_top_band() {
     });
     assert!(!f.accepts("team", &mixed));
     // 选人帧不允许 tab 类型
-    assert!(!f.accepts("tab", &[Label { x: 100, y: 500, w: 240, h: 26, pixels: String::new() }]));
+    assert!(!f.accepts(
+        "tab",
+        &[Label {
+            x: 100,
+            y: 500,
+            w: 240,
+            h: 26,
+            pixels: String::new()
+        }]
+    ));
     // 局内帧：tab 类型放行，但必须落在中段安全带内
     f.draft = false;
     f.team = false;
@@ -1099,9 +1374,109 @@ fn accepts_bench_badges_only_in_top_band() {
         })
         .collect();
     assert!(f.accepts("tab", &ok));
-    let bad = vec![Label { x: 80, y: 20, w: 240, h: 26, pixels: String::new() }];
+    let bad = vec![Label {
+        x: 80,
+        y: 20,
+        w: 240,
+        h: 26,
+        pixels: String::new(),
+    }];
     assert!(!f.accepts("tab", &bad));
     assert!(!f.accepts("tab", &[]));
+}
+
+/// 大厅战绩卡：只在匹配大厅帧放行，单张、必须落在中央卡牌列中下部
+#[test]
+fn accepts_lobby_card_only_in_central_column() {
+    let mut f = Frame {
+        x: 0,
+        y: 0,
+        width: 1920,
+        height: 1080,
+        team: false,
+        draft: false,
+        scan: false,
+        tab: false,
+        lobby_card: true,
+        champion: None,
+        epoch: 1,
+        generation: 1,
+        lobby: None,
+        match_id: None,
+    };
+    let ok = vec![Label {
+        x: 647,
+        y: 710,
+        w: 300,
+        h: 91,
+        pixels: String::new(),
+    }];
+    assert!(f.accepts("lobby", &ok));
+    assert!(!f.accepts("lobby", &[]));
+    let two = vec![
+        Label {
+            x: 647,
+            y: 710,
+            w: 300,
+            h: 91,
+            pixels: String::new(),
+        },
+        Label {
+            x: 647,
+            y: 710,
+            w: 300,
+            h: 91,
+            pixels: String::new(),
+        },
+    ];
+    assert!(!f.accepts("lobby", &two));
+    // 飘到顶部/角落拒绝
+    let bad = vec![Label {
+        x: 647,
+        y: 100,
+        w: 300,
+        h: 91,
+        pixels: String::new(),
+    }];
+    assert!(!f.accepts("lobby", &bad));
+    // 非大厅帧不放行；大厅帧也不放行 tab 等其它类型
+    f.lobby_card = false;
+    assert!(!f.accepts("lobby", &ok));
+    f.lobby_card = true;
+    assert!(!f.accepts("tab", &ok));
+    // 4K 物理像素（卡高 128）仍通过基础尺寸检查，超高拒绝
+    let big = Frame {
+        x: 0,
+        y: 0,
+        width: 3840,
+        height: 2160,
+        team: false,
+        draft: false,
+        scan: false,
+        tab: false,
+        lobby_card: true,
+        champion: None,
+        epoch: 1,
+        generation: 1,
+        lobby: None,
+        match_id: None,
+    };
+    let ok4k = vec![Label {
+        x: 1295,
+        y: 1420,
+        w: 599,
+        h: 182,
+        pixels: String::new(),
+    }];
+    assert!(big.accepts("lobby", &ok4k));
+    let tall = vec![Label {
+        x: 1295,
+        y: 1420,
+        w: 599,
+        h: 300,
+        pixels: String::new(),
+    }];
+    assert!(!big.accepts("lobby", &tall));
 }
 
 #[test]
@@ -1119,6 +1494,7 @@ fn native_badge_has_only_its_own_bounds() {
         epoch: 1,
         generation: 1,
         lobby: None,
+        lobby_card: false,
         match_id: None,
     };
     let label = Label {
@@ -1174,4 +1550,122 @@ fn native_history_cannot_outlive_draft() {
         assert!(!IsWindowVisible(hwnd).as_bool());
         DestroyWindow(hwnd).unwrap();
     }
+}
+
+/// 出装跟随浮窗放在左侧中部空区：不压顶部、不越过计分板左缘、不压底部技能栏与小地图
+#[test]
+fn build_panel_sits_in_left_middle_empty_zone() {
+    let (px, py, pw, ph) = build_panel_rect(0, 0, 3840, 2160, 1.5);
+    // 宽取 13.5% 屏宽，高按 320×136 设计稿等比
+    assert_eq!(pw, (3840.0 * 0.135_f64).round() as i32);
+    assert_eq!(ph, ((pw as f64) * (136.0 / 320.0)).round() as i32);
+    assert_eq!(px, (3840.0 * 0.012_f64).round() as i32);
+    assert_eq!(py, (2160.0 * 0.44_f64).round() as i32);
+    // 左侧留白、垂直居中偏下：顶部 30% 以上放队友栏/计时条，底部 70% 以下是聊天框/技能栏
+    assert!(px > 0 && px + pw < 3840 / 5);
+    assert!(py > 2160 * 30 / 100);
+    assert!(py + ph < 2160 * 65 / 100);
+    // 小窗口按最小 300 逻辑像素兜底，不缩成看不清
+    let (_, _, pw720, _) = build_panel_rect(0, 0, 1280, 720, 1.0);
+    assert_eq!(pw720, 300);
+    // 多显示器偏移时跟随游戏窗口平移
+    let (ox, oy, _, _) = build_panel_rect(1920, 200, 3840, 2160, 1.5);
+    assert_eq!(ox - px, 1920);
+    assert_eq!(oy - py, 200);
+}
+
+#[test]
+fn reads_self_dead_from_live_game_data() {
+    let data = serde_json::json!({
+        "activePlayer": { "riotIdGameName": "不进女色", "summonerName": "不进女色" },
+        "allPlayers": [
+            { "riotIdGameName": "不进女色", "summonerName": "不进女色", "isDead": true },
+            { "riotIdGameName": "Faker", "summonerName": "Faker", "isDead": false }
+        ]
+    });
+    assert_eq!(self_is_dead(&data), Some(true));
+    // activePlayer 带 #标签、allPlayers 不带时也能匹配
+    let tagged = serde_json::json!({
+        "activePlayer": { "riotIdGameName": "不进女色#86813" },
+        "allPlayers": [
+            { "riotIdGameName": "Faker", "isDead": false },
+            { "riotIdGameName": "不进女色", "isDead": false }
+        ]
+    });
+    assert_eq!(self_is_dead(&tagged), Some(false));
+    // 单人自定义/训练：名字对不上也取唯一玩家
+    let solo = serde_json::json!({
+        "activePlayer": { "summonerName": "Player" },
+        "allPlayers": [{ "championName": "Annie", "isDead": true }]
+    });
+    assert_eq!(self_is_dead(&solo), Some(true));
+    // 缺字段或找不到人：返回 None，保留上一状态而不是误判存活
+    assert_eq!(self_is_dead(&serde_json::json!({ "allPlayers": [] })), None);
+    assert_eq!(
+        self_is_dead(&serde_json::json!({
+            "activePlayer": { "riotIdGameName": "A" },
+            "allPlayers": [{ "riotIdGameName": "B", "isDead": true }, { "riotIdGameName": "C", "isDead": true }]
+        })),
+        None
+    );
+    // 大乱斗/海斗/斗魂没有回城键，不按回城触发出装面板；排位/匹配/未知模式允许
+    assert!(!game_allows_recall(
+        &serde_json::json!({ "gameData": { "gameMode": "KIWI" } })
+    ));
+    assert!(!game_allows_recall(
+        &serde_json::json!({ "gameData": { "gameMode": "ARAM" } })
+    ));
+    assert!(!game_allows_recall(
+        &serde_json::json!({ "gameData": { "gameMode": "CHERRY" } })
+    ));
+    assert!(game_allows_recall(
+        &serde_json::json!({ "gameData": { "gameMode": "CLASSIC" } })
+    ));
+    assert!(game_allows_recall(&serde_json::json!({})));
+}
+
+/// 行外文字 + 行内称号共 20 个 label 仍放行，超过 20 个拒绝
+#[test]
+fn accepts_tab_notes_with_tier_tags() {
+    let mut f = Frame {
+        x: 0,
+        y: 0,
+        width: 3840,
+        height: 2160,
+        team: false,
+        draft: false,
+        scan: false,
+        tab: true,
+        champion: None,
+        epoch: 1,
+        generation: 1,
+        lobby: None,
+        lobby_card: false,
+        match_id: None,
+    };
+    let many = |count: usize| -> Vec<Label> {
+        (0..count)
+            .map(|i| Label {
+                x: 120 + (i % 2) as i32 * 3000,
+                y: 642 + ((i / 2) % 5) as i32 * 125,
+                w: 112,
+                h: 42,
+                pixels: String::new(),
+            })
+            .collect()
+    };
+    let labels = many(20);
+    assert!(f.accepts("tab", &labels));
+    assert!(!f.accepts("tab", &many(21)));
+    // 称号落在行内 ID 线附近，必须仍在中段安全带内
+    let out = vec![Label {
+        x: 120,
+        y: 100,
+        w: 112,
+        h: 42,
+        pixels: String::new(),
+    }];
+    assert!(!f.accepts("tab", &out));
+    f.tab = false;
+    assert!(!f.accepts("tab", &labels));
 }

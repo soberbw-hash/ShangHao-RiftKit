@@ -126,6 +126,8 @@ fn shutdown_app(app: &tauri::AppHandle) {
         // 4) SQLite 走 WAL，关闭前落盘一次 checkpoint
         runtime.db.checkpoint();
     }
+    // 5) 有已校验的暂存更新就交给辅助进程（幂等：已拉起过则直接返回）
+    crate::updater::service::spawn_update_on_exit();
     app.exit(0);
     // 最后兜底：仅当事件循环仍被窗口关闭拦截时才强杀，正常路径不会走到这里
     std::thread::spawn(|| {
@@ -284,6 +286,13 @@ async fn get_live_lobby_scout(
         .lcu
         .fetch_live_lobby_scout(None, rank_lookup.unwrap_or(false))
         .await)
+}
+
+/// 客户端匹配大厅玩家卡牌下方的大厅战绩卡：本人近期战绩 + 当前队列。
+/// 不在匹配大厅（主页 / 自定义 / 云顶）返回 None。
+#[tauri::command]
+async fn lobby_card_scout(state: State<'_, AppRuntime>) -> Result<Option<Value>, String> {
+    Ok(state.lcu.fetch_lobby_card_scout().await)
 }
 
 /// Only expand a visible slot of the current roster. Never resolve anonymous identities.
@@ -1292,6 +1301,80 @@ fn get_host_room_context() -> HostRoomContext {
     host::current_host_context()
 }
 
+/// 只允许用系统浏览器打开项目自己的官方页面，避免被当作任意链接启动器。
+fn validate_external_url(url: &str) -> Result<(), String> {
+    const ALLOWED: &[&str] = &[
+        "https://github.com/soberbw/shanghao",
+        "https://soberbw.github.io/shanghao",
+    ];
+    let trimmed = url.trim();
+    let allowed = ALLOWED.iter().any(|prefix| {
+        trimmed == *prefix
+            || trimmed.starts_with(&format!("{prefix}/"))
+            || trimmed.starts_with(&format!("{prefix}?"))
+            || trimmed.starts_with(&format!("{prefix}#"))
+    });
+    if allowed {
+        Ok(())
+    } else {
+        Err(format!("不允许打开该链接: {url}"))
+    }
+}
+
+#[tauri::command]
+fn open_external_url(url: String) -> ActionResult {
+    if let Err(message) = validate_external_url(&url) {
+        return ActionResult { ok: false, message };
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::ffi::OsStrExt;
+        #[link(name = "shell32")]
+        extern "system" {
+            fn ShellExecuteW(
+                hwnd: isize,
+                lp_operation: *const u16,
+                lp_file: *const u16,
+                lp_parameters: *const u16,
+                lp_directory: *const u16,
+                n_show_cmd: i32,
+            ) -> isize;
+        }
+        let to_wide = |s: &std::ffi::OsStr| -> Vec<u16> {
+            s.encode_wide().chain(std::iter::once(0)).collect()
+        };
+        let op = to_wide(std::ffi::OsStr::new("open"));
+        let file = to_wide(std::ffi::OsStr::new(url.trim()));
+        let rc = unsafe {
+            ShellExecuteW(
+                0,
+                op.as_ptr(),
+                file.as_ptr(),
+                std::ptr::null(),
+                std::ptr::null(),
+                1,
+            )
+        };
+        if rc > 32 {
+            return ActionResult {
+                ok: true,
+                message: "已在浏览器中打开".into(),
+            };
+        }
+        return ActionResult {
+            ok: false,
+            message: "打开浏览器失败".into(),
+        };
+    }
+    #[cfg(not(windows))]
+    {
+        ActionResult {
+            ok: false,
+            message: "仅 Windows 支持打开外部链接".into(),
+        }
+    }
+}
+
 #[tauri::command]
 fn relaunch_as_admin(app: tauri::AppHandle) -> ActionResult {
     #[cfg(windows)]
@@ -1351,22 +1434,14 @@ fn relaunch_as_admin(app: tauri::AppHandle) -> ActionResult {
     }
 }
 
-#[tauri::command]
-fn set_close_behavior(state: State<AppRuntime>, behavior: String) -> Result<(), String> {
-    let is_exit = behavior == "exit";
-    state.exit_on_close.store(is_exit, Ordering::Relaxed);
-    // 持久化到 SQLite，避免重启后与前端 localStorage 状态不一致
-    state.db.set_app_setting(
-        "close_behavior",
-        if is_exit { "exit" } else { "minimize-to-tray" },
-    )
-}
-
 /// 局内快捷键：配置真源在前端本地存储，这里只把值交给键盘钩子。
 /// 0 = 计分板键跟随游戏内设置（默认 Tab）。
 #[tauri::command]
 fn set_hud_hotkeys(app: tauri::AppHandle, config: serde_json::Value) -> Result<(), String> {
-    let enabled = config.get("enabled").and_then(|v| v.as_bool()).unwrap_or(true);
+    let enabled = config
+        .get("enabled")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(true);
     let vk = |key: &str, fallback: i32| -> i32 {
         config
             .get(key)
@@ -1776,7 +1851,10 @@ fn push_desktop_notice(app: tauri::AppHandle, payload: DesktopNoticePayload) {
 
 #[tauri::command]
 fn latest_desktop_notice() -> Option<(u64, DesktopNoticePayload)> {
-    let guard = LAST_NOTICE.get_or_init(|| std::sync::Mutex::new(None)).lock().ok()?;
+    let guard = LAST_NOTICE
+        .get_or_init(|| std::sync::Mutex::new(None))
+        .lock()
+        .ok()?;
     guard.clone()
 }
 
@@ -1989,31 +2067,39 @@ fn focus_existing_window() {
 
 /// 后台自动更新：启动后稍等再检查，发现新版自动下载暂存。
 ///
+/// - 排队 / 选人 / 对局中不检查、不下载，避免抢带宽影响对局
 /// - 失败按 5/10/20/40/80/160 分钟退避，避免断网时反复打更新源
 /// - 成功后每 6 小时复查一次
-/// - 一旦暂存完成就停下：等正常退出或用户点「重启峡谷工具箱」再应用
+/// - 一旦暂存完成就停下，交给 [`spawn_update_idle_applier`] 在空闲/退出时应用
 fn spawn_auto_update(
     updater: Arc<crate::updater::service::UpdateService>,
+    state: Arc<GameStateService>,
     data_dir: std::path::PathBuf,
 ) {
-    if !updater.is_configured() {
+    if !updater.is_configured() || crate::updater::service::startup_applied() {
         return;
     }
     tauri::async_runtime::spawn(async move {
+        use crate::updater::service::{should_pause_auto_update, UpdatePhase};
         // 让主界面先完成首屏，避免启动瞬间抢带宽
         tokio::time::sleep(std::time::Duration::from_secs(20)).await;
         let mut failures = 0u32;
         loop {
+            // 游戏流程进行中：先不检查，过 30 秒再看
+            if should_pause_auto_update(state.snapshot().status.phase) {
+                tokio::time::sleep(std::time::Duration::from_secs(30)).await;
+                continue;
+            }
             let status = updater.run_cycle(&data_dir).await;
             let delay = match status.phase {
-                crate::updater::service::UpdatePhase::Staged => {
+                UpdatePhase::Staged => {
                     eprintln!(
-                        "[update] {} 已就绪，退出或重启后生效",
+                        "[update] {} 已就绪，将在空闲或退出时自动生效",
                         status.latest_version.as_deref().unwrap_or("新版本")
                     );
                     return;
                 }
-                crate::updater::service::UpdatePhase::Failed => {
+                UpdatePhase::Failed => {
                     failures = (failures + 1).min(6);
                     let minutes = (5u64 << (failures - 1)).min(180);
                     eprintln!(
@@ -2029,6 +2115,56 @@ fn spawn_auto_update(
                 }
             };
             tokio::time::sleep(delay).await;
+        }
+    });
+}
+
+/// 已暂存更新后的「无感应用」：主窗口收在托盘、且不在对局流程里时静默替换并重启。
+///
+/// - 新进程带 `--silent` 启动，只驻留托盘，不弹窗、不抢焦点（用户下次打开即是新版）
+/// - 条件需要连续满足 60 秒才执行，避免刚把窗口收起或刚退出对局时被打断
+/// - 用户若在此期间从托盘彻底退出，退出钩子会用同一套辅助进程完成替换（不重启）
+fn spawn_update_idle_applier(
+    app: tauri::AppHandle,
+    updater: Arc<crate::updater::service::UpdateService>,
+    state: Arc<GameStateService>,
+) {
+    if !updater.is_configured() {
+        return;
+    }
+    tauri::async_runtime::spawn(async move {
+        use crate::updater::service::{phase_allows_idle_restart, UpdatePhase};
+        const IDLE_CONFIRM: std::time::Duration = std::time::Duration::from_secs(60);
+        let mut safe_since: Option<tokio::time::Instant> = None;
+        loop {
+            tokio::time::sleep(std::time::Duration::from_secs(10)).await;
+            if updater.status().phase != UpdatePhase::Staged {
+                safe_since = None;
+                continue;
+            }
+            let window_hidden = app
+                .get_webview_window("main")
+                .map(|w| !w.is_visible().unwrap_or(true))
+                .unwrap_or(false);
+            let phase = state.snapshot().status.phase;
+            if !(window_hidden && phase_allows_idle_restart(phase)) {
+                safe_since = None;
+                continue;
+            }
+            let since = *safe_since.get_or_insert_with(tokio::time::Instant::now);
+            if since.elapsed() < IDLE_CONFIRM {
+                continue;
+            }
+            match crate::updater::service::spawn_update_helper_with(true, true) {
+                Ok(()) => {
+                    eprintln!("[update] 空闲中，静默重启以应用新版本");
+                    crate::request_shutdown(&app);
+                }
+                Err(e) => {
+                    eprintln!("[update] 静默应用更新失败，等退出或下次启动生效: {e}");
+                }
+            }
+            return;
         }
     });
 }
@@ -2097,13 +2233,8 @@ pub fn run() {
         String::new(),
         Vec::<String>::new(),
     )));
-    // 从 SQLite 恢复关闭行为；没有历史记录时默认「最小化到托盘」，与前端默认保持一致
-    let persisted_close = db
-        .get_app_setting("close_behavior")
-        .ok()
-        .flatten()
-        .unwrap_or_else(|| "minimize-to-tray".to_string());
-    let exit_on_close = Arc::new(AtomicBool::new(persisted_close == "exit"));
+    // 关闭主窗口固定最小化到系统托盘（不提供选项）；只有托盘「彻底退出」等显式退出才真正结束进程
+    let exit_on_close = Arc::new(AtomicBool::new(false));
 
     let updater = crate::updater::service::UpdateService::new(env!("CARGO_PKG_VERSION"));
     // 正式版内置固定清单地址与发布者公钥；只有显式配置过才覆盖（便于本地联调）。
@@ -2123,15 +2254,27 @@ pub fn run() {
     }
 
     // 上次下载的更新在此刻生效：旧文件改名留底，新文件写回原路径，失败自动回滚。
-    // 正常流程由 riftkit-updater.exe 在退出时完成，这里只处理辅助进程缺失的兜底。
+    // 正常流程由 riftkit-updater.exe 在退出/空闲时完成，这里只处理辅助进程缺失的兜底。
     if let Ok(exe) = std::env::current_exe() {
         match crate::updater::service::apply_staged_update(&paths.data_dir, &exe) {
-            Ok(Some(version)) => eprintln!("[update] 已应用暂存更新: {version}"),
-            Ok(None) => {}
-            Err(e) => eprintln!("[update] 应用暂存更新失败: {e}"),
+            Ok(Some(version)) => {
+                eprintln!("[update] 已应用暂存更新: {version}");
+                // 本次进程仍是旧代码：本轮不再自动检查更新，等下次启动运行新版
+                crate::updater::service::mark_startup_applied();
+                // 磁盘上的 exe 已经是新版本，卸载项版本按新版本同步
+                install::sync_installed_version(&exe, &version);
+            }
+            Ok(None) => {
+                // 自更新绕过了安装器，这里把「添加或删除程序」里的版本号同步回来
+                install::sync_installed_version(&exe, env!("CARGO_PKG_VERSION"));
+            }
+            Err(e) => {
+                eprintln!("[update] 应用暂存更新失败: {e}");
+                install::sync_installed_version(&exe, env!("CARGO_PKG_VERSION"));
+            }
         }
-        // 自更新绕过了安装器，这里把「添加或删除程序」里的版本号同步回来
-        install::sync_installed_version(&exe, env!("CARGO_PKG_VERSION"));
+        // 清掉旧暂存包与半截下载，避免 updates 目录越积越多
+        crate::updater::service::cleanup_stale_staging(&paths.data_dir);
     }
 
     let state_service = GameStateService::new(Arc::clone(&lcu));
@@ -2178,6 +2321,7 @@ pub fn run() {
             get_cached_matches,
             list_local_identities,
             get_live_lobby_scout,
+            lobby_card_scout,
             expand_player_matches,
             lookup_summoner_matches,
             sync_self_matches,
@@ -2224,7 +2368,7 @@ pub fn run() {
             host::set_transcript_alignment,
             set_auto_broadcast,
             relaunch_as_admin,
-            set_close_behavior,
+            open_external_url,
             set_hud_hotkeys,
             toggle_overlay_window,
             focus_main_window,
@@ -2236,6 +2380,14 @@ pub fn run() {
         ])
         .setup(move |app| {
             let _ = NOTICE_APP.set(app.handle().clone());
+            // 主窗口默认配置为隐藏创建：普通启动在这里显示；静默更新重启（--silent）则只留托盘，不弹窗抢焦点
+            if let Some(main) = app.get_webview_window("main") {
+                if crate::updater::service::launched_silent(std::env::args()) {
+                    let _ = main.hide();
+                } else if let Err(e) = main.show() {
+                    eprintln!("[window] 显示主窗口失败: {e}");
+                }
+            }
             host::spawn_named_pipe_server(app.handle().clone());
 
             // 预创建悬浮窗（隐藏）：运行时创建 WebView2 会卡住主线程，所以提前建好。
@@ -2310,8 +2462,18 @@ pub fn run() {
             state_bg
                 .clone()
                 .spawn_loop(app.handle().clone(), rules_bg, broadcast_bg);
-            // 正式版后台自动检查更新（签名有效才下载，失败退避）
-            spawn_auto_update(Arc::clone(&updater_bg), data_dir_bg.clone());
+            // 正式版后台自动检查更新（签名有效才下载，失败退避；对局中暂停）
+            spawn_auto_update(
+                Arc::clone(&updater_bg),
+                state_bg.clone(),
+                data_dir_bg.clone(),
+            );
+            // 已暂存更新：空闲（托盘隐藏 + 非对局流程）时静默重启应用
+            spawn_update_idle_applier(
+                app.handle().clone(),
+                Arc::clone(&updater_bg),
+                state_bg.clone(),
+            );
 
             let show_i = MenuItem::with_id(app, "show", "显示主窗口", true, None::<&str>)?;
             let overlay_i = MenuItem::with_id(
@@ -2377,11 +2539,34 @@ pub fn run() {
         })
         .build(tauri::generate_context!())
         .expect("构建 Tauri 应用失败");
-    app.run(move |_app, event| {
-        if let tauri::RunEvent::Exit = event {
+    app.run(move |_app, event| match event {
+        tauri::RunEvent::ExitRequested { .. } => {
+            // 系统关机 / 其他退出路径也尽早把替换交给辅助进程（幂等）
+            crate::updater::service::spawn_update_on_exit();
+        }
+        tauri::RunEvent::Exit => {
             let _ = restore_all_pending_optimizations(&db_on_exit);
             // 有已校验的暂存更新就交给辅助进程；没有则什么都不做
             crate::updater::service::spawn_update_on_exit();
         }
+        _ => {}
     });
+}
+
+#[cfg(test)]
+mod external_url_tests {
+    use super::validate_external_url;
+
+    #[test]
+    fn only_project_official_urls_can_be_opened() {
+        assert!(validate_external_url("https://github.com/soberbw/shanghao").is_ok());
+        assert!(validate_external_url("https://github.com/soberbw/shanghao/releases").is_ok());
+        assert!(validate_external_url("https://soberbw.github.io/shanghao/").is_ok());
+        // 域名后缀伪装 / 其它协议 / 带凭据链接都必须拒绝
+        assert!(validate_external_url("https://github.com/soberbw/shanghao-evil").is_err());
+        assert!(validate_external_url("https://github.com/soberbw/shanghao.evil.com").is_err());
+        assert!(validate_external_url("http://github.com/soberbw/shanghao").is_err());
+        assert!(validate_external_url("javascript:alert(1)").is_err());
+        assert!(validate_external_url("file:///C:/Windows/System32/calc.exe").is_err());
+    }
 }

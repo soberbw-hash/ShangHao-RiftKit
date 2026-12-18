@@ -45,7 +45,6 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
   const clientStatus = useAppStore((s) => s.clientStatus);
   const hostContext = useAppStore((s) => s.hostContext);
   const alwaysOnTop = useAppStore((s) => s.alwaysOnTop);
-  const closeBehavior = useAppStore((s) => s.closeBehavior);
   const toasts = useAppStore((s) => s.toasts);
 
   const navigate = useAppStore((s) => s.navigate);
@@ -194,15 +193,11 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
               aria-label="关闭窗口"
               className="hover:bg-[#ef4444]/15 hover:text-[#ef4444]"
               onClick={() => {
-                if (closeBehavior === "exit") {
-                  void desktopBridge.windowControl("exit");
-                  return;
-                }
                 void desktopBridge.windowControl("close");
                 pushToast({
                   tone: "info",
                   title: "已最小化到系统托盘",
-                  detail: "右键任务栏托盘图标选「彻底退出」可完全关闭；也可在「设置」里改为点关闭即退出。",
+                  detail: "右键托盘图标选「彻底退出」可完全关闭。",
                 });
               }}
             >

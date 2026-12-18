@@ -1,20 +1,19 @@
-import { AutoReportToggle } from "./AutoReportToggle";
-import { Copy, PanelLeft, RefreshCw, Send } from "lucide-react";
+import { Copy, PanelLeft, RefreshCw } from "lucide-react";
 import { Button, IconButton, StatusPill } from "@/design-system/components";
 import { SCORING_RULE_VERSION } from "@/features/scoring/engine";
 
+/**
+ * 战局洞察标题下的工具条：只看快照与入口，不放「自动发战报」开关与手动发送按钮。
+ * 自动发送战报在悬浮窗「队伍」页底部和「设置 → 自动化」里控制；手动发送在悬浮窗队伍页里。
+ */
 export const MatchHeaderBar = ({
   isRealLobbyActive,
-  canSendLobbyChat,
   onCopySummary,
-  onSendLobbySummary,
   onToggleOverlay,
   onRefresh,
 }: {
   isRealLobbyActive: boolean;
-  canSendLobbyChat: boolean;
   onCopySummary: () => void;
-  onSendLobbySummary: () => void;
   onToggleOverlay: () => void;
   onRefresh: () => void;
 }) => (
@@ -42,20 +41,6 @@ export const MatchHeaderBar = ({
         title="呼出桌面左侧独立悬浮窗（查看队友战绩与英雄推荐海克斯）"
       >
         <PanelLeft className="h-3.5 w-3.5 text-[var(--sg-blue)]" /> 悬浮窗
-      </Button>
-      <AutoReportToggle compact />
-      <Button
-        size="sm"
-        variant="primary"
-        disabled={!canSendLobbyChat}
-        onClick={onSendLobbySummary}
-        title={
-          canSendLobbyChat
-            ? "把上面这份队内战报发送到英雄联盟的选人聊天室，队友在选人界面就能看到"
-            : "仅英雄选择阶段能发送到聊天室；当前不在选人阶段，点击会改为复制到剪贴板"
-        }
-      >
-        <Send className="h-3.5 w-3.5" /> 发到选人聊天
       </Button>
       <IconButton size="sm" onClick={onRefresh} title="刷新快照" aria-label="刷新快照">
         <RefreshCw className="h-3.5 w-3.5" />

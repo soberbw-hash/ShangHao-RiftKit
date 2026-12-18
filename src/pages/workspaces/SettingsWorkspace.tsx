@@ -1,11 +1,12 @@
 import { SegmentedControl } from "@/design-system/components";
+import { SettingsAdBanner } from "@/features/settings/SettingsAdBanner";
 import { AboutUpdatePage } from "@/pages/AboutUpdatePage";
 import { DataSettingsPage } from "@/pages/DataSettingsPage";
 import { HostLinkPage } from "@/pages/HostLinkPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { useAppStore } from "@/stores/appStore";
 
-/** 设置：通用（窗口 + 客户端连接 + 路径）/ 上号联动 / 数据 / 关于 */
+/** 设置：通用（客户端连接 + 路径 + 快捷键）/ 上号联动 / 数据 / 关于 */
 export const SettingsWorkspace = () => {
   const section = useAppStore((s) => s.subTabs.settings);
   const setPrimaryAndTab = useAppStore((s) => s.setPrimaryAndTab);
@@ -25,15 +26,20 @@ export const SettingsWorkspace = () => {
         />
       </div>
 
-      {section === "host" ? (
-        <HostLinkPage />
-      ) : section === "data" ? (
-        <DataSettingsPage />
-      ) : section === "about" ? (
-        <AboutUpdatePage />
-      ) : (
-        <SettingsPage />
-      )}
+      {/* 四个子页共用一个滚动容器：内容各自滚动，底部推荐位始终固定在相同位置 */}
+      <div className="sg-scroll min-h-0 flex-1 overflow-y-auto">
+        {section === "host" ? (
+          <HostLinkPage />
+        ) : section === "data" ? (
+          <DataSettingsPage />
+        ) : section === "about" ? (
+          <AboutUpdatePage />
+        ) : (
+          <SettingsPage />
+        )}
+      </div>
+
+      <SettingsAdBanner />
     </div>
   );
 };

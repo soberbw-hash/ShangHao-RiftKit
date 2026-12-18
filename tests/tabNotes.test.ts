@@ -1,23 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { tabDetailRect, tabGeometry, tabNoteParts } from "@/features/augments/tabNotes";
-import type { LivePlayer } from "@/features/prophet/liveTactics";
-
-const player = (over: Partial<LivePlayer> = {}): LivePlayer => ({
-  championName: "Yasuo",
-  championCn: "疾风剑豪",
-  team: "ORDER",
-  name: "不进女色",
-  level: 12,
-  isDead: false,
-  respawnTimer: 0,
-  kills: 0,
-  deaths: 0,
-  assists: 0,
-  cs: 100,
-  goldSpent: 0,
-  items: [],
-  ...over,
-});
+import { tabDetailRect, tabGeometry, tabNoteParts, tierTagBox } from "@/features/augments/tabNotes";
 
 describe("Tab 文字注释几何（按 4K 实机截图校准）", () => {
   it("3840×2160：计分板水平居中，宽度/行位与实机一致", () => {
@@ -60,28 +42,66 @@ describe("Tab 文字注释几何（按 4K 实机截图校准）", () => {
   });
 });
 
-describe("Tab 单行注释文案", () => {
-  it("有选人战绩：我 · 档位 胜率 · 近 N 场 x 胜 y 负", () => {
-    const parts = tabNoteParts(player({ isDead: true, respawnTimer: 7.2 }), {
-      tier: "纯大腿",
-      winRate: 58.4,
-      dots: [true, true, false, true, true],
-    }, true, false, undefined);
+describe("Tab 行外小字：只写胜率与 KD", () => {
+  it("有选人战绩：胜率 + KD，不再带「我」和档位、近 N 场", () => {
+    const parts = tabNoteParts({ tier: "纯大腿", winRate: 58.4, kd: 10.82 }, undefined);
     const text = parts.map((p) => p.text).join("");
-    expect(text).toBe("我 · 纯大腿 58% · 近5场4胜1负 · 阵亡8s");
-    expect(parts.find((p) => p.text === "纯大腿")?.color).toBe("gold");
+    expect(text).toBe("胜率 58% · KD 10.8");
+    expect(parts.find((p) => p.text === "58%")?.color).toBe("aqua");
+    const low = tabNoteParts({ tier: "下等马", winRate: 41.2, kd: 2.6 }, undefined).map((p) => p.text).join("");
+    expect(low).toBe("胜率 41% · KD 2.6");
+    expect(tabNoteParts({ tier: "下等马", winRate: 41.2, kd: 2.6 }, undefined).find((p) => p.text === "41%")?.color).toBe("danger");
   });
 
-  it("敌方通天/大腿追加「重点盯防」，敌方其他档位不加", () => {
-    const scout = { tier: "通天代", winRate: 62.2, dots: [true, true, true, true, true] };
-    expect(tabNoteParts(player({ team: "CHAOS" }), scout, false, true, undefined).map((p) => p.text).join("")).toContain("重点盯防");
-    expect(tabNoteParts(player({ team: "CHAOS" }), { ...scout, tier: "上等马" }, false, true, undefined).map((p) => p.text).join("")).not.toContain("重点盯防");
+  it("KD 封顶 99+；没有选人战绩时退回海斗英雄胜率；完全没有数据时给出提示而不是空白", () => {
+    expect(tabNoteParts({ tier: "通天代", winRate: 66.6, kd: 128.4 }, undefined).map((p) => p.text).join("")).toBe("胜率 67% · KD 99+");
+    const hero = tabNoteParts(null, 52.4).map((p) => p.text).join("");
+    expect(hero).toBe("英雄胜率 52%");
+    const none = tabNoteParts(null, undefined).map((p) => p.text).join("");
+    expect(none).toBe("暂无战绩");
+  });
+});
+
+describe("计分板行内称号：贴在玩家 ID 右侧，敌方镜像", () => {
+  const bounds = { width: 3840, height: 2160 };
+
+  it("左侧面板：称号在 ID 右侧，落在第一行 ID 线上方安全位置", () => {
+    const box = tierTagBox(bounds, "left", 0, 112, 84)!;
+    // ID 中心距面板左边 0.2242×面板宽（4 字 ID 左缘落在 ≈0.200×处）；称号紧跟 ID 右缘
+    expect(box.x).toBe(Math.round(765 + 2311 * 0.2242 + 56 + 12));
+    expect(box.w).toBe(84 + 28);
+    expect(box.h).toBe(42);
+    // 第一行中心 698，ID 线在行中心上方 0.277×行高（125.28）
+    expect(box.y).toBe(Math.round(698 - 125.28 * 0.277 - 21));
+    // 远离屏幕边缘，满足 Rust accepts("tab") 的中段安全带
+    expect(box.y).toBeGreaterThan(2160 / 6);
+    expect(box.y + box.h).toBeLessThan((2160 * 5) / 6);
   });
 
-  it("没有选人战绩时退回海斗英雄胜率；完全没有数据时给出提示而不是空白", () => {
-    const hero = tabNoteParts(player(), null, false, true, 52.4).map((p) => p.text).join("");
-    expect(hero).toBe("疾风剑豪 52%");
-    const none = tabNoteParts(player(), null, false, false, undefined).map((p) => p.text).join("");
-    expect(none).toBe("疾风剑豪 · 暂无战绩");
+  it("左右两侧互为镜像：右半面板称号落在 ID 左侧", () => {
+    const left = tierTagBox(bounds, "left", 2, 112, 84)!;
+    const right = tierTagBox(bounds, "right", 2, 112, 84)!;
+    const center = bounds.width / 2;
+    // 左侧 [x, x+w] 关于面板中线镜像 = 右侧 [x', x'+w]
+    expect(right.x + right.w).toBeCloseTo(2 * center - left.x, -1);
+    expect(right.x).toBeGreaterThan(center);
+    expect(right.y).toBe(left.y);
+    expect(right.w).toBe(left.w);
+  });
+
+  it("长 ID 也不会跨过计分板中线；各分辨率都留在屏幕内", () => {
+    for (const [w, h] of [[1280, 720], [1920, 1080], [2560, 1440], [3840, 2160]] as const) {
+      const b = { width: w, height: h };
+      const g = tabGeometry(w, h);
+      const mid = w / 2;
+      const left = tierTagBox(b, "left", 4, w * 0.2, h * 0.05)!;
+      const right = tierTagBox(b, "right", 4, w * 0.2, h * 0.05)!;
+      expect(left.x + left.w).toBeLessThanOrEqual(mid);
+      expect(right.x).toBeGreaterThanOrEqual(mid);
+      expect(right.x + right.w).toBeLessThanOrEqual(g.panelRight);
+      expect(left.x).toBeGreaterThanOrEqual(g.panelLeft);
+      expect(left.y).toBeGreaterThanOrEqual(0);
+      expect(left.y + left.h).toBeLessThanOrEqual(h);
+    }
   });
 });

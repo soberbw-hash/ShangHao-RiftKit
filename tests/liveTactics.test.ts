@@ -6,6 +6,7 @@ import {
   formatClock,
   formatGold,
   matchupRows,
+  objectiveTimers,
   parseLiveGame,
   type LiveGame,
   type LivePlayer,
@@ -183,5 +184,50 @@ describe("建议与对位", () => {
     expect(formatGold(-650)).toBe("-650G");
     expect(formatClock(65)).toBe("1:05");
     expect(formatClock(1100)).toBe("18:20");
+  });
+});
+
+describe("资源计时（小龙 / 大龙）", () => {
+  const basePlayers = [
+    ...FIVE_ORDER.map((c) => player({ championName: c, team: "ORDER" })),
+    ...FIVE_CHAOS.map((c) => player({ championName: c, team: "CHAOS" })),
+  ];
+
+  it("开局没刷：按首刷时间倒计时；大龙 20 分钟前首刷也给出剩余时间", () => {
+    const g = game(basePlayers, { gameTime: 100 });
+    const timers = objectiveTimers(g);
+    expect(timers.map((t) => [t.key, t.ready, t.eta, t.at])).toEqual([
+      ["dragon", false, 200, 300],
+      ["baron", false, 1100, 1200],
+    ]);
+  });
+
+  it("小龙被击杀后 5 分钟刷新；过了刷新点算已刷新", () => {
+    const waiting = game(basePlayers, {
+      gameTime: 500,
+      events: [{ name: "DragonKill", time: 400, team: "ORDER" }],
+    });
+    const t1 = objectiveTimers(waiting)[0];
+    expect(t1.ready).toBe(false);
+    expect(t1.eta).toBe(200);
+    expect(t1.at).toBe(700);
+    const ready = game(basePlayers, {
+      gameTime: 800,
+      events: [{ name: "DragonKill", time: 400, team: "ORDER" }],
+    });
+    const t2 = objectiveTimers(ready)[0];
+    expect(t2.ready).toBe(true);
+    expect(t2.eta).toBe(0);
+  });
+
+  it("大龙被击杀后 6 分钟刷新", () => {
+    const g = game(basePlayers, {
+      gameTime: 1500,
+      events: [{ name: "BaronKill", time: 1250, team: "CHAOS" }],
+    });
+    const baron = objectiveTimers(g)[1];
+    expect(baron.ready).toBe(false);
+    expect(baron.eta).toBe(110);
+    expect(baron.at).toBe(1610);
   });
 });

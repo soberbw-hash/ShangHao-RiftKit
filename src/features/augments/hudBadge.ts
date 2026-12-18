@@ -72,8 +72,14 @@ export function teamBoxSolo({ width, height }: { width: number; height: number }
   return { x: Math.round(width * 0.08), y: Math.round(height * 0.428), w, h };
 }
 
-/** 三选一/四选一卡片中心间距（相对屏高） */
-const INGAME_CARD_STEP_3 = 0.304;
+/**
+ * 三选一/四选一卡片中心间距（相对屏高）。
+ * - 选人牌面（客户端窗口）：三张 0.304H、四张 0.324H；
+ * - 局内强化选牌（对局画面）：三张大卡实测 0.345H（中间卡居中，两侧卡比选人牌面更靠外），四张 0.324H。
+ */
+const DRAFT_CARD_STEP_3 = 0.304;
+const DRAFT_CARD_STEP_4 = 0.324;
+const INGAME_CARD_STEP_3 = 0.345;
 const INGAME_CARD_STEP_4 = 0.324;
 
 export function cardBox({width,height,draft}:Bounds,cards:Anchor[],index:number) {
@@ -86,7 +92,9 @@ export function cardBox({width,height,draft}:Bounds,cards:Anchor[],index:number)
   // OCR 返回的文字中心会随字长/描边偏移（尤其选人牌面），直接拿它当卡中心会左右错位；
   // 这里用 OCR 位置只负责「认领是哪一张卡」，最终 x 永远落在对应卡槽正中心。
   const count=cards.length>=4?4:3;
-  const step=count===4?INGAME_CARD_STEP_4:INGAME_CARD_STEP_3;
+  const step=count===4
+    ? (draft ? DRAFT_CARD_STEP_4 : INGAME_CARD_STEP_4)
+    : (draft ? DRAFT_CARD_STEP_3 : INGAME_CARD_STEP_3);
   const centers=Array.from({length:count},(_,i)=>width/2+(i-(count-1)/2)*step*height);
   const globalX=width*(.14+c.centerX*.72);
   let slot=0;

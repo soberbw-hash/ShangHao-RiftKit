@@ -131,8 +131,8 @@ it("峡谷出门装置顶；海斗不再有出门装，只按流派列成装大�
 
   // 1. 排位/峡谷：第一栏永远是带英雄名的出门装，第二栏为选中流派，且只导峡谷流派
   const blocks = shopBlocks(kata, adPreset.id);
-  expect(ITEM_SET_TITLE).toBe("峡谷工具箱");
-  expect(ITEM_SET_TITLE).not.toContain("上号");
+  // 商店配装方案页名称与软件名完全一致：上号·峡谷工具箱
+  expect(ITEM_SET_TITLE).toBe("上号·峡谷工具箱");
   expect(blocks[0].type).toBe(`★ ${kata.name} · 出门装`);
   expect(blocks[1].type).toBe(`★ ${adPreset.label}`);
   expect(blocks.some((b) => b.type === otherCanyon.label)).toBe(true);

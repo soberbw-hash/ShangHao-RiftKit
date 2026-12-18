@@ -12,6 +12,7 @@
 //!   --sha256 <hex>       暂存包的摘要，替换前后都要校验
 //!   --version <semver>   仅用于日志
 //!   --restart            替换成功后启动新程序
+//!   --silent             配合 --restart：新程序带 --silent 启动，只驻留托盘
 //!   --log <path>         追加日志文件
 //!
 //! 退出码：0 成功（含「已经是最新，无需替换」）；1 失败（已尽力回滚）。
@@ -33,6 +34,7 @@ struct Args {
     /// pending-update.json：里面带着通过签名校验的清单原文
     marker: Option<PathBuf>,
     restart: bool,
+    silent: bool,
     log: Option<PathBuf>,
 }
 
@@ -44,6 +46,7 @@ fn parse_args() -> Result<Args, String> {
     let mut version = String::new();
     let mut marker = None;
     let mut restart = false;
+    let mut silent = false;
     let mut log = None;
 
     let mut iter = std::env::args().skip(1);
@@ -64,6 +67,7 @@ fn parse_args() -> Result<Args, String> {
             "--marker" => marker = Some(PathBuf::from(take("--marker")?)),
             "--log" => log = Some(PathBuf::from(take("--log")?)),
             "--restart" => restart = true,
+            "--silent" => silent = true,
             other => return Err(format!("未知参数: {other}")),
         }
     }
@@ -76,6 +80,7 @@ fn parse_args() -> Result<Args, String> {
         version,
         marker,
         restart,
+        silent,
         log,
     })
 }
@@ -165,48 +170,23 @@ fn marker_path() -> Option<PathBuf> {
 /// 只允许替换 RiftKit 自己的主程序，且暂存包必须来自本应用的 updates 目录。
 ///
 /// `pending-update.json` 是本地可改文件，所以不能只信里面的路径：
-/// 这里对目标名、目标目录、暂存目录再做一次约束，避免被当成任意文件替换器。
+/// 这里对目标名、目标目录（必须与辅助进程同目录）、暂存目录再做一次约束，
+/// 避免被当成任意文件替换器。具体规则在库里统一实现，便于单测覆盖。
 fn validate_paths(args: &Args, logger: &Logger) -> bool {
-    const TARGET_NAME: &str = "ShangHao-RiftKit.exe";
-
-    let target_name = args
-        .target
-        .file_name()
-        .map(|n| n.to_string_lossy().to_ascii_lowercase())
-        .unwrap_or_default();
-    if target_name != TARGET_NAME.to_ascii_lowercase() {
-        logger.write(&format!(
-            "目标文件名不是 {TARGET_NAME}，拒绝替换：{}",
-            args.target.display()
-        ));
-        return false;
+    let helper = match std::env::current_exe() {
+        Ok(path) => path,
+        Err(e) => {
+            logger.write(&format!("无法确定辅助进程自身路径: {e}"));
+            return false;
+        }
+    };
+    match shanghao_lol_lib::updater::validate_update_paths(&helper, &args.target, &args.source) {
+        Ok(()) => true,
+        Err(e) => {
+            logger.write(&e);
+            false
+        }
     }
-
-    // 暂存包必须位于 ...\ShangHao-LoL\updates\ 之下
-    let source_lower = args
-        .source
-        .to_string_lossy()
-        .replace('/', "\\")
-        .to_ascii_lowercase();
-    if !source_lower.contains("shanghao-lol\\updates\\") {
-        logger.write(&format!(
-            "暂存包不在应用的 updates 目录，拒绝替换：{}",
-            args.source.display()
-        ));
-        return false;
-    }
-    if args.source.components().any(|c| match c {
-        std::path::Component::ParentDir => true,
-        _ => false,
-    }) {
-        logger.write("暂存路径包含 ..，拒绝替换");
-        return false;
-    }
-    if !args.source.is_file() {
-        logger.write("暂存包不存在，取消更新");
-        return false;
-    }
-    true
 }
 
 /// 从 pending-update.json 取出清单原文，用内置公钥重新验签。
@@ -348,10 +328,31 @@ fn finish(args: &Args, logger: &Logger) -> i32 {
         let _ = fs::remove_file(marker);
     }
 
-    // 6. 按需重启（只有工具箱自己）
+    // 6. 按需重启（只有工具箱自己）；静默模式下新进程只驻留托盘
     if args.restart {
-        match std::process::Command::new(&args.target).spawn() {
-            Ok(child) => logger.write(&format!("已重启峡谷工具箱（pid {}）", child.id())),
+        let mut command = std::process::Command::new(&args.target);
+        if args.silent {
+            command.arg("--silent");
+        }
+        if let Some(dir) = args.target.parent() {
+            command.current_dir(dir);
+        }
+        let mut result = command.spawn();
+        if result.is_err() {
+            // 杀软扫描刚写下去的新文件时可能短暂占用，稍等再试一次
+            std::thread::sleep(Duration::from_millis(600));
+            result = command.spawn();
+        }
+        match result {
+            Ok(child) => logger.write(&format!(
+                "已重启峡谷工具箱（pid {}，{}）",
+                child.id(),
+                if args.silent {
+                    "静默到托盘"
+                } else {
+                    "显示主窗口"
+                }
+            )),
             Err(e) => logger.write(&format!("重启失败，可手动打开: {e}")),
         }
     }

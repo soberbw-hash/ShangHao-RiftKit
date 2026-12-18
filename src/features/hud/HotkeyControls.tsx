@@ -23,6 +23,13 @@ const Keycap = ({ children, faint }: { children: ReactNode; faint?: boolean }) =
   </kbd>
 );
 
+/** 界面级固定快捷键：不随局内开关变化，统一展示在这里免得用户不知道 */
+const APP_SHORTCUTS: ReadonlyArray<{ keys: string[]; label: string }> = [
+  { keys: ["Ctrl", "K"], label: "全局搜索" },
+  { keys: ["↑", "↓", "Enter"], label: "搜索与列表选择" },
+  { keys: ["Esc"], label: "关闭弹窗 / 收起局内面板" },
+];
+
 /** 主界面常驻提示：让玩家一眼看到局内有哪些快捷键，点设置直达修改页 */
 export const HudHotkeyStrip = ({ demo = false }: { demo?: boolean } = {}) => {
   const stored = useAppStore((s) => s.hudHotkeys);
@@ -73,7 +80,7 @@ export const HudHotkeyStrip = ({ demo = false }: { demo?: boolean } = {}) => {
   );
 };
 
-/** 设置页：总开关 + 三个可改键位。捕获浏览器 keydown，只保存 VK。 */
+/** 设置页：总开关 + 一行三个可改键位 + 界面快捷键一览。捕获浏览器 keydown，只保存 VK。 */
 export const HudHotkeySettings = () => {
   const hudHotkeys = useAppStore((s) => s.hudHotkeys);
   const setHudHotkeys = useAppStore((s) => s.setHudHotkeys);
@@ -113,80 +120,99 @@ export const HudHotkeySettings = () => {
 
   return (
     <SectionCard
-      title="局内快捷键"
-      description="只读取按键状态，不模拟按键、不改游戏设置。"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <div className="text-[13px] font-medium text-[var(--sg-ink-0)]">启用局内快捷键</div>
-          <div className="mt-0.5 text-[11px] text-[var(--sg-ink-2)]">
-            关闭后局内面板不再显示。
-          </div>
+      title="快捷键"
+      description="局内快捷键只读取按键状态，不模拟按键、不改游戏设置；点击键位即可重新绑定。"
+      headerAction={
+        <div className="flex items-center gap-2 pt-0.5 text-[11px] text-[var(--sg-ink-2)]">
+          <span>{hudHotkeys.enabled ? "局内快捷键已启用" : "局内快捷键已关闭"}</span>
+          <Switch
+            checked={hudHotkeys.enabled}
+            onChange={(enabled) => {
+              if (!enabled) setCapturing(null);
+              setHudHotkeys({ ...hudHotkeys, enabled });
+            }}
+            ariaLabel="开关局内快捷键"
+          />
         </div>
-        <Switch
-          checked={hudHotkeys.enabled}
-          onChange={(enabled) => setHudHotkeys({ ...hudHotkeys, enabled })}
-          ariaLabel="开关局内快捷键"
-        />
+      }
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        {HUD_HOTKEY_ACTIONS.map((action) => {
+          const vk = hudHotkeys[HOTKEY_FIELD[action.id]];
+          const active = capturing === action.id;
+          return (
+            <button
+              key={action.id}
+              type="button"
+              disabled={!hudHotkeys.enabled}
+              title={action.description}
+              aria-label={`修改${action.label}快捷键`}
+              onClick={() => setCapturing(active ? null : action.id)}
+              className={
+                active
+                  ? "inline-flex h-9 items-center gap-2 rounded-[10px] border border-[var(--sg-blue)] bg-[var(--sg-blue)]/10 px-3 text-[12px] font-medium text-[var(--sg-blue-deep)]"
+                  : "inline-flex h-9 items-center gap-2 rounded-[10px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-fill-1)] px-3 text-[12px] font-medium text-[var(--sg-ink-0)] transition hover:border-[var(--sg-blue)] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-[var(--sg-glass-stroke)]"
+              }
+            >
+              <span>{action.label}</span>
+              <span className="flex items-center gap-1">
+                {action.id === "detail" ? (
+                  <>
+                    <Keycap faint={!hudHotkeys.enabled}>{hotkeyLabel(hudHotkeys.scoreboardVk)}</Keycap>
+                    <span className="text-[11px] text-[var(--sg-ink-2)]">+</span>
+                  </>
+                ) : null}
+                {active ? (
+                  <span className="text-[11px] font-medium text-[var(--sg-blue-deep)]">请按任意键…</span>
+                ) : (
+                  <Keycap faint={!hudHotkeys.enabled}>{hotkeyLabel(vk)}</Keycap>
+                )}
+              </span>
+            </button>
+          );
+        })}
+        <div className="ml-auto flex items-center gap-1">
+          <Button
+            size="sm"
+            variant="ghost"
+            title="验收用：不用开局查看所有游戏叠加界面"
+            onClick={() => { window.location.href = `${window.location.pathname}?mode=panel-preview`; }}
+          >
+            <Eye className="h-3.5 w-3.5" /> 界面预览
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              setCapturing(null);
+              setHudHotkeys({ ...DEFAULT_HUD_HOTKEYS });
+              pushToast({ tone: "info", title: "快捷键已恢复默认" });
+            }}
+          >
+            恢复默认
+          </Button>
+        </div>
       </div>
 
-      {hudHotkeys.enabled ? (
-        <div className="mt-3 space-y-1.5 border-t border-[var(--sg-divider)] pt-3">
-          {HUD_HOTKEY_ACTIONS.map((action) => {
-            const vk = hudHotkeys[HOTKEY_FIELD[action.id]];
-            const active = capturing === action.id;
-            return (
-              <div
-                key={action.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] bg-[var(--sg-fill-1)] px-3 py-2"
-              >
-                <div className="min-w-0">
-                  <div className="text-[12px] font-medium text-[var(--sg-ink-0)]">{action.label}</div>
-                  <div className="mt-0.5 text-[11px] text-[var(--sg-ink-2)]">{action.description}</div>
-                </div>
-                <button
-                  type="button"
-                  aria-label={`修改${action.label}快捷键`}
-                  onClick={() => setCapturing(active ? null : action.id)}
-                  className={
-                    active
-                      ? "rounded-[8px] border border-[var(--sg-blue)] bg-[var(--sg-blue)]/10 px-2.5 py-1 text-[11px] font-medium text-[var(--sg-blue-deep)]"
-                      : "rounded-[8px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-2.5 py-1 text-[11px] font-medium text-[var(--sg-ink-0)] transition hover:border-[var(--sg-blue)]"
-                  }
-                >
-                  {active ? "请按任意键…" : hotkeyLabel(vk)}
-                </button>
-              </div>
-            );
-          })}
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <p className="max-w-[420px] text-[11px] leading-[17px] text-[var(--sg-ink-2)]">
-              战况键默认跟随计分板（Tab）；Esc 用于收起面板，不能绑定。
-            </p>
-            <div className="flex items-center gap-1">
-              <Button
-                size="sm"
-                variant="ghost"
-                title="验收用：不用开局查看所有游戏叠加界面"
-                onClick={() => { window.location.href = `${window.location.pathname}?mode=panel-preview`; }}
-              >
-                <Eye className="h-3.5 w-3.5" /> 界面预览
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => {
-                  setCapturing(null);
-                  setHudHotkeys({ ...DEFAULT_HUD_HOTKEYS });
-                  pushToast({ tone: "info", title: "快捷键已恢复默认" });
-                }}
-              >
-                恢复默认
-              </Button>
-            </div>
-          </div>
-        </div>
-      ) : null}
+      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[var(--sg-divider)] pt-3 text-[11px] text-[var(--sg-ink-2)]">
+        <span className="flex items-center gap-1.5 font-medium text-[var(--sg-ink-1)]">
+          <Keyboard className="h-3.5 w-3.5 text-[var(--sg-blue)]" />
+          界面快捷键
+        </span>
+        {APP_SHORTCUTS.map((item) => (
+          <span key={item.label} className="inline-flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-1">
+              {item.keys.map((key, index) => (
+                <span key={key} className="inline-flex items-center gap-1">
+                  {index > 0 ? <span className="text-[var(--sg-ink-2)]">+</span> : null}
+                  <Keycap>{key}</Keycap>
+                </span>
+              ))}
+            </span>
+            <span>{item.label}</span>
+          </span>
+        ))}
+      </div>
     </SectionCard>
   );
 };

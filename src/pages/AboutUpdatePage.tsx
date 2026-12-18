@@ -1,36 +1,9 @@
 import { useEffect, useState } from "react";
-import { CheckCircle2, Coffee, Download, RefreshCw, Sparkles, X } from "lucide-react";
+import { CheckCircle2, Coffee, Download, RefreshCw, X } from "lucide-react";
 import { BrandMark, Button, SectionCard, StatusPill } from "@/design-system/components";
 import { gameDataStatus } from "@/data/gameDataPackage";
 import { desktopBridge, isTauriRuntime, type UpdateStatus } from "@/services/bridge";
 import { useAppStore } from "@/stores/appStore";
-
-const FEATURE_HIGHLIGHTS = [
-  {
-    title: "5v5 战局洞察",
-    detail: "选人自动评估双方战力、常用与车队，一键发送队内简报。",
-  },
-  {
-    title: "智能选禁与秒接",
-    detail: "秒接对局、按分路选禁（避让队友预选）与大乱斗替补秒抢。",
-  },
-  {
-    title: "轻量化游戏悬浮窗",
-    detail: "队伍战绩速览、海克斯强化评级胜率及出装符文一键写入。",
-  },
-  {
-    title: "战绩档案与 AI 复盘",
-    detail: "30~100 场战绩追踪、避坑/大腿笔记与单局 AI 战术复盘。",
-  },
-  {
-    title: "全英雄攻略与图鉴",
-    detail: "峡谷与海斗多流派出装符文、海克斯组合与大法师计算器。",
-  },
-  {
-    title: "全局快捷搜索",
-    detail: "按 Ctrl + K 直达任意英雄、装备、符文、海克斯与设置。",
-  },
-] as const;
 
 const AUTHOR_LICENSE_NOTICE = "AGPL-3.0 · 上号 · 峡谷工具箱 (soberbw/ShangHao-RiftKit)";
 const SPONSOR_QR_ASSET = "/sponsor-qr.jpg";
@@ -48,6 +21,22 @@ export const AboutUpdatePage = () => {
     void desktopBridge.getRuntimeInfo().then((info) => {
       setAppVersion(info?.appVersion ?? null);
     });
+  }, []);
+
+  // 后台静默更新的状态不是点按钮才有的：进入页面先拉一次，之后轻量轮询
+  useEffect(() => {
+    if (!isTauriRuntime()) return;
+    let alive = true;
+    const pull = async () => {
+      const status = await desktopBridge.updateStatus();
+      if (alive && status) setUpdateStatus(status);
+    };
+    void pull();
+    const timer = window.setInterval(() => void pull(), 5000);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+    };
   }, []);
 
   useEffect(() => {
@@ -84,7 +73,7 @@ export const AboutUpdatePage = () => {
       setUpdateCheckResult(`发现新版本 ${checked.latestVersion}，正在后台下载…`);
       const staged = await desktopBridge.updateDownload();
       if (staged) setUpdateStatus(staged);
-      setUpdateCheckResult(staged?.message ?? "新版本已下载完成，点击右侧重启生效。");
+      setUpdateCheckResult(staged?.message ?? "新版本已下载并校验，退出或空闲时会自动生效。");
     } finally {
       setChecking(false);
     }
@@ -99,6 +88,17 @@ export const AboutUpdatePage = () => {
   };
 
   const data = gameDataStatus();
+  const statusLine = updateCheckResult
+    ? updateCheckResult
+    : updateStatus?.phase === "staged"
+      ? `新版本 v${updateStatus.latestVersion ?? ""} 已下载并校验完成，退出或空闲时会自动生效`
+      : updateStatus?.phase === "downloading"
+        ? "正在后台下载新版本…"
+        : updateStatus?.phase === "checking"
+          ? "正在后台检查更新…"
+          : updateStatus?.phase === "idle" && updateStatus.latestVersion
+            ? `已是最新版本（v${updateStatus.currentVersion}）· 自动更新已开启`
+            : "自动更新已开启：后台静默检查，退出或空闲时自动生效";
 
   return (
     <div className="sg-scroll flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
@@ -132,40 +132,16 @@ export const AboutUpdatePage = () => {
                   资料 {data.patch ?? "内置版"}
                 </StatusPill>
               </div>
-              {updateCheckResult ? (
-                <div className="mt-1 flex items-center gap-1.5 text-[12px] text-[var(--sg-ink-1)]">
-                  {updateStatus?.phase === "staged" ? (
-                    <Download className="h-3.5 w-3.5 shrink-0 text-[var(--sg-blue)]" />
-                  ) : (
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--sg-success)]" />
-                  )}
-                  <span>{updateCheckResult}</span>
-                </div>
-              ) : null}
+              <div className="mt-1 flex items-center gap-1.5 text-[12px] text-[var(--sg-ink-1)]">
+                {updateStatus?.phase === "staged" ? (
+                  <Download className="h-3.5 w-3.5 shrink-0 text-[var(--sg-blue)]" />
+                ) : (
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--sg-success)]" />
+                )}
+                <span>{statusLine}</span>
+              </div>
             </div>
           </div>
-        </div>
-      </SectionCard>
-
-      <SectionCard
-        title="核心功能一览"
-        description="高频实战能力汇总。"
-        headerAction={
-          <span className="inline-flex items-center gap-1 text-[11px] text-[var(--sg-ink-2)]">
-            <Sparkles className="h-3.5 w-3.5 text-[var(--sg-blue)]" /> 实战常用
-          </span>
-        }
-      >
-        <div className="grid gap-2 md:grid-cols-2">
-          {FEATURE_HIGHLIGHTS.map((item) => (
-            <div
-              key={item.title}
-              className="rounded-[12px] bg-[var(--sg-fill-1)] px-3.5 py-2"
-            >
-              <div className="text-[13px] font-semibold text-[var(--sg-ink-0)]">{item.title}</div>
-              <div className="mt-0.5 text-[12px] leading-[17px] text-[var(--sg-ink-2)]">{item.detail}</div>
-            </div>
-          ))}
         </div>
       </SectionCard>
 

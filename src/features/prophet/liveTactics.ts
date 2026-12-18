@@ -295,6 +295,35 @@ export function damageMix(players: LivePlayer[]): { ad: number; ap: number; mixe
   return { ad, ap, mixed };
 }
 
+interface ObjectiveTimer {
+  key: "dragon" | "baron";
+  label: string;
+  /** 已刷新在场 */
+  ready: boolean;
+  /** 距刷新（或已刷新后的下一轮）剩余秒数；已刷新为 0 */
+  eta: number;
+  /** 预计刷新时间点（游戏内秒）；已刷新时等于当前游戏时间 */
+  at: number;
+}
+
+/**
+ * 小龙 / 大龙刷新节奏：给战况面板显示「还剩多久刷新」。
+ * 大乱斗/海斗/斗魂没有这些资源，是否展示由调用方按模式决定。
+ */
+export function objectiveTimers(game: LiveGame): ObjectiveTimer[] {
+  const dragon = nextSpawn(game, "DragonKill", 300, 300);
+  const baron = nextSpawn(game, "BaronKill", 1200, 360);
+  const toTimer = (
+    key: ObjectiveTimer["key"],
+    label: string,
+    s: { ready: boolean; eta: number },
+  ): ObjectiveTimer => {
+    const eta = s.ready ? 0 : Math.max(0, Math.floor(s.eta));
+    return { key, label, ready: s.ready, eta, at: game.gameTime + eta };
+  };
+  return [toTimer("dragon", "小龙", dragon), toTimer("baron", "大龙", baron)];
+}
+
 function fmtDead(list: Array<{ championCn: string; remaining: number }>): string {
   return list.map((d) => (d.remaining > 0 ? `${d.championCn} ${d.remaining}s` : d.championCn)).join("、");
 }

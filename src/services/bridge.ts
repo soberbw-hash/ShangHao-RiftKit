@@ -257,6 +257,19 @@ export const desktopBridge = {
     return tauriInvoke<string>("game_data_dir");
   },
 
+  /** 在系统浏览器打开官方页面（仅允许受信任的项目链接） */
+  async openExternal(url: string): Promise<{ ok: boolean; message: string }> {
+    if (!isTauriRuntime()) {
+      window.open(url, "_blank", "noopener,noreferrer");
+      return { ok: true, message: "" };
+    }
+    try {
+      return await tauriInvoke<{ ok: boolean; message: string }>("open_external_url", { url });
+    } catch (err) {
+      return { ok: false, message: String(err) };
+    }
+  },
+
   async updateStatus(): Promise<UpdateStatus | null> {
     if (!isTauriRuntime()) return null;
     return tauriInvoke<UpdateStatus>("update_status");
@@ -549,12 +562,6 @@ export const desktopBridge = {
       ok: false,
       message: "需要桌面客户端的独立悬浮窗；网页环境不支持",
     };
-  },
-
-  async setCloseBehavior(behavior: "minimize-to-tray" | "exit"): Promise<void> {
-    if (isTauriRuntime()) {
-      await tauriInvoke("set_close_behavior", { behavior });
-    }
   },
 
   /** 局内快捷键配置同步给原生键盘钩子（只读按键，不注入） */

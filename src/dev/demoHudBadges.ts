@@ -1,7 +1,8 @@
 /** 选人 HUD 徽章预览用的示例规格，直接喂给真实的 teamCard / badge 绘制函数。 */
 import { benchBox, benchCornerBox, benchCorner, benchRate, cardBox, teamBox, type TeamCardSpec } from "@/features/augments/hudBadge";
 import { benchGradeOf, benchToneOf, rateToneOf } from "@/features/augments/benchGrade";
-import { demoNote, type TabNotePart } from "@/features/augments/tabNotes";
+import { demoNote, demoTierTag, type TabNotePart } from "@/features/augments/tabNotes";
+import { lobbyCard } from "@/features/augments/lobbyCard";
 
 /** 2560×1440 选人画面 */
 export const DEMO_BOUNDS = { width: 2560, height: 1440, draft: true };
@@ -54,29 +55,58 @@ export function demoCardBadges() {
   }));
 }
 
-/** 局内按住计分板键：计分板左右两侧、对齐每一行的文字注释示例（几何与实机一致） */
+/** 局内按住计分板键：行外「胜率 + KD」小字与行内 ID 右侧的档位称号示例（几何与实机一致） */
 export function demoTabNotes() {
-  const left: TabNotePart[][] = [
-    [{ text: "我 · ", color: "sub" }, { text: "纯大腿", color: "gold" }, { text: " 58%", color: "aqua" }, { text: " · 近5场4胜1负", color: "sub" }],
-    [{ text: "上等马", color: "aqua" }, { text: " 54%", color: "aqua" }, { text: " · 近5场3胜2负", color: "sub" }],
-    [{ text: "中等马", color: "slate" }, { text: " 49%", color: "danger" }, { text: " · 近5场2胜3负", color: "sub" }],
-    [{ text: "下等马", color: "danger" }, { text: " 46%", color: "danger" }, { text: " · 近5场1胜4负", color: "sub" }],
-    [{ text: "上等马", color: "aqua" }, { text: " 52%", color: "aqua" }, { text: " · 近5场3胜2负", color: "sub" }],
+  const rows: Array<{
+    name: string;
+    tier: string;
+    rate: number;
+    kd: string;
+  }> = [
+    { name: "不进女色", tier: "纯大腿", rate: 58, kd: "10.8" },
+    { name: "Hide on bush", tier: "上等马", rate: 54, kd: "6.2" },
+    { name: "上分机器", tier: "中等马", rate: 49, kd: "4.1" },
+    { name: "小猫咪", tier: "下等马", rate: 46, kd: "2.6" },
+    { name: "阿狸", tier: "上等马", rate: 52, kd: "5.4" },
   ];
-  const right: TabNotePart[][] = [
-    [{ text: "通天代", color: "gold" }, { text: " 62%", color: "aqua" }, { text: " · 近5场5胜0负", color: "sub" }, { text: " · 重点盯防", color: "gold" }],
-    [{ text: "上等马", color: "aqua" }, { text: " 55%", color: "aqua" }, { text: " · 近5场3胜2负", color: "sub" }],
-    [{ text: "中等马", color: "slate" }, { text: " 50%", color: "aqua" }, { text: " · 近5场2胜3负", color: "sub" }],
-    [{ text: "下等马", color: "danger" }, { text: " 47%", color: "danger" }, { text: " · 近5场2胜3负", color: "sub" }],
-    [{ text: "中等马", color: "slate" }, { text: " 51%", color: "aqua" }, { text: " · 近5场3胜2负", color: "sub" }],
+  const enemies: Array<{
+    name: string;
+    tier: string;
+    rate: number;
+    kd: string;
+  }> = [
+    { name: "Faker", tier: "通天代", rate: 62, kd: "12.4" },
+    { name: "T1 Gumayusi", tier: "上等马", rate: 55, kd: "7.1" },
+    { name: "通天代玩家", tier: "中等马", rate: 50, kd: "4.8" },
+    { name: "敌方辅助", tier: "下等马", rate: 47, kd: "2.9" },
+    { name: "中路选手", tier: "中等马", rate: 51, kd: "5.0" },
   ];
-  const build = (side: "left" | "right", rowIndex: number, parts: TabNotePart[]) => {
-    const note = demoNote(DEMO_BOUNDS, side, rowIndex, parts);
-    return note ? { ...note, label: parts.map((p) => p.text).join("") } : null;
+  const noteOf = (r: { rate: number; kd: string }): TabNotePart[] => [
+    { text: "胜率 ", color: "sub" },
+    { text: `${r.rate}%`, color: r.rate >= 50 ? "aqua" : "danger" },
+    { text: " · KD ", color: "sub" },
+    { text: r.kd, color: "ink" },
+  ];
+  const build = (side: "left" | "right", rowIndex: number, r: { name: string; tier: string; rate: number; kd: string }) => {
+    const note = demoNote(DEMO_BOUNDS, side, rowIndex, noteOf(r));
+    const tag = demoTierTag(DEMO_BOUNDS, side, rowIndex, r.name, r.tier);
+    const out = [];
+    if (note) out.push({ ...note, label: `${r.name} · 外侧：胜率 ${r.rate}% · KD ${r.kd}` });
+    if (tag) out.push({ ...tag, label: `${r.name} · 称号：${r.tier}` });
+    return out;
   };
-  const out = [
-    ...left.map((parts, i) => build("left", i, parts)),
-    ...right.map((parts, i) => build("right", i, parts)),
+  return [
+    ...rows.flatMap((r, i) => build("left", i, r)),
+    ...enemies.flatMap((r, i) => build("right", i, r)),
   ];
-  return out.filter((x): x is NonNullable<typeof x> => x !== null);
+}
+
+/** 客户端匹配大厅：自己玩家卡牌下方的战绩卡（胜率 / KD / 最近 5 场红绿点） */
+export function demoLobbyCard() {
+  return [
+    {
+      ...lobbyCard(DEMO_BOUNDS, { winRate: 58.4, kd: 6.2, dots: [true, true, false, true, true] }),
+      label: "大厅战绩卡 · 胜率 58% · KD 6.2 · 近 5 场 4 胜 1 负",
+    },
+  ];
 }

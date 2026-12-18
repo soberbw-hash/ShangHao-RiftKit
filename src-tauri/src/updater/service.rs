@@ -11,6 +11,7 @@
 //! 退出后再换文件、再校验、必要时回滚，最后按需重启。
 
 use super::{verify_manifest_signature, verify_update_package, UpdateManifest};
+use crate::game::ClientPhase;
 use crate::security::sha256_hex;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
@@ -22,6 +23,76 @@ use std::time::Duration;
 pub const MAX_MANIFEST_BYTES: usize = 256 * 1024;
 /// 安装包体积上限：256 MiB（当前 exe 约 24 MB）
 pub const MAX_PACKAGE_BYTES: u64 = 256 * 1024 * 1024;
+
+/// 启动时由宿主通过「启动兜底路径」替换过 exe：本次进程仍是旧代码，
+/// 本轮不要再检查更新，避免把刚装上的版本又下载一遍。
+static STARTUP_APPLIED: AtomicBool = AtomicBool::new(false);
+
+pub fn mark_startup_applied() {
+    STARTUP_APPLIED.store(true, Ordering::SeqCst);
+}
+
+pub fn startup_applied() -> bool {
+    STARTUP_APPLIED.load(Ordering::SeqCst)
+}
+
+/// 是否由更新辅助进程以静默方式拉起（只驻留托盘，不弹主窗口）。
+pub fn launched_silent<I: IntoIterator<Item = String>>(args: I) -> bool {
+    args.into_iter().skip(1).any(|arg| arg == "--silent")
+}
+
+/// 这些阶段里用户在排队 / 选人 / 对局中：不检查更新，更不下载占带宽。
+pub fn should_pause_auto_update(phase: ClientPhase) -> bool {
+    matches!(
+        phase,
+        ClientPhase::Matchmaking
+            | ClientPhase::ReadyCheck
+            | ClientPhase::ChampSelect
+            | ClientPhase::Loading
+            | ClientPhase::InGame
+            | ClientPhase::Reconnecting
+    )
+}
+
+/// 允许在后台静默重启应用更新的阶段：客户端没开、刚登录、在大厅待机或刚打完。
+///
+/// 选人 / 排队 / 对局中绝不重启，避免打断 HUD 钩子、自动选禁与战况面板。
+pub fn phase_allows_idle_restart(phase: ClientPhase) -> bool {
+    matches!(
+        phase,
+        ClientPhase::Stopped
+            | ClientPhase::NotInstalled
+            | ClientPhase::Login
+            | ClientPhase::Lobby
+            | ClientPhase::PostGame
+    )
+}
+
+/// 清理 `updates/` 里不再被 `pending-update.json` 引用的旧暂存包与半截 `.part`。
+///
+/// 下载失败、重复检查都可能留下 `staged-*.exe(.part)`；只删这两种名字，
+/// 不碰日志与其它文件。当前待应用的包会被保留。
+pub fn cleanup_stale_staging(data_dir: &Path) {
+    let keep = read_pending_update(data_dir).and_then(|p| {
+        PathBuf::from(p.staged_path)
+            .file_name()
+            .map(|n| n.to_string_lossy().to_ascii_lowercase())
+    });
+    let Ok(entries) = std::fs::read_dir(data_dir.join("updates")) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let name = entry.file_name().to_string_lossy().to_ascii_lowercase();
+        let is_staged =
+            name.starts_with("staged-") && (name.ends_with(".exe") || name.ends_with(".exe.part"));
+        if !is_staged || keep.as_deref() == Some(name.as_str()) {
+            continue;
+        }
+        if entry.path().is_file() {
+            let _ = std::fs::remove_file(entry.path());
+        }
+    }
+}
 
 /// 正式版内置的更新清单地址（稳定入口，始终指向最新正式 Release）
 pub const DEFAULT_FEED_URL: &str =
@@ -378,12 +449,14 @@ impl UpdateService {
         )
         .map_err(|e| format!("写入更新标记失败: {e}"))?;
 
+        cleanup_stale_staging(data_dir);
+
         self.set_status(|s| {
             s.phase = UpdatePhase::Staged;
             s.staged_path = Some(staged.to_string_lossy().to_string());
             s.latest_version = Some(manifest.version.clone());
             s.message = Some(format!(
-                "{} 已下载并校验，重启峡谷工具箱后生效",
+                "{} 已下载并校验，退出或空闲时会自动生效",
                 manifest.version
             ));
         });
@@ -416,6 +489,11 @@ pub fn helper_binary() -> Option<PathBuf> {
 /// 主程序只做「校验暂存文件仍然存在」与「拉起子进程」，
 /// 真正的文件替换、失败回滚、重启都由辅助进程完成。
 pub fn spawn_update_helper(restart: bool) -> Result<(), String> {
+    spawn_update_helper_with(restart, false)
+}
+
+/// 同 [`spawn_update_helper`]；`silent = true` 时新进程带 `--silent` 启动，只驻留托盘。
+pub fn spawn_update_helper_with(restart: bool, silent: bool) -> Result<(), String> {
     let data_dir = crate::core::resolve_app_paths().data_dir;
     let pending = read_pending_update(&data_dir)
         .ok_or_else(|| "没有待应用的更新，请先检查并下载".to_string())?;
@@ -450,6 +528,9 @@ pub fn spawn_update_helper(restart: bool) -> Result<(), String> {
         .arg(log_dir.join("updater.log"));
     if restart {
         command.arg("--restart");
+    }
+    if silent {
+        command.arg("--silent");
     }
     #[cfg(windows)]
     {
@@ -516,18 +597,30 @@ pub fn apply_staged_update_with_key(
     let pending: PendingUpdate =
         serde_json::from_slice(&raw).map_err(|e| format!("更新标记格式错误: {e}"))?;
 
-    // 兜底路径同样先复核签名：不能因为绕过了辅助进程就降低信任要求
+    let staged = PathBuf::from(&pending.staged_path);
+
+    // 兜底路径同样先复核签名：不能因为绕过了辅助进程就降低信任要求。
+    // 验签失败时清掉标记与暂存包，避免每次启动都重复失败。
     match pending.manifest_json.as_deref() {
         Some(json) => {
-            super::verify_pending_manifest(json, &pending.version, &pending.sha256, verifying_key)?;
+            if let Err(e) = super::verify_pending_manifest(
+                json,
+                &pending.version,
+                &pending.sha256,
+                verifying_key,
+            ) {
+                let _ = std::fs::remove_file(&staged);
+                let _ = std::fs::remove_file(&marker);
+                return Err(e);
+            }
         }
         None => {
+            let _ = std::fs::remove_file(&staged);
             let _ = std::fs::remove_file(&marker);
             return Err("更新标记缺少可验签的清单引用，已取消本次更新".into());
         }
     }
 
-    let staged = PathBuf::from(&pending.staged_path);
     if !staged.exists() {
         let _ = std::fs::remove_file(&marker);
         return Err("暂存文件已丢失，已取消本次更新".into());
@@ -714,6 +807,111 @@ mod tests {
         assert!(feed.ends_with("/latest.json"));
         assert_eq!(DEFAULT_PUBLIC_KEY_HEX.len(), 64);
         assert!(hex::decode(DEFAULT_PUBLIC_KEY_HEX).is_ok());
+    }
+
+    #[test]
+    fn idle_restart_only_runs_in_safe_phases() {
+        use ClientPhase::*;
+        for phase in [
+            Matchmaking,
+            ReadyCheck,
+            ChampSelect,
+            Loading,
+            InGame,
+            Reconnecting,
+        ] {
+            assert!(should_pause_auto_update(phase), "{phase:?} 应暂停检查更新");
+            assert!(!phase_allows_idle_restart(phase), "{phase:?} 不应静默重启");
+        }
+        for phase in [Stopped, NotInstalled, Login, Launching, Lobby, PostGame] {
+            assert!(
+                !should_pause_auto_update(phase),
+                "{phase:?} 不应暂停检查更新"
+            );
+        }
+        for phase in [Stopped, NotInstalled, Login, Lobby, PostGame] {
+            assert!(phase_allows_idle_restart(phase), "{phase:?} 应允许静默重启");
+        }
+        assert!(!phase_allows_idle_restart(Launching));
+    }
+
+    #[test]
+    fn silent_start_flag_requires_exact_argument() {
+        assert!(launched_silent(vec![
+            "app.exe".to_string(),
+            "--silent".to_string()
+        ]));
+        assert!(!launched_silent(vec!["app.exe".to_string()]));
+        assert!(!launched_silent(vec![
+            "app.exe".to_string(),
+            "--silentish".to_string()
+        ]));
+        assert!(!launched_silent(Vec::<String>::new()));
+    }
+
+    #[test]
+    fn stale_staging_cleanup_keeps_pending_package() {
+        let dir = std::env::temp_dir().join(format!("sh_upd_clean_{}", rand::random::<u32>()));
+        let updates = dir.join("updates");
+        std::fs::create_dir_all(&updates).unwrap();
+        let keep = updates.join("staged-0.9.0.exe");
+        let stale = updates.join("staged-0.8.0.exe");
+        let part = updates.join("staged-0.9.1.exe.part");
+        let log = updates.join("updater.log");
+        for p in [&keep, &stale, &part, &log] {
+            std::fs::write(p, b"x").unwrap();
+        }
+        let pending = PendingUpdate {
+            version: "0.9.0".into(),
+            staged_path: keep.to_string_lossy().to_string(),
+            sha256: "a".repeat(64),
+            manifest_json: None,
+        };
+        std::fs::write(
+            dir.join("pending-update.json"),
+            serde_json::to_vec(&pending).unwrap(),
+        )
+        .unwrap();
+
+        cleanup_stale_staging(&dir);
+        assert!(keep.exists(), "待应用的暂存包必须保留");
+        assert!(!stale.exists(), "旧版本暂存包应被清理");
+        assert!(!part.exists(), "半截 .part 应被清理");
+        assert!(log.exists(), "日志文件不能被误删");
+
+        // 没有待应用标记时，遗留的暂存包也一起清掉
+        std::fs::remove_file(dir.join("pending-update.json")).unwrap();
+        cleanup_stale_staging(&dir);
+        assert!(!keep.exists());
+        assert!(log.exists());
+
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn tampered_pending_marker_is_cleared_with_staged_file() {
+        let dir = std::env::temp_dir().join(format!("sh_upd_tamper_{}", rand::random::<u32>()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let exe = dir.join("ShangHao-RiftKit.exe");
+        std::fs::write(&exe, b"old-binary").unwrap();
+        let staged = dir.join("staged-0.5.0.exe");
+        std::fs::write(&staged, b"new-binary").unwrap();
+        let signing_key = SigningKey::from_bytes(&[13u8; 32]);
+        let (mut pending, key) = signed_pending("0.5.0", &staged, b"new-binary", &signing_key);
+        // 改写标记里的版本，让清单验签不通过
+        pending.version = "9.9.9".into();
+        std::fs::write(
+            dir.join("pending-update.json"),
+            serde_json::to_vec(&pending).unwrap(),
+        )
+        .unwrap();
+
+        assert!(apply_staged_update_with_key(&dir, &exe, &key).is_err());
+        assert_eq!(std::fs::read(&exe).unwrap(), b"old-binary");
+        assert!(!dir.join("pending-update.json").exists(), "坏标记应被清理");
+        assert!(!staged.exists(), "对应的暂存包应被清理");
+
+        let _ = std::fs::remove_dir_all(dir);
     }
 
     #[test]

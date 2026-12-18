@@ -20,6 +20,8 @@ pub struct GameUiPrefs {
     pub scoreboard_key: String,
     /// 商店开关按键的归一化名字（Input.ini → HUDEvents → evtOpenShop，默认 P）
     pub shop_key: String,
+    /// 回城按键的归一化名字（PersistedSettings → evtUseItem7，默认 B）
+    pub recall_key: String,
 }
 
 impl Default for GameUiPrefs {
@@ -29,6 +31,7 @@ impl Default for GameUiPrefs {
             mirrored: false,
             scoreboard_key: "Tab".into(),
             shop_key: "P".into(),
+            recall_key: "B".into(),
         }
     }
 }
@@ -42,6 +45,11 @@ impl GameUiPrefs {
     /// 商店开关按键对应的 Win32 虚拟键码
     pub fn shop_vk(&self) -> i32 {
         vk_for_binding(&self.shop_key)
+    }
+
+    /// 回城按键对应的 Win32 虚拟键码
+    pub fn recall_vk(&self) -> i32 {
+        vk_for_binding(&self.recall_key)
     }
 
     /// 收敛到合理区间，避免异常配置把浮层摆到屏幕外
@@ -91,7 +99,10 @@ pub fn parse_game_cfg(text: &str) -> (Option<f32>, Option<bool>) {
         let key = k.trim();
         let value = v.trim();
         if key.eq_ignore_ascii_case("GlobalScale") {
-            scale = value.parse::<f32>().ok().filter(|s| s.is_finite() && *s > 0.0);
+            scale = value
+                .parse::<f32>()
+                .ok()
+                .filter(|s| s.is_finite() && *s > 0.0);
         } else if key.eq_ignore_ascii_case("MirroredScoreboard") {
             mirrored = value.parse::<i32>().ok().map(|n| n != 0);
         }
@@ -157,6 +168,11 @@ pub fn parse_shop_binding(text: &str) -> Option<String> {
     parse_input_binding(text, "evtOpenShop")
 }
 
+/// 从 `PersistedSettings.json` 文本里取 `evtUseItem7`（回城）的绑定。
+pub fn parse_recall_binding(text: &str) -> Option<String> {
+    parse_input_binding(text, "evtUseItem7")
+}
+
 /// 按文件字节解码：兼容 UTF-8（可能带 BOM）与 UTF-16LE（部分 Windows 配置）。
 fn decode_text(bytes: &[u8]) -> String {
     if bytes.starts_with(&[0xFF, 0xFE]) {
@@ -166,7 +182,9 @@ fn decode_text(bytes: &[u8]) -> String {
             .collect();
         return String::from_utf16_lossy(&units);
     }
-    String::from_utf8_lossy(bytes).trim_start_matches('\u{feff}').to_string()
+    String::from_utf8_lossy(bytes)
+        .trim_start_matches('\u{feff}')
+        .to_string()
 }
 
 fn read_text(path: &Path) -> Option<String> {
@@ -192,6 +210,9 @@ pub fn load_prefs_from_dir(install_dir: &Path) -> GameUiPrefs {
         }
         if let Some(key) = parse_shop_binding(&text) {
             prefs.shop_key = key;
+        }
+        if let Some(key) = parse_recall_binding(&text) {
+            prefs.recall_key = key;
         }
     }
     prefs
@@ -261,9 +282,13 @@ mod tests {
         let sample = r#"{"files":[{"name":"Input.ini","sections":[{"name":"HUDEvents","settings":[
             {"name":"evtHoldShowScoreBoard","value":"[Tab]"},
             {"name":"evtOpenShop","value":"[p]"},
+            {"name":"evtUseItem7","value":"[b]"},
             {"name":"evtToggleFPSAndLatency","value":"[Ctrl] [f]"}]}]}]}"#;
         assert_eq!(parse_scoreboard_binding(sample).as_deref(), Some("Tab"));
         assert_eq!(parse_shop_binding(sample).as_deref(), Some("P"));
+        assert_eq!(parse_recall_binding(sample).as_deref(), Some("B"));
+        assert_eq!(GameUiPrefs::default().recall_vk(), 0x42);
+        assert_eq!(parse_recall_binding("not json"), None);
         assert_eq!(vk_for_binding("P"), 0x50);
         assert_eq!(normalize_binding("[Space]").as_deref(), Some("Space"));
         assert_eq!(normalize_binding("[Ctrl] [f]").as_deref(), Some("Ctrl"));
@@ -283,9 +308,15 @@ mod tests {
 
     #[test]
     fn clamps_absurd_scale() {
-        let p = GameUiPrefs { global_scale: 9.0, ..Default::default() };
+        let p = GameUiPrefs {
+            global_scale: 9.0,
+            ..Default::default()
+        };
         assert_eq!(p.clamped_scale(), 2.0);
-        let q = GameUiPrefs { global_scale: 0.1, ..Default::default() };
+        let q = GameUiPrefs {
+            global_scale: 0.1,
+            ..Default::default()
+        };
         assert_eq!(q.clamped_scale(), 0.5);
     }
 }

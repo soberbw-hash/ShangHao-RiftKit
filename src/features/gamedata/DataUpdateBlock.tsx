@@ -71,28 +71,26 @@ export const DataUpdateBlock = ({ extraAction }: { extraAction?: ReactNode } = {
   };
 
   return (
-    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--sg-divider)] pt-2">
-      <div className="flex items-center gap-2 text-[11px] text-[var(--sg-ink-2)]">
+    <div className="flex flex-wrap items-center justify-end gap-1.5">
+      <div className="mr-0.5 flex items-center gap-1.5 text-[11px] text-[var(--sg-ink-2)]">
         {behind ? (
           <StatusPill tone="danger">资料落后于客户端 {patchStatus(clientPatch, STATIC_KNOWLEDGE_META.patch).client}</StatusPill>
         ) : null}
-        <span>
+        <span className="whitespace-nowrap">
           当前资料 {STATIC_KNOWLEDGE_META.patch.replace(/\s*\(.*\)$/, "")}
           {remote ? ` · 远端 ${remote.patch}` : ""}
         </span>
       </div>
-      <div className="flex items-center gap-1.5">
-        {extraAction}
-        <Button size="sm" variant="secondary" onClick={() => void check()} disabled={busy === "checking"}>
-          <RefreshCw className={`h-3.5 w-3.5 ${busy === "checking" ? "animate-spin" : ""}`} /> 检查资料更新
+      {extraAction}
+      <Button size="sm" variant="secondary" onClick={() => void check()} disabled={busy === "checking"}>
+        <RefreshCw className={`h-3.5 w-3.5 ${busy === "checking" ? "animate-spin" : ""}`} /> 检查资料更新
+      </Button>
+      {remote ? (
+        <Button size="sm" variant="primary" onClick={() => void apply()} disabled={busy === "applying" || busy === "done"}>
+          <Download className="h-3.5 w-3.5" />
+          {busy === "applying" ? "正在更新…" : busy === "done" ? "已安装" : "下载并应用"}
         </Button>
-        {remote ? (
-          <Button size="sm" variant="primary" onClick={() => void apply()} disabled={busy === "applying" || busy === "done"}>
-            <Download className="h-3.5 w-3.5" />
-            {busy === "applying" ? "正在更新…" : busy === "done" ? "已安装" : "下载并应用"}
-          </Button>
-        ) : null}
-      </div>
+      ) : null}
     </div>
   );
 };

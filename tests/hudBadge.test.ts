@@ -27,9 +27,9 @@ describe("选人提示的物理像素边界", () => {
     const three=[.26,.5,.74].map((centerX)=>({centerX,centerY:.7}));
     const a=three.map((_,i)=>cardBox({width,height,draft:false},three,i));
     expect(new Set(a.map(r=>r.y)).size).toBe(1);
-    expect(a[0].x+a[0].w/2).toBeCloseTo(width/2-0.304*height,0);
+    expect(a[0].x+a[0].w/2).toBeCloseTo(width/2-0.345*height,0);
     expect(a[1].x+a[1].w/2).toBeCloseTo(width/2,0);
-    expect(a[2].x+a[2].w/2).toBeCloseTo(width/2+0.304*height,0);
+    expect(a[2].x+a[2].w/2).toBeCloseTo(width/2+0.345*height,0);
     for(let i=0;i<2;i++) expect(a[i].x+a[i].w).toBeLessThan(a[i+1].x);
     // 四选一模式：四张卡间距更宽，徽章落在对应四个槽位
     const four=[.12,.37,.63,.88].map((centerX)=>({centerX,centerY:.7}));
@@ -119,6 +119,19 @@ describe("选人三选一徽章固定槽位对齐", () => {
       expect(r.x + r.w / 2).toBeCloseTo(expected[i], 0);
     });
     // 相邻徽章互不重叠
+    expect(rows[0].x + rows[0].w).toBeLessThan(rows[1].x);
+    expect(rows[1].x + rows[1].w).toBeLessThan(rows[2].x);
+  });
+});
+
+describe("局内强化三选一（对局画面）徽章槽位", () => {
+  it("三张大卡按 0.345H 间距居中，两侧徽章落在各自卡牌正中而非向中间挤", () => {
+    const width = 3840, height = 2160;
+    const cards = [{ centerX: 0.25, centerY: 0.5 }, { centerX: 0.5, centerY: 0.5 }, { centerX: 0.75, centerY: 0.5 }];
+    const rows = cards.map((_, i) => cardBox({ width, height, draft: false }, cards, i));
+    rows.forEach((r, i) => {
+      expect(r.x + r.w / 2).toBeCloseTo(width / 2 + (i - 1) * 0.345 * height, 0);
+    });
     expect(rows[0].x + rows[0].w).toBeLessThan(rows[1].x);
     expect(rows[1].x + rows[1].w).toBeLessThan(rows[2].x);
   });

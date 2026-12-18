@@ -320,7 +320,7 @@ try {
     for (const [w, h] of [[980, 680], [1080, 746], [1366, 768]]) {
       await previewPage.setViewportSize({ width: w, height: h });
       await previewPage.waitForTimeout(200);
-      for (const itemName of ["队友卡片", "海克斯三选一", "备战席胜率", "本局战力", "战况分析", "出装跟随"]) {
+      for (const itemName of ["大厅战绩卡", "队友卡片", "海克斯三选一", "备战席胜率", "本局战力", "战况分析", "出装跟随"]) {
         await previewPage.getByRole("button", { name: new RegExp(itemName) }).first().click();
         await previewPage.waitForTimeout(120);
         for (const pageName of ["第一页", "第二页"]) {

@@ -292,8 +292,8 @@ export function shopBlocks(
   return blocks.filter((b) => b.items.length);
 }
 
-/** 写入游戏客户端商店的配装方案页名称（底层已按 champion_id 隔离，无需再拼接英雄名） */
-export const ITEM_SET_TITLE = "峡谷工具箱";
+/** 写入游戏客户端商店的配装方案页名称（与软件名保持一致；底层已按 champion_id 隔离，无需再拼接英雄名） */
+export const ITEM_SET_TITLE = "上号·峡谷工具箱";
 
 export async function importShop(
   champ: ChampionMeta,

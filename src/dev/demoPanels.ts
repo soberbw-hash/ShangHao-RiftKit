@@ -74,3 +74,81 @@ export const DEMO_LIVE_RAW = {
 };
 
 export const DEMO_OWNED: Choice[] = [{ name: "质变：黄金阶" }, { name: "潘多拉的盒子" }];
+
+/* ---------- Tab+空格 战况面板预览：选手成色（选人侦察）演示数据 ---------- */
+
+const DEMO_SCOUT_META: Array<{
+  id: number;
+  name: string;
+  team: "blue" | "red";
+  self?: boolean;
+  wins: number;
+  total: number;
+  k: number;
+  d: number;
+  a: number;
+  cs: number;
+  gold: number;
+  dmg: number;
+}> = [
+  { id: 103, name: "阿狸", team: "blue", self: true, wins: 6, total: 10, k: 7, d: 3, a: 8, cs: 190, gold: 14000, dmg: 32000 },
+  { id: 86, name: "盖伦", team: "blue", wins: 5, total: 10, k: 4, d: 4, a: 5, cs: 170, gold: 12500, dmg: 21000 },
+  { id: 64, name: "李青", team: "blue", wins: 4, total: 10, k: 3, d: 5, a: 10, cs: 110, gold: 11500, dmg: 15000 },
+  { id: 222, name: "金克丝", team: "blue", wins: 7, total: 10, k: 11, d: 3, a: 6, cs: 230, gold: 16500, dmg: 38000 },
+  { id: 412, name: "锤石", team: "blue", wins: 5, total: 10, k: 1, d: 5, a: 14, cs: 45, gold: 9500, dmg: 7000 },
+  { id: 122, name: "德莱厄斯", team: "red", wins: 9, total: 10, k: 12, d: 2, a: 8, cs: 220, gold: 18000, dmg: 45000 },
+  { id: 134, name: "辛德拉", team: "red", wins: 5, total: 10, k: 6, d: 4, a: 7, cs: 180, gold: 13500, dmg: 30000 },
+  { id: 145, name: "卡莎", team: "red", wins: 4, total: 10, k: 5, d: 5, a: 5, cs: 195, gold: 13000, dmg: 26000 },
+  { id: 60, name: "伊莉丝", team: "red", wins: 3, total: 10, k: 2, d: 6, a: 6, cs: 80, gold: 10000, dmg: 12000 },
+  { id: 89, name: "蕾欧娜", team: "red", wins: 1, total: 10, k: 1, d: 8, a: 5, cs: 40, gold: 6000, dmg: 5000 },
+];
+
+export function buildDemoScoutSlots() {
+  return DEMO_SCOUT_META.map((info, idx) => ({
+    slotId: `${info.team === "blue" ? "b" : "r"}${idx + 1}`,
+    floorIndex: (idx % 5) + 1,
+    team: info.team,
+    puuid: `demo-puuid-${idx}`,
+    displayName: info.name,
+    isAnonymous: false,
+    isSelf: Boolean(info.self),
+    championId: info.id,
+    championName: info.name,
+    roleLabel: "MID",
+    rankTier: "未查询",
+    damageType: "MIXED" as const,
+    summonerSpells: [4, 14] as [number, number],
+    keystoneRune: 8112,
+    matches: Array.from({ length: info.total }, (_, i) => {
+      const win = i < info.wins;
+      return {
+        matchId: `DEMO-LIVE-${idx}-${i}`,
+        puuid: `demo-puuid-${idx}`,
+        summonerName: info.name,
+        tag: "CN",
+        teamId: info.team === "blue" ? (100 as const) : (200 as const),
+        championId: info.id,
+        championName: info.name,
+        role: "MID" as const,
+        archetype: "mage" as const,
+        mode: "ranked_solo" as const,
+        win,
+        durationSec: 1800,
+        kills: Math.max(0, info.k + (win ? (i % 3) : -(i % 4))),
+        deaths: Math.max(0, info.d + (win ? 0 : (i % 4)) - (win ? i % 2 : 0)),
+        assists: info.a + (i % 5),
+        cs: info.cs + (i % 7) * 3,
+        gold: info.gold + (i % 6) * 300,
+        damageDealt: info.dmg + (i % 8) * 1500,
+        damageTaken: 18000,
+        visionScore: 18,
+        teamKills: 28,
+        teamDamage: 90000,
+        items: [6655, 4645, 3089, 3157, 3116, 3001],
+        summonerSpells: [4, 14] as [number, number],
+        keystoneRune: 8112,
+        playedAt: new Date(Date.UTC(2026, 11, 18, 8, 0) - i * 3600 * 1000).toISOString(),
+      };
+    }),
+  }));
+}

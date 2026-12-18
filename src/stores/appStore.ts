@@ -12,9 +12,9 @@ import { createLcuSlice, type ClientAvailability, type LcuSlice } from "@/stores
 import { DEFAULT_HUD_HOTKEYS, normalizeHotkeys, type HudHotkeysConfig } from "@/features/hud/hotkeys";
 import { createScoutSlice, type ScoutSlice } from "@/stores/slices/scoutSlice";
 import { createSquadSlice, type SquadSlice } from "@/stores/slices/squadSlice";
-import { createUiSlice, type CloseBehavior, type UiSlice } from "@/stores/slices/uiSlice";
+import { createUiSlice, type UiSlice } from "@/stores/slices/uiSlice";
 
-export type { CloseBehavior, ProfilePresetId, AccountProfileConfig, ProphetOptionsConfig, ClientAvailability };
+export type { ProfilePresetId, AccountProfileConfig, ProphetOptionsConfig, ClientAvailability };
 
 /** 一级导航：对局 / 战绩 / 攻略 / 自动化 + 设置（设置固定在底部） */
 export type PrimaryNavId = "prophet" | "records" | "library" | "autoRules" | "settings";
@@ -27,20 +27,6 @@ export type SettingsTabId = "general" | "host" | "data" | "about";
 export type AppState = UiSlice & LcuSlice & AutomationSlice & ScoutSlice & SquadSlice;
 
 const STORAGE_KEY = "shanghao-lol-config-v1";
-/** 用户是否在设置里明确选过关闭行为；默认最小化到托盘 */
-const CLOSE_BEHAVIOR_EXPLICIT_KEY = "shanghao-close-behavior-explicit-v2";
-
-function readCloseBehavior(parsed: Record<string, unknown> | null): CloseBehavior {
-  try {
-    const explicit = localStorage.getItem(CLOSE_BEHAVIOR_EXPLICIT_KEY) === "1";
-    if (explicit && parsed?.closeBehavior === "exit") {
-      return "exit";
-    }
-  } catch {
-    // 读不到就按默认处理
-  }
-  return "minimize-to-tray";
-}
 
 /**
  * 已执行的配置迁移标记。
@@ -69,7 +55,6 @@ function loadInitialPersisted(): {
   particlesEnabled: boolean;
   entertainmentRank: string;
   nicknameGlow: boolean;
-  closeBehavior: CloseBehavior;
   alwaysOnTop: boolean;
   hudHotkeys: HudHotkeysConfig;
   customClientPath: string;
@@ -117,7 +102,6 @@ function loadInitialPersisted(): {
           particlesEnabled: false,
           entertainmentRank: parsed.entertainmentRank ?? "冰蓝领航员",
           nicknameGlow: false,
-          closeBehavior: readCloseBehavior(parsed),
           alwaysOnTop: Boolean(parsed.alwaysOnTop),
           hudHotkeys: normalizeHotkeys(parsed.hudHotkeys),
           customClientPath: parsed.customClientPath ?? "",
@@ -137,7 +121,6 @@ function loadInitialPersisted(): {
     particlesEnabled: false,
     entertainmentRank: "冰蓝领航员",
     nicknameGlow: true,
-    closeBehavior: "minimize-to-tray",
     alwaysOnTop: false,
     hudHotkeys: { ...DEFAULT_HUD_HOTKEYS },
     customClientPath: "",
@@ -160,7 +143,6 @@ function persistSnapshot(state: AppState) {
         particlesEnabled: state.particlesEnabled,
         entertainmentRank: state.entertainmentRank,
         nicknameGlow: state.nicknameGlow,
-        closeBehavior: state.closeBehavior,
         alwaysOnTop: state.alwaysOnTop,
         hudHotkeys: state.hudHotkeys,
         customClientPath: state.customClientPath,

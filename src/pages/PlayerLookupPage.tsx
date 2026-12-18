@@ -1,13 +1,17 @@
 import { useState, type ClipboardEvent } from "react";
 import { Search } from "lucide-react";
-import { Button, EmptyState, SectionCard } from "@/design-system/components";
+import { Button, EmptyState, SectionCard, StatusPill } from "@/design-system/components";
 import { ChampionAvatar } from "@/components/LoLAssets";
 import { formatRankTier } from "@/data/lolAssets";
 import { modeLabel } from "@/data/modeLabels";
 import { aggregatePlayerScore } from "@/features/scoring/engine";
+import { kdaToneClass, kdaToneHint, MatchBadges } from "@/features/prophet/matchDisplay";
 import { desktopBridge } from "@/services/bridge";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 import type { LobbySlotAnalysis } from "@/features/prophet/types";
+
+const LOOKUP_COLS =
+  "grid-cols-[minmax(118px,1.1fr)_50px_minmax(92px,0.75fr)_92px_54px_70px_minmax(110px,0.9fr)]";
 
 /**
  * 玩家查询。
@@ -42,6 +46,28 @@ export const PlayerLookupPage = () => {
     setBusy(true);
     setError(null);
     try {
+      // 仅开发预览：?demoLobby=1 时用本地演示战绩展示查询结果页
+      if (import.meta.env.DEV) {
+        const demo = await import("@/dev/demoLobby");
+        if (demo.demoSeedActive) {
+          const matches = useAppStore.getState().cachedMatches;
+          setSlot({
+            slotId: "demo-lookup",
+            floorIndex: 1,
+            team: "blue",
+            displayName: "不进女色#86813",
+            isAnonymous: false,
+            isSelf: true,
+            championId: matches[0]?.championId ?? 103,
+            championName: matches[0]?.championName ?? "阿狸",
+            roleLabel: "MID",
+            rankTier: "EMERALD IV",
+            damageType: "MIXED",
+            matches,
+          });
+          return;
+        }
+      }
       const res = await desktopBridge.lookupSummonerMatches(query, account.prophetConfig.rankLookupEnabled);
       if (!res.ok || !res.slot) {
         setSlot(null);
@@ -127,66 +153,89 @@ export const PlayerLookupPage = () => {
         <>
           <SectionCard title="查询结果">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-3">
                 <ChampionAvatar champRef={slot.matches[0]?.championId ?? 103} size="md" />
                 <div>
                   <div className="text-[15px] font-semibold text-[var(--sg-ink-0)]">{slot.displayName}</div>
-                  <div className="text-[12px] text-[var(--sg-ink-2)]">
+                  <div className="mt-0.5 text-[12px] text-[var(--sg-ink-2)]">
                     {formatRankTier(slot.rankTier)} · 近 {slot.matches.length} 场
                   </div>
                 </div>
               </div>
-              <div className="flex items-center gap-5 text-[12px]">
-                <div>
-                  <div className="text-[var(--sg-ink-2)]">综合评分</div>
-                  <div className="text-[16px] font-semibold tabular-nums text-[var(--sg-ink-0)]">
-                    {agg.adjustedScore}
+              <div className="flex items-stretch rounded-[12px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-fill-1)] px-3.5 py-2 text-[12px]">
+                {(
+                  [
+                    ["综合评分", String(agg.adjustedScore)],
+                    ["胜率", `${agg.winRate}%`],
+                    ["均 KDA", agg.kdaRatio.toFixed(1)],
+                    ["评级", agg.tier.label],
+                  ] as const
+                ).map(([label, value], i) => (
+                  <div
+                    key={label}
+                    className={`flex min-w-[64px] flex-col gap-0.5 ${i > 0 ? "ml-3.5 border-l border-[var(--sg-divider)] pl-3.5" : ""}`}
+                  >
+                    <span className="text-[10px] text-[var(--sg-ink-2)]">{label}</span>
+                    <span className="text-[15px] font-semibold tabular-nums text-[var(--sg-ink-0)]">{value}</span>
                   </div>
-                </div>
-                <div>
-                  <div className="text-[var(--sg-ink-2)]">胜率</div>
-                  <div className="text-[16px] font-semibold tabular-nums text-[var(--sg-ink-0)]">
-                    {agg.winRate}%
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[var(--sg-ink-2)]">均 KDA</div>
-                  <div className="text-[16px] font-semibold tabular-nums text-[var(--sg-ink-0)]">
-                    {agg.kdaRatio.toFixed(1)}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[var(--sg-ink-2)]">评级</div>
-                  <div className="text-[13px] font-medium text-[var(--sg-ink-0)]">{agg.tier.label}</div>
-                </div>
+                ))}
               </div>
             </div>
           </SectionCard>
 
           <SectionCard className="flex min-h-0 flex-1 flex-col" title="近期对局">
-            <div className="sg-scroll min-h-0 flex-1 overflow-y-auto">
-              <div className="space-y-1">
+            <div className="sg-scroll min-h-0 flex-1 overflow-y-auto pr-1">
+              <div className={`grid ${LOOKUP_COLS} items-center gap-x-2.5 px-3 pb-1.5 pt-0.5 text-[11px] font-semibold text-[var(--sg-ink-2)]`}>
+                <span>英雄</span>
+                <span>结果</span>
+                <span>模式 · 时长</span>
+                <span className="text-right">KDA</span>
+                <span className="text-right">补刀</span>
+                <span className="text-right">伤害</span>
+                <span className="text-right">表现</span>
+              </div>
+              <div className="space-y-1.5">
                 {slot.matches.slice(0, 20).map((m) => (
                   <div
                     key={`${m.championId}-${m.playedAt ?? m.durationSec}-${m.kills}-${m.deaths}`}
-                    className="flex items-center gap-3 rounded-[6px] px-2 py-1.5 text-[12px] hover:bg-[var(--sg-row-hover)]"
+                    className={`relative grid ${LOOKUP_COLS} items-center gap-x-2.5 overflow-hidden rounded-[12px] border border-[var(--sg-hairline)] py-2.5 pl-4 pr-3 text-[12px] tabular-nums transition hover:border-[var(--sg-blue)]/25 hover:bg-[var(--sg-glass-bg-strong)] ${
+                      m.win
+                        ? "bg-[linear-gradient(90deg,var(--sg-success-soft)_0%,var(--sg-glass-bg-soft)_24%)]"
+                        : "bg-[linear-gradient(90deg,var(--sg-danger-soft)_0%,var(--sg-glass-bg-soft)_24%)]"
+                    }`}
                   >
                     <span
-                      className={
-                        m.win
-                          ? "h-4 w-[2px] shrink-0 rounded bg-[var(--sg-danger)]"
-                          : "h-4 w-[2px] shrink-0 rounded bg-[var(--sg-success)]"
-                      }
+                      aria-hidden="true"
+                      className={`absolute left-1.5 top-2.5 bottom-2.5 w-[3px] rounded-full ${
+                        m.win ? "bg-[var(--sg-success)]/80" : "bg-[var(--sg-danger)]/75"
+                      }`}
                     />
-                    <ChampionAvatar champRef={m.championId} size="xs" />
-                    <span className="w-[92px] shrink-0 truncate text-[var(--sg-ink-1)]">{m.championName}</span>
-                    <span className="w-[120px] shrink-0 truncate text-[var(--sg-ink-2)]">{modeLabel(m.mode)}</span>
-                    <span className="w-[86px] shrink-0 tabular-nums text-[var(--sg-ink-0)]">
+                    <span className="flex min-w-0 items-center gap-2">
+                      <ChampionAvatar champRef={m.championId} size="xs" />
+                      <span className="truncate text-[13px] font-semibold text-[var(--sg-ink-0)]">
+                        {m.championName}
+                      </span>
+                    </span>
+                    <span>
+                      <StatusPill tone={m.win ? "success" : "danger"}>{m.win ? "胜利" : "失败"}</StatusPill>
+                    </span>
+                    <span className="truncate whitespace-nowrap text-[11px] text-[var(--sg-ink-2)]">
+                      {modeLabel(m.mode)} · {Math.round(m.durationSec / 60)}分
+                    </span>
+                    <span
+                      className={`text-right text-[13px] font-bold ${kdaToneClass(m)}`}
+                      title={kdaToneHint(m)}
+                    >
                       {m.kills}/{m.deaths}/{m.assists}
                     </span>
-                    <span className="w-[56px] shrink-0 text-right tabular-nums text-[var(--sg-ink-2)]">
-                      {Math.round(m.durationSec / 60)} 分
+                    <span className="text-right text-[var(--sg-ink-1)]">
+                      {m.cs}
+                      <span className="ml-1 text-[10px] text-[var(--sg-ink-2)]">刀</span>
                     </span>
+                    <span className="text-right text-[var(--sg-ink-1)]">
+                      {(m.damageDealt / 1000).toFixed(1)}k
+                    </span>
+                    <MatchBadges match={m} className="min-w-0 justify-end" />
                   </div>
                 ))}
               </div>

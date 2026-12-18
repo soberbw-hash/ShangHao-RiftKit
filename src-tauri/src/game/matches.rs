@@ -197,6 +197,8 @@ impl LcuService {
                     "teamDamage": team_damage,
                     "firstBlood": st.get("firstBloodKill").and_then(|v| v.as_bool()).unwrap_or(false),
                     "multiKillMax": st.get("largestMultiKill").and_then(|v| v.as_u64()).unwrap_or(0),
+                    // 最长连续击杀（不死亡连杀）：≥8 即达成「超神」
+                    "killingSpreeMax": st.get("largestKillingSpree").and_then(|v| v.as_u64()),
                     "mvp": mvp,
                     "svp": svp,
                     "items": items,
@@ -256,30 +258,63 @@ mod performance_tag_tests {
     }
 
     #[test]
+    fn reads_killing_spree_and_multi_kill_from_stats() {
+        let game = game_with_target_stats(
+            json!({
+                "win": true, "kills": 12, "deaths": 1, "assists": 8,
+                "totalDamageDealtToChampions": 32000, "goldEarned": 16000,
+                "visionScore": 24, "largestKillingSpree": 9, "largestMultiKill": 4
+            }),
+            true,
+        );
+        let parsed = LcuService::parse_lcu_match_list(&[game], "me", "Me", "MID", 100, 10);
+        assert_eq!(parsed[0]["multiKillMax"], 4);
+        assert_eq!(parsed[0]["killingSpreeMax"], 9);
+        // 缺字段时输出 null，而不是臆造 0
+        let no_spree = game_with_target_stats(
+            json!({
+                "win": true, "kills": 2, "deaths": 2, "assists": 3
+            }),
+            true,
+        );
+        let parsed = LcuService::parse_lcu_match_list(&[no_spree], "me", "Me", "MID", 100, 10);
+        assert!(parsed[0]["killingSpreeMax"].is_null());
+    }
+
+    #[test]
     fn marks_team_best_mvp_and_svp_but_not_for_weak_games() {
-        let mvp_game = game_with_target_stats(json!({
-            "win": true, "kills": 12, "deaths": 1, "assists": 8,
-            "totalDamageDealtToChampions": 32000, "goldEarned": 16000,
-            "visionScore": 24
-        }), true);
+        let mvp_game = game_with_target_stats(
+            json!({
+                "win": true, "kills": 12, "deaths": 1, "assists": 8,
+                "totalDamageDealtToChampions": 32000, "goldEarned": 16000,
+                "visionScore": 24
+            }),
+            true,
+        );
         let parsed = LcuService::parse_lcu_match_list(&[mvp_game], "me", "Me", "MID", 100, 10);
         assert_eq!(parsed[0]["mvp"], true);
         assert_eq!(parsed[0]["svp"], false);
 
-        let svp_game = game_with_target_stats(json!({
-            "win": false, "kills": 9, "deaths": 4, "assists": 6,
-            "totalDamageDealtToChampions": 28000, "goldEarned": 14000,
-            "visionScore": 18
-        }), false);
+        let svp_game = game_with_target_stats(
+            json!({
+                "win": false, "kills": 9, "deaths": 4, "assists": 6,
+                "totalDamageDealtToChampions": 28000, "goldEarned": 14000,
+                "visionScore": 18
+            }),
+            false,
+        );
         let parsed = LcuService::parse_lcu_match_list(&[svp_game], "me", "Me", "MID", 100, 10);
         assert_eq!(parsed[0]["mvp"], false);
         assert_eq!(parsed[0]["svp"], true);
 
-        let weak_game = game_with_target_stats(json!({
-            "win": true, "kills": 0, "deaths": 9, "assists": 1,
-            "totalDamageDealtToChampions": 3000, "goldEarned": 5000,
-            "visionScore": 3
-        }), true);
+        let weak_game = game_with_target_stats(
+            json!({
+                "win": true, "kills": 0, "deaths": 9, "assists": 1,
+                "totalDamageDealtToChampions": 3000, "goldEarned": 5000,
+                "visionScore": 3
+            }),
+            true,
+        );
         let parsed = LcuService::parse_lcu_match_list(&[weak_game], "me", "Me", "MID", 100, 10);
         assert_eq!(parsed[0]["mvp"], false);
         assert_eq!(parsed[0]["svp"], false);

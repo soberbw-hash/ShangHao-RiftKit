@@ -105,7 +105,7 @@ async function bootstrap() {
     return;
   }
 
-  // 局内出装跟随浮窗（默认隐藏，F8 呼出）
+  // 局内出装跟随浮窗（默认隐藏，回城/阵亡/打开商店自动弹出，F8 可手动开关）
   if (modeParam === "build-overlay") {
     const { BuildFollowOverlay } = await import("@/pages/BuildFollowOverlay");
     clearBootSplash();

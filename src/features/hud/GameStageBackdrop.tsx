@@ -10,14 +10,14 @@ import { STAGE_COLORS as C } from "./stage-tokens";
  *   - 队友卡片 teamBox：x=10%，y=21.8% 起每行 +10.8%
  *   - 备战席 benchLayout：首格左 0.2705W，槽宽 0.068H、间距 0.079H、顶 0.017H（2400×1350 实机标定）
  *   - 海克斯三选一 cardBox：卡中心按固定槽位居中
- *   - 局内 place_tactics：计分板下沿 0.965H×0.21H；place_build_panel：计分板正上方居中 320×136 设计稿
+ *   - 局内 place_tactics：计分板下沿 0.965H×0.21H；place_build_panel：左侧中部空区 320×136 设计稿
  *
  * 这是结构示意而非伪装官方界面：只画区块轮廓与标注，不复制拳头美术。
  */
 
 type StageProps = {
   children?: ReactNode;
-  highlight?: "team" | "bench" | "augment" | "panel" | "tabnotes" | "detail";
+  highlight?: "team" | "bench" | "augment" | "panel" | "tabnotes" | "detail" | "lobby-card";
 };
 
 function Grid() {
@@ -195,12 +195,53 @@ export function InGameStageBackdrop({ children, highlight }: StageProps) {
         )}
         {highlight === "panel" && (
           <g>
-            <rect x="692" y="59" width="216" height="92" rx="8" fill={C.gold} fillOpacity="0.05" stroke={C.gold} strokeWidth="2.5" strokeDasharray="10 7" />
-            <ZoneLabel x={922} y={82} text="出装跟随 · 计分板上方" />
+            <rect x="19" y="396" width="216" height="92" rx="8" fill={C.gold} fillOpacity="0.05" stroke={C.gold} strokeWidth="2.5" strokeDasharray="10 7" />
+            <ZoneLabel x={247} y={420} text="出装跟随 · 左侧中部空区" />
           </g>
         )}
         {highlight === "tabnotes" && <ZoneLabel x={40} y={248} text="按住 Tab · 每行外侧文字注释" dim={false} />}
         {highlight === "detail" && <ZoneLabel x={376} y={798} text="Tab + Space · 计分板下方长框" dim={false} />}
+        <rect width="1600" height="900" fill="url(#stage-vignette)" />
+      </svg>
+      {children}
+    </div>
+  );
+}
+
+/** 客户端匹配大厅：中央玩家卡牌列（头像/名字/称号/徽章）+ 右侧好友栏，战绩卡贴在徽章下方 */
+export function LobbyStageBackdrop({ children, highlight }: StageProps) {
+  const emblems = [614, 664, 714];
+  return (
+    <div className="absolute inset-0 overflow-hidden">
+      <svg viewBox="0 0 1600 900" preserveAspectRatio="none" className="h-full w-full">
+        <Grid />
+        <rect width="1600" height="900" fill="url(#stage-bg)" />
+        <rect width="1600" height="900" fill="url(#stage-grid)" opacity="0.25" />
+        {/* 右侧好友栏 */}
+        <rect x="1340" y="0" width="260" height="900" fill={C.panel} opacity="0.85" />
+        <rect x="1364" y="96" width="120" height="12" rx="6" fill={C.sub} opacity="0.35" />
+        {[0, 1, 2, 3].map((i) => (
+          <g key={i}>
+            <circle cx="1376" cy={170 + i * 46} r="12" fill={C.avatar} stroke={C.avatarEdge} />
+            <rect x="1398" y={163 + i * 46} width="120" height="12" rx="6" fill={C.sub} opacity="0.22" />
+          </g>
+        ))}
+        {/* 中央玩家卡牌列 */}
+        <rect x="516" y="0" width="296" height="900" fill={C.panel} opacity="0.72" />
+        <line x1="516" y1="0" x2="516" y2="900" stroke={C.goldDim} strokeWidth="1" />
+        <line x1="812" y1="0" x2="812" y2="900" stroke={C.goldDim} strokeWidth="1" />
+        <circle cx="664" cy="260" r="74" fill={C.avatar} stroke={C.gold} strokeWidth="2" />
+        <rect x="612" y="360" width="104" height="18" rx="9" fill={C.sub} opacity="0.55" />
+        <rect x="628" y="390" width="72" height="12" rx="6" fill={C.sub} opacity="0.3" />
+        {emblems.map((x) => (
+          <circle key={x} cx={x} cy="436" r="22" fill={C.slot} stroke={C.goldDim} strokeWidth="2" />
+        ))}
+        {/* 底座（段位装饰） */}
+        <path d="M560 760 L664 704 L768 760 L742 792 L664 768 L586 792 Z" fill={C.structure} opacity="0.7" stroke={C.goldDim} />
+        {/* 玩家卡牌下方的战绩卡位置（居中于卡牌列 0.41536W，垂直居中在徽章与底座之间 0.6995H） */}
+        {highlight === "lobby-card" && (
+          <rect x="540" y="592" width="249" height="76" rx="14" fill="none" stroke={C.gold} strokeWidth="3" strokeDasharray="10 7" />
+        )}
         <rect width="1600" height="900" fill="url(#stage-vignette)" />
       </svg>
       {children}

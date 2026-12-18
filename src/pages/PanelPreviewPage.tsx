@@ -4,6 +4,7 @@ import {
   Crosshair,
   Info,
   LayoutGrid,
+  Monitor,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
@@ -13,12 +14,13 @@ import {
 import { Button } from "@/design-system/components";
 import { badge, teamCard } from "@/features/augments/hudBadge";
 import { tabDetailRect } from "@/features/augments/tabNotes";
-import { DraftStageBackdrop, InGameStageBackdrop } from "@/features/hud/GameStageBackdrop";
+import { DraftStageBackdrop, InGameStageBackdrop, LobbyStageBackdrop } from "@/features/hud/GameStageBackdrop";
 import { HudCanvasPreview } from "@/features/hud/HudCanvasPreview";
 import {
   DEMO_BOUNDS,
   demoBenchBadges,
   demoCardBadges,
+  demoLobbyCard,
   demoTabNotes,
   demoTTeamCards,
 } from "@/dev/demoHudBadges";
@@ -29,6 +31,7 @@ import {
  * 让人一眼看懂「它贴在游戏里的哪个位置、由什么触发」。
  */
 type PreviewId =
+  | "lobby-card"
   | "team-cards"
   | "augment-badges"
   | "bench-badges"
@@ -44,6 +47,13 @@ type Group = {
 
 const GROUPS: Group[] = [
   {
+    label: "客户端大厅",
+    icon: <Monitor className="h-3.5 w-3.5" />,
+    items: [
+      { id: "lobby-card", name: "大厅战绩卡", when: "匹配大厅 · 玩家卡牌下方", icon: <Monitor className="h-4 w-4" /> },
+    ],
+  },
+  {
     label: "选人阶段",
     icon: <Users className="h-3.5 w-3.5" />,
     items: [
@@ -56,21 +66,22 @@ const GROUPS: Group[] = [
     label: "局内对局",
     icon: <Swords className="h-3.5 w-3.5" />,
     items: [
-      { id: "tab-compact", name: "本局战力", when: "按住 Tab · 计分板每行外侧文字", icon: <ShieldCheck className="h-4 w-4" /> },
+      { id: "tab-compact", name: "本局战力", when: "按住 Tab · 行外胜率/KD + 行内称号", icon: <ShieldCheck className="h-4 w-4" /> },
       { id: "tab-detail", name: "战况分析", when: "Tab + Space · 计分板下方同宽长框", icon: <Crosshair className="h-4 w-4" /> },
-      { id: "build-follow", name: "出装跟随", when: "F8 / 打开商店 · 计分板上方浮窗", icon: <ShoppingBag className="h-4 w-4" /> },
+      { id: "build-follow", name: "出装跟随", when: "回城 / 阵亡 / 商店 · 左侧中部空区浮窗", icon: <ShoppingBag className="h-4 w-4" /> },
     ],
   },
 ];
 
 /** 每项的一句话说明：贴在哪个界面、对应游戏里的什么区块、怎么触发 */
 const BRIEF: Record<PreviewId, string> = {
+  "lobby-card": "客户端匹配大厅里贴在自己玩家卡牌（头像 / 名字 / 称号 / 三个徽章）下方：左边胜率、中间 KD、右边最近 5 场红绿点，按当前队列筛选战绩。只在匹配制大厅出现，主页 / 自定义 / 云顶不叠加。",
   "team-cards": "选人阶段贴在左侧队友栏每一行：近 N 场胜率 / 最近 5 场红绿点 / KDA，三块横向排开。",
   "augment-badges": "海克斯三选一出现时，评级与胜率贴在每张卡正下方；数据不足时回退到全英雄均值。",
   "bench-badges": "大乱斗/斗魂备战席里，每个头像左上角是 T1~T5 档位角标，正下方一行小胜率（绿高红低），一眼看出该抢哪个。",
-  "tab-compact": "局内按住 Tab 时不弹窗口：在官方计分板每一行外侧对齐写一行短注释（档位 / 胜率 / 近 5 场 / 阵亡倒计时），不挡召唤师技能。",
-  "tab-detail": "局内 Tab + Space 时，在计分板正下方展开一个比计分板略窄的长框，落在底部技能栏上方：胜率预测、对位经济差与「现在怎么打」建议。",
-  "build-follow": "按 F8 或打开商店时自动弹出，浮在计分板正上方的空区（不挡技能栏与小地图），按局势/海克斯逐件推荐下一件装备。",
+  "tab-compact": "局内按住 Tab 时不弹窗口：每行外侧只写胜率与 KD；档位称号贴在玩家 ID 右侧（敌方行左右镜像），不挡召唤师技能。",
+  "tab-detail": "局内 Tab + Space 时，在计分板正下方展开一个比计分板略窄的长框：胜率预测、人头/经济/等级/存活/龙塔差值、现在怎么打、重点人物、针对出装、小龙大龙刷新倒计时、选手成色（选人前侦察的大腿与软肋）以及带「我」标记和选人前胜率的五路对位。",
+  "build-follow": "回城到达泉水、阵亡或打开商店时自动弹出（Esc 收起，F8 也可手动开关），浮在左侧中部空区，不挡顶部计时条、队友栏、技能栏与小地图；按局势/海克斯逐件推荐下一件装备。",
 };
 
 /**
@@ -87,20 +98,20 @@ const PANEL_SIZES: Record<string, { w: number; h: number }> = {
 /** 面板在 2560×1440 屏幕上的真实左上角（与 hud.rs place_tactics/place_build_panel 一致） */
 const PANEL_RECT: Record<string, { x: number; y: number }> = {
   "tab-detail": { x: TAB_DETAIL.x, y: TAB_DETAIL.y },
-  "build-follow": { x: Math.round((2560 - BUILD_W) / 2), y: Math.round(1440 * 0.066) },
+  "build-follow": { x: Math.round(2560 * 0.012), y: Math.round(1440 * 0.44) },
 };
 
 /** 逻辑画布 1600×900，映射到真实屏幕（DEMO_BOUNDS 与实机一致）的统一缩放系数 */
 const F = 1600 / DEMO_BOUNDS.width;
 
-type StageKind = "draft" | "ingame";
+type StageKind = "draft" | "ingame" | "lobby";
 type PreviewPage = "overview" | "closeup";
 
 /** 16:9 舞台：内部固定 1600×900 逻辑坐标，随容器等比缩放 */
 function StageFrame({ children, kind, highlight }: {
   children: React.ReactNode;
   kind: StageKind;
-  highlight: "team" | "bench" | "augment" | "panel" | "tabnotes" | "detail";
+  highlight: "team" | "bench" | "augment" | "panel" | "tabnotes" | "detail" | "lobby-card";
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -125,7 +136,9 @@ function StageFrame({ children, kind, highlight }: {
       >
         {kind === "draft"
           ? <DraftStageBackdrop highlight={highlight} />
-          : <InGameStageBackdrop highlight={highlight} />}
+          : kind === "lobby"
+            ? <LobbyStageBackdrop highlight={highlight} />
+            : <InGameStageBackdrop highlight={highlight} />}
         {children}
       </div>
     </div>
@@ -215,6 +228,9 @@ export const PanelPreviewPage = () => {
   }, []);
 
   const canvasSpecs = useMemo(() => {
+    if (active === "lobby-card") {
+      return demoLobbyCard();
+    }
     if (active === "team-cards") {
       return demoTTeamCards().map((spec) => ({ ...teamCard(spec), label: `近 ${spec.games} 场 ${spec.rate} · KDA ${spec.kda}` }));
     }
@@ -232,9 +248,9 @@ export const PanelPreviewPage = () => {
   }, [active]);
 
   const renderPreview = () => {
-    const isBadge = active === "team-cards" || active === "augment-badges" || active === "bench-badges" || active === "tab-compact";
+    const isBadge = active === "lobby-card" || active === "team-cards" || active === "augment-badges" || active === "bench-badges" || active === "tab-compact";
     if (isBadge) {
-      const highlight = active === "team-cards" ? "team" : active === "augment-badges" ? "augment" : active === "bench-badges" ? "bench" : "tabnotes";
+      const highlight = active === "lobby-card" ? "lobby-card" : active === "team-cards" ? "team" : active === "augment-badges" ? "augment" : active === "bench-badges" ? "bench" : "tabnotes";
       if (page === "closeup") {
         return (
           <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden">
@@ -242,9 +258,10 @@ export const PanelPreviewPage = () => {
           </div>
         );
       }
+      const kind: StageKind = active === "lobby-card" ? "lobby" : active === "tab-compact" ? "ingame" : "draft";
       return (
         <StageWrap>
-          <StageFrame kind={active === "tab-compact" ? "ingame" : "draft"} highlight={highlight}>
+          <StageFrame kind={kind} highlight={highlight}>
             {canvasSpecs.map((spec, i) => (
               <div
                 key={i}
