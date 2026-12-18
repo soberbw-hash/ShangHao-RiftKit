@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { invoke } from "@tauri-apps/api/core";
 import { CheckCircle2, Sparkles, X } from "lucide-react";
 import { ChampionAvatar } from "@/components/LoLAssets";
 import { CHAMPIONS_DB } from "@/data/knowledgeBase";
@@ -16,16 +17,10 @@ export interface DesktopNoticeEvent {
   seq?: number;
 }
 
-const DEFAULT_NOTICE: DesktopNoticeEvent = {
-  title: "已接受对局",
-  detail: "匹配就绪已确认，正在进入选人",
-  badge: "自动对局",
-  tone: "success",
-  seq: 0,
-};
-
 export const ToastNoticeWindow = () => {
-  const [notice, setNotice] = useState<DesktopNoticeEvent>(DEFAULT_NOTICE);
+  // 初始不放假文案：以前默认写死「已接受对局」，一旦隐藏窗口漏收事件，任何提醒都会错显示成已接受对局。
+  const [notice, setNotice] = useState<DesktopNoticeEvent | null>(null);
+  const seenEpoch = useRef(0);
 
   useEffect(() => {
     applyThemeToDocument();
@@ -33,6 +28,21 @@ export const ToastNoticeWindow = () => {
     let disposed = false;
     let unlistenConfig: (() => void) | null = null;
     let unlistenNotice: (() => void) | null = null;
+    let timer = 0;
+
+    const applyEpoch = (epoch: number, payload: DesktopNoticeEvent) => {
+      if (!payload || epoch <= seenEpoch.current) return;
+      seenEpoch.current = epoch;
+      setNotice({ ...payload, seq: epoch });
+    };
+    const pullLatest = async () => {
+      try {
+        const latest = await invoke<[number, DesktopNoticeEvent] | null>("latest_desktop_notice");
+        if (!disposed && latest) applyEpoch(latest[0], latest[1]);
+      } catch {
+        // 单次失败等下一次轮询
+      }
+    };
 
     void (async () => {
       await useAppStore.getState().hydrateSharedConfig();
@@ -43,14 +53,15 @@ export const ToastNoticeWindow = () => {
       const { listen } = await import("@tauri-apps/api/event");
       unlistenNotice = await listen<DesktopNoticeEvent>("riftkit://desktop-notice", (event) => {
         if (!event.payload) return;
-        setNotice({
-          ...event.payload,
-          seq: Date.now(),
-        });
+        setNotice({ ...event.payload, seq: Date.now() });
       });
+      await pullLatest();
+      // 轮询兜底：隐藏的 WebView 偶发收不到事件时，用它拿到最新一条提醒的真实内容
+      timer = window.setInterval(() => void pullLatest(), 200);
       if (disposed) {
         unlistenConfig?.();
         unlistenNotice?.();
+        window.clearInterval(timer);
       }
     })();
 
@@ -58,8 +69,17 @@ export const ToastNoticeWindow = () => {
       disposed = true;
       unlistenConfig?.();
       unlistenNotice?.();
+      window.clearInterval(timer);
     };
   }, []);
+
+  if (!notice) {
+    return (
+      <div className="flex h-screen w-screen items-center justify-center bg-[var(--sg-bg-0)] text-[12px] text-[var(--sg-ink-2)]">
+        正在读取提醒…
+      </div>
+    );
+  }
 
   const champ = notice.championId
     ? CHAMPIONS_DB.find((c) => c.id === notice.championId)

@@ -378,6 +378,12 @@ pub fn schedule_ready_check_accept(lcu: Arc<LcuService>, cred: LcuLockfile) {
         if resp == "Accepted" || resp == "Declined" {
             return;
         }
+        // 只有确实存在进行中的就绪确认才提交：避免客户端刚启动/阶段切换瞬间的残留状态被误确认。
+        if let Some(phase) = state.get("state").and_then(|v| v.as_str()) {
+            if phase != "InProgress" {
+                return;
+            }
+        }
         if lcu
             .lcu_request(
                 &cred,

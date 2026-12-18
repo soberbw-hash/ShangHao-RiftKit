@@ -1638,6 +1638,10 @@ pub struct DesktopNoticePayload {
 
 static NOTICE_APP: std::sync::OnceLock<tauri::AppHandle> = std::sync::OnceLock::new();
 static NOTICE_EPOCH: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+/// 最近一条桌面提醒（epoch + 内容）：隐藏的提醒 WebView 偶发收不到事件时，前端可回读这里补上，
+/// 避免只显示上一次/默认文案（例如误弹「已接受对局」）。
+static LAST_NOTICE: std::sync::OnceLock<std::sync::Mutex<Option<(u64, DesktopNoticePayload)>>> =
+    std::sync::OnceLock::new();
 
 #[cfg(windows)]
 fn show_toast_no_activate(win: &tauri::WebviewWindow) {
@@ -1730,6 +1734,12 @@ fn ensure_toast_window(app: &tauri::AppHandle) -> tauri::Result<tauri::WebviewWi
 
 pub(crate) fn show_desktop_notice_with_app(app: &tauri::AppHandle, payload: DesktopNoticePayload) {
     let epoch = NOTICE_EPOCH.fetch_add(1, Ordering::SeqCst) + 1;
+    if let Ok(mut guard) = LAST_NOTICE
+        .get_or_init(|| std::sync::Mutex::new(None))
+        .lock()
+    {
+        *guard = Some((epoch, payload.clone()));
+    }
     let _ = app.emit_to("notify-toast", "riftkit://desktop-notice", payload);
     let handle = app.clone();
     let _ = app.run_on_main_thread(move || {
@@ -1762,6 +1772,12 @@ pub(crate) fn notify_desktop(payload: DesktopNoticePayload) {
 #[tauri::command]
 fn push_desktop_notice(app: tauri::AppHandle, payload: DesktopNoticePayload) {
     show_desktop_notice_with_app(&app, payload);
+}
+
+#[tauri::command]
+fn latest_desktop_notice() -> Option<(u64, DesktopNoticePayload)> {
+    let guard = LAST_NOTICE.get_or_init(|| std::sync::Mutex::new(None)).lock().ok()?;
+    guard.clone()
 }
 
 #[tauri::command]
@@ -2213,6 +2229,7 @@ pub fn run() {
             toggle_overlay_window,
             focus_main_window,
             push_desktop_notice,
+            latest_desktop_notice,
             dismiss_desktop_notice,
             mark_webview_ready,
             window_control
