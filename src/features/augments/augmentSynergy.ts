@@ -72,14 +72,12 @@ export function augmentSynergy(heroId: number, augName: string): AugmentSynergy 
   return { pair, strong, items };
 }
 
-/** 悬停提示里追加的联动文案（没有数据时返回空串） */
+/**
+ * 悬停提示里追加的一句「同时拿到另一张时会怎样」。
+ * 不再罗列装备与差值口径：有双海克斯样本只说这一种情况的结果，没有就返回空串。
+ */
 export function synergyTooltip(syn: AugmentSynergy, augName: string): string {
-  const lines: string[] = [];
-  if (syn.pair) {
-    lines.push(
-      `联动组合：${augName} + ${syn.pair.partner} · 胜率 ${syn.pair.win.toFixed(1)}%（${syn.pair.n.toLocaleString("zh-CN")} 场）`,
-    );
-  }
-  for (const it of syn.items) lines.push(`推荐装备：${it.name} — ${it.reason}`);
-  return lines.join("\n");
+  void augName;
+  if (!syn.pair) return "";
+  return `同时拿到「${syn.pair.partner}」时，胜率约 ${syn.pair.win.toFixed(1)}%（${syn.pair.n.toLocaleString("zh-CN")} 场）`;
 }

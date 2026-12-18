@@ -35,10 +35,10 @@ describe("海克斯联动与推荐装备（借鉴 ARAM Hextech Wiki）", () => {
     expect(synergyTooltip(syn, "根本不存在的海克斯")).toBe("");
   });
 
-  it("悬停文案包含联动组合与推荐装备", () => {
+  it("悬停文案只说「同时拿到另一张时会怎样」，不再罗列装备与差值", () => {
     const syn = augmentSynergy(22, "大法师");
     const text = synergyTooltip(syn, "大法师");
-    expect(text).toContain("联动组合：大法师 + ");
-    expect(text).toContain("推荐装备：星界驱驰");
+    expect(text).toMatch(/^同时拿到「.+」时，胜率约 \d+\.\d%（[\d,]+ 场）$/);
+    expect(text).not.toContain("推荐装备");
   });
 });

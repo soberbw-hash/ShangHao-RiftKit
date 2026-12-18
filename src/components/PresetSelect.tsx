@@ -73,18 +73,33 @@ export const PresetSelect = ({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
-    const close = () => setOpen(false);
     document.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("resize", close);
-    window.addEventListener("scroll", close, true);
+
+    // inline 模式的下拉会把容器/悬浮窗撑高，窗口随之触发 resize；
+    // 在这里监听 resize 会刚展开就被自己关掉（悬浮窗里表现为「点不开符文/出装」）。
+    // 非 inline 的 fixed 浮层才需要在窗口尺寸/外部滚动变化时收起。
+    let cleanupViewport: (() => void) | undefined;
+    if (!inline) {
+      const close = () => setOpen(false);
+      const onScroll = (e: Event) => {
+        const t = e.target as Node | null;
+        if (t && (rootRef.current?.contains(t) || menuRef.current?.contains(t))) return;
+        close();
+      };
+      window.addEventListener("resize", close);
+      window.addEventListener("scroll", onScroll, true);
+      cleanupViewport = () => {
+        window.removeEventListener("resize", close);
+        window.removeEventListener("scroll", onScroll, true);
+      };
+    }
     return () => {
       document.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("resize", close);
-      window.removeEventListener("scroll", close, true);
+      cleanupViewport?.();
     };
-  }, [open]);
+  }, [open, inline]);
 
   if (!active) return null;
 

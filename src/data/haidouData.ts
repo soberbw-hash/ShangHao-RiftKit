@@ -58,6 +58,22 @@ function tierRate(sample: HeroSample, tier: string) {
   return rates[tier];
 }
 
+/**
+ * 把攻略备注改成直白的「什么情况 / 会怎样」：去掉来源口吻，含糊的重叠类备注直接说清后果。
+ */
+function plainNote(reason: string | undefined): string | undefined {
+  if (!reason) return undefined;
+  const text = reason.replace(/^虎牙攻略观点\s*·\s*/, "").trim();
+  if (!text) return undefined;
+  if (text.includes("和大招效果重叠")) {
+    return "大招本身已经免控、开大就进免疫状态，再拿它效果重叠，基本等于白占一个强化位，不建议选。";
+  }
+  if (text.includes("重叠")) {
+    return "和英雄本身的效果重叠，再拿收益很低，通常不如换成别的强化。";
+  }
+  return text;
+}
+
 export function cardInsight(champion: number, name: string) {
   const hero = getHaidouHeroStat(champion);
   const warning = hero?.trapAugments.find((a) => a.name === name);
@@ -74,24 +90,26 @@ export function cardInsight(champion: number, name: string) {
     delta >= 3 ? "S" : delta >= 1 ? "A" : delta >= -2 ? "B" : "C";
   const note = warning?.reason ?? hero?.specialAugments.find((a) => a.name === name)?.reason;
   const reason = champion === 145 && name === "老练狙神"
-    ? "ApexLoL 社区认为远距 W 返还后仍能减冷却，AP 消耗流可考虑。虎牙提醒收益可能重叠。样本未区分流派。"
-    : note ? "虎牙攻略观点 · " + note : undefined;
+    ? "只在远程消耗流里考虑：W 丢出去后走出圈也能减冷却；如果更依赖技能急速循环，收益会小一些。"
+    : plainNote(note);
   return { trap, caution, win, pick, count, grade, reason, reliable, sameTier } as const;
 }
 
+/** 悬停提示用的一句话说明：先讲什么情况，再给一条胜率，不堆统计口径 */
 export function insightText(champion: number, name: string) {
   const r = cardInsight(champion, name);
-  const sample = mayhem(champion);
-  if (!sample) return "";
-  const delta = r.win - sample.win;
-  const basis = r.count
-    ? "胜率 " + r.win + "% · 选取 " + r.pick + "% · " + r.count.toLocaleString("zh-CN") + " 场\n" +
-      "英雄 " + sample.win + "%（" + (delta >= 0 ? "+" : "") + delta.toFixed(2) + " 个百分点）" +
-      (r.sameTier !== undefined ? " · 同品质 " + r.sameTier.toFixed(2) + "%" : "")
-    : "暂无该英雄的强化样本";
-  return [basis, r.trap ? "攻略提示风险，且胜率同时低于英雄和同品质基准。" :
-    r.caution === "待核" ? "样本不足，攻略意见仅供参考。" : undefined,
-    r.reason, "阿伦海斗 " + snapshot.patch + " · " + snapshot.date].filter(Boolean).join("\n");
+  if (!mayhem(champion)) return "";
+  const lines: string[] = [];
+  if (r.reason) lines.push(r.reason);
+  if (r.count > 0) {
+    lines.push(
+      `该英雄拿它胜率 ${r.win.toFixed(1)}%${r.count ? `（${r.count.toLocaleString("zh-CN")} 场）` : ""}`,
+    );
+  } else {
+    lines.push("该英雄还没有这个强化的样本");
+  }
+  if (r.trap) lines.push("胜率明显偏低，不建议选。");
+  return lines.join("\n");
 }
 
 export { HAIDOU_DATA_META, HAIDOU_COMMON, HAIDOU_CHANGELOGS, HAIDOU_ARTICLES };

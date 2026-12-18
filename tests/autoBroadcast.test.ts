@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { buildAutoBroadcastLines } from "@/features/prophet/autoBroadcast";
-import { buildLobbyCompTip, estimateDisplayUnits } from "@/features/prophet/chatReportFormatter";
+import {
+  buildLobbyCompTip,
+  estimateDisplayUnits,
+  LOBBY_REPORT_PRESETS,
+  resolveEffectiveReportFormat,
+} from "@/features/prophet/chatReportFormatter";
+import { DEFAULT_ACCOUNT_CONFIG, normalizeAccount } from "@/stores/slices/automationSlice";
 import type { LobbySlotAnalysis } from "@/features/prophet/types";
 import { DEFAULT_HORSE_TIERS } from "@/features/scoring/engine";
 import type { MatchParticipantStats } from "@/types/domain";
@@ -281,4 +287,31 @@ it("悬浮窗阵容提示：不足 3 人亮英雄时不提示，3 名 AD 缺 AP 
   expect(tip?.tone).toBe("warning");
   expect(tip?.summary).toContain("AD");
   expect(tip?.chatLine).toContain("【RiftKit｜阵容提示】");
+});
+
+describe("战报格式默认迁移只执行一次", () => {
+  const detailFormat = () => {
+    const found = LOBBY_REPORT_PRESETS.find((p) => p.id === "detail");
+    if (!found) throw new Error("缺少双行战绩预设");
+    return resolveEffectiveReportFormat({ preset: "detail", ...found.config });
+  };
+
+  it("不带迁移标记的老账号（旧默认双行战绩）迁到极简单行并打上标记", () => {
+    const legacy = normalizeAccount({
+      prophetConfig: { ...DEFAULT_ACCOUNT_CONFIG.prophetConfig, lobbyReportFormat: detailFormat() },
+    });
+    expect(legacy.prophetConfig.lobbyReportFormat?.preset).toBe("standard");
+    expect(legacy.reportDefaultMigrated).toBe(true);
+  });
+
+  it("用户手动切到双行战绩后，广播回来的配置不会被改回极简", () => {
+    const chosen = {
+      ...DEFAULT_ACCOUNT_CONFIG,
+      reportDefaultMigrated: true,
+      prophetConfig: { ...DEFAULT_ACCOUNT_CONFIG.prophetConfig, lobbyReportFormat: detailFormat() },
+    };
+    const saved = normalizeAccount(chosen);
+    expect(saved.prophetConfig.lobbyReportFormat?.preset).toBe("detail");
+    expect(normalizeAccount(saved).prophetConfig.lobbyReportFormat?.preset).toBe("detail");
+  });
 });

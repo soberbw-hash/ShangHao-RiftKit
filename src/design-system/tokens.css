@@ -520,8 +520,15 @@ a,
 .rift-scroll::-webkit-scrollbar { display:none; }
 .rift-scroll[data-short] { overflow-x:hidden; overflow-y:auto; }
 .rift-tab:not([hidden]) { display:flex; flex-direction:column; gap:10px; }
-.rift-group[data-tier="看流派"] h3 { color:var(--sg-warning); }
-.rift-group[data-tier="样本少"] h3 { color:var(--sg-ink-2); }
+.rift-aug-block { display:flex; flex-direction:column; gap:8px; border-top:1px solid var(--sg-divider); padding-top:10px; }
+.overlay-format-tabs { display:flex; align-items:center; gap:10px; }
+.overlay-format-tab {
+  padding:0 0 3px; border:0; border-bottom:2px solid transparent; background:none; cursor:pointer;
+  font-size:11px; font-weight:500; line-height:16px; color:var(--sg-ink-2); white-space:nowrap;
+  transition:color .15s, border-color .15s;
+}
+.overlay-format-tab:hover { color:var(--sg-ink-0); }
+.overlay-format-tab.is-active { color:var(--sg-blue-deep); border-bottom-color:var(--sg-blue); font-weight:650; }
 .rift-panel { background:var(--sg-bg-0); border:1px solid var(--sg-glass-stroke); border-radius:10px; }
 .rift-panel .sg-scroll { overflow:visible; flex:none; }
 .rift-row {
@@ -551,8 +558,8 @@ a,
 .rift-group h3 { font-size:11px; font-weight:650; text-align:center; color:var(--sg-ink-1); }
 .rift-group[data-tier="棱彩"] h3 { color:#b398f8; }
 .rift-group[data-tier="金色"] h3 { color:var(--sg-warning); }
-.rift-group[data-tier="避坑"] { border-top:1px solid var(--sg-divider); padding-top:8px; color:var(--sg-danger); }
-.rift-group[data-tier="避坑"] h3 { color:inherit; }
+.rift-group[data-tier="不推荐"] { border-top:1px solid var(--sg-divider); padding-top:8px; color:var(--sg-danger); }
+.rift-group[data-tier="不推荐"] h3 { color:inherit; }
 .rift-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; min-width:0; }
 .rift-chip {
   display:flex; align-items:center; min-width:0; gap:6px; padding:4px 6px; font-size:12px; text-align:left;
@@ -611,25 +618,23 @@ a,
   .guide-detail .guide-build .space-y-2 > * { margin-block:4px; }
   .guide-detail .guide-identity > div { gap:6px; }
 }
-@container (height < 675px) {
-
-  .guide-detail .guide-skills > div { padding-block:4px; }
-}
 @media (max-width:1120px) {
   .guide-columns { grid-template-columns:205px minmax(0,1fr); }
 }
 
-@container (height < 690px) {
+/* 技能与加点压成底部细栏后空间富余：只在窗口确实很矮时才收紧内边距 */
+@container (height < 540px) {
   .guide-detail { padding:8px 10px; }
   .guide-detail > div:first-child { margin-bottom:6px; }
   .guide-detail .guide-build > div, .guide-detail .guide-aug, .guide-detail .guide-identity { padding:7px 8px; }
   .guide-detail .guide-identity { margin-bottom:6px; }
-  .guide-detail .guide-skills { margin-top:5px; padding:5px 8px; min-height:0; }
+  .guide-detail .guide-skills { margin-top:5px; }
+  .guide-detail .guide-skills > div { padding:4px 8px; }
   .guide-detail .guide-build .space-y-2 > * { margin-block:2px; }
   .guide-detail .guide-build .space-y-2 { margin-top:3px; }
   .guide-detail .guide-aug { margin-top:5px; }
   .guide-detail .guide-aug .mt-2 { margin-top:4px; }
-  .guide-detail .guide-aug .guide-top-aug { padding-block:4px; }
+  .guide-detail .guide-aug .guide-top-aug { padding-block:4px; min-height:36px; }
   .guide-detail .guide-aug .rift-mini > div { height:20px; width:20px; }
 }
 @container (height < 510px) {

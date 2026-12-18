@@ -670,7 +670,7 @@ const AUGMENT_ICON_SLUGS: Record<string, string> = {
 };
 
 export function getAugmentIconUrl(id: string): string {
-  return `/lol-assets/augments/${id}.png`;
+  return `/lol-assets/augments/${id}.webp`;
 }
 
 export function getAugmentCdnFallbackUrl(id: string): string | null {

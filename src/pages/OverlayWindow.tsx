@@ -1,7 +1,7 @@
 import { useHostContext } from "@/services/useHostContext";
 import { BuildLab, GameText, useBuildSync } from "@/features/augments/BuildLab";
 import { RecentMatches } from "@/features/prophet/RecentMatches";
-import { AutoReportToggle } from "@/features/prophet/AutoReportToggle";
+import { OverlayReportBar } from "@/features/prophet/OverlayReportBar";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronDown,
@@ -19,7 +19,6 @@ import {
   ChampionAvatar,
 } from "@/components/LoLAssets";
 import { LoadoutPanel } from "@/features/augments/LoadoutPanel";
-import { AutoLoadoutToggle } from "@/features/augments/AutoLoadoutToggle";
 import { insightText, mayhem, haidouHeroTier } from "@/data/haidouData";
 import { CHAMPIONS_DB } from "@/data/knowledgeBase";
 import { BrandMark, Button, IconButton, SegmentedControl, StatusPill, ToastStack } from "@/design-system/components";
@@ -110,16 +109,7 @@ function AugmentGroup({ label, items, hero }: { label: string; items: Aug[]; her
       })}
     </div>
     {tip && items.includes(tip.item) && <div className="rift-tip" role="tooltip" ref={popup}>
-      <b>
-        {tip.item.name} · {tip.item.tier}
-        {tip.item.caution === "按需"
-          ? " · 看流派（特定出装/阵容再拿）"
-          : tip.item.caution === "待核"
-            ? " · 样本少（不足100场仅供参考）"
-            : tip.item.caution
-              ? " · " + tip.item.caution
-              : ""}
-      </b>
+      <b>{tip.item.name} · {tip.item.tier}</b>
       <p><GameText text={tip.item.description}/></p>
       {hero && <p className="whitespace-pre-line">{insightText(hero, tip.item.name)}</p>}
     </div>}
@@ -127,7 +117,7 @@ function AugmentGroup({ label, items, hero }: { label: string; items: Aug[]; her
 }
 
 export const OverlayWindow = () => {
-  const [tab, setTab] = useState<"team" | "augments" | "build">("team");
+  const [tab, setTab] = useState<"team" | "build">("team");
   const [augMode, setAugMode] = useState<"海克斯大乱斗" | "斗魂竞技场">("海克斯大乱斗");
   const [collapsed, setCollapsed] = useState(false);
   const [selectedChampId, setSelectedChampId] = useState<number>(103);
@@ -288,16 +278,20 @@ export const OverlayWindow = () => {
     };
   }, [refreshClientStatus]);
 
-  // 选人阶段自动同步自己锁定的英雄与对局模式
+  // 选人阶段自动同步自己锁定的英雄；对局模式直接决定出装/海克斯内容，不用手动切
   useEffect(() => {
     if (clientStatus.currentChampionId && clientStatus.currentChampionId > 0) {
       setSelectedChampId(clientStatus.currentChampionId);
     }
-    setBuildMode(clientStatus.currentQueueId === 2400 ? "海斗" : "峡谷");
-    if (clientStatus.currentQueueId === 1700) {
-      setAugMode("斗魂竞技场");
-    } else if (clientStatus.currentQueueId === 450 || clientStatus.currentQueueId === 2400) {
+    const q = clientStatus.currentQueueId ?? 0;
+    if (q === 2400) {
+      setBuildMode("海斗");
       setAugMode("海克斯大乱斗");
+    } else if (q === 1700) {
+      setBuildMode("峡谷");
+      setAugMode("斗魂竞技场");
+    } else if (q > 0) {
+      setBuildMode("峡谷");
     }
   }, [clientStatus.currentChampionId, clientStatus.currentQueueId]);
 
@@ -307,8 +301,8 @@ export const OverlayWindow = () => {
 
   // 智能场景自动切页：
   // 1) 刚进选人（未锁定英雄）默认看「队伍」；
-  // 2) 排位/匹配/海斗锁定确认英雄后自动切到「攻略」，方便直接一键应用符文与装备；
-  // 3) 进入海斗 / 斗魂载入或对局时自动切到「海克斯」；
+  // 2) 确定英雄后自动切到「攻略」（排位只看出装/符文/技能，海斗/斗魂同页直接带海克斯推荐）；
+  // 3) 进入海斗 / 斗魂载入或对局时仍停在「攻略」，不用再手动切海克斯页。
   // 若玩家在当前阶段主动手动切过标签，则不打断玩家操作。
   useEffect(() => {
     const phase = clientStatus.phase;
@@ -322,7 +316,7 @@ export const OverlayWindow = () => {
     const isHexMode = queue === 2400 || queue === 1700;
 
     let stageKey: string = phase;
-    let targetTab: "team" | "augments" | "build" | null = null;
+    let targetTab: "team" | "build" | null = null;
 
     if (phase === "champ-select") {
       if (lockedChamp > 0) {
@@ -335,7 +329,8 @@ export const OverlayWindow = () => {
       }
     } else if ((phase === "loading" || phase === "in-game") && isHexMode) {
       stageKey = `hex:${phase}`;
-      targetTab = "augments";
+      // 海克斯已并入攻略页，这里不再跳到独立的海克斯标签
+      targetTab = "build";
     }
 
     if (targetTab && autoStageRef.current !== stageKey) {
@@ -444,39 +439,23 @@ export const OverlayWindow = () => {
     pushToast({ tone: res.ok ? "success" : "warning", title: res.message });
   };
 
-  // 保留两页的图片节点和选择器，切换时不重复解码并挂载整页。
-  const augmentPage = useMemo(() => (
-            <div className="flex min-h-0 flex-1 flex-col gap-2">
-              <div className="flex items-center gap-2">
-                <div className="min-w-0 flex-1">
-                  <ChampionPicker
-                    ariaLabel="选择当前英雄查看海克斯推荐"
-                    value={selectedChampId}
-                    onChange={setSelectedChampId}
-                    className="h-8 text-[12px]"
-                  />
-                </div>
-                <SegmentedControl
-                  value={augMode}
-                  onChange={setAugMode}
-                  options={[
-                    { value: "海克斯大乱斗", label: "海斗" },
-                    { value: "斗魂竞技场", label: "斗魂" },
-                  ]}
-                />
-              </div>
-
-              {augMode === "海克斯大乱斗" && sample && <div className="rift-stat">
-                <b>{haidouHeroTier(sample.win)} · {sample.win.toFixed(2)}%</b><span>{sample.route}</span><BuildLab key={champMeta.id} hero={champMeta.id}/>
-              </div>}
-              <AugmentGroup hero={hero} label="棱彩" items={augRec.prismatic} />
-              <AugmentGroup hero={hero} label="金色" items={augRec.gold} />
-              <AugmentGroup hero={hero} label="银色" items={augRec.silver} />
-              <AugmentGroup hero={hero} label="避坑" items={augRec.traps} />
-              <AugmentGroup hero={hero} label="看流派" items={augRec.cautions.filter((a) => a.caution === "按需")} />
-              <AugmentGroup hero={hero} label="样本少" items={augRec.cautions.filter((a) => a.caution === "待核")} />
-            </div>
-  ), [augMode, augRec, hero, sample, selectedChampId]);
+  const queueId = clientStatus.currentQueueId ?? 0;
+  const queueKnown = queueId > 0;
+  const isHexQueue = queueId === 2400 || queueId === 1700;
+  /**
+   * 海克斯直接并进攻略页：海斗 / 斗魂一定显示；排位、匹配、极地大乱斗等不显示；
+   * 待机时保留海斗/斗魂切换，方便没进对局时先查。
+   */
+  const showAugments = isHexQueue || !queueKnown;
+  const avoidAugments = useMemo(() => {
+    const list = [...augRec.traps, ...augRec.cautions.filter((a) => a.overlap)];
+    const seen = new Set<string>();
+    return list.filter((a) => {
+      if (seen.has(a.name)) return false;
+      seen.add(a.name);
+      return true;
+    });
+  }, [augRec]);
   const self = rawSlots.find((s) => s.isSelf);
   const selected = clientStatus.phase === "champ-select" && clientStatus.currentChampionId === champMeta.id && clientStatus.currentQueueId !== 1700;
   const lane = self?.championId === champMeta.id ? self.roleLabel : undefined;
@@ -485,11 +464,46 @@ export const OverlayWindow = () => {
             <div className="flex items-center gap-2">
               <div className="min-w-0 flex-1"><ChampionPicker ariaLabel="选择当前英雄查看攻略" value={selectedChampId}
                 onChange={setSelectedChampId} className="h-8 text-[12px]" /></div>
-              <SegmentedControl value={buildMode} onChange={setBuildMode}
-                options={[{value:"峡谷",label:"峡谷"}, {value:"海斗",label:"海斗"}]} />
+              {queueKnown ? (
+                <span
+                  className="shrink-0 rounded-[8px] bg-[var(--sg-blue-soft)] px-2.5 py-1 text-[11px] font-medium text-[var(--sg-blue-deep)]"
+                  title="已按当前对局模式自动切换"
+                >
+                  {queueId === 2400 ? "海斗" : queueId === 1700 ? "斗魂" : "峡谷"}
+                </span>
+              ) : (
+                <SegmentedControl value={buildMode} onChange={setBuildMode}
+                  options={[{value:"峡谷",label:"峡谷"}, {value:"海斗",label:"海斗"}]} />
+              )}
             </div>
             <LoadoutPanel key={champMeta.id + buildMode + clientStatus.lobbySessionId} hero={champMeta} sea={buildMode === "海斗"} lane={lane} selected={selected} />
-  </>), [buildMode, champMeta, selectedChampId, lane, selected, clientStatus.lobbySessionId]);
+            {showAugments ? (
+              <div className="rift-aug-block">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[12px] font-semibold">
+                    海克斯推荐{augMode === "斗魂竞技场" ? " · 斗魂" : " · 海斗"}
+                  </span>
+                  {!queueKnown ? (
+                    <SegmentedControl
+                      value={augMode}
+                      onChange={setAugMode}
+                      options={[
+                        { value: "海克斯大乱斗", label: "海斗" },
+                        { value: "斗魂竞技场", label: "斗魂" },
+                      ]}
+                    />
+                  ) : null}
+                </div>
+                {augMode === "海克斯大乱斗" && sample && <div className="rift-stat">
+                  <b>{haidouHeroTier(sample.win)} · {sample.win.toFixed(2)}%</b><span>{sample.route}</span><BuildLab key={champMeta.id} hero={champMeta.id}/>
+                </div>}
+                <AugmentGroup hero={hero} label="棱彩" items={augRec.prismatic} />
+                <AugmentGroup hero={hero} label="金色" items={augRec.gold} />
+                <AugmentGroup hero={hero} label="银色" items={augRec.silver} />
+                <AugmentGroup hero={hero} label="不推荐" items={avoidAugments} />
+              </div>
+            ) : null}
+  </>), [augMode, augRec, avoidAugments, buildMode, champMeta, clientStatus.lobbySessionId, hero, lane, queueId, queueKnown, sample, selected, selectedChampId, showAugments]);
 
   return (
     <div className="rift-scroll"><div ref={panel} className="rift-panel text-[var(--sg-ink-0)]">
@@ -555,7 +569,6 @@ export const OverlayWindow = () => {
               }}
               options={[
                 { value: "team", label: "队伍" },
-                { value: "augments", label: "海克斯" },
                 { value: "build", label: "攻略" },
               ]}
             />
@@ -635,17 +648,15 @@ export const OverlayWindow = () => {
                         <Copy className="h-3.5 w-3.5" /> 复制
                       </Button>
                     </div>
-                    {clientStatus.phase === "champ-select" && <AutoReportToggle />}
                   </>
                 )}
               </div>
             )
           ) : null}
 
-          <div className="rift-tab" hidden={tab !== "augments"}>{augmentPage}</div>
           <div className="rift-tab" hidden={tab !== "build"}>{buildPage}</div>
           <div className="border-t border-[var(--sg-divider)] pt-2">
-            <AutoLoadoutToggle />
+            <OverlayReportBar />
           </div>
         </div>
       ) : null}

@@ -11,6 +11,8 @@ interface AugmentRecommendation extends AugmentMeta {
   haidouWinRate?: number;
   haidouGrade?: "S" | "A" | "B" | "C";
   caution?: "按需" | "待核";
+  /** 攻略说明明确提到和英雄机制重叠（如奥拉夫 × 你摸不到）：直接列为不推荐 */
+  overlap?: boolean;
   pickRate?: number;
   count?: number;
 }
@@ -90,7 +92,8 @@ export function recommendAugmentsForChampion(
     const aug = { ...a, haidouWinRate: r.win, haidouGrade: r.grade, caution: r.caution,
       pickRate: r.pick, count: r.count };
     if (r.trap || r.caution) {
-      (r.trap ? traps : cautions).push(aug);
+      const overlap = !r.trap && /重叠|不建议/.test(r.reason ?? "");
+      (r.trap ? traps : cautions).push(overlap ? { ...aug, overlap: true } : aug);
       continue;
     }
     if (!r.reliable || r.grade === "C") continue;

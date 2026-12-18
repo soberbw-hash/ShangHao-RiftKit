@@ -255,15 +255,15 @@ try {
   await page.getByRole("button", { name: "攻略", exact: true }).click();
   await page.waitForTimeout(220);
   await fitPanel();
+  // 海克斯已并入攻略页（待机时默认可浏览），不再有独立「海克斯」标签
+  if ((await page.locator(".rift-aug-block").count()) !== 1) {
+    throw new Error("悬浮窗攻略页未包含海克斯推荐区块");
+  }
   await page.screenshot({ path: path.join(outDir, "v2-09c-overlay-build.png") });
-  await page.getByRole("button", { name: "海克斯", exact: true }).click();
-  await page.waitForTimeout(240);
-  await fitPanel();
-  await page.screenshot({ path: path.join(outDir, "v2-09b-overlay-augments.png") });
 
   // 模拟系统尚未调整窗口大小的一帧，检查旧高度下不会生成滚动条。
   await page.setViewportSize({ width: 370, height: 210 });
-  for (const name of ["攻略", "海克斯", "队伍"]) {
+  for (const name of ["攻略", "队伍"]) {
     await page.getByRole("button", { name, exact: true }).click();
     const stable = await page.locator(".rift-scroll").evaluate((el) => {
       const style = getComputedStyle(el);

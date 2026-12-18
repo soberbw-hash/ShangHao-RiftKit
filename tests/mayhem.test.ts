@@ -43,8 +43,26 @@ describe("16.24 全英雄检查", () => {
     const r = cardInsight(145, "老练狙神");
     expect(r).toMatchObject({ caution: "按需", trap: false, count: 40697, win: 45.47, pick: 8.93 });
     expect(r.sameTier).toBeCloseTo(47.89, 2);
-    expect(insightText(145, "老练狙神")).toContain("-2.67 个百分点");
+    const advice = insightText(145, "老练狙神");
+    expect(advice).toContain("远程消耗流");
+    expect(advice).toContain("该英雄拿它胜率 45.5%（40,697 场）");
+    expect(advice).not.toContain("个百分点");
+    expect(advice).not.toContain("虎牙攻略观点");
     expect(cardLabels(capture("老练狙神", "扳机炼狱"), 145)[0]).toMatchObject({ caution: "按需", grade: undefined });
+  });
+  it("和英雄机制重叠的海克斯（奥拉夫 × 你摸不到）不进候选，提示直接说清后果", () => {
+    const rec = recommendAugmentsForChampion(2);
+    expect([...rec.prismatic, ...rec.gold, ...rec.silver].map((a) => a.name)).not.toContain("你摸不到");
+    expect(rec.cautions.find((a) => a.name === "你摸不到")?.overlap).toBe(true);
+    expect(recommendAugmentsForChampion(145).cautions.find((a) => a.name === "老练狙神")?.overlap).toBeFalsy();
+    const r = cardInsight(2, "你摸不到");
+    expect(r.reason).toContain("重叠");
+    expect(r.reason).toContain("不建议");
+    expect(r.reason).not.toContain("虎牙攻略观点");
+    const advice = insightText(2, "你摸不到");
+    expect(advice).toContain("该英雄拿它胜率");
+    expect(advice).not.toContain("同品质");
+    expect(advice).not.toContain("选取");
   });
   it("全量英雄的避坑判断必须同时满足样本、基线差值和攻略依据", () => {
     let pairs = 0;
