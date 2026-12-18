@@ -11,7 +11,7 @@
  * 用法：
  *   node scripts/sign-update.mjs --exe "artifacts/release/ShangHao-RiftKit-0.6.0-win64.exe" \
  *        --version 0.6.0 \
- *        --url https://github.com/soberbw-hash/ShangHao-RiftKit/releases/download/v0.6.0/ShangHao-RiftKit-0.6.0-win64.exe \
+ *        --url https://github.com/soberbw/ShangHao-RiftKit/releases/download/v0.6.0/ShangHao-RiftKit-0.6.0-win64.exe \
  *        --out artifacts/release
  *
  * 产物：
@@ -170,4 +170,4 @@ console.log(`  清单      ${manifestPath}`);
 console.log(`  安装包    ${artifactOut}`);
 console.log(`  SHA-256   ${sha256}`);
 console.log(`  公钥      ${publicKeyHex}`);
-console.log(`\n稳定清单入口（随 Release 上传后生效）：\n  https://github.com/soberbw-hash/ShangHao-RiftKit/releases/latest/download/latest.json`);
+console.log(`\n稳定清单入口（随 Release 上传后生效）：\n  https://github.com/soberbw/ShangHao-RiftKit/releases/latest/download/latest.json`);

@@ -25,7 +25,7 @@ pub const MAX_PACKAGE_BYTES: u64 = 256 * 1024 * 1024;
 
 /// 正式版内置的更新清单地址（稳定入口，始终指向最新正式 Release）
 pub const DEFAULT_FEED_URL: &str =
-    "https://github.com/soberbw-hash/ShangHao-RiftKit/releases/latest/download/latest.json";
+    "https://github.com/soberbw/ShangHao-RiftKit/releases/latest/download/latest.json";
 
 /// 固定发布者公钥（Ed25519，32 字节 hex）。私钥只存在于发布环境 Secret 中。
 pub const DEFAULT_PUBLIC_KEY_HEX: &str =
@@ -575,7 +575,7 @@ mod tests {
             arch: "x86_64".into(),
             artifact_name: format!("ShangHao-RiftKit-{version}-win64.exe"),
             download_url: format!(
-                "https://github.com/soberbw-hash/ShangHao-RiftKit/releases/download/v{version}/app.exe"
+                "https://github.com/soberbw/ShangHao-RiftKit/releases/download/v{version}/app.exe"
             ),
             sha256: hash,
             signature_hex: String::new(),

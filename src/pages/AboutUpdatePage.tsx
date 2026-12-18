@@ -32,7 +32,7 @@ const FEATURE_HIGHLIGHTS = [
   },
 ] as const;
 
-const AUTHOR_LICENSE_NOTICE = "AGPL-3.0 · 上号 · 峡谷工具箱 (soberbw-hash/ShangHao-RiftKit)";
+const AUTHOR_LICENSE_NOTICE = "AGPL-3.0 · 上号 · 峡谷工具箱 (soberbw/ShangHao-RiftKit)";
 const SPONSOR_QR_ASSET = "/sponsor-qr.jpg";
 
 export const AboutUpdatePage = () => {

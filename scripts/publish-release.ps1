@@ -67,7 +67,7 @@ $mainExe = Join-Path $root "src-tauri\target\release\shanghao-lol.exe"
 $helperExe = Join-Path $root "src-tauri\target\release\riftkit-updater.exe"
 $updateAsset = "ShangHao-RiftKit-$Version-win64.exe"
 $installerAsset = "ShangHao-RiftKit-$Version-x64-setup.exe"
-$baseUrl = "https://github.com/soberbw-hash/ShangHao-RiftKit/releases/download/$tag"
+$baseUrl = "https://github.com/soberbw/ShangHao-RiftKit/releases/download/$tag"
 
 # ---------- 0. 版本一致性 ----------
 Step "校验版本一致性"

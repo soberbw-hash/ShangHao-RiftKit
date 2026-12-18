@@ -16,7 +16,7 @@
     "com.shanghao.lol-assistant"
   ],
   "pipeName": "\\\\.\\pipe\\ShangHao.Toolbox.LoL.v1",
-  "updateFeedUrl": "https://github.com/soberbw-hash/ShangHao-RiftKit/releases/latest/download/latest.json",
+  "updateFeedUrl": "https://github.com/soberbw/ShangHao-RiftKit/releases/latest/download/latest.json",
   "declaredCapabilities": [
     "hello",
     "window.show",

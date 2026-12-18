@@ -7,8 +7,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/soberbw-hash/ShangHao-RiftKit/releases/latest"><b>下载最新 Windows 版</b></a>　·　
-  <a href="https://github.com/soberbw-hash/ShangHao-RiftKit/releases">更新记录</a>　·　
+  <a href="https://github.com/soberbw/ShangHao-RiftKit/releases/latest"><b>下载最新 Windows 版</b></a>　·　
+  <a href="https://github.com/soberbw/ShangHao-RiftKit/releases">更新记录</a>　·　
   <a href="docs/KNOWN_LIMITATIONS.md">已知限制</a>　·　
   <a href="docs/COMPLIANCE.md">使用边界</a>
 </p>
@@ -17,7 +17,7 @@
 
 ## 下载与安装说明
 
-> 需要 **Windows 10 / 11 64 位** 与系统自带 **WebView2**；当前推荐从 [Releases 页面](https://github.com/soberbw-hash/ShangHao-RiftKit/releases/latest) 选择以下版本：
+> 需要 **Windows 10 / 11 64 位** 与系统自带 **WebView2**；当前推荐从 [Releases 页面](https://github.com/soberbw/ShangHao-RiftKit/releases/latest) 选择以下版本：
 
 | 下载文件 | 体积 | 适用场景 | 说明 |
 | --- | --- | --- | --- |

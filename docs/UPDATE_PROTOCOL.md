@@ -7,7 +7,7 @@
 - 产品 ID：`com.shanghao.riftkit`（历史 ID `com.shanghao.lol-assistant` 记录在宿主清单 `legacyProductIds`）
 - 平台：Windows x64
 - 分发形式：便携版（解压即用）+ 每用户 NSIS 安装版
-- 稳定清单入口：`https://github.com/soberbw-hash/ShangHao-RiftKit/releases/latest/download/latest.json`
+- 稳定清单入口：`https://github.com/soberbw/ShangHao-RiftKit/releases/latest/download/latest.json`
 - 内置公钥（Ed25519，32 字节 hex）：
   `a7f8fb0bf4944bef92e869884d04f138aa6bb8297f9986eb8f7fd446cf1dec8b`
 
@@ -25,7 +25,7 @@
   "minCompatibleVersion": "0.5.0",
   "arch": "x86_64",
   "artifactName": "ShangHao-RiftKit-0.6.0-win64.exe",
-  "downloadUrl": "https://github.com/soberbw-hash/ShangHao-RiftKit/releases/download/v0.6.0/ShangHao-RiftKit-0.6.0-win64.exe",
+  "downloadUrl": "https://github.com/soberbw/ShangHao-RiftKit/releases/download/v0.6.0/ShangHao-RiftKit-0.6.0-win64.exe",
   "sha256": "<更新包摘要>",
   "signatureHex": "<Ed25519 签名>",
   "changelog": "本次更新说明"

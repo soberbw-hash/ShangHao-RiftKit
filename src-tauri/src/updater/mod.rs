@@ -251,7 +251,7 @@ mod tests {
             arch: "x86_64".into(),
             artifact_name: "ShangHao-RiftKit-0.2.0-win64.exe".into(),
             download_url:
-                "https://github.com/soberbw-hash/ShangHao-RiftKit/releases/download/v0.2.0/app.exe"
+                "https://github.com/soberbw/ShangHao-RiftKit/releases/download/v0.2.0/app.exe"
                     .into(),
             sha256: String::new(),
             signature_hex: String::new(),
@@ -443,7 +443,7 @@ mod tests {
         manifest.product_id = None;
         manifest.sha256 = hash;
         manifest.download_url =
-            "https://github.com/soberbw-hash/ShangHao-RiftKit/releases/download/v0.2.0/app.exe"
+            "https://github.com/soberbw/ShangHao-RiftKit/releases/download/v0.2.0/app.exe"
                 .into();
         let payload = format!(
             "{}|{}|{}|{}",

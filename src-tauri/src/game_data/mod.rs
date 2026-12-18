@@ -285,7 +285,7 @@ const MAX_REMOTE_FILE_BYTES: u64 = 24 * 1024 * 1024;
 
 /// 默认来源：与程序更新用的是同一个仓库，避免多一个可信域
 pub const DEFAULT_DATA_MANIFEST_URL: &str =
-    "https://github.com/soberbw-hash/ShangHao-RiftKit/releases/download/data-latest/manifest.json";
+    "https://github.com/soberbw/ShangHao-RiftKit/releases/download/data-latest/manifest.json";
 
 #[derive(serde::Serialize, Clone, Debug, PartialEq)]
 pub struct RemoteDataInfo {
