@@ -82,28 +82,32 @@ export function cardBox({width,height,draft}:Bounds,cards:Anchor[],index:number)
   const rawW=Math.min(560,Math.max(120,Math.floor(width*.72*CARD_SLOT_SPACING*CARD_BADGE_RATIO)-6));
   const w=rawW%2?rawW-1:rawW; // 偶数宽保证以卡片中心为轴对称，不出现 0.5px 偏移
   const h=Math.min(64,Math.round(height*.032));
+  // 三选一/四选一的卡牌中心固定：选人牌面与局内强化都按固定槽位对齐。
+  // OCR 返回的文字中心会随字长/描边偏移（尤其选人牌面），直接拿它当卡中心会左右错位；
+  // 这里用 OCR 位置只负责「认领是哪一张卡」，最终 x 永远落在对应卡槽正中心。
+  const count=cards.length>=4?4:3;
+  const step=count===4?INGAME_CARD_STEP_4:INGAME_CARD_STEP_3;
+  const centers=Array.from({length:count},(_,i)=>width/2+(i-(count-1)/2)*step*height);
+  const globalX=width*(.14+c.centerX*.72);
+  let slot=0;
+  let best=Infinity;
+  centers.forEach((cx,i)=>{const d=Math.abs(globalX-cx); if(d<best){best=d;slot=i;}});
+  const x=Math.round(centers[slot]-w/2);
   if (!draft) {
-    // 局内强化三选一/四选一：横向按固定槽位对齐（OCR 抖动/悬停放大都不移动），纵向贴着卡内标题上方
-    const count=cards.length>=4?4:3;
-    const step=count===4?INGAME_CARD_STEP_4:INGAME_CARD_STEP_3;
-    const centers=Array.from({length:count},(_,i)=>width/2+(i-(count-1)/2)*step*height);
-    const globalX=width*(.14+c.centerX*.72);
-    let slot=0;
-    let best=Infinity;
-    centers.forEach((cx,i)=>{const d=Math.abs(globalX-cx); if(d<best){best=d;slot=i;}});
+    // 局内强化：纵向贴着卡内标题上方
     const titleY=.31+Math.min(...cards.map(m=>m.centerY))*.36;
     return {
-      x:Math.round(centers[slot]-w/2),
+      x,
       y:Math.round(height*(titleY-.058)),
       w,h,
     };
   }
-  // 选人三选一：三张卡用同一行基准 Y，OCR 单个字框抖动也不会让底部标签高低不齐
+  // 选人牌面：所有卡用同一行基准 Y，OCR 单个字框抖动也不会让底部标签高低不齐
   const draftCenterY=cards.reduce((sum,m)=>sum+m.centerY,0)/cards.length;
   const baseY=Math.round(height*(.412+draftCenterY*.36));
   // 往下让开卡牌底边框/选中光效（悬停放大后的位置也够），不再压在边框线上
   const y=baseY+Math.round(h*1.35);
-  return {x:Math.round(width*(.14+c.centerX*.72)-w/2), y, w, h};
+  return {x, y, w, h};
 }
 
 /** 按宽度截断文本并加省略号（canvas 的 maxWidth 会挤压字形，不好看） */

@@ -103,3 +103,23 @@ describe("选人提示的物理像素边界", () => {
 
 
 });
+
+describe("选人三选一徽章固定槽位对齐", () => {
+  it("OCR 文字中心偏移/长短不同时，徽章仍居中在每张卡牌正下方", () => {
+    const width = 2400, height = 1350;
+    // 实测牌面：三张卡中心在 width/2 ± 0.304H；OCR 中心常向中间偏（这里故意造偏差）
+    const drifted = [
+      { centerX: 0.306, centerY: 0.5 },
+      { centerX: 0.513, centerY: 0.5 },
+      { centerX: 0.670, centerY: 0.5 },
+    ];
+    const rows = drifted.map((_, i) => cardBox({ width, height, draft: true }, drifted, i));
+    const expected = [width / 2 - 0.304 * height, width / 2, width / 2 + 0.304 * height];
+    rows.forEach((r, i) => {
+      expect(r.x + r.w / 2).toBeCloseTo(expected[i], 0);
+    });
+    // 相邻徽章互不重叠
+    expect(rows[0].x + rows[0].w).toBeLessThan(rows[1].x);
+    expect(rows[1].x + rows[1].w).toBeLessThan(rows[2].x);
+  });
+});
