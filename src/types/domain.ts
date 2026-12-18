@@ -133,6 +133,9 @@ export interface MatchParticipantStats {
   teamDamage: number;
   firstBlood?: boolean;
   multiKillMax?: number;
+  /** 本局队内综合表现最佳：胜方为 MVP，败方为 SVP（10 人完整对局才计算，缺失表示未打标） */
+  mvp?: boolean;
+  svp?: boolean;
   items: number[];
   summonerSpells: [number, number];
   keystoneRune: number;

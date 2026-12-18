@@ -4,6 +4,24 @@
 
 use super::*;
 
+/// 单名参战者的综合表现分（只用于同一队内比较谁是本局最佳，不是官方 MVP 数据）。
+/// 权重：KDA（封顶 8）为主，叠加输出、经济、视野与承伤/治疗/控制等团队贡献。
+fn participant_performance(st: &Value) -> f64 {
+    let num = |key: &str| st.get(key).and_then(|v| v.as_f64()).unwrap_or(0.0);
+    let kills = num("kills");
+    let deaths = num("deaths").max(1.0);
+    let assists = num("assists");
+    let kda = ((kills + assists) / deaths).min(8.0);
+    let damage = num("totalDamageDealtToChampions") / 1000.0;
+    let gold = num("goldEarned") / 1000.0;
+    let vision = num("visionScore");
+    let cc = num("timeCCingOthers");
+    let heal = num("totalHeal");
+    let shield = num("totalDamageShieldedOnTeammates");
+    let util = ((cc + heal * 0.35 + shield * 0.6) / 1000.0).min(30.0);
+    kda * 12.0 + damage * 1.4 + gold * 0.6 + vision * 0.35 + util
+}
+
 impl LcuService {
     pub(crate) fn parse_lcu_match_list(
         raw_games: &[Value],
@@ -49,6 +67,32 @@ impl LcuService {
                 // 真实队内统计：按同一胜负分组聚合，只有 5v5 形态才采信，
                 // 否则返回 0 让评分引擎走「缺字段降权」而不是吃假常数
                 let target_win = st.get("win").and_then(|v| v.as_bool());
+                // 本局队内最佳：胜方 MVP / 败方 SVP；只在完整的 10 人局里比较，避免小模式/残局误标。
+                // 数据缺失或并列第一时不打标，宁可不标也不乱标。
+                let (mvp, svp) = match target_win {
+                    Some(won) if participants.len() >= 10 => {
+                        let mine = participant_performance(st);
+                        let mut best_other = f64::NEG_INFINITY;
+                        let mut peers = 0usize;
+                        for other in participants {
+                            if std::ptr::eq(other, p) {
+                                continue;
+                            }
+                            let Some(ost) = other.get("stats") else { continue };
+                            if ost.get("win").and_then(|v| v.as_bool()) != Some(won) {
+                                continue;
+                            }
+                            peers += 1;
+                            best_other = best_other.max(participant_performance(ost));
+                        }
+                        if peers >= 4 && mine > best_other + 1e-6 {
+                            (won, !won)
+                        } else {
+                            (false, false)
+                        }
+                    }
+                    _ => (false, false),
+                };
                 let (team_kills, team_damage) = match target_win {
                     Some(w) => {
                         let mut kills = 0u64;
@@ -153,6 +197,8 @@ impl LcuService {
                     "teamDamage": team_damage,
                     "firstBlood": st.get("firstBloodKill").and_then(|v| v.as_bool()).unwrap_or(false),
                     "multiKillMax": st.get("largestMultiKill").and_then(|v| v.as_u64()).unwrap_or(0),
+                    "mvp": mvp,
+                    "svp": svp,
                     "items": items,
                     "summonerSpells": [sp1, sp2],
                     "keystoneRune": keystone,
@@ -162,5 +208,80 @@ impl LcuService {
                 }))
             })
             .collect()
+    }
+}
+
+#[cfg(test)]
+mod performance_tag_tests {
+    use super::*;
+    use serde_json::json;
+
+    fn game_with_target_stats(target_stats: Value, win: bool) -> Value {
+        let mut participants = Vec::new();
+        let mut identities = Vec::new();
+        for pid in 1..=10i64 {
+            let is_target = pid == 1;
+            let (kills, deaths, assists, dmg) = if is_target {
+                (0, 0, 0, 0)
+            } else {
+                // 其余人固定弱于目标；同队/敌方各 4 人
+                (2, 5, 2, 8000)
+            };
+            let stats = if is_target {
+                target_stats.clone()
+            } else {
+                json!({
+                    "win": if pid <= 5 { win } else { !win },
+                    "kills": kills, "deaths": deaths, "assists": assists,
+                    "totalDamageDealtToChampions": dmg, "goldEarned": 8000,
+                    "visionScore": 8, "timeCCingOthers": 0, "totalHeal": 0,
+                    "totalDamageShieldedOnTeammates": 0
+                })
+            };
+            participants.push(json!({
+                "participantId": pid,
+                "championId": 103,
+                "spell1Id": 4, "spell2Id": 14,
+                "stats": stats
+            }));
+            identities.push(json!({
+                "participantId": pid,
+                "player": { "puuid": if is_target { "me".to_string() } else { format!("p{pid}") } }
+            }));
+        }
+        json!({
+            "gameId": 4242, "queueId": 420, "gameMode": "CLASSIC", "gameDuration": 1800,
+            "participantIdentities": identities, "participants": participants
+        })
+    }
+
+    #[test]
+    fn marks_team_best_mvp_and_svp_but_not_for_weak_games() {
+        let mvp_game = game_with_target_stats(json!({
+            "win": true, "kills": 12, "deaths": 1, "assists": 8,
+            "totalDamageDealtToChampions": 32000, "goldEarned": 16000,
+            "visionScore": 24
+        }), true);
+        let parsed = LcuService::parse_lcu_match_list(&[mvp_game], "me", "Me", "MID", 100, 10);
+        assert_eq!(parsed[0]["mvp"], true);
+        assert_eq!(parsed[0]["svp"], false);
+
+        let svp_game = game_with_target_stats(json!({
+            "win": false, "kills": 9, "deaths": 4, "assists": 6,
+            "totalDamageDealtToChampions": 28000, "goldEarned": 14000,
+            "visionScore": 18
+        }), false);
+        let parsed = LcuService::parse_lcu_match_list(&[svp_game], "me", "Me", "MID", 100, 10);
+        assert_eq!(parsed[0]["mvp"], false);
+        assert_eq!(parsed[0]["svp"], true);
+
+        let weak_game = game_with_target_stats(json!({
+            "win": true, "kills": 0, "deaths": 9, "assists": 1,
+            "totalDamageDealtToChampions": 3000, "goldEarned": 5000,
+            "visionScore": 3
+        }), true);
+        let parsed = LcuService::parse_lcu_match_list(&[weak_game], "me", "Me", "MID", 100, 10);
+        assert_eq!(parsed[0]["mvp"], false);
+        assert_eq!(parsed[0]["svp"], false);
     }
 }

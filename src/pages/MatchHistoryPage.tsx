@@ -25,6 +25,7 @@ import {
 import { FEATURE_REGISTRY } from "@/features/registry/featureRegistry";
 import { aggregatePlayerScore, scoreSingleMatch } from "@/features/scoring/engine";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
+import { kdaToneClass, kdaToneHint, MatchTags } from "@/features/prophet/matchDisplay";
 import type { MatchParticipantStats } from "@/types/domain";
 
 
@@ -230,12 +231,20 @@ export const MatchHistoryPage = () => {
                         <SpellRuneCluster spells={m.summonerSpells} keystoneRune={m.keystoneRune} size="xs" />
                       </div>
 
-                      {/* 第 2 列：英雄名 / 下方 KDA 明细 */}
-                      <div className="col-start-2 row-start-1 truncate text-[14px] font-semibold text-[var(--sg-ink-0)]">
-                        {m.championName}
+                      {/* 第 2 列：英雄名 + 高光标注 / 下方 KDA 明细（亮眼战绩变色） */}
+                      <div className="col-start-2 row-start-1 flex min-w-0 items-center gap-1.5">
+                        <span className="truncate text-[14px] font-semibold text-[var(--sg-ink-0)]">
+                          {m.championName}
+                        </span>
+                        <MatchTags match={m} limit={2} className="shrink-0" />
                       </div>
-                      <div className="col-span-3 col-start-2 row-start-2 truncate text-[12px] font-medium tabular-nums text-[var(--sg-ink-1)]">
-                        {m.kills}/{m.deaths}/{m.assists} · {m.cs} 刀 · {(m.damageDealt / 1000).toFixed(1)}k 伤害
+                      <div className="col-span-3 col-start-2 row-start-2 flex min-w-0 items-center gap-1.5 truncate text-[12px] font-medium tabular-nums text-[var(--sg-ink-1)]">
+                        <span className={`shrink-0 font-bold ${kdaToneClass(m)}`} title={kdaToneHint(m)}>
+                          {m.kills}/{m.deaths}/{m.assists}
+                        </span>
+                        <span className="truncate">
+                          {m.cs} 刀 · {(m.damageDealt / 1000).toFixed(1)}k 伤害
+                        </span>
                       </div>
 
                       {/* 第 3 列：胜负 */}
@@ -308,9 +317,15 @@ export const MatchHistoryPage = () => {
                             {clientStatus.rankedTier ? (
                               <RankCrestBadge tierText={clientStatus.rankedTier} compact />
                             ) : null}
+                            <MatchTags match={selectedMatch} className="shrink-0" />
                           </div>
-                          <div className="mt-1 truncate text-[12px] tabular-nums text-[var(--sg-ink-2)]">
-                            经济 {selectedMatch.gold} · 视野 {selectedMatch.visionScore} · 承伤 {selectedMatch.damageTaken}
+                          <div className="mt-1 flex min-w-0 items-center gap-1.5 truncate text-[12px] tabular-nums text-[var(--sg-ink-2)]">
+                            <span className={`shrink-0 font-bold ${kdaToneClass(selectedMatch)}`} title={kdaToneHint(selectedMatch)}>
+                              {selectedMatch.kills}/{selectedMatch.deaths}/{selectedMatch.assists}
+                            </span>
+                            <span className="truncate">
+                              经济 {selectedMatch.gold} · 视野 {selectedMatch.visionScore} · 承伤 {selectedMatch.damageTaken}
+                            </span>
                           </div>
                         </div>
                       </div>
