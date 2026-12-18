@@ -419,11 +419,7 @@ export const PickBanQuickConfig = () => {
                     本路
                   </button>
                 </div>
-              ) : (
-                <span className="shrink-0 rounded-[5px] bg-[var(--sg-blue-soft)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--sg-blue-deep)]">
-                  通用兜底
-                </span>
-              )}
+              ) : null}
               <InfoHint
                 text={
                   isLaneMode
