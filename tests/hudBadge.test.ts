@@ -13,13 +13,14 @@ describe("选人提示的物理像素边界", () => {
       expect(r.y+floor*0+r.h).toBeLessThan(height*.7);
     }
   });
-  it.each([[1280,720],[1920,1080],[2400,1350],[3840,2160]])("单人自定义 %i × %i 战绩条紧贴英雄行右侧并与其居中", (width,height) => {
+  it.each([[1280,720],[1920,1080],[2400,1350],[3840,2160]])("单人自定义 %i × %i 战绩条落在英雄名正下方、不挡右侧 UI", (width,height) => {
     const r=teamBoxSolo({width,height});
-    expect(r.x).toBeGreaterThan(width*.14);
-    expect(r.x+r.w).toBeLessThanOrEqual(width*3/8);
+    // 左缘对齐英雄名（0.080W），顶边在玩家名底部（0.417H）下面一行
+    expect(r.x).toBeCloseTo(width*.08, -1);
+    expect(r.x+r.w).toBeLessThanOrEqual(width*.26);
     expect(r.h).toBeLessThanOrEqual(height/20);
-    // 行中心 0.404H（2400×1350 实测：头像 y 502~589，中心 545）
-    expect(r.y+r.h/2).toBeCloseTo(height*.404, -1);
+    expect(r.y).toBeGreaterThanOrEqual(height*.42);
+    expect(r.y+r.h).toBeLessThanOrEqual(height*.5);
   });
   it.each([720,1080,1440,2160])("局内 %i 徽章按固定槽位对齐卡牌，三选一/四选一都居中不重叠",height=>{
     const width=Math.round(height*16/9);

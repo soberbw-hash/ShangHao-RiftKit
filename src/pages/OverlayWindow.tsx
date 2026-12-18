@@ -2,6 +2,7 @@ import { useHostContext } from "@/services/useHostContext";
 import { BuildLab, GameText, useBuildSync } from "@/features/augments/BuildLab";
 import { RecentMatches } from "@/features/prophet/RecentMatches";
 import { OverlayReportBar } from "@/features/prophet/OverlayReportBar";
+import { AutoLoadoutToggle } from "@/features/augments/AutoLoadoutToggle";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronDown,
@@ -656,7 +657,8 @@ export const OverlayWindow = () => {
 
           <div className="rift-tab" hidden={tab !== "build"}>{buildPage}</div>
           <div className="border-t border-[var(--sg-divider)] pt-2">
-            <OverlayReportBar />
+            {/* 队伍页底部：自动发送战报；攻略页底部：导入全部装备与符文 */}
+            {tab === "team" ? <OverlayReportBar /> : <AutoLoadoutToggle />}
           </div>
         </div>
       ) : null}

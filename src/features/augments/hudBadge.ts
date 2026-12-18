@@ -62,14 +62,14 @@ export function benchCornerBox({ width, height }: Bounds, index: number) {
 }
 
 /**
- * 单人自定义（队伍里只有自己）时，自己的战绩条紧贴左侧「英雄名 + 玩家名」右边，
- * 纵向与那一行居中（2400×1350 实测行中心 0.404H、名字右侧约 0.155W）。
+ * 单人自定义（队伍里只有自己）时，自己的战绩条放在左侧「英雄名 + 玩家名」正下方：
+ * 左缘与名字对齐、顶边落在玩家名下面一行（2400×1350 实测名字左缘≈0.080W、玩家名底部≈0.417H）。
+ * 不再放在名字右边，避免压到右侧弧形装饰或其它 UI。
  */
 export function teamBoxSolo({ width, height }: { width: number; height: number }) {
   const w = Math.min(460, Math.round(width * 0.168));
   const h = Math.min(64, Math.max(34, Math.round(height * 0.036)));
-  const centerY = Math.round(height * 0.404);
-  return { x: Math.round(width * 0.155), y: centerY - Math.round(h / 2), w, h };
+  return { x: Math.round(width * 0.08), y: Math.round(height * 0.428), w, h };
 }
 
 /** 三选一/四选一卡片中心间距（相对屏高） */
@@ -265,32 +265,26 @@ export function badge({x,y,w,h,first,color}:Spec) {
   canvas.width=aw;
   canvas.height=h;
   const ctx=canvas.getContext("2d")!;
-  const r=Math.max(3,Math.round(h*.3));
+  const r=Math.max(4,Math.round(h*.3));
 
-  // 左右羽化淡出：中间实、两端渐隐，不再是一条硬黑框
+  // 完整的圆角框（不再左右羽化消失）：深色底 + 一圈细描边，像贴在牌面下的标签
   ctx.beginPath();
   ctx.roundRect(.5,.5,aw-1,h-1,r);
-  const fill=ctx.createLinearGradient(0,0,aw,0);
-  const startHex=ink("start"), endHex=ink("end"), dividerHex=ink("divider");
-  fill.addColorStop(0,hexToRgba(startHex,.22));
-  fill.addColorStop(.08,hexToRgba(startHex,.94));
-  fill.addColorStop(.92,hexToRgba(endHex,.94));
-  fill.addColorStop(1,hexToRgba(endHex,.22));
+  const fill=ctx.createLinearGradient(0,0,0,h);
+  fill.addColorStop(0,hexToRgba(ink("base"),.94));
+  fill.addColorStop(1,hexToRgba(ink("start"),.92));
   ctx.fillStyle=fill;
   ctx.fill();
   ctx.save();
   ctx.clip();
-  const border=ctx.createLinearGradient(0,0,aw,0);
-  border.addColorStop(0,hexToRgba(dividerHex,0));
-  border.addColorStop(.12,hexToRgba(dividerHex,.55));
-  border.addColorStop(.88,hexToRgba(dividerHex,.55));
-  border.addColorStop(1,hexToRgba(dividerHex,0));
-  ctx.strokeStyle=border;
+  ctx.fillStyle=hexToRgba(ink("divider"),.35);
+  ctx.fillRect(0,0,aw,1);
+  ctx.restore();
+  ctx.strokeStyle=hexToRgba(ink("divider"),.95);
   ctx.lineWidth=1;
   ctx.beginPath();
   ctx.roundRect(.5,.5,aw-1,h-1,r);
   ctx.stroke();
-  ctx.restore();
 
   ctx.font=font(size);
   ctx.textBaseline="middle";

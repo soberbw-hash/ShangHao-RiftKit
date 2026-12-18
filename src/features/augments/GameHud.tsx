@@ -215,8 +215,11 @@ function GameHud({ frame, cards, tab }: { frame: Frame; cards: Cards; tab: TabSt
       const color = m.trap ? "danger" : ["S","T1"].includes(grade) ? "gold" : "aqua";
       const rate = m.winRate !== undefined ? m.winRate.toFixed(1)+"%" : "暂无样本";
       const pick = typeof m.pick === "number" && Number.isFinite(m.pick) ? m.pick.toFixed(1)+"%" : "—";
-      // 固定两段：胜率 + 选取率，所有卡片格式统一
-      return { ...box, color, first:`${grade} · 胜率 ${rate} · 选取 ${pick}` };
+      // 选人英雄牌面只说「T 级 + 胜率」；局内海克斯牌保留选取率
+      const first = frame.draft
+        ? `${grade} · 胜率 ${rate}`
+        : `${grade} · 胜率 ${rate} · 选取 ${pick}`;
+      return { ...box, color, first };
     });
 
     const kind = inspecting ? "history"

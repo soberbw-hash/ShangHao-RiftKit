@@ -748,7 +748,7 @@ impl Frame {
             }
             match kind {
                 "team" => {
-                    let team_ok = l.x >= self.width / 12
+                    let team_ok = l.x >= self.width / 16
                         && l.x + l.w <= self.width * 3 / 8
                         && l.h <= self.height / 20
                         && l.y >= self.height / 6
