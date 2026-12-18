@@ -4,15 +4,14 @@
 
 ## 1. 分发身份
 
-- 产品 ID：`com.shanghao.riftkit`（历史 ID `com.shanghao.lol-assistant` 记录在宿主清单 `legacyProductIds`）
-- 平台：Windows x64
-- 分发形式：便携版（解压即用）+ 每用户 NSIS 安装版
+- 产品 ID：`com.shanghao.riftkit`（历史 `com.shanghao.lol-assistant`）
+- 平台：Windows x64；分发：便携版 + 每用户 NSIS 安装版
 - 稳定清单入口：`https://github.com/soberbw/ShangHao-RiftKit/releases/latest/download/latest.json`
 - 内置公钥（Ed25519，32 字节 hex）：
   `a7f8fb0bf4944bef92e869884d04f138aa6bb8297f9986eb8f7fd446cf1dec8b`
 
 清单地址与公钥编译进正式版（`updater/service.rs` 的 `DEFAULT_FEED_URL` /
-`DEFAULT_PUBLIC_KEY_HEX`）；私钥只在发布环境 `RIFTKIT_SIGNING_KEY` 或 `.keys/update-signing-key.pem`。
+`DEFAULT_PUBLIC_KEY_HEX`）；私钥只在 `RIFTKIT_SIGNING_KEY` 或 `.keys/update-signing-key.pem`。
 
 ## 2. 清单格式
 
@@ -31,11 +30,7 @@
 }
 ```
 
-签名原文：
-
-- **v2（当前）**：`"{productId}|{version}|{arch}|{artifactName}|{sha256}"`
-- **v1（旧）**：`"{version}|{arch}|{artifactName}|{sha256}"`
-
+签名原文：v2（当前）`"{productId}|{version}|{arch}|{artifactName}|{sha256}"`，v1（旧）`"{version}|{arch}|{artifactName}|{sha256}"`。
 v2 把 `productId` 纳入签名原文（须等于 `com.shanghao.riftkit`），防止清单被换成别的产品。
 客户端同时接受 v1/v2；发布时另出 `latest-v1.json` 供 0.3.x 手动升级（见 §8）。
 
