@@ -80,7 +80,7 @@ export interface AccountProfileConfig {
       bans: number[];
       autoPick?: boolean;
       autoBan?: boolean;
-      /** true = 排位该分路自动选人直接跟随「匹配/通用」 */
+      /** true = 排位该分路自动选人直接跟随「通用」 */
       inheritPick?: boolean;
       /** true = 仅该分路单独设置禁选；false/未设 = 共用全局禁选 */
       customBan?: boolean;

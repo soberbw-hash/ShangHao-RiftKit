@@ -1,24 +1,30 @@
 import { useHostContext } from "@/services/useHostContext";
-import { useBuildSync } from "@/features/augments/BuildLab";
+import { useBuildSync } from "@/features/augments/rewardSync";
 import { automationRules } from "@/stores/slices/automationSlice";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { applyThemeToDocument } from "@/design-system/tokens";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { FirstRunGuide } from "@/features/onboarding/FirstRunGuide";
 import { AppShell } from "@/layouts/AppShell";
-import { AutomationConfigPage } from "@/pages/AutomationConfigPage";
 import { ProphetPage } from "@/pages/ProphetPage";
-import { EncyclopediaWorkspace } from "@/pages/workspaces/EncyclopediaWorkspace";
-import { RecordsWorkspace } from "@/pages/workspaces/RecordsWorkspace";
-import { SettingsWorkspace } from "@/pages/workspaces/SettingsWorkspace";
+// 非首屏页面按需加载：首屏「对局」只带必要代码，其它主入口点开时再取对应分包
+const AutomationConfigPage = lazy(() =>
+  import("@/pages/AutomationConfigPage").then((m) => ({ default: m.AutomationConfigPage })),
+);
+const EncyclopediaWorkspace = lazy(() =>
+  import("@/pages/workspaces/EncyclopediaWorkspace").then((m) => ({ default: m.EncyclopediaWorkspace })),
+);
+const RecordsWorkspace = lazy(() =>
+  import("@/pages/workspaces/RecordsWorkspace").then((m) => ({ default: m.RecordsWorkspace })),
+);
+const SettingsWorkspace = lazy(() =>
+  import("@/pages/workspaces/SettingsWorkspace").then((m) => ({ default: m.SettingsWorkspace })),
+);
 import type { NavPageId } from "@/features/registry/featureRegistry";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
 import { onConfigChange } from "@/services/configStore";
 import { getActiveAccount, useAppStore } from "@/stores/appStore";
 import { buildAutoBroadcastLines } from "@/features/prophet/autoBroadcast";
-import { CHAMPIONS_DB } from "@/data/knowledgeBase";
-import { buildRunePresets, importLoadout } from "@/features/augments/loadout";
-import { buildPresets } from "@/features/augments/shop";
 
 export const App = () => {
   const activePrimaryNav = useAppStore((s) => s.activePrimaryNav);
@@ -49,6 +55,31 @@ export const App = () => {
 
   useEffect(() => {
     applyThemeToDocument();
+  }, []);
+
+  // 首屏画完后的空闲时段预热其它主入口的代码分包（不含体积最大的攻略/海斗数据），
+  // 用户点「战绩 / 自动化 / 设置」时页面秒开，不出现加载占位闪一下。
+  useEffect(() => {
+    let cancelled = false;
+    const run = () => {
+      if (cancelled) return;
+      void import("@/pages/AutomationConfigPage");
+      void import("@/pages/workspaces/RecordsWorkspace");
+      void import("@/pages/workspaces/SettingsWorkspace");
+    };
+    const ric = (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
+    if (ric) {
+      const id = ric(run, { timeout: 1800 });
+      return () => {
+        cancelled = true;
+        (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(id);
+      };
+    }
+    const timer = window.setTimeout(run, 900);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, []);
 
   useEffect(() => {
@@ -95,32 +126,39 @@ export const App = () => {
     if (clientPhase !== "champ-select" || !lobbyId || currentChampionId <= 0) return;
     const key = `${lobbyId}:${currentChampionId}`;
     if (lastAutoLoadoutRef.current === key) return;
-    const hero = CHAMPIONS_DB.find((c) => c.id === currentChampionId);
-    if (!hero) return;
     lastAutoLoadoutRef.current = key;
     const preferSea = currentQueueId === 2400;
     const saved = activeAccount.championLoadouts?.[currentChampionId];
-    const validBuildId =
-      saved?.buildId && buildPresets(hero, preferSea).some((b) => b.id === saved.buildId)
-        ? saved.buildId
-        : undefined;
-    const validRune =
-      saved?.runeId ? buildRunePresets(hero).find((r) => r.id === saved.runeId) : undefined;
-    void importLoadout(hero, {
-      silentPrefix: "已自动导入全流派",
-      preferSea,
-      buildPresetId: validBuildId,
-      runePlan: validRune,
-    }).then((res) => {
-      if (res.ok) {
-        void desktopBridge.pushDesktopNotice({
-          title: "已导入配装与符文",
-          detail: res.detail,
-          badge: "赛前配置",
-          tone: "success",
-          championId: hero.id,
-        });
-      }
+    // 配装/符文/海斗数据体积较大，只在真正进入选人并开启自动导入时才按需加载，不拖慢首屏
+    void Promise.all([
+      import("@/data/knowledgeBase"),
+      import("@/features/augments/loadout"),
+      import("@/features/augments/shop"),
+    ]).then(([{ CHAMPIONS_DB }, { buildRunePresets, importLoadout }, { buildPresets }]) => {
+      const hero = CHAMPIONS_DB.find((c) => c.id === currentChampionId);
+      if (!hero) return;
+      const validBuildId =
+        saved?.buildId && buildPresets(hero, preferSea).some((b) => b.id === saved.buildId)
+          ? saved.buildId
+          : undefined;
+      const validRune =
+        saved?.runeId ? buildRunePresets(hero).find((r) => r.id === saved.runeId) : undefined;
+      void importLoadout(hero, {
+        silentPrefix: "已自动导入全流派",
+        preferSea,
+        buildPresetId: validBuildId,
+        runePlan: validRune,
+      }).then((res) => {
+        if (res.ok) {
+          void desktopBridge.pushDesktopNotice({
+            title: preferSea ? "已导入海斗流派配装" : "已导入配装与符文",
+            detail: res.detail,
+            badge: "赛前配置",
+            tone: "success",
+            championId: hero.id,
+          });
+        }
+      });
     });
   }, [configured, prophetConfig.autoApplyLoadout, clientPhase, lobbyId, currentChampionId, currentQueueId, activeAccount.championLoadouts]);
 
@@ -308,7 +346,15 @@ export const App = () => {
     <AppShell>
       <GlobalSearch />
       <FirstRunGuide />
-      {renderPage()}
+      <Suspense
+        fallback={
+          <div className="flex min-h-0 flex-1 items-center justify-center text-[12px] text-[var(--sg-ink-2)]">
+            正在载入页面…
+          </div>
+        }
+      >
+        {renderPage()}
+      </Suspense>
     </AppShell>
   );
 };

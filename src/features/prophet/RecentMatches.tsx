@@ -57,23 +57,29 @@ export function RecentMatches({ item: { slot }, onClose }: { item: ComputedScout
         const date = new Date(m.playedAt);
         const stamp = Number.isFinite(date.getTime()) ? (date.getMonth()+1) + "/" + date.getDate() : "—";
         return <button type="button" onClick={() => show(m)} key={m.matchId || m.playedAt + i} className="rk-match" data-won={m.win} title={m.championName + " · " + (m.playedAt || "时间未知")}>
-          <span className="rk-avatar"><ChampionAvatar champRef={m.championId} name={m.championName} size="sm" /></span>
-          <span className="rk-head">
-            <b>{m.win ? "胜利" : "失败"}</b>
-            <span className="rk-name">{m.championName}</span>
-            <small>{modes[m.mode] ?? "对局"}</small>
+          <span className="rk-avatar">
+            <ChampionAvatar champRef={m.championId} name={m.championName} size="sm" />
+            {m.summonerSpells?.every(Boolean) && (
+              <span className="rk-spells">
+                <SpellRuneCluster spells={m.summonerSpells} keystoneRune={m.keystoneRune} size="xs" />
+              </span>
+            )}
           </span>
-          <strong className={`rk-kda ${kdaToneClass(m)}`} title={kdaToneHint(m)}>{m.kills} / {m.deaths} / {m.assists}</strong>
-          <div className="rk-meta">
-            <span>{m.cs} 刀</span>
-            <span>{short(m.damageDealt)} 伤害</span>
-            <span>{stamp} · {Math.floor(m.durationSec / 60)}分</span>
-          </div>
-          <div className="rk-foot">
-            <div className="rk-gear"><ItemSlotRow items={m.items ?? []} size="xs" /></div>
-            {m.summonerSpells?.every(Boolean) && <SpellRuneCluster spells={m.summonerSpells} size="xs" />}
+          <span className="rk-head">
+            <span className="rk-name">{m.championName}</span>
+            <b className="rk-result">{m.win ? "胜利" : "失败"}</b>
+            <small className="rk-mode">{modes[m.mode] ?? "对局"}</small>
+          </span>
+          <span className="rk-gear"><ItemSlotRow items={m.items ?? []} size="xs" /></span>
+          <span className="rk-stats">
+            <strong className={`rk-kda ${kdaToneClass(m)}`} title={kdaToneHint(m)}>{m.kills}/{m.deaths}/{m.assists}</strong>
+            <span aria-hidden="true" className="rk-sep" />
+            <span className="rk-cs">{m.cs} 刀</span>
+            <span aria-hidden="true" className="rk-sep rk-sep-dmg" />
+            <span className="rk-dmg">{short(m.damageDealt)} 伤害</span>
             <MatchBadges match={m} className="rk-tags" />
-          </div>
+          </span>
+          <span className="rk-when">{stamp} · {Math.floor(m.durationSec / 60)}分</span>
         </button>;
       })}
     </div></>}

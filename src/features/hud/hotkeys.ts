@@ -34,7 +34,7 @@ export const HUD_HOTKEY_ACTIONS: ReadonlyArray<{
 }> = [
   { id: "scoreboard", label: "本局战力", description: "按住查看战力与胜率" },
   { id: "detail", label: "战况分析", description: "切换详细战况" },
-  { id: "build", label: "出装跟随", description: "回城 / 阵亡 / 商店自动弹出，也可按键手动开关" },
+  { id: "build", label: "出装跟随", description: "回城 / 阵亡 / 复活后 15 秒 / 商店自动弹出，也可按键手动开关" },
 ];
 
 const CODE_TO_VK: Record<string, number> = {

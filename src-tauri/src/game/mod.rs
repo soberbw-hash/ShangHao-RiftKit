@@ -1235,26 +1235,49 @@ impl LcuService {
         fallback
     }
 
-    async fn resolve_rank_by_puuid(&self, cred: &LcuLockfile, puuid: &str) -> String {
+    /// 从 ranked-stats 的 queueMap 里取某个队列的段位（如 `EMERALD IV`）；
+    /// 未定级 / 无记录 / 异常值一律返回 None。
+    fn parse_queue_tier(ranked: &Value, queue: &str) -> Option<String> {
+        let q = ranked.pointer(&format!("/queueMap/{queue}"))?;
+        let tier = q.get("tier")?.as_str()?.trim();
+        if tier.is_empty()
+            || tier.eq_ignore_ascii_case("NONE")
+            || tier.eq_ignore_ascii_case("UNRANKED")
+        {
+            return None;
+        }
+        let div = q
+            .get("division")
+            .and_then(|v| v.as_str())
+            .map(str::trim)
+            .filter(|d| !d.is_empty() && !d.eq_ignore_ascii_case("NONE"))
+            .unwrap_or("");
+        Some(if div.is_empty() {
+            tier.to_string()
+        } else {
+            format!("{tier} {div}")
+        })
+    }
+
+    /// 拉取一名玩家的单双 / 灵活两套段位。
+    /// `primary` 保持原展示口径：单双优先，其次灵活；两者都没有时为 None（调用方补「未定级」）。
+    async fn fetch_rank_info_by_puuid(
+        &self,
+        cred: &LcuLockfile,
+        puuid: &str,
+    ) -> Result<(Option<String>, Option<String>, Option<String>), String> {
         if puuid.is_empty() {
-            return "未定级".into();
+            return Ok((None, None, None));
         }
         let path = format!("/lol-ranked/v1/ranked-stats/{puuid}");
-        let Ok(ranked) = self
+        let ranked = self
             .lcu_request(cred, reqwest::Method::GET, &path, None)
             .await
-        else {
-            return "排位活跃".into();
-        };
-        if let Some(q) = ranked.pointer("/queueMap/RANKED_SOLO_5x5") {
-            if let Some(tier) = q.get("tier").and_then(|v| v.as_str()) {
-                if tier != "NONE" && !tier.is_empty() {
-                    let div = q.get("division").and_then(|v| v.as_str()).unwrap_or("");
-                    return format!("{tier} {div}").trim().to_string();
-                }
-            }
-        }
-        "未定级".into()
+            .map_err(|e| e.to_string())?;
+        let solo = Self::parse_queue_tier(&ranked, "RANKED_SOLO_5x5");
+        let flex = Self::parse_queue_tier(&ranked, "RANKED_FLEX_SR");
+        let primary = solo.clone().or_else(|| flex.clone());
+        Ok((primary, solo, flex))
     }
 
     /// 构建单个席位快照。`rank_lookup` 为 false 时绝不请求 `/lol-ranked/v1/ranked-stats`。
@@ -1344,11 +1367,16 @@ impl LcuService {
         // 段位查询受开关控制：未开启时不发任何 ranked-stats 请求
         let rank_task = async {
             if hidden {
-                "隐藏".to_string()
+                ("隐藏".to_string(), None, None)
             } else if !rank_lookup {
-                "未查询".to_string()
+                ("未查询".to_string(), None, None)
             } else {
-                self.resolve_rank_by_puuid(cred, &puuid).await
+                match self.fetch_rank_info_by_puuid(cred, &puuid).await {
+                    Ok((primary, solo, flex)) => {
+                        (primary.unwrap_or_else(|| "未定级".into()), solo, flex)
+                    }
+                    Err(_) => ("排位活跃".to_string(), None, None),
+                }
             }
         };
 
@@ -1364,7 +1392,7 @@ impl LcuService {
                     })
             }
         };
-        let (rank_tier, raw_games) = tokio::join!(rank_task, history_task);
+        let ((rank_tier, rank_solo, rank_flex), raw_games) = tokio::join!(rank_task, history_task);
         let parsed_matches = Self::parse_lcu_match_list(
             &raw_games,
             &puuid,
@@ -1386,6 +1414,8 @@ impl LcuService {
             "championName": if champ_id > 0 { format!("英雄#{champ_id}") } else { "待选英雄".into() },
             "roleLabel": role,
             "rankTier": rank_tier,
+            "rankSolo": rank_solo,
+            "rankFlex": rank_flex,
             "rankQueried": rank_lookup && !hidden,
             "damageType": "MIXED",
             "summonerSpells": [spell1, spell2],
@@ -1884,10 +1914,15 @@ impl LcuService {
         } else {
             format!("{gname}#{tag}")
         };
-        let rank_tier = if rank_lookup {
-            self.resolve_rank_by_puuid(&cred, &puuid).await
+        let (rank_tier, rank_solo, rank_flex) = if rank_lookup {
+            match self.fetch_rank_info_by_puuid(&cred, &puuid).await {
+                Ok((primary, solo, flex)) => {
+                    (primary.unwrap_or_else(|| "未定级".into()), solo, flex)
+                }
+                Err(_) => ("排位活跃".to_string(), None, None),
+            }
         } else {
-            "未查询".to_string()
+            ("未查询".to_string(), None, None)
         };
         let raw_games = self
             .fetch_recent_matches_by_puuid(&cred, &puuid, 15)
@@ -1912,6 +1947,8 @@ impl LcuService {
             "championName": format!("英雄#{first_champ}"),
             "roleLabel": "RECENT",
             "rankTier": rank_tier,
+            "rankSolo": rank_solo,
+            "rankFlex": rank_flex,
             "rankQueried": rank_lookup,
             "damageType": "MIXED",
             "summonerSpells": [4, 14],
@@ -2350,6 +2387,43 @@ mod tests {
             Some("德玛西亚")
         );
         assert_eq!(extract_cn_region(&json!({ "platformId": "TENCENT" })), None);
+    }
+
+    #[test]
+    fn parses_solo_and_flex_rank_from_ranked_stats() {
+        let ranked = json!({
+            "queueMap": {
+                "RANKED_SOLO_5x5": { "tier": "EMERALD", "division": "IV" },
+                "RANKED_FLEX_SR": { "tier": "PLATINUM", "division": "II" }
+            }
+        });
+        assert_eq!(
+            LcuService::parse_queue_tier(&ranked, "RANKED_SOLO_5x5").as_deref(),
+            Some("EMERALD IV")
+        );
+        assert_eq!(
+            LcuService::parse_queue_tier(&ranked, "RANKED_FLEX_SR").as_deref(),
+            Some("PLATINUM II")
+        );
+        // 未定级 / 缺字段 / 大师以上 division=NONE 都不能拼出脏字符串
+        let unranked = json!({
+            "queueMap": {
+                "RANKED_SOLO_5x5": { "tier": "NONE", "division": "NA" },
+                "RANKED_FLEX_SR": { "tier": "MASTER", "division": "NONE" }
+            }
+        });
+        assert_eq!(
+            LcuService::parse_queue_tier(&unranked, "RANKED_SOLO_5x5"),
+            None
+        );
+        assert_eq!(
+            LcuService::parse_queue_tier(&unranked, "RANKED_FLEX_SR").as_deref(),
+            Some("MASTER")
+        );
+        assert_eq!(
+            LcuService::parse_queue_tier(&json!({}), "RANKED_SOLO_5x5"),
+            None
+        );
     }
 
     #[test]

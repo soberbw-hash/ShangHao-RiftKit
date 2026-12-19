@@ -38,6 +38,8 @@ use tauri::{
     Emitter, Manager, State, WindowEvent,
 };
 
+static LAUNCHED_SILENT: AtomicBool = AtomicBool::new(false);
+
 /// 构造不弹出黑色控制台窗口的子进程（Windows 11 下防止触发 WindowsTerminal/conhost 弹窗）
 pub fn silent_command(program: &str) -> Command {
     #[allow(unused_mut)]
@@ -581,17 +583,48 @@ fn tactics_state() -> bool {
     }
 }
 
-/// 出装跟随浮窗是否可见（前端轮询，避免隐藏窗口漏事件）。
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct BuildPanelState {
+    show: bool,
+    fountain_hint: bool,
+}
+
+/// 出装跟随浮窗是否可见 + 泉水停留提醒是否该显示（前端轮询，避免隐藏窗口漏事件）。
 #[tauri::command]
-fn build_state() -> bool {
+fn build_state() -> BuildPanelState {
     #[cfg(windows)]
     {
-        hud::build_visible()
+        BuildPanelState {
+            show: hud::build_visible(),
+            fountain_hint: hud::build_fountain_hint(),
+        }
     }
     #[cfg(not(windows))]
     {
-        false
+        BuildPanelState {
+            show: false,
+            fountain_hint: false,
+        }
     }
+}
+
+/// 前端渲染完战况面板内容后的确认：由后端把已排好位置的窗口显示出来
+#[tauri::command]
+fn tactics_ready(app: tauri::AppHandle) {
+    #[cfg(windows)]
+    hud::reveal_tactics(&app);
+    #[cfg(not(windows))]
+    let _ = app;
+}
+
+/// 前端渲染完出装跟随内容后的确认
+#[tauri::command]
+fn build_ready(app: tauri::AppHandle) {
+    #[cfg(windows)]
+    hud::reveal_build(&app);
+    #[cfg(not(windows))]
+    let _ = app;
 }
 
 /// 选人阶段快照：候选英雄卡 / 双方队伍 / 备战席 / 是否轮到自己。
@@ -965,9 +998,34 @@ fn list_ai_reports(
 }
 
 /// 读取外部游戏数据包（无包时返回 null，前端继续用内置数据）
+static GAME_DATA_PACKAGE_CACHE: std::sync::OnceLock<std::sync::Mutex<Option<Value>>> =
+    std::sync::OnceLock::new();
+
 #[tauri::command]
-fn load_game_data_package() -> Result<Option<Value>, String> {
-    crate::game_data::load_package(&crate::core::resolve_app_paths().data_dir)
+async fn load_game_data_package() -> Result<Option<Value>, String> {
+    if let Some(cached) = GAME_DATA_PACKAGE_CACHE
+        .get_or_init(|| std::sync::Mutex::new(None))
+        .lock()
+        .ok()
+        .and_then(|guard| guard.clone())
+    {
+        return Ok(Some(cached));
+    }
+    // 读盘与校验放到阻塞线程池，避免外部资料包较大时卡住 IPC / 其他窗口
+    let loaded = tauri::async_runtime::spawn_blocking(|| {
+        crate::game_data::load_package(&crate::core::resolve_app_paths().data_dir)
+    })
+    .await
+    .map_err(|e| e.to_string())??;
+    if let Some(ref value) = loaded {
+        if let Ok(mut guard) = GAME_DATA_PACKAGE_CACHE
+            .get_or_init(|| std::sync::Mutex::new(None))
+            .lock()
+        {
+            *guard = Some(value.clone());
+        }
+    }
+    Ok(loaded)
 }
 
 /// 检查远端资料包（默认走项目自己的 release 资产）
@@ -994,6 +1052,11 @@ async fn apply_game_data_update(manifest_url: Option<String>) -> Result<serde_js
         .unwrap_or_else(|| crate::game_data::DEFAULT_DATA_MANIFEST_URL.to_string());
     let paths = crate::core::resolve_app_paths();
     let info = crate::game_data::install_remote_package(&url, &paths.data_dir).await?;
+    if let Some(cell) = GAME_DATA_PACKAGE_CACHE.get() {
+        if let Ok(mut guard) = cell.lock() {
+            *guard = None;
+        }
+    }
     Ok(serde_json::json!({
         "version": info.version,
         "patch": info.patch,
@@ -1667,6 +1730,9 @@ fn toggle_overlay_window(
             });
         }
         let _ = win.hide();
+        if let Some(toast) = app.get_webview_window("overlay-toast") {
+            hide_toast_window(&toast);
+        }
         return Ok(ActionResult {
             ok: true,
             message: "已隐藏游戏悬浮洞察窗".into(),
@@ -1699,6 +1765,187 @@ fn toggle_overlay_window(
         ok: true,
         message: "悬浮窗初始化中".into(),
     })
+}
+
+/// 悬浮窗通知（贴在「战局洞察」悬浮窗正下方的独立小窗）内容。
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
+pub struct OverlayToastPayload {
+    pub id: String,
+    pub title: String,
+    #[serde(default)]
+    pub detail: Option<String>,
+    #[serde(default)]
+    pub tone: Option<String>,
+}
+
+/// 悬浮窗通知窗口当前高度（物理像素）：悬浮窗移动 / 缩放时按它重新贴合。
+static OVERLAY_TOAST_HEIGHT: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+static LAST_OVERLAY_TOASTS: std::sync::OnceLock<std::sync::Mutex<Vec<OverlayToastPayload>>> =
+    std::sync::OnceLock::new();
+
+fn ensure_overlay_toast_window(app: &tauri::AppHandle) -> tauri::Result<tauri::WebviewWindow> {
+    if let Some(win) = app.get_webview_window("overlay-toast") {
+        apply_rounded_corners(&win);
+        return Ok(win);
+    }
+    let win = tauri::WebviewWindowBuilder::new(
+        app,
+        "overlay-toast",
+        tauri::WebviewUrl::App("index.html?mode=overlay-toast".into()),
+    )
+    .title("悬浮窗通知")
+    .inner_size(414.0, 64.0)
+    .transparent(false)
+    .background_color(tauri::window::Color(230, 235, 242, 255))
+    .shadow(false)
+    .decorations(false)
+    .always_on_top(true)
+    .resizable(false)
+    .visible(false)
+    .skip_taskbar(true)
+    .focused(false)
+    .build()?;
+    apply_rounded_corners(&win);
+    Ok(win)
+}
+
+/// 计算通知小窗应贴的位置：与悬浮窗同宽、上沿紧贴悬浮窗下沿；
+/// 贴近工作区左右 / 底部边缘时把通知收回屏内（不会因为贴底而飞出屏幕）。
+fn overlay_toast_rect(
+    overlay_x: i32,
+    overlay_y: i32,
+    overlay_w: i32,
+    overlay_h: i32,
+    toast_h: i32,
+    work_area: Option<(i32, i32, i32, i32)>,
+) -> (i32, i32, i32, i32) {
+    let th = toast_h.max(1);
+    let tw = overlay_w.max(1);
+    let mut tx = overlay_x;
+    let mut ty = overlay_y + overlay_h;
+    if let Some((left, top, right, bottom)) = work_area {
+        tx = tx.clamp(left, (right - tw).max(left));
+        if ty + th > bottom {
+            ty = (bottom - th).max(top);
+        }
+    }
+    (tx, ty, tw, th)
+}
+
+/// 把通知小窗贴到悬浮窗正下方：同宽、上沿紧贴悬浮窗下沿，只调整通知小窗自己的尺寸与位置。
+/// 悬浮窗本体不参与通知布局，所以通知出现 / 消失不会让悬浮窗跳动或掉帧。
+fn place_overlay_toast(app: &tauri::AppHandle, logical_height: Option<f64>, show: bool) {
+    let Some(overlay) = app.get_webview_window("overlay") else {
+        return;
+    };
+    let Some(toast) = app.get_webview_window("overlay-toast") else {
+        return;
+    };
+    if !overlay.is_visible().unwrap_or(false) {
+        hide_toast_window(&toast);
+        return;
+    }
+    if !show && !toast.is_visible().unwrap_or(false) {
+        return;
+    }
+    let (Ok(pos), Ok(size)) = (overlay.outer_position(), overlay.outer_size()) else {
+        return;
+    };
+    let scale = overlay.scale_factor().unwrap_or(1.0);
+    let th = match logical_height {
+        Some(lh) if lh.is_finite() && lh > 0.0 => {
+            let px = ((lh * scale).round() as i32).max((36.0 * scale).round() as i32);
+            OVERLAY_TOAST_HEIGHT.store(px, Ordering::Relaxed);
+            px
+        }
+        _ => {
+            let saved = OVERLAY_TOAST_HEIGHT.load(Ordering::Relaxed);
+            if saved > 0 {
+                saved
+            } else {
+                (56.0 * scale).round() as i32
+            }
+        }
+    };
+    let work_area = overlay.current_monitor().ok().flatten().map(|m| {
+        let area = m.work_area();
+        (
+            area.position.x,
+            area.position.y,
+            area.position.x + area.size.width as i32,
+            area.position.y + area.size.height as i32,
+        )
+    });
+    let (tx, ty, tw, th) = overlay_toast_rect(
+        pos.x,
+        pos.y,
+        size.width as i32,
+        size.height as i32,
+        th,
+        work_area,
+    );
+    let _ = toast.set_size(tauri::PhysicalSize::new(tw as u32, th as u32));
+    let _ = toast.set_position(tauri::PhysicalPosition::new(tx, ty));
+    if show {
+        let _ = toast.set_always_on_top(true);
+        show_toast_no_activate(&toast);
+    }
+}
+
+#[tauri::command]
+fn sync_overlay_toasts(
+    app: tauri::AppHandle,
+    toasts: Vec<OverlayToastPayload>,
+) -> Result<(), String> {
+    if let Ok(mut guard) = LAST_OVERLAY_TOASTS
+        .get_or_init(|| std::sync::Mutex::new(Vec::new()))
+        .lock()
+    {
+        *guard = toasts.clone();
+    }
+    let _ = app.emit_to("overlay-toast", "riftkit://overlay-toast", toasts.clone());
+    if toasts.is_empty() {
+        let handle = app.clone();
+        let _ = app.run_on_main_thread(move || {
+            if let Some(win) = handle.get_webview_window("overlay-toast") {
+                hide_toast_window(&win);
+            }
+        });
+    }
+    Ok(())
+}
+
+#[tauri::command]
+fn latest_overlay_toasts() -> Vec<OverlayToastPayload> {
+    LAST_OVERLAY_TOASTS
+        .get_or_init(|| std::sync::Mutex::new(Vec::new()))
+        .lock()
+        .map(|guard| guard.clone())
+        .unwrap_or_default()
+}
+
+#[tauri::command]
+fn layout_overlay_toast(app: tauri::AppHandle, height: f64) -> Result<(), String> {
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        if height.is_finite() && height > 0.0 {
+            place_overlay_toast(&handle, Some(height), true);
+        } else if let Some(win) = handle.get_webview_window("overlay-toast") {
+            hide_toast_window(&win);
+        }
+    });
+    Ok(())
+}
+
+#[tauri::command]
+fn hide_overlay_toast(app: tauri::AppHandle) -> Result<(), String> {
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        if let Some(win) = handle.get_webview_window("overlay-toast") {
+            hide_toast_window(&win);
+        }
+    });
+    Ok(())
 }
 
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
@@ -1807,6 +2054,14 @@ fn ensure_toast_window(app: &tauri::AppHandle) -> tauri::Result<tauri::WebviewWi
     Ok(win)
 }
 
+fn reveal_notice_window(app: &tauri::AppHandle) {
+    if let Some(win) = app.get_webview_window("notify-toast") {
+        apply_rounded_corners(&win);
+        anchor_toast_bottom_right(&win);
+        show_toast_no_activate(&win);
+    }
+}
+
 pub(crate) fn show_desktop_notice_with_app(app: &tauri::AppHandle, payload: DesktopNoticePayload) {
     let epoch = NOTICE_EPOCH.fetch_add(1, Ordering::SeqCst) + 1;
     if let Ok(mut guard) = LAST_NOTICE
@@ -1816,12 +2071,14 @@ pub(crate) fn show_desktop_notice_with_app(app: &tauri::AppHandle, payload: Desk
         *guard = Some((epoch, payload.clone()));
     }
     let _ = app.emit_to("notify-toast", "riftkit://desktop-notice", payload);
-    let handle = app.clone();
-    let _ = app.run_on_main_thread(move || {
-        if let Some(win) = handle.get_webview_window("notify-toast") {
-            apply_rounded_corners(&win);
-            anchor_toast_bottom_right(&win);
-            show_toast_no_activate(&win);
+    // 先让隐藏窗口把新内容画出来并回调 notice_ready 再显示，避免先亮旧提醒/空白；
+    // 最多等 100ms 兜底（隐藏 WebView 偶发漏事件时也要能弹出来）。
+    let fallback = app.clone();
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+        if NOTICE_EPOCH.load(Ordering::SeqCst) == epoch {
+            let inner = fallback.clone();
+            let _ = fallback.run_on_main_thread(move || reveal_notice_window(&inner));
         }
     });
     let hide_handle = app.clone();
@@ -1836,6 +2093,21 @@ pub(crate) fn show_desktop_notice_with_app(app: &tauri::AppHandle, payload: Desk
             });
         }
     });
+}
+
+/// 右下角提醒前端渲染完成后的回调：立刻显示（避免窗口先出现再等 React 更新）
+#[tauri::command]
+fn notice_ready(app: tauri::AppHandle) {
+    let has_notice = LAST_NOTICE
+        .get()
+        .and_then(|cell| cell.lock().ok())
+        .map(|guard| guard.is_some())
+        .unwrap_or(false);
+    if !has_notice {
+        return;
+    }
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || reveal_notice_window(&handle));
 }
 
 pub(crate) fn notify_desktop(payload: DesktopNoticePayload) {
@@ -1861,6 +2133,11 @@ fn latest_desktop_notice() -> Option<(u64, DesktopNoticePayload)> {
 #[tauri::command]
 fn dismiss_desktop_notice(app: tauri::AppHandle) {
     NOTICE_EPOCH.fetch_add(1, Ordering::SeqCst);
+    if let Some(cell) = LAST_NOTICE.get() {
+        if let Ok(mut guard) = cell.lock() {
+            *guard = None;
+        }
+    }
     let inner = app.clone();
     let _ = app.run_on_main_thread(move || {
         if let Some(win) = inner.get_webview_window("notify-toast") {
@@ -1936,8 +2213,12 @@ fn ensure_augment_overlay_window(app: &tauri::AppHandle) -> tauri::Result<tauri:
 
 /// 前端首屏渲染完成后回调：清掉启动探针，表示这次 WebView2 是正常的
 #[tauri::command]
-fn mark_webview_ready() {
+fn mark_webview_ready(window: tauri::WebviewWindow) {
     let _ = std::fs::remove_file(resolve_app_paths().data_dir.join("webview-startup.pending"));
+    // 主窗口等首帧真正画出来后再显示，避免先弹白窗 / 启动占位；--silent 静默重启仍只留托盘
+    if window.label() == "main" && !LAUNCHED_SILENT.load(Ordering::Relaxed) {
+        let _ = window.show();
+    }
 }
 
 #[tauri::command]
@@ -2337,6 +2618,8 @@ pub fn run() {
             present_hud,
             tactics_state,
             build_state,
+            tactics_ready,
+            build_ready,
             sync_automation_rules,
             list_player_notes,
             upsert_player_note,
@@ -2371,21 +2654,43 @@ pub fn run() {
             open_external_url,
             set_hud_hotkeys,
             toggle_overlay_window,
+            sync_overlay_toasts,
+            latest_overlay_toasts,
+            layout_overlay_toast,
+            hide_overlay_toast,
             focus_main_window,
             push_desktop_notice,
             latest_desktop_notice,
             dismiss_desktop_notice,
+            notice_ready,
             mark_webview_ready,
             window_control
         ])
         .setup(move |app| {
             let _ = NOTICE_APP.set(app.handle().clone());
-            // 主窗口默认配置为隐藏创建：普通启动在这里显示；静默更新重启（--silent）则只留托盘，不弹窗抢焦点
+            // 主窗口默认配置为隐藏创建：普通启动等前端首帧画完回调 mark_webview_ready 再显示，
+            // 避免先弹出空白窗口再等 React；静默更新重启（--silent）只留托盘，不弹窗抢焦点。
+            let silent_launch = crate::updater::service::launched_silent(std::env::args());
+            LAUNCHED_SILENT.store(silent_launch, Ordering::Relaxed);
             if let Some(main) = app.get_webview_window("main") {
-                if crate::updater::service::launched_silent(std::env::args()) {
+                if silent_launch {
                     let _ = main.hide();
-                } else if let Err(e) = main.show() {
-                    eprintln!("[window] 显示主窗口失败: {e}");
+                } else {
+                    // 兜底：前端脚本异常没能回调时 1.2 秒后仍把窗口（含启动占位/报错）显示出来
+                    let handle = app.handle().clone();
+                    std::thread::spawn(move || {
+                        std::thread::sleep(std::time::Duration::from_millis(1200));
+                        let inner = handle.clone();
+                        let _ = handle.run_on_main_thread(move || {
+                            if let Some(w) = inner.get_webview_window("main") {
+                                if !w.is_visible().unwrap_or(false)
+                                    && !LAUNCHED_SILENT.load(Ordering::Relaxed)
+                                {
+                                    let _ = w.show();
+                                }
+                            }
+                        });
+                    });
                 }
             }
             host::spawn_named_pipe_server(app.handle().clone());
@@ -2404,6 +2709,16 @@ pub fn run() {
                         if inner.get_webview_window("overlay").is_none() {
                             if let Err(e) = ensure_overlay_window(&inner, false) {
                                 eprintln!("[overlay] 预创建失败: {e}");
+                            }
+                        }
+                    });
+                    // 悬浮窗通知（贴在悬浮窗下方）同样提前建好，避免通知第一次弹出时现建 WebView2 卡顿
+                    std::thread::sleep(std::time::Duration::from_millis(700));
+                    let inner_ot = handle.clone();
+                    let _ = handle.run_on_main_thread(move || {
+                        if inner_ot.get_webview_window("overlay-toast").is_none() {
+                            if let Err(e) = ensure_overlay_toast_window(&inner_ot) {
+                                eprintln!("[overlay] 通知浮窗预创建失败: {e}");
                             }
                         }
                     });
@@ -2528,6 +2843,12 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(move |window, event| {
+            // 悬浮窗移动 / 缩放时，把贴在它下方的通知小窗一起带走（只跟随已显示的通知窗）
+            if window.label() == "overlay"
+                && matches!(event, WindowEvent::Moved(_) | WindowEvent::Resized(_))
+            {
+                place_overlay_toast(window.app_handle(), None, false);
+            }
             if let WindowEvent::CloseRequested { api, .. } = event {
                 // 只有主窗口才受「关闭即退出」控制；关闭悬浮窗只隐藏自身，不能连带退出整个工具箱
                 let is_main = window.label() == "main";
@@ -2551,6 +2872,32 @@ pub fn run() {
         }
         _ => {}
     });
+}
+
+#[cfg(test)]
+mod overlay_toast_tests {
+    use super::overlay_toast_rect;
+
+    #[test]
+    fn toast_sits_directly_under_overlay_with_same_width() {
+        // 悬浮窗 100,200 宽 420 高 300；通知高 64 → 贴着下沿 500，与悬浮窗同宽
+        let (x, y, w, h) = overlay_toast_rect(100, 200, 420, 300, 64, None);
+        assert_eq!((x, y, w, h), (100, 500, 420, 64));
+    }
+
+    #[test]
+    fn toast_is_clamped_inside_work_area_near_screen_edges() {
+        let area = Some((0, 0, 1920, 1040));
+        // 悬浮窗贴屏幕底部：通知收到工作区底边以内，不飞出屏幕
+        let (x, y, w, h) = overlay_toast_rect(1500, 900, 420, 120, 64, area);
+        assert_eq!(w, 420);
+        assert_eq!(h, 64);
+        assert!(x + w <= 1920);
+        assert_eq!(y + h, 1040);
+        // 正常位置时仍紧贴悬浮窗下沿
+        let (_, y2, _, _) = overlay_toast_rect(100, 200, 420, 300, 64, area);
+        assert_eq!(y2, 500);
+    }
 }
 
 #[cfg(test)]

@@ -1,81 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { emit, listen } from "@tauri-apps/api/event";
 import { X } from "lucide-react";
 import { AugmentCrest, ItemIcon } from "@/components/LoLAssets";
-import { AUGMENTS_DB, CHAMPIONS_DB, ITEMS_DB } from "@/data/knowledgeBase";
-import { mayhem } from "@/data/haidouData";
-import { getItemIconUrl } from "@/data/lolAssets";
-import { isTauriRuntime } from "@/services/bridge";
-import { useAppStore } from "@/stores/appStore";
-import { mergeRewards, type Choice } from "./owned";
+import { AUGMENTS_DB, CHAMPIONS_DB } from "@/data/knowledgeBase";
+import { GameText } from "./GameText";
+import { suggestGear } from "./suggestGear";
+import { rewardRedraw as redraw, rewardSets as sets } from "./rewardSync";
 import { matchingGear, matchingPairs, rates, sourceLine, count } from "./seaStats";
 import { normalizeOcrText } from "./augmentOcrMatch";
 
 const augments = Array.from(new Map(AUGMENTS_DB.filter(a=>a.mode==="海克斯大乱斗").map(a=>[a.name,a])).values());
 const byName = new Map(augments.map(a=>[normalizeOcrText(a.name),a]));
 const found = (s:string) => byName.get(normalizeOcrText(s));
-const signal = "riftkit://owned";
-type Rewards = {hero:number; rewards:Choice[]; match:string; generation:number};
-export function notifyOwned(event:Rewards) {
-  if (event.rewards.length && event.match) void emit(signal,event).catch(()=>{});
-}
-
-const sets = new Map<number, Choice[]>();
-const redraw = new EventTarget();
-export function useBuildSync() {
-  const session=useAppStore(s=>s.clientStatus.matchSessionId);
-  const generation=useAppStore(s=>s.clientStatus.sessionGeneration);
-  useEffect(()=>{
-    sets.clear();
-    redraw.dispatchEvent(new Event("change"));
-    if (!isTauriRuntime() || !session) return;
-    let active=true;
-    const off=listen<Rewards>(signal,({payload:p})=>{
-      const state=useAppStore.getState().clientStatus;
-      if (!active || state.phase!=="in-game" || p.match!==session || p.generation!==generation ||
-          state.matchSessionId!==session || state.currentChampionId!==p.hero || state.currentQueueId!==2400) return;
-      const previous=sets.get(p.hero) ?? [];
-      const next=mergeRewards(previous,p.rewards);
-      if (next===previous) return;
-      sets.set(p.hero,next);
-      redraw.dispatchEvent(new Event("change"));
-    });
-    return ()=>{active=false;void off.then(fn=>fn());};
-  },[session,generation]);
-}
-export function suggestGear(hero:number,choices:Choice[]) {
-  const base = mayhem(hero)?.items ?? [];
-  const hints = new Map<string,string>();
-  function add(name:string,reason:string){
-    if (getItemIconUrl(name) && !hints.has(name)) hints.set(name,reason);
-  }
-  const ap = base.some(name=>ITEMS_DB.find(i=>i.name===name)?.stats.includes("法术强度"));
-  for (const {name} of choices) {
-    if (name.startsWith("升级：")) {
-      const item = name.slice(3);
-      add(item==="中娅"?"中娅沙漏":item,"对应装备升级 · "+name);
-    }
-    if (name==="珠光护手") {
-      if (ap) add("灭世者的死亡之帽","高法强提高技能伤害，技能暴击也能受益");
-      else add("无尽之刃","走暴击路线时补充暴击概率与暴击伤害");
-    }
-    if (name==="虚幻武器") add(ap?"纳什之牙":"破败王者之刃","技能附带攻击特效，可利用额外命中伤害");
-    if (name==="老练狙神" && (ap || hero===145)) add("卢登的伙伴","远距离技能消耗路线，利用技能命中的额外伤害");
-    if (name==="大法师" && ap) add("星界驱驰","技能急速缩短基础循环。可在攻略页试算返还");
-    if (name==="炼狱导管" && ap) add("兰德里的折磨","持续技能伤害路线，可搭配装备灼烧");
-  }
-  for (const item of base) add(item,"英雄常规出装 · "+mayhem(hero)?.route);
-  return [...hints].map(([name,reason])=>({name,reason}));
-}
-// 仅渲染文本片段，不解释外部 HTML。
-const cue = /(魔法伤害|法术强度|法强|技能急速|物理伤害|攻击力|攻击特效|暴击伤害|暴击|生命值|护盾|治疗|减速|眩晕|冷却|[0-9]+(?:[.][0-9]+)?%)/g;
-export function GameText({text}:{text:string}) {
-  return <>{text.split(cue).map((part,i)=>{
-    if (i%2===0) return part;
-    const tag = /魔法|法强|法术|急速|冷却/.test(part) ? "magic" : /生命|护盾|治疗/.test(part) ? "health" : /攻击|暴击|物理/.test(part) ? "attack" : "effect";
-    return <span key={i} className={"rk-text-"+tag}>{part}</span>;
-  })}</>;
-}
 
 export function BuildLab({hero}:{hero:number}) {
   const dialog = useRef<HTMLDialogElement>(null);

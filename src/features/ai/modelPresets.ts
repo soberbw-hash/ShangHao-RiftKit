@@ -1,8 +1,8 @@
 /**
  * AI 复盘模型的常用预设。
  *
- * 目的就一个：让用户少想。绝大多数国服用户会用 DeepSeek，
- * 所以默认值就是它，只需要自己贴一个 Key；想本地跑再切 Ollama。
+ * 目的就一个：让用户少想。默认仍是 DeepSeek；想零成本可以先选 GLM-4-Flash 免费版
+ * （智谱开放平台注册领取免费 Key）；想本地跑再切 Ollama。
  */
 interface AiModelPreset {
   id: string;
@@ -24,6 +24,14 @@ export const AI_MODEL_PRESETS: AiModelPreset[] = [
     model: "deepseek-chat",
     needsKey: true,
     keyHint: "在 platform.deepseek.com → API Keys 创建，形如 sk-…",
+  },
+  {
+    id: "glm",
+    name: "GLM-4-Flash 免费",
+    endpoint: "https://open.bigmodel.cn/api/paas/v4/chat/completions",
+    model: "glm-4-flash",
+    needsKey: true,
+    keyHint: "免费推荐：open.bigmodel.cn 注册领取官方 API Key，模型 glm-4-flash 为免费版",
   },
   {
     id: "ollama",

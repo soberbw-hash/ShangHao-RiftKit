@@ -11,6 +11,7 @@ const modeParam =
     : null;
 const isOverlayMode = modeParam === "overlay";
 const isToastMode = modeParam === "toast";
+const isOverlayToastMode = modeParam === "overlay-toast";
 const query = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : new URLSearchParams();
 const panelDemo = query.get("demo") === "1";
 
@@ -31,6 +32,8 @@ if (isOverlayMode) {
   document.documentElement.setAttribute("data-shell", "overlay");
 } else if (isToastMode) {
   document.documentElement.setAttribute("data-shell", "toast");
+} else if (isOverlayToastMode) {
+  document.documentElement.setAttribute("data-shell", "overlay-toast");
 } else if (modeParam === "augment-overlay") {
   // 识别宿主默认隐藏，仅在查看选人战绩详情时显示
   document.documentElement.setAttribute("data-shell", "augment-overlay");
@@ -53,31 +56,40 @@ if (import.meta.env.DEV && new URLSearchParams(window.location.search).has("demo
  *    模块级派生索引（id→meta、名称→id）天然正确，运行时不需要重建任何缓存。
  */
 async function bootstrap() {
-  try {
-    // 资料包只是增强项：读不到就用内置数据。这里加超时，
-    // 避免 IPC 异常时永远停在启动占位（以前表现为整窗纯白）。
-    const pkg = await Promise.race([
-      loadGameDataPackage(),
-      new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 5000)),
-    ]);
-    if (pkg) {
-      const manifest = pkg.manifest as Record<string, unknown>;
-      if (comparePatch("16.24", String(manifest.patch)) === "behind") throw new Error("忽略较旧的外部资料包");
-      setGameDataSeed({
-        version: typeof manifest.version === "string" ? manifest.version : undefined,
-        patch: typeof manifest.patch === "string" ? manifest.patch : undefined,
-        source: typeof manifest.source === "string" ? manifest.source : undefined,
-        generatedAt:
-          typeof manifest.generatedAt === "string" ? manifest.generatedAt : undefined,
-        champions: pkg.datasets.champions as unknown[] | undefined,
-        items: pkg.datasets.items as unknown[] | undefined,
-        runes: pkg.datasets.runes as unknown[] | undefined,
-        augments: pkg.datasets.augments as unknown[] | undefined,
-        skins: pkg.datasets.skins,
-      });
+  // 轻量浮窗（右下角提醒 / 悬浮窗通知 / 预览中心）不依赖外部资料包：
+  // 跳过 IPC 直读数据包，窗口事件到达后可以立刻渲染。
+  const needsDataPackage =
+    !isToastMode &&
+    !isOverlayToastMode &&
+    modeParam !== "panel-preview" &&
+    modeParam !== "shortcuts-demo";
+  if (needsDataPackage) {
+    try {
+      // 资料包只是增强项：读不到就用内置数据。这里加超时，
+      // 避免 IPC 异常时永远停在启动占位（以前表现为整窗纯白）。
+      const pkg = await Promise.race([
+        loadGameDataPackage(),
+        new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 800)),
+      ]);
+      if (pkg) {
+        const manifest = pkg.manifest as Record<string, unknown>;
+        if (comparePatch("16.24", String(manifest.patch)) === "behind") throw new Error("忽略较旧的外部资料包");
+        setGameDataSeed({
+          version: typeof manifest.version === "string" ? manifest.version : undefined,
+          patch: typeof manifest.patch === "string" ? manifest.patch : undefined,
+          source: typeof manifest.source === "string" ? manifest.source : undefined,
+          generatedAt:
+            typeof manifest.generatedAt === "string" ? manifest.generatedAt : undefined,
+          champions: pkg.datasets.champions as unknown[] | undefined,
+          items: pkg.datasets.items as unknown[] | undefined,
+          runes: pkg.datasets.runes as unknown[] | undefined,
+          augments: pkg.datasets.augments as unknown[] | undefined,
+          skins: pkg.datasets.skins,
+        });
+      }
+    } catch {
+      // 数据包读取失败不阻塞启动：内置数据永远可用
     }
-  } catch {
-    // 数据包读取失败不阻塞启动：内置数据永远可用
   }
 
   // 右下角桌面状态提醒浮窗：极轻量单窗，独立渲染
@@ -85,6 +97,14 @@ async function bootstrap() {
     const { ToastNoticeWindow } = await import("@/pages/ToastNoticeWindow");
     clearBootSplash();
     ReactDOM.createRoot(document.getElementById("root")!).render(<ToastNoticeWindow />);
+    return;
+  }
+
+  // 悬浮窗通知：贴在「战局洞察」悬浮窗正下方的独立小窗（主悬浮窗不随通知改尺寸）
+  if (isOverlayToastMode) {
+    const { OverlayToastWindow } = await import("@/pages/OverlayToastWindow");
+    clearBootSplash();
+    ReactDOM.createRoot(document.getElementById("root")!).render(<OverlayToastWindow />);
     return;
   }
 
@@ -139,10 +159,11 @@ async function bootstrap() {
     return;
   }
 
-  const [{ App }, { OverlayWindow }] = await Promise.all([
-    import("./App"),
-    import("@/pages/OverlayWindow"),
-  ]);
+  // 每个窗口只加载自己需要的入口：主界面不再顺带加载悬浮窗，悬浮窗也不加载主界面与设置/攻略页
+  const OverlayWindow = isOverlayMode
+    ? (await import("@/pages/OverlayWindow")).OverlayWindow
+    : null;
+  const App = isOverlayMode ? null : (await import("./App")).App;
 
   if (import.meta.env.DEV) {
     // 仅开发环境：暴露 store 供自动化验收读真实状态
@@ -152,12 +173,18 @@ async function bootstrap() {
 
   clearBootSplash();
   ReactDOM.createRoot(document.getElementById("root")!).render(
-    <React.StrictMode>
-      {isOverlayMode ? <OverlayWindow /> : <App />}
-    </React.StrictMode>,
+    <React.StrictMode>{OverlayWindow ? <OverlayWindow /> : App ? <App /> : null}</React.StrictMode>,
   );
-  // 首屏已经渲染出来 → 告知后端 WebView2 正常，清掉沙箱自愈的启动探针
-  void import("@/services/bridge").then(({ desktopBridge }) => desktopBridge.markWebviewReady());
+  // 首屏真正画出来后再告知后端：主窗口等这一帧才显示（避免先弹白窗/启动占位），同时清掉 WebView 自愈探针
+  const raf =
+    typeof window.requestAnimationFrame === "function"
+      ? window.requestAnimationFrame.bind(window)
+      : (cb: FrameRequestCallback) => window.setTimeout(() => cb(performance.now()), 16);
+  raf(() =>
+    raf(() => {
+      void import("@/services/bridge").then(({ desktopBridge }) => desktopBridge.markWebviewReady());
+    }),
+  );
 }
 
 bootstrap().catch((err: unknown) => {

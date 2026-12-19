@@ -41,6 +41,8 @@ export function pickRoute(
   costOf: (name: string) => number = () => 0,
   /** 海克斯等外部线索建议的装备：同分时优先走包含它们的路线 */
   preferredItems: string[] = [],
+  /** 玩家在攻略/出装面板明确选过的流派 id：没买装备时优先按它走，避免流派乱猜 */
+  preferredPresetId?: string,
 ): FollowRoute | null {
   if (!presets.length) return null;
   const owned = new Set(ownedItemNames.map(cleanItemName).filter(Boolean));
@@ -66,7 +68,8 @@ export function pickRoute(
     if (prefSet.size) {
       for (const raw of preset.items) if (prefSet.has(cleanItemName(raw))) prefHits++;
     }
-    const score = matched * 10 + prefix + prefHits * 4;
+    const pinned = preferredPresetId && preset.id === preferredPresetId ? 8 : 0;
+    const score = matched * 10 + prefix + prefHits * 4 + pinned;
     if (score > bestScore) {
       best = preset;
       bestScore = score;

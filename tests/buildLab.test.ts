@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { suggestGear } from "@/features/augments/BuildLab";
+import { suggestGear } from "@/features/augments/suggestGear";
 import { readRewards, mergeRewards } from "@/features/augments/owned";
 const ownedFromText=(lines:string[])=>readRewards(lines.map((text,i)=>({text, centerX:0,centerY:i})))[0];
 import { matchingGear, matchingPairs, sheets, conversion } from "@/features/augments/seaStats";

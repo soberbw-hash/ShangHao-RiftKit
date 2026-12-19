@@ -1,11 +1,11 @@
 import { RecentMatches } from "./RecentMatches";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
 import { aggregateScoutScore } from "@/features/scoring/engine";
 import { useAppStore, getActiveAccount } from "@/stores/appStore";
 import type { MatchParticipantStats } from "@/types/domain";
 import { Check, Copy, ShieldAlert, Sparkles, Star, X } from "lucide-react";
-import { Button, Input, SegmentedControl, StatusPill } from "@/design-system/components";
+import { Button, StatusPill } from "@/design-system/components";
 import { AugmentCrest, ChampionAvatar, ItemIcon, RankCrestBadge, RuneBadge } from "@/components/LoLAssets";
 import { CHAMPIONS_DB } from "@/data/knowledgeBase";
 import { recommendAugmentsForChampion } from "@/features/augments/championAugmentRecommender";
@@ -81,10 +81,41 @@ export const PlayerDetailDrawer = ({
     } catch { setHint("暂时无法加载，可重试"); }
     finally { setBusy(false); }
   };
-  const [noteDraft, setNoteDraft] = useState(existingNote?.alias ?? "");
-  const [noteTag, setNoteTag] = useState<"大腿" | "避坑">(
-    existingNote?.tags.includes("避坑") ? "避坑" : "大腿",
-  );
+  // 收藏标记：点 ID 旁的小星星，在星星正下方淡入「大腿 / 避坑」小浮窗
+  const tagOfNote = (note?: { tags: string[] }): "大腿" | "避坑" | null =>
+    note?.tags.includes("避坑") ? "避坑" : note?.tags.includes("大腿") ? "大腿" : null;
+  const [markOpen, setMarkOpen] = useState(false);
+  const [savedTag, setSavedTag] = useState<"大腿" | "避坑" | null>(() => tagOfNote(existingNote));
+  const markRef = useRef<HTMLDivElement>(null);
+  const currentTag = savedTag ?? tagOfNote(existingNote);
+
+  useEffect(() => {
+    if (!markOpen) return;
+    const onDown = (e: PointerEvent) => {
+      if (!markRef.current?.contains(e.target as Node)) setMarkOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        // 浮窗开着时 Esc 只收起浮窗，不连带关掉整个详情
+        e.preventDefault();
+        e.stopPropagation();
+        setMarkOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey, true);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey, true);
+    };
+  }, [markOpen]);
+
+  const markPlayer = (tag: "大腿" | "避坑") => {
+    if (!slot.displayName || slot.isAnonymous) return;
+    onSaveNote(slot.displayName, existingNote?.alias ?? "", tag);
+    setSavedTag(tag);
+    setMarkOpen(false);
+  };
 
   const champMeta =
     CHAMPIONS_DB.find((c) => c.id === item.slot.championId || c.name === item.slot.championName) ?? null;
@@ -121,15 +152,66 @@ export const PlayerDetailDrawer = ({
               {item.slot.displayName}
             </span>
             {!slot.isAnonymous ? (
-              <button
-                type="button"
-                onClick={() => void copyPlayerId()}
-                title={`复制 ID：${item.slot.displayName}`}
-                aria-label="复制玩家 ID"
-                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] text-[var(--sg-ink-2)] transition-colors hover:bg-[var(--sg-fill-2)] hover:text-[var(--sg-blue)]"
-              >
-                {copied ? <Check className="h-3.5 w-3.5 text-[var(--sg-success)]" /> : <Copy className="h-3.5 w-3.5" />}
-              </button>
+              <div className="relative flex shrink-0 items-center" ref={markRef}>
+                <button
+                  type="button"
+                  onClick={() => void copyPlayerId()}
+                  title={`复制 ID：${item.slot.displayName}`}
+                  aria-label="复制玩家 ID"
+                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] text-[var(--sg-ink-2)] transition-colors hover:bg-[var(--sg-fill-2)] hover:text-[var(--sg-blue)]"
+                >
+                  {copied ? <Check className="h-3.5 w-3.5 text-[var(--sg-success)]" /> : <Copy className="h-3.5 w-3.5" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMarkOpen((v) => !v)}
+                  title={currentTag ? `已收藏为「${currentTag}」，点击可改标记` : "收藏标记：大腿 / 避坑"}
+                  aria-label="收藏标记"
+                  aria-haspopup="menu"
+                  aria-expanded={markOpen}
+                  className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] transition-colors hover:bg-[var(--sg-fill-2)] ${
+                    currentTag === "避坑"
+                      ? "text-[var(--sg-danger)]"
+                      : currentTag === "大腿"
+                        ? "text-[var(--sg-warning)]"
+                        : "text-[var(--sg-ink-2)] hover:text-[var(--sg-blue)]"
+                  }`}
+                >
+                  <Star className={`h-3.5 w-3.5 ${currentTag ? "fill-current" : ""}`} />
+                </button>
+                {markOpen ? (
+                  <div
+                    role="menu"
+                    aria-label="收藏标记"
+                    className="rk-mark-pop absolute left-1/2 top-full z-20 mt-1.5 flex -translate-x-1/2 items-center gap-1 rounded-[10px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-surface-elevated)] p-1 shadow-[var(--sg-shadow-glass)]"
+                  >
+                    {(["大腿", "避坑"] as const).map((tag) => {
+                      const active = currentTag === tag;
+                      return (
+                        <button
+                          key={tag}
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={active}
+                          onClick={() => markPlayer(tag)}
+                          className={`inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-[7px] px-2 text-[11px] font-semibold transition-colors ${
+                            tag === "大腿"
+                              ? active
+                                ? "bg-[var(--sg-warning-soft)] text-[var(--sg-warning)]"
+                                : "text-[var(--sg-ink-1)] hover:bg-[var(--sg-warning-soft)] hover:text-[var(--sg-warning)]"
+                              : active
+                                ? "bg-[var(--sg-danger-soft)] text-[var(--sg-danger)]"
+                                : "text-[var(--sg-ink-1)] hover:bg-[var(--sg-danger-soft)] hover:text-[var(--sg-danger)]"
+                          }`}
+                        >
+                          {tag === "大腿" ? <Star className="h-3 w-3" /> : <ShieldAlert className="h-3 w-3" />}
+                          {tag}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : null}
+              </div>
             ) : null}
             {!item.slot.isAnonymous ? <RankCrestBadge tierText={item.slot.rankTier} compact /> : null}
             <StatusPill tone="blue">{item.slot.championName}</StatusPill>
@@ -154,40 +236,8 @@ export const PlayerDetailDrawer = ({
       <div className="rk-profile-body mt-3 grid gap-4">
         <div className="rk-profile-list min-w-0"><RecentMatches key={item.slot.slotId} item={item} /></div>
 
-        {/* 右侧：避坑/大腿快速标记 + 对局实时符文出装联动 + 个人战力总览 */}
+        {/* 右侧：对局实时符文出装联动 + 个人战力总览（大腿 / 避坑收藏已改到 ID 旁的小星星浮窗） */}
         <div className="space-y-2.5">
-          {!item.slot.isAnonymous ? (
-            <div className="space-y-2 rounded-[10px] bg-[var(--sg-fill-2)] p-3">
-              <div className="flex items-center justify-between text-[12px] font-semibold">
-                <span>本地避坑小本本 / 大腿标记</span>
-                <SegmentedControl
-                  value={noteTag}
-                  onChange={setNoteTag}
-                  options={[
-                    { value: "大腿", label: "大腿" },
-                    { value: "避坑", label: "避坑" },
-                  ]}
-                />
-              </div>
-              <div className="flex gap-2">
-                <Input
-                  value={noteDraft}
-                  onChange={(e) => setNoteDraft(e.target.value)}
-                  placeholder="一句备注（下次排到自动提醒）..."
-                  className="h-8 text-[12px]"
-                />
-                <Button
-                  size="sm"
-                  variant={noteTag === "避坑" ? "danger" : "primary"}
-                  onClick={() => onSaveNote(item.slot.displayName, noteDraft, noteTag)}
-                >
-                  {noteTag === "避坑" ? <ShieldAlert className="h-3.5 w-3.5" /> : <Star className="h-3.5 w-3.5" />}
-                  保存
-                </Button>
-              </div>
-            </div>
-          ) : null}
-
           {champMeta ? (
             <div className="space-y-2 rounded-[10px] bg-[var(--sg-fill-2)] p-3">
               <div className="flex items-center justify-between">
@@ -223,12 +273,16 @@ export const PlayerDetailDrawer = ({
                   <div className="mb-1.5 text-[11px] font-semibold text-[var(--sg-blue-deep)]">
                     海克斯大乱斗推荐强化：
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {[...augRec.prismatic.slice(0, 2), ...augRec.gold.slice(0, 2)].map((aug) => (
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {[
+                      ...augRec.prismatic.slice(0, 2),
+                      ...augRec.gold.slice(0, 2),
+                      ...augRec.silver.slice(0, 2),
+                    ].map((aug) => (
                       <div
                         key={aug.id}
-                        className="inline-flex items-center gap-1.5 rounded-[7px] bg-[var(--sg-fill-2)] px-1.5 py-1 text-[11px]"
-                        title={aug.description}
+                        className="flex min-w-0 items-center gap-1.5 rounded-[7px] bg-[var(--sg-fill-2)] px-1.5 py-1 text-[11px]"
+                        title={`${aug.tier} · ${aug.name}\n${aug.description}`}
                       >
                         <AugmentCrest
                           augmentId={aug.id}
@@ -237,7 +291,7 @@ export const PlayerDetailDrawer = ({
                           iconUrl={aug.iconUrl}
                           cdnFallbackUrl={aug.cdnFallbackUrl}
                         />
-                        <span>{aug.name}</span>
+                        <span className="truncate">{aug.name}</span>
                       </div>
                     ))}
                   </div>

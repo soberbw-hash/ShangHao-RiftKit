@@ -131,6 +131,8 @@ export function reconcileInGameSlots(slots: LobbySlotAnalysis[], raw: unknown): 
       championName: base?.championName ?? meta?.name ?? p.championName ?? "未知英雄",
       roleLabel: base?.roleLabel ?? "FLEX",
       rankTier: base?.rankTier ?? "未查询",
+      rankSolo: base?.rankSolo ?? null,
+      rankFlex: base?.rankFlex ?? null,
       rankQueried: base?.rankQueried,
       damageType: base?.damageType ?? meta?.damageType ?? "MIXED",
       summonerSpells: base?.summonerSpells ?? [4, 14],

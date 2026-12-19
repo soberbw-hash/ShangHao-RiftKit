@@ -142,7 +142,7 @@ export const SpecialModesPage = ({
             const fav = account.favoriteAugments.includes(aug.id);
             return (
               <div
-                key={aug.id}
+                key={`${aug.mode}:${aug.id}:${aug.name}`}
                 data-augment-card="1"
                 className="relative flex items-center gap-2.5 rounded-[12px] bg-[var(--sg-fill-1)] px-2.5 py-2 transition-colors hover:border-[var(--sg-blue)]/45 hover:bg-[var(--sg-row-hover)]"
                 onMouseEnter={(e) =>

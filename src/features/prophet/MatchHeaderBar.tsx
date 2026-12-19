@@ -1,4 +1,4 @@
-import { Copy, PanelLeft, RefreshCw } from "lucide-react";
+import { PanelLeft, RefreshCw } from "lucide-react";
 import { Button, IconButton, StatusPill } from "@/design-system/components";
 import { SCORING_RULE_VERSION } from "@/features/scoring/engine";
 
@@ -8,12 +8,10 @@ import { SCORING_RULE_VERSION } from "@/features/scoring/engine";
  */
 export const MatchHeaderBar = ({
   isRealLobbyActive,
-  onCopySummary,
   onToggleOverlay,
   onRefresh,
 }: {
   isRealLobbyActive: boolean;
-  onCopySummary: () => void;
   onToggleOverlay: () => void;
   onRefresh: () => void;
 }) => (
@@ -26,14 +24,6 @@ export const MatchHeaderBar = ({
     </div>
 
     <div className="flex flex-wrap items-center gap-1.5">
-      <Button
-        size="sm"
-        variant="secondary"
-        onClick={onCopySummary}
-        title="复制整齐 1楼~5楼 战力摘要到剪贴板"
-      >
-        <Copy className="h-3.5 w-3.5" /> 复制简报
-      </Button>
       <Button
         size="sm"
         variant="secondary"

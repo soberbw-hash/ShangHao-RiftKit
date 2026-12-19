@@ -14,7 +14,7 @@ use std::time::{Duration, Instant};
 pub struct GameUiPrefs {
     /// 界面缩放（全局 HUD 比例）。实测本机 0.5000，范围约 0.5 ~ 2.0。
     pub global_scale: f32,
-    /// 计分板是否左右镜像（1 = 敌方在左）。
+    /// 计分板是否使用镜像布局（1 = 按己方视角镜像，己方固定左列；0 = 固定蓝左红右）。
     pub mirrored: bool,
     /// 计分板按键的归一化名字：`Tab` / `Space` / `Ctrl` / `CapsLock` …
     pub scoreboard_key: String,

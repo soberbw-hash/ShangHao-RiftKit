@@ -117,6 +117,11 @@ export { HAIDOU_DATA_META, HAIDOU_COMMON, HAIDOU_CHANGELOGS, HAIDOU_ARTICLES };
 /** 中文英雄名（虎牙数据集的 key） */
 const heroNames = Object.keys(HAIDOU_HERO_STATS);
 
+/** 公开的解析入口：把英雄标识解析成虎牙数据集里的中文名 */
+export function haidouHeroName(champion: string | number): string | null {
+  return resolveHaidouHeroName(champion);
+}
+
 /**
  * 把各种英雄标识（中文名 / 别名 / 英文 key / 数字 id）统一解析成虎牙数据集的中文名。
  */

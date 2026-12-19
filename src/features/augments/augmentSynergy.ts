@@ -6,7 +6,7 @@
  *
  * 全部基于已有数据，不新造结论；「联动」标签只在样本够厚且明显高于英雄自身胜率时亮起。
  */
-import { suggestGear } from "./BuildLab";
+import { suggestGear } from "./suggestGear";
 import { aramHeroBase, matchingGear, matchingPairs } from "./seaStats";
 
 export interface SynergyItem {

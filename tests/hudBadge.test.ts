@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { teamBox, teamBoxSolo, cardBox, benchBox, benchCornerBox } from "@/features/augments/hudBadge";
+import {
+  augmentCardBox,
+  benchBox,
+  benchCornerBox,
+  cardBox,
+  skinInfoBox,
+  teamBox,
+  teamBoxSolo,
+} from "@/features/augments/hudBadge";
 
 describe("选人提示的物理像素边界", () => {
   it.each([[1280,720],[1600,900],[1920,1080],[2400,1350],[2560,1440],[3840,2160]])("%i × %i 不压头像或下一楼", (width,height) => {
@@ -13,13 +21,16 @@ describe("选人提示的物理像素边界", () => {
       expect(r.y+floor*0+r.h).toBeLessThan(height*.7);
     }
   });
-  it.each([[1280,720],[1920,1080],[2400,1350],[3840,2160]])("单人自定义 %i × %i 战绩条落在英雄名正下方、不挡右侧 UI", (width,height) => {
+  it.each([[1280,720],[1920,1080],[2400,1350],[3840,2160]])("单人自定义 %i × %i 战绩条夹在名字下方与金线之间、不挡头像/名字/底线", (width,height) => {
     const r=teamBoxSolo({width,height});
-    // 左缘对齐英雄名（0.080W），顶边在玩家名底部（0.417H）下面一行
-    expect(r.x).toBeCloseTo(width*.08, -1);
+    // 头像右缘≈0.080W、名字左缘≈0.084W：左缘对齐名字，让开头像
+    expect(r.x).toBeGreaterThan(width*.081);
+    expect(r.x).toBeLessThan(width*.095);
+    // 玩家名底≈0.4275H、下方金线≈0.465H：整条必须落在两者之间
+    expect(r.y).toBeGreaterThan(height*.428);
+    expect(r.y+r.h).toBeLessThan(height*.465);
     expect(r.x+r.w).toBeLessThanOrEqual(width*.26);
     expect(r.h).toBeLessThanOrEqual(height/20);
-    expect(r.y).toBeGreaterThanOrEqual(height*.42);
     expect(r.y+r.h).toBeLessThanOrEqual(height*.5);
   });
   it.each([720,1080,1440,2160])("局内 %i 徽章按固定槽位对齐卡牌，三选一/四选一都居中不重叠",height=>{
@@ -37,6 +48,21 @@ describe("选人提示的物理像素边界", () => {
     expect(b[0].x+b[0].w/2).toBeCloseTo(width/2-1.5*0.324*height,0);
     expect(b[3].x+b[3].w/2).toBeCloseTo(width/2+1.5*0.324*height,0);
     for(let i=0;i<3;i++) expect(b[i].x+b[i].w).toBeLessThan(b[i+1].x);
+  });
+  it.each([720,1080,1440,2160])("两张牌 %i 各落一个徽章在两张牌正下方，不再挤到中间只剩一个",height=>{
+    const width=Math.round(height*16/9);
+    // 两张牌以屏幕中心对称、中心距 0.304H；换算成 OCR 的 centerX（0..1 相对 72% 取景框）
+    const offset=0.5*0.304*height;
+    const centerX=(x:number)=>(x/width-0.14)/0.72;
+    const two=[{centerX:centerX(width/2-offset),centerY:.5},{centerX:centerX(width/2+offset),centerY:.5}];
+    const rows=two.map((_,i)=>cardBox({width,height,draft:true},two,i));
+    expect(rows[0].x+rows[0].w/2).toBeCloseTo(width/2-offset,0);
+    expect(rows[1].x+rows[1].w/2).toBeCloseTo(width/2+offset,0);
+    expect(rows[0].x+rows[0].w).toBeLessThan(rows[1].x);
+    const mid=rows.map((_,i)=>cardBox({width,height,draft:false},two,i));
+    expect(mid[0].x+mid[0].w/2).toBeCloseTo(width/2-0.5*0.345*height,0);
+    expect(mid[1].x+mid[1].w/2).toBeCloseTo(width/2+0.5*0.345*height,0);
+    expect(mid[0].x+mid[0].w).toBeLessThan(mid[1].x);
   });
   it("强化卡标签各自独立",()=>{
     const cards=[.2,.5,.8].map(centerX=>({centerX,centerY:.5}));
@@ -135,4 +161,100 @@ describe("局内强化三选一（对局画面）徽章槽位", () => {
     expect(rows[0].x + rows[0].w).toBeLessThan(rows[1].x);
     expect(rows[1].x + rows[1].w).toBeLessThan(rows[2].x);
   });
+
+  it("徽章比旧版略往下移、框体略加高，与上方插画和下方标题的留白更均衡", () => {
+    for (const [width, height] of [[1920, 1080], [2560, 1440], [3840, 2160]] as const) {
+      const cards = [{ centerX: 0.25, centerY: 0.5 }, { centerX: 0.5, centerY: 0.5 }, { centerX: 0.75, centerY: 0.5 }];
+      const row = cardBox({ width, height, draft: false }, cards, 0);
+      const titleCenter = height * (0.31 + 0.5 * 0.36);
+      // 标题上方 0.050H（旧版 0.058H，整体下移 0.008H）
+      expect(row.y).toBe(Math.round(titleCenter - height * 0.050));
+      // 高度 0.036H（旧版 0.032H，封顶 72），上下内边距更宽松
+      expect(row.h).toBe(Math.min(72, Math.round(height * 0.036)));
+      // 底边与标题中心仍保留间距，不压标题文字
+      expect(titleCenter - (row.y + row.h)).toBeGreaterThan(height * 0.011);
+      expect(row.y).toBeGreaterThan(height * 0.4);
+    }
+  });
+});
+
+describe("局内海克斯三选一：卡内评级块 + 卡上说明框", () => {
+  const resolutions: Array<[number, number]> = [
+    [1280, 720],
+    [1600, 900],
+    [1920, 1080],
+    [2560, 1440],
+    [3840, 2160],
+  ];
+
+  it.each(resolutions)("%i × %i 三张卡：信息块落在卡片中轴下方、说明框在上方，全部通过 hud.rs 安全带", (width, height) => {
+    const cards = [
+      { centerX: 0.2, centerY: 0.5 },
+      { centerX: 0.5, centerY: 0.5 },
+      { centerX: 0.8, centerY: 0.5 },
+    ];
+    const boxes = cards.map((_, i) => augmentCardBox({ width, height, draft: false }, cards, i)!);
+    expect(boxes.every(Boolean)).toBe(true);
+    for (let i = 0; i < boxes.length; i++) {
+      const b = boxes[i];
+      // 卡宽不超过屏宽 1/3、层高不超过屏高 1/5
+      for (const part of [b.info, b.tip]) {
+        expect(part.w).toBeLessThanOrEqual(width / 3);
+        expect(part.h).toBeLessThanOrEqual(height / 5);
+        expect(part.y).toBeGreaterThanOrEqual(Math.ceil(height / 12));
+        expect(part.y + part.h).toBeLessThanOrEqual((height * 92) / 100);
+        expect(part.x).toBeGreaterThanOrEqual(width / 12);
+        expect(part.x + part.w).toBeLessThanOrEqual((width * 11) / 12);
+      }
+      // 说明框在卡片上方、信息块在卡片下方，两者不重叠
+      expect(b.tip.y + b.tip.h).toBeLessThan(b.info.y);
+      expect(b.info.x + b.info.w / 2).toBeCloseTo(b.tip.x + b.tip.w / 2, 0);
+      if (i > 0) expect(boxes[i - 1].info.x + boxes[i - 1].info.w).toBeLessThan(b.info.x);
+    }
+  });
+
+  it("四选一按四个槽位排列，互不重叠且全部落在合法范围", () => {
+    const width = 2560;
+    const height = 1440;
+    const cards = [0.12, 0.37, 0.63, 0.88].map((centerX) => ({ centerX, centerY: 0.5 }));
+    const boxes = cards.map((_, i) => augmentCardBox({ width, height, draft: false }, cards, i)!);
+    for (let i = 0; i < boxes.length; i++) {
+      expect(boxes[i].info.x).toBeGreaterThanOrEqual(width / 12);
+      expect(boxes[i].info.x + boxes[i].info.w).toBeLessThanOrEqual((width * 11) / 12);
+      if (i > 0) expect(boxes[i - 1].tip.x + boxes[i - 1].tip.w).toBeLessThan(boxes[i].tip.x);
+    }
+  });
+
+  it("识别中心偏上时说明框也不会顶出顶部安全带", () => {
+    const width = 1920;
+    const height = 1080;
+    const cards = [
+      { centerX: 0.25, centerY: 0.05 },
+      { centerX: 0.5, centerY: 0.05 },
+      { centerX: 0.75, centerY: 0.05 },
+    ];
+    for (let i = 0; i < cards.length; i++) {
+      const b = augmentCardBox({ width, height, draft: false }, cards, i)!;
+      expect(b.tip.y).toBeGreaterThanOrEqual(Math.ceil(height / 12));
+    }
+    expect(augmentCardBox({ width, height, draft: false }, cards, 3)).toBeNull();
+  });
+});
+
+describe("选人皮肤展示区英雄说明浮层", () => {
+  it.each([[1280, 720], [1600, 900], [1920, 1080], [2560, 1440], [3840, 2160]] as const)(
+    "%i × %i 居中且不越出 hud.rs 的皮肤区安全带",
+    (width, height) => {
+      const box = skinInfoBox({ width, height });
+      expect(Math.abs(box.x * 2 + box.w - width)).toBeLessThanOrEqual(1);
+      expect(box.y).toBeGreaterThanOrEqual(height / 3);
+      expect(box.y + box.h).toBeLessThanOrEqual((height * 4) / 5);
+      expect(box.x).toBeGreaterThanOrEqual(width / 6);
+      expect(box.x + box.w).toBeLessThanOrEqual((width * 5) / 6);
+      expect(box.w).toBeLessThanOrEqual(width / 2);
+      expect(box.h).toBeLessThanOrEqual(height / 5);
+      expect(box.h).toBeGreaterThanOrEqual(96);
+      expect(box.w).toBeGreaterThanOrEqual(360);
+    },
+  );
 });

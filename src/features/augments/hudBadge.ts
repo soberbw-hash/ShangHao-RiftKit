@@ -62,14 +62,17 @@ export function benchCornerBox({ width, height }: Bounds, index: number) {
 }
 
 /**
- * 单人自定义（队伍里只有自己）时，自己的战绩条放在左侧「英雄名 + 玩家名」正下方：
- * 左缘与名字对齐、顶边落在玩家名下面一行（2400×1350 实测名字左缘≈0.080W、玩家名底部≈0.417H）。
- * 不再放在名字右边，避免压到右侧弧形装饰或其它 UI。
+ * 单人自定义（队伍里只有自己）时，自己的战绩条放在左侧「英雄名 + 玩家名」与下方金色分割线之间：
+ * 2400×1350 实测：头像右缘≈0.080W、名字左缘≈0.084W、玩家名底≈0.4275H、下方金线≈0.465H。
+ * 左右与名字左缘对齐（让开头像并留出呼吸缝），纵向居中在名字底线与金线之间，底边不压线。
  */
 export function teamBoxSolo({ width, height }: { width: number; height: number }) {
-  const w = Math.min(460, Math.round(width * 0.168));
-  const h = Math.min(64, Math.max(34, Math.round(height * 0.036)));
-  return { x: Math.round(width * 0.08), y: Math.round(height * 0.428), w, h };
+  const w = Math.min(460, Math.round(width * 0.172));
+  const h = Math.min(46, Math.max(22, Math.round(height * 0.0295)));
+  const bandTop = height * 0.4275;
+  const bandBottom = height * 0.465;
+  const y = Math.round((bandTop + bandBottom) / 2 - h / 2);
+  return { x: Math.round(width * 0.084), y, w, h };
 }
 
 /**
@@ -87,11 +90,11 @@ export function cardBox({width,height,draft}:Bounds,cards:Anchor[],index:number)
   // 固定按三张卡的标准间距算宽度：OCR 偶尔只识别到 2 张或框抖动时宽度也不会忽长忽短
   const rawW=Math.min(560,Math.max(120,Math.floor(width*.72*CARD_SLOT_SPACING*CARD_BADGE_RATIO)-6));
   const w=rawW%2?rawW-1:rawW; // 偶数宽保证以卡片中心为轴对称，不出现 0.5px 偏移
-  const h=Math.min(64,Math.round(height*.032));
-  // 三选一/四选一的卡牌中心固定：选人牌面与局内强化都按固定槽位对齐。
-  // OCR 返回的文字中心会随字长/描边偏移（尤其选人牌面），直接拿它当卡中心会左右错位；
-  // 这里用 OCR 位置只负责「认领是哪一张卡」，最终 x 永远落在对应卡槽正中心。
-  const count=cards.length>=4?4:3;
+  const h=Math.min(72,Math.round(height*.036));
+  // 选人牌面与局内强化按固定槽位对齐：OCR 只负责「认领是哪一张卡」，最终 x 永远落在对应卡槽正中。
+  // 两张牌时（部分模式/重随）两张卡以屏中心对称、中心距与三张牌相邻卡距相同，
+  // 必须按 2 个槽位算半间距，否则两张都会落到中间槽、只剩一个徽章。
+  const count=cards.length>=4?4:cards.length===2?2:3;
   const step=count===4
     ? (draft ? DRAFT_CARD_STEP_4 : INGAME_CARD_STEP_4)
     : (draft ? DRAFT_CARD_STEP_3 : INGAME_CARD_STEP_3);
@@ -102,11 +105,11 @@ export function cardBox({width,height,draft}:Bounds,cards:Anchor[],index:number)
   centers.forEach((cx,i)=>{const d=Math.abs(globalX-cx); if(d<best){best=d;slot=i;}});
   const x=Math.round(centers[slot]-w/2);
   if (!draft) {
-    // 局内强化：纵向贴着卡内标题上方
+    // 局内强化：纵向贴在卡内标题上方（比旧位置略往下移、框体略加高，与标题和插画的留白更均衡）
     const titleY=.31+Math.min(...cards.map(m=>m.centerY))*.36;
     return {
       x,
-      y:Math.round(height*(titleY-.058)),
+      y:Math.round(height*(titleY-.050)),
       w,h,
     };
   }
@@ -155,39 +158,57 @@ export function teamCard({x,y,w,h,tone,games,rate,dots,kda}:TeamCardSpec) {
   const ink=(t:string)=>theme.getPropertyValue("--hud-"+t).trim();
   const toneColor=ink(tone)||ink("aqua");
   const font=(weight:number,size:number)=>`${weight} ${size}px "HarmonyOS Sans SC", "Microsoft YaHei UI", sans-serif`;
-  const r=Math.max(5,Math.round(h*.26));
+  const dark=(alpha:number)=>hexToRgba(ink("base"),alpha);
 
-  // 底：深色渐变胶囊 + 顶部微高光 + 左侧档位色条
-  ctx.beginPath(); ctx.roundRect(.5,.5,w-1,h-1,r);
+  // 底：无硬边框的深色渐变，左右两侧羽化到全透明
   const bg=ctx.createLinearGradient(0,0,w,0);
-  bg.addColorStop(0,ink("start")); bg.addColorStop(1,ink("end"));
-  ctx.fillStyle=bg; ctx.fill();
-  ctx.save(); ctx.clip();
-  const sheen=ctx.createLinearGradient(0,0,0,h);
-  sheen.addColorStop(0,"rgba(255,255,255,.07)"); sheen.addColorStop(.5,"rgba(255,255,255,0)");
-  ctx.fillStyle=sheen; ctx.fillRect(0,0,w,h);
-  ctx.fillStyle=toneColor;
-  ctx.fillRect(0,0,Math.max(4,Math.round(h*.095)),h);
-  ctx.restore();
-  ctx.beginPath(); ctx.roundRect(.5,.5,w-1,h-1,r);
-  ctx.strokeStyle=ink("divider"); ctx.lineWidth=1; ctx.stroke();
+  bg.addColorStop(0,dark(0));
+  bg.addColorStop(.07,dark(.58));
+  bg.addColorStop(.16,dark(.86));
+  bg.addColorStop(.5,dark(.9));
+  bg.addColorStop(.84,dark(.86));
+  bg.addColorStop(.93,dark(.58));
+  bg.addColorStop(1,dark(0));
+  ctx.fillStyle=bg; ctx.fillRect(0,0,w,h);
 
-  const barW=Math.max(4,Math.round(h*.095));
-  const padL=barW+Math.round(h*.24);
-  const padR=Math.round(h*.26);
+  // 左侧档位色不再画成硬竖条，改成融进底色的柔和色晕
+  ctx.save();
+  ctx.globalCompositeOperation="source-atop";
+  const glow=ctx.createLinearGradient(0,0,w*.34,0);
+  glow.addColorStop(0,hexToRgba(toneColor,.46));
+  glow.addColorStop(.5,hexToRgba(toneColor,.14));
+  glow.addColorStop(1,hexToRgba(toneColor,0));
+  ctx.fillStyle=glow; ctx.fillRect(0,0,w*.34,h);
+  ctx.restore();
+
+  // 上下再做一次淡出，四边一起羽化，像游戏 UI 自带的柔和暗角
+  ctx.save();
+  ctx.globalCompositeOperation="destination-out";
+  const vfade=ctx.createLinearGradient(0,0,0,h);
+  vfade.addColorStop(0,"rgba(0,0,0,.9)");
+  vfade.addColorStop(.16,"rgba(0,0,0,0)");
+  vfade.addColorStop(.84,"rgba(0,0,0,0)");
+  vfade.addColorStop(1,"rgba(0,0,0,.9)");
+  ctx.fillStyle=vfade; ctx.fillRect(0,0,w,h);
+  ctx.restore();
+
+  const padX=Math.max(10,Math.round(w*.085));
   const big=Math.max(12,Math.round(h*.45));
   const small=Math.max(9,Math.round(h*.29));
   const gap=Math.max(4,Math.round(h*.12));
-  const cy=Math.round(h*.51);
+  const cy=Math.round(h*.52);
   ctx.textBaseline="middle";
+  ctx.shadowColor="rgba(0,0,0,.5)";
+  ctx.shadowBlur=Math.max(2,Math.round(h*.12));
+  ctx.shadowOffsetY=1;
 
   // 左：近 N 场 + 胜率
   ctx.textAlign="left";
   ctx.font=font(500,small);
   ctx.fillStyle=ink("sub");
   const label=`近 ${games} 场`;
-  ctx.fillText(label,padL,cy);
-  const labelEnd=padL+ctx.measureText(label).width;
+  ctx.fillText(label,padX,cy);
+  const labelEnd=padX+ctx.measureText(label).width;
   const rateNum=Number.parseFloat(rate);
   ctx.font=font(800,big);
   ctx.fillStyle=Number.isFinite(rateNum)&&rateNum>=50?ink("aqua"):ink("danger");
@@ -199,9 +220,9 @@ export function teamCard({x,y,w,h,tone,games,rate,dots,kda}:TeamCardSpec) {
   ctx.textAlign="right";
   ctx.font=font(800,big);
   ctx.fillStyle=ink("ink");
-  ctx.fillText(kda,w-padR,cy);
+  ctx.fillText(kda,w-padX,cy);
   const kdaW=ctx.measureText(kda).width;
-  const kdaLabelX=w-padR-kdaW-gap;
+  const kdaLabelX=w-padX-kdaW-gap;
   ctx.font=font(500,small);
   ctx.fillStyle=ink("sub");
   ctx.fillText("KDA",kdaLabelX,cy);
@@ -218,6 +239,9 @@ export function teamCard({x,y,w,h,tone,games,rate,dots,kda}:TeamCardSpec) {
     ctx.fill();
     cx+=dotGap;
   }
+  ctx.shadowColor="transparent";
+  ctx.shadowBlur=0;
+  ctx.shadowOffsetY=0;
 
   const data=ctx.getImageData(0,0,w,h).data;
   let raw="";
@@ -313,6 +337,297 @@ export function badge({x,y,w,h,first,color}:Spec) {
   let raw="";
   for(let i=0;i<data.length;i+=8192) raw+=String.fromCharCode(...data.subarray(i,i+8192));
   return {x:ax,y,w:aw,h,pixels:btoa(raw)};
+}
+
+/**
+ * 局内海克斯三选一的「虎牙风」信息卡几何：
+ * - info：卡片内部下方（分隔线 + 大号评级 ‹S› + 选取率 + 小字提示）；
+ * - tip：卡片正上方的短说明浮窗（圆角边框，一行小图标 + 最多两行说明）。
+ * 位置按卡片宽度比例推算，卡片中心与现有固定槽位一致，OCR 只负责认领是哪张卡。
+ */
+export function augmentCardBox(bounds: Bounds, cards: Anchor[], index: number) {
+  const c = cards[index];
+  if (!c) return null;
+  const count = cards.length >= 4 ? 4 : cards.length === 2 ? 2 : 3;
+  const step = count === 4 ? INGAME_CARD_STEP_4 : INGAME_CARD_STEP_3;
+  const centers = Array.from({ length: count }, (_, i) => bounds.width / 2 + (i - (count - 1) / 2) * step * bounds.height);
+  const globalX = bounds.width * (0.14 + c.centerX * 0.72);
+  let slot = 0;
+  let best = Infinity;
+  centers.forEach((cx, i) => {
+    const d = Math.abs(globalX - cx);
+    if (d < best) { best = d; slot = i; }
+  });
+  const cx = centers[slot];
+  const cardW = Math.round(Math.min(620, Math.max(150, step * bounds.height * 0.846))) & ~1;
+  const titleY = 0.31 + Math.min(...cards.map((m) => m.centerY)) * 0.36;
+  const centerY = titleY * bounds.height;
+  const boxX = Math.round(cx - cardW / 2);
+  const infoY = Math.round(centerY + cardW * 0.415);
+  const infoH = Math.round(cardW * 0.36);
+  const tipH = Math.round(cardW * 0.24);
+  // 顶部安全带：与 hud.rs 的 cards 校验一致（y >= H/12），避免识别中心偏上时整组标签被拒
+  const minTipY = Math.round(bounds.height / 12) + 2;
+  const tipY = Math.max(minTipY, Math.round(centerY - cardW * 0.866 - tipH - cardW * 0.022));
+  return {
+    cardW,
+    info: { x: boxX, y: infoY, w: cardW, h: infoH },
+    tip: { x: boxX, y: tipY, w: cardW, h: tipH },
+  };
+}
+
+function encodeCanvas(canvas: HTMLCanvasElement): string {
+  const data = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
+  let raw = "";
+  for (let i = 0; i < data.length; i += 8192) raw += String.fromCharCode(...data.subarray(i, i + 8192));
+  return btoa(raw);
+}
+
+function wrapCanvasText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxW: number,
+  maxLines: number,
+): string[] {
+  const lines: string[] = [];
+  let cur = "";
+  for (const ch of Array.from(text)) {
+    if (ctx.measureText(cur + ch).width <= maxW) {
+      cur += ch;
+      continue;
+    }
+    if (lines.length === maxLines - 1) {
+      let cut = cur;
+      while (cut && ctx.measureText(cut + "…").width > maxW) cut = cut.slice(0, -1);
+      lines.push(cut + "…");
+      return lines;
+    }
+    if (cur.trim()) lines.push(cur.trim());
+    cur = ch.trimStart();
+  }
+  if (cur.trim()) lines.push(cur.trim());
+  return lines.slice(0, maxLines);
+}
+
+/**
+ * 卡片内部下方信息块：细分隔线 → 大号评级（金色 S / 红色 A / 青色 B / 灰色 C）→
+ * 选取率 → 一行小字提示，主次分明一眼看出该选哪张。
+ */
+export function augmentCardInfoLabel(spec: {
+  x: number; y: number; w: number; h: number;
+  grade: string; color: string; pickText: string; note: string;
+}) {
+  const { x, y, w, h, grade, color, pickText, note } = spec;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d")!;
+  const theme = getComputedStyle(document.documentElement);
+  const ink = (t: string) => theme.getPropertyValue("--hud-" + t).trim();
+  const font = (px: number, weight = 600) =>
+    `${weight} ${px}px "HarmonyOS Sans SC", "Microsoft YaHei UI", sans-serif`;
+  const accent = ink(color) || ink("gold");
+
+  // 细分隔线
+  ctx.strokeStyle = "rgba(236, 243, 255, 0.24)";
+  ctx.lineWidth = Math.max(1, Math.round(w * 0.0035));
+  ctx.beginPath();
+  ctx.moveTo(Math.round(w * 0.13), Math.round(h * 0.055));
+  ctx.lineTo(Math.round(w * 0.87), Math.round(h * 0.055));
+  ctx.stroke();
+
+  // 大号评级：‹ S ›
+  const gradeSize = Math.round(w * 0.132);
+  ctx.font = font(gradeSize, 800);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.shadowColor = accent;
+  ctx.shadowBlur = gradeSize * 0.42;
+  ctx.fillStyle = accent;
+  ctx.fillText(`‹${grade}›`, w / 2, Math.round(h * 0.36));
+  ctx.shadowColor = "transparent";
+  ctx.shadowBlur = 0;
+
+  // 选取率
+  const pickSize = Math.max(10, Math.round(w * 0.054));
+  ctx.font = font(pickSize, 600);
+  ctx.fillStyle = ink("ink");
+  ctx.fillText(fitText(ctx, pickText, w * 0.82), w / 2, Math.round(h * 0.655));
+
+  // 最次要的一行小字提示
+  const noteSize = Math.max(9, Math.round(w * 0.042));
+  ctx.font = font(noteSize, 500);
+  ctx.fillStyle = ink("sub") || ink("slate");
+  ctx.fillText(fitText(ctx, note, w * 0.88), w / 2, Math.round(h * 0.86));
+  return { x, y, w, h, pixels: encodeCanvas(canvas) };
+}
+
+/**
+ * 卡片正上方的短说明浮窗：深色半透明圆角框 + 左侧星标 + 最多两行说明。
+ * 让玩家不用盯完卡面长文也能先抓住这张海克斯的玩法重点。
+ */
+export function augmentTipLabel(spec: {
+  x: number; y: number; w: number; h: number; brief: string; color: string;
+}) {
+  const { x, y, w, h, brief, color } = spec;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d")!;
+  const theme = getComputedStyle(document.documentElement);
+  const ink = (t: string) => theme.getPropertyValue("--hud-" + t).trim();
+  const accent = ink(color) || ink("gold");
+  const r = Math.max(6, Math.min(14, Math.round(h * 0.17)));
+  ctx.beginPath();
+  ctx.roundRect(1, 1, w - 2, h - 2, r);
+  ctx.fillStyle = "rgba(5, 14, 24, 0.74)";
+  ctx.fill();
+  ctx.lineWidth = Math.max(1.2, Math.round(h * 0.022));
+  ctx.strokeStyle = "rgba(240, 230, 210, 0.72)";
+  ctx.stroke();
+
+  // 左侧圆形星标
+  const pad = Math.max(6, Math.round(h * 0.14));
+  const iconR = Math.max(8, Math.round(h * 0.24));
+  const icx = pad + iconR;
+  const icy = h / 2;
+  ctx.beginPath();
+  ctx.arc(icx, icy, iconR, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(7, 20, 32, 0.9)";
+  ctx.fill();
+  ctx.lineWidth = Math.max(1.2, Math.round(iconR * 0.14));
+  ctx.strokeStyle = accent;
+  ctx.stroke();
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 4;
+    const rad = i % 2 === 0 ? iconR * 0.62 : iconR * 0.24;
+    const px = icx + Math.cos(a) * rad;
+    const py = icy + Math.sin(a) * rad;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fillStyle = accent;
+  ctx.fill();
+
+  // 说明文字（最多两行）
+  const textX = icx + iconR + Math.max(6, Math.round(h * 0.14));
+  const maxW = Math.max(20, w - textX - pad);
+  const size = Math.max(10, Math.round(w * 0.056));
+  ctx.font = `600 ${size}px "HarmonyOS Sans SC", "Microsoft YaHei UI", sans-serif`;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = ink("ink");
+  const lines = wrapCanvasText(ctx, brief.replace(/\s+/g, " ").trim(), maxW, 2);
+  const lineH = Math.round(size * 1.3);
+  const startY = h / 2 - ((lines.length - 1) * lineH) / 2;
+  lines.forEach((line, i) => ctx.fillText(line, textX, Math.round(startY + i * lineH)));
+  return { x, y, w, h, pixels: encodeCanvas(canvas) };
+}
+
+/**
+ * 选人皮肤展示区的英雄简要说明浮层（参考对局助手在皮肤名两侧的提示布局，并做了更易读的底板）：
+ * 左侧「玩法 / 层级 · 胜率 / 一句话」，右侧「高选取率海克斯（或主推符文）」。固定居中于皮肤名上方区域。
+ */
+export function skinInfoBox(bounds: { width: number; height: number }) {
+  // 按屏幕宽度等比放大（上限受 hud.rs 单层 w<=1100 / h<=256 约束），2K~4K 字号都保持一致比例
+  const w = Math.min(1100, Math.max(360, Math.round(bounds.width * 0.38)));
+  const h = Math.min(240, Math.max(96, Math.round(w * 0.18)));
+  return {
+    x: Math.round((bounds.width - w) / 2),
+    y: Math.round(bounds.height * 0.49),
+    w,
+    h,
+  };
+}
+
+export function champSkinInfoLabel(spec: {
+  x: number; y: number; w: number; h: number;
+  title: string;
+  tier: string;
+  winRate?: number;
+  picksLabel: string;
+  picks: string[];
+  summary?: string;
+}) {
+  const { x, y, w, h, title, tier, winRate, picksLabel, picks, summary } = spec;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d")!;
+  const theme = getComputedStyle(document.documentElement);
+  const ink = (t: string) => theme.getPropertyValue("--hud-" + t).trim();
+  const font = (px: number, weight = 500) =>
+    `${weight} ${px}px "HarmonyOS Sans SC", "Microsoft YaHei UI", sans-serif`;
+  const pad = Math.max(10, Math.round(h * 0.11));
+  const r = Math.max(8, Math.round(h * 0.11));
+
+  // 半透明深色底板 + 细描边：压在任意英雄原画上都读得清
+  ctx.beginPath();
+  ctx.roundRect(1, 1, w - 2, h - 2, r);
+  const bg = ctx.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0, "rgba(4, 12, 22, 0.68)");
+  bg.addColorStop(1, "rgba(8, 20, 34, 0.56)");
+  ctx.fillStyle = bg;
+  ctx.fill();
+  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = "rgba(240, 230, 210, 0.22)";
+  ctx.stroke();
+
+  const mid = Math.round(w * 0.5);
+  const gap = Math.max(8, Math.round(w * 0.012));
+  const leftRight = mid - gap;
+  const rightLeft = mid + gap;
+  const leftW = leftRight - pad;
+  const rightW = w - rightLeft - pad;
+
+  // 中间细分隔线
+  ctx.strokeStyle = "rgba(240, 230, 210, 0.16)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(mid, pad);
+  ctx.lineTo(mid, h - pad);
+  ctx.stroke();
+
+  // 左列（右对齐）：玩法 + 层级/胜率 + 一句话简介
+  const headSize = Math.max(12, Math.round(h * 0.165));
+  const subSize = Math.max(10, Math.round(h * 0.12));
+  const tinySize = Math.max(9, Math.round(h * 0.095));
+  const leftX = leftRight;
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  ctx.font = font(headSize, 700);
+  ctx.fillStyle = ink("ink");
+  ctx.fillText(fitText(ctx, `玩法：${title}`, leftW), leftX, Math.round(h * 0.29));
+  ctx.font = font(subSize, 600);
+  const tierColor = tier === "T1" ? ink("gold") : tier === "T2" ? ink("aqua") : ink("sub");
+  const rateText =
+    typeof winRate === "number" && Number.isFinite(winRate)
+      ? `层级：${tier}  胜率 ${winRate.toFixed(2)}%`
+      : `层级：${tier}`;
+  ctx.fillStyle = tierColor;
+  ctx.fillText(fitText(ctx, rateText, leftW), leftX, Math.round(h * 0.55));
+  if (summary) {
+    ctx.font = font(tinySize, 500);
+    ctx.fillStyle = ink("sub");
+    ctx.fillText(fitText(ctx, summary, leftW), leftX, Math.round(h * 0.79));
+  }
+
+  // 右列（左对齐）：高选取率海克斯 / 主推符文
+  ctx.textAlign = "left";
+  ctx.font = font(tinySize, 600);
+  ctx.fillStyle = ink("aqua");
+  ctx.fillText(fitText(ctx, picksLabel, rightW), rightLeft, Math.round(h * 0.24));
+  const pickSize = Math.max(10, Math.round(h * 0.125));
+  ctx.font = font(pickSize, 600);
+  ctx.fillStyle = ink("ink");
+  const pickText = picks.filter(Boolean).join(" · ");
+  const lines = wrapCanvasText(ctx, pickText || "暂无数据", rightW, 2);
+  const lineH = Math.round(pickSize * 1.32);
+  const startY = h * 0.56 - ((lines.length - 1) * lineH) / 2;
+  lines.forEach((line, i) => ctx.fillText(line, rightLeft, Math.round(startY + i * lineH)));
+  return { x, y, w, h, pixels: encodeCanvas(canvas) };
 }
 
 /**

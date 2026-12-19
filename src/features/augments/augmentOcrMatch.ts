@@ -165,21 +165,21 @@ export function buildAugmentOcrResult(capture: OcrCapture, champion?: number): A
     }
     const stat = globalAugmentStat(hit.name);
     const insight = champion ? cardInsight(champion, hit.name) : undefined;
-    // 英雄级样本存在才用英雄实测；否则退回全英雄均值（route 标注口径），两者都没有就留空
-    const heroWin =
-      typeof insight?.win === "number" && Number.isFinite(insight.win) ? insight.win : undefined;
-    const hasHero = heroWin !== undefined;
+    // 英雄级样本满 100 场（reliable）才采信：样本太少时胜率 / 选取率抖动大（例如 98 场、选取 0.0%），
+    // 退回全英雄均值补齐评级与胜率并标注口径，不给出「—」这种看不懂的空档位
+    const useHero =
+      insight?.reliable === true && typeof insight.win === "number" && Number.isFinite(insight.win);
     return {
       raw: line.text,
       name: hit.name,
       matched: true,
       confidence: hit.confidence,
-      grade: hasHero ? insight?.grade : stat ? haidouAugmentGrade(stat.winRate) : undefined,
-      winRate: hasHero ? heroWin : stat?.winRate,
-      pick: hasHero ? insight?.pick : undefined,
-      trap: hasHero ? insight?.trap : undefined,
-      caution: hasHero ? insight?.caution : undefined,
-      route: !hasHero && stat ? "全英雄均值" : undefined,
+      grade: useHero ? insight?.grade : stat ? haidouAugmentGrade(stat.winRate) : undefined,
+      winRate: useHero ? insight?.win : stat?.winRate,
+      pick: useHero ? insight?.pick : undefined,
+      trap: useHero ? insight?.trap : undefined,
+      caution: useHero ? insight?.caution : undefined,
+      route: !useHero && stat ? "全英雄均值" : undefined,
       description: stat?.description,
       icon: stat?.icon,
     };

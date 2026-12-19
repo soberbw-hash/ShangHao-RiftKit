@@ -1,5 +1,7 @@
 import { useHostContext } from "@/services/useHostContext";
-import { BuildLab, GameText, useBuildSync } from "@/features/augments/BuildLab";
+import { BuildLab } from "@/features/augments/BuildLab";
+import { GameText } from "@/features/augments/GameText";
+import { useBuildSync } from "@/features/augments/rewardSync";
 import { RecentMatches } from "@/features/prophet/RecentMatches";
 import { OverlayReportBar } from "@/features/prophet/OverlayReportBar";
 import { AutoLoadoutToggle } from "@/features/augments/AutoLoadoutToggle";
@@ -22,7 +24,9 @@ import {
 import { LoadoutPanel } from "@/features/augments/LoadoutPanel";
 import { insightText, mayhem, haidouHeroTier } from "@/data/haidouData";
 import { CHAMPIONS_DB } from "@/data/knowledgeBase";
-import { BrandMark, Button, IconButton, SegmentedControl, StatusPill, ToastStack } from "@/design-system/components";
+import { BrandMark, Button, IconButton, SegmentedControl, StatusPill } from "@/design-system/components";
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { applyThemeToDocument } from "@/design-system/tokens";
 import { recommendAugmentsForChampion } from "@/features/augments/championAugmentRecommender";
 import { buildLobbyCompTip, buildTidyLobbyReport, type ComputedScoutSlot } from "@/features/prophet/chatReportFormatter";
@@ -117,6 +121,35 @@ function AugmentGroup({ label, items, hero }: { label: string; items: Aug[]; her
   </section>;
 }
 
+/**
+ * 通知桥：订阅 toast 队列并同步给独立通知小窗。
+ * 单独抽成组件后，toast 增减只重渲染这个空组件，不会带着整个悬浮窗（队伍/攻略页）一起重渲染。
+ */
+function OverlayToastBridge() {
+  const toasts = useAppStore((s) => s.toasts);
+  useEffect(() => {
+    if (!isTauriRuntime()) return;
+    void invoke("sync_overlay_toasts", {
+      toasts: toasts.map((t) => ({
+        id: t.id,
+        tone: t.tone,
+        title: t.title,
+        detail: t.detail ?? null,
+      })),
+    }).catch(() => {});
+  }, [toasts]);
+  useEffect(() => {
+    if (!isTauriRuntime()) return;
+    const off = listen<string>("riftkit://overlay-toast-dismiss", ({ payload }) => {
+      useAppStore.getState().dismissToast(payload);
+    });
+    return () => {
+      void off.then((fn) => fn());
+    };
+  }, []);
+  return null;
+}
+
 export const OverlayWindow = () => {
   const [tab, setTab] = useState<"team" | "build">("team");
   const [augMode, setAugMode] = useState<"海克斯大乱斗" | "斗魂竞技场">("海克斯大乱斗");
@@ -133,12 +166,10 @@ export const OverlayWindow = () => {
   const clientStatus = useAppStore((s) => s.clientStatus);
   const liveLobbySlots = useAppStore((s) => s.liveLobbySlots);
   const hostContext = useAppStore((s) => s.hostContext);
-  const toasts = useAppStore((s) => s.toasts);
   const account = useAppStore(getActiveAccount);
 
   const refreshClientStatus = useAppStore((s) => s.refreshClientStatus);
   const refreshLiveLobbyScout = useAppStore((s) => s.refreshLiveLobbyScout);
-  const dismissToast = useAppStore((s) => s.dismissToast);
   const pushToast = useAppStore((s) => s.pushToast);
 
   // 固定采用浅色液态玻璃质感
@@ -412,11 +443,13 @@ export const OverlayWindow = () => {
   const toggleCollapse = () => setCollapsed((v) => !v);
 
   const hideOverlay = async () => {
-    if (isTauriRuntime()) {
-      const { getCurrentWindow } = await import("@tauri-apps/api/window");
-      await getCurrentWindow().hide();
-      pushToast({ tone: "info", title: "悬浮窗已隐藏", detail: "可从托盘图标或主界面顶部按钮重新呼出" });
-    }
+    if (!isTauriRuntime()) return;
+    // 隐藏悬浮窗时一并清空通知并隐藏通知小窗，避免主窗没了通知还单独贴在桌面上
+    const store = useAppStore.getState();
+    for (const t of store.toasts) store.dismissToast(t.id);
+    await invoke("hide_overlay_toast").catch(() => {});
+    const { getCurrentWindow } = await import("@tauri-apps/api/window");
+    await getCurrentWindow().hide();
   };
 
   const sendReport = async () => {
@@ -498,16 +531,16 @@ export const OverlayWindow = () => {
                 {augMode === "海克斯大乱斗" && sample && <div className="rift-stat">
                   <b>{haidouHeroTier(sample.win)} · {sample.win.toFixed(2)}%</b><span>{sample.route}</span><BuildLab key={champMeta.id} hero={champMeta.id}/>
                 </div>}
-                <AugmentGroup hero={hero} label="棱彩" items={augRec.prismatic} />
-                <AugmentGroup hero={hero} label="金色" items={augRec.gold} />
-                <AugmentGroup hero={hero} label="银色" items={augRec.silver} />
+                <AugmentGroup hero={hero} label="棱彩" items={augRec.prismatic.slice(0, 2)} />
+                <AugmentGroup hero={hero} label="金色" items={augRec.gold.slice(0, 2)} />
+                <AugmentGroup hero={hero} label="银色" items={augRec.silver.slice(0, 2)} />
                 <AugmentGroup hero={hero} label="不推荐" items={avoidAugments} />
               </div>
             ) : null}
   </>), [augMode, augRec, avoidAugments, buildMode, champMeta, clientStatus.lobbySessionId, hero, lane, queueId, queueKnown, sample, selected, selectedChampId, showAugments]);
 
   return (
-    <div className="rift-scroll"><div ref={panel} className="rift-panel text-[var(--sg-ink-0)]">
+    <div className="rift-scroll"><OverlayToastBridge /><div ref={panel} className="rift-panel text-[var(--sg-ink-0)]">
       {/* 顶栏（可拖动） */}
       <header
         data-tauri-drag-region
@@ -662,7 +695,6 @@ export const OverlayWindow = () => {
           </div>
         </div>
       ) : null}
-      <ToastStack items={toasts} onDismiss={dismissToast} inline />
       </div>
     </div>
   );

@@ -10,14 +10,14 @@ import { STAGE_COLORS as C } from "./stage-tokens";
  *   - 队友卡片 teamBox：x=10%，y=21.8% 起每行 +10.8%
  *   - 备战席 benchLayout：首格左 0.2705W，槽宽 0.068H、间距 0.079H、顶 0.017H（2400×1350 实机标定）
  *   - 海克斯三选一 cardBox：卡中心按固定槽位居中
- *   - 局内 place_tactics：计分板下沿 0.965H×0.21H；place_build_panel：左侧中部空区 320×136 设计稿
+ *   - 局内 place_tactics：计分板下沿 0.965H×0.21H；place_build_panel：左侧中部空区 320×188 设计稿
  *
  * 这是结构示意而非伪装官方界面：只画区块轮廓与标注，不复制拳头美术。
  */
 
 type StageProps = {
   children?: ReactNode;
-  highlight?: "team" | "bench" | "augment" | "panel" | "tabnotes" | "detail" | "lobby-card";
+  highlight?: "team" | "bench" | "augment" | "skin" | "panel" | "tabnotes" | "detail" | "lobby-card";
 };
 
 function Grid() {
@@ -94,19 +94,31 @@ export function DraftStageBackdrop({ children, highlight }: StageProps) {
         )}
         <ZoneLabel x={56} y={640} text="队友栏 · 每行显示档位/胜率/红绿点" dim={highlight !== "team"} />
 
-        {/* 海克斯三选一卡片（卡中心 x=28.4%/50%/71.6%，徽章 y=59.2%） */}
-        {cards.map((cx, i) => (
-          <g key={`card-${i}`}>
-            <rect x={cx - 135} y={352} width={270} height={164} rx={10} fill={C.slot} stroke={C.goldDim} strokeWidth={2} />
-            <rect x={cx - 135} y={352} width={270} height={40} rx={10} fill={C.cardHead} />
-            <circle cx={cx} cy={438} r={38} fill={C.avatar} stroke={C.goldDim} strokeWidth={2} />
-            <path d={`M${cx - 14} 438 L${cx + 14} 438 M${cx} 424 L${cx} 452`} stroke={C.gold} strokeWidth={3} opacity="0.6" />
+        {/* 海克斯三选一卡片（卡中心 x=28.4%/50%/71.6%）；锁定英雄后的皮肤展示区是另一套画面 */}
+        {highlight === "skin" ? (
+          <g>
+            <rect x="420" y="286" width="760" height="330" rx="14" fill={C.panel} fillOpacity="0.55" stroke={C.goldDim} strokeWidth="2" />
+            <circle cx="800" cy="388" r="46" fill={C.avatar} stroke={C.gold} strokeWidth="2" />
+            <rect x="676" y="458" width="248" height="14" rx="7" fill={C.sub} opacity="0.35" />
+            <rect x="496" y="441" width="608" height="109" rx="10" fill={C.gold} fillOpacity="0.08" stroke={C.gold} strokeWidth="2.5" strokeDasharray="10 7" />
+            <ZoneLabel x={432} y={274} text="锁定英雄 · 皮肤展示区（居中英雄说明浮层）" dim={false} />
           </g>
-        ))}
-        {highlight === "augment" && (
-          <rect x="304" y="346" width="992" height="182" rx="12" fill="none" stroke={C.gold} strokeWidth={3} strokeDasharray="12 8" />
+        ) : (
+          <>
+            {cards.map((cx, i) => (
+              <g key={`card-${i}`}>
+                <rect x={cx - 135} y={352} width={270} height={164} rx={10} fill={C.slot} stroke={C.goldDim} strokeWidth={2} />
+                <rect x={cx - 135} y={352} width={270} height={40} rx={10} fill={C.cardHead} />
+                <circle cx={cx} cy={438} r={38} fill={C.avatar} stroke={C.goldDim} strokeWidth={2} />
+                <path d={`M${cx - 14} 438 L${cx + 14} 438 M${cx} 424 L${cx} 452`} stroke={C.gold} strokeWidth={3} opacity="0.6" />
+              </g>
+            ))}
+            {highlight === "augment" && (
+              <rect x="304" y="136" width="992" height="522" rx="12" fill="none" stroke={C.gold} strokeWidth={3} strokeDasharray="12 8" />
+            )}
+            <ZoneLabel x={320} y={690} text="海克斯三选一 · 卡内评级/选取率 + 卡上说明框" dim={highlight !== "augment"} />
+          </>
         )}
-        <ZoneLabel x={320} y={556} text="海克斯三选一 · 每张卡正下方显示评级/胜率" dim={highlight !== "augment"} />
 
         {/* 底部技能与装备 */}
         <rect x="640" y="796" width="320" height="72" rx="10" fill={C.panel} stroke={C.goldDim} />
@@ -175,17 +187,29 @@ export function InGameStageBackdrop({ children, highlight }: StageProps) {
                 <g key={`sb-row-${i}`}>
                   <line x1="326" y1={y + 22} x2="792" y2={y + 22} stroke={C.goldDim} strokeWidth="1" opacity="0.35" />
                   <line x1="808" y1={y + 22} x2="1274" y2={y + 22} stroke={C.goldDim} strokeWidth="1" opacity="0.35" />
-                  <rect x="330" y={y - 14} width="26" height="26" rx="13" fill={C.avatar} stroke={C.avatarEdge} />
-                  <rect x="1244" y={y - 14} width="26" height="26" rx="13" fill={C.avatar} stroke={C.avatarEdge} />
-                  <rect x="366" y={y - 6} width="96" height="10" rx="4" fill={C.sub} opacity="0.45" />
-                  <rect x="1140" y={y - 6} width="96" height="10" rx="4" fill={C.sub} opacity="0.45" />
+                  {/* 头像靠计分板中线（0.421×面板宽），名字线在行上半行 */}
+                  <rect x="711" y={y - 13} width="26" height="26" rx="13" fill={C.avatar} stroke={C.avatarEdge} />
+                  <rect x="863" y={y - 13} width="26" height="26" rx="13" fill={C.avatar} stroke={C.avatarEdge} />
+                  <rect x="504" y={y - 19} width="60" height="10" rx="4" fill={C.sub} opacity="0.45" />
+                  <rect x="1036" y={y - 19} width="60" height="10" rx="4" fill={C.sub} opacity="0.45" />
                 </g>
               );
             })}
             {highlight === "tabnotes" && (
               <>
-                <rect x="30" y="266" width="280" height="286" rx="8" fill={C.gold} fillOpacity="0.05" stroke={C.gold} strokeWidth="2.5" strokeDasharray="10 7" />
-                <rect x="1290" y="266" width="280" height="286" rx="8" fill={C.gold} fillOpacity="0.05" stroke={C.gold} strokeWidth="2.5" strokeDasharray="10 7" />
+                {[0, 1, 2, 3, 4].map((i) => {
+                  const y = 291 + i * 52;
+                  return (
+                    <g key={`sb-note-${i}`}>
+                      {/* 行首外侧留白：档位称号 */}
+                      <rect x="330" y={y - 23} width="48" height="18" rx="4" fill={C.gold} fillOpacity="0.12" stroke={C.gold} strokeWidth="1.4" strokeDasharray="4 3" />
+                      <rect x="1222" y={y - 23} width="48" height="18" rx="4" fill={C.gold} fillOpacity="0.12" stroke={C.gold} strokeWidth="1.4" strokeDasharray="4 3" />
+                      {/* ID 与英雄头像之间的留白：胜率 + KD 简述 */}
+                      <rect x="570" y={y - 23} width="118" height="18" rx="4" fill={C.gold} fillOpacity="0.12" stroke={C.gold} strokeWidth="1.4" strokeDasharray="4 3" />
+                      <rect x="912" y={y - 23} width="118" height="18" rx="4" fill={C.gold} fillOpacity="0.12" stroke={C.gold} strokeWidth="1.4" strokeDasharray="4 3" />
+                    </g>
+                  );
+                })}
               </>
             )}
             {highlight === "detail" && (
@@ -195,11 +219,11 @@ export function InGameStageBackdrop({ children, highlight }: StageProps) {
         )}
         {highlight === "panel" && (
           <g>
-            <rect x="19" y="396" width="216" height="92" rx="8" fill={C.gold} fillOpacity="0.05" stroke={C.gold} strokeWidth="2.5" strokeDasharray="10 7" />
-            <ZoneLabel x={247} y={420} text="出装跟随 · 左侧中部空区" />
+            <rect x="19" y="396" width="216" height="127" rx="8" fill={C.gold} fillOpacity="0.05" stroke={C.gold} strokeWidth="2.5" strokeDasharray="10 7" />
+            <ZoneLabel x={247} y={438} text="出装跟随 · 左侧中部空区" />
           </g>
         )}
-        {highlight === "tabnotes" && <ZoneLabel x={40} y={248} text="按住 Tab · 每行外侧文字注释" dim={false} />}
+        {highlight === "tabnotes" && <ZoneLabel x={40} y={248} text="按住 Tab · 计分板名字线固定留白（行首称号 + ID 旁简述）" dim={false} />}
         {highlight === "detail" && <ZoneLabel x={376} y={798} text="Tab + Space · 计分板下方长框" dim={false} />}
         <rect width="1600" height="900" fill="url(#stage-vignette)" />
       </svg>

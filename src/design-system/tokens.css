@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
-/* 全站使用鸿蒙字体：常规字重内嵌，粗体由浏览器用同一鸿蒙字形合成，省掉一份 0.94MB 字体文件 */
-/* 全站使用鸿蒙字体：常规字重内嵌，粗体由浏览器用同一鸿蒙字形合成，省掉一份 0.94MB 字体文件 */
+/* 全站使用鸿蒙字体：内嵌 GB2312 常用字 + 界面用字的精简子集（约 0.5MB，原全量 0.94MB），
+   粗体由浏览器用同一鸿蒙字形合成；生僻字回退到系统 Microsoft YaHei UI */
 @font-face {
   font-family: "HarmonyOS Sans SC";
   src: local("HarmonyOS Sans SC"), local("HarmonyOS_Sans_SC_Regular"),
@@ -157,6 +157,12 @@ html[data-shell="toast"],
 html[data-shell="toast"] body,
 html[data-shell="toast"] #root {
   background: var(--sg-bg-0) !important;
+}
+
+html[data-shell="overlay-toast"],
+html[data-shell="overlay-toast"] body,
+html[data-shell="overlay-toast"] #root {
+  background: var(--sg-bg-1) !important;
 }
 
 :root {
@@ -739,21 +745,28 @@ a,
 .rk-matches::-webkit-scrollbar { width:5px; }
 .rk-matches::-webkit-scrollbar-thumb { border-radius:999px; background:color-mix(in srgb,var(--sg-ink-2) 35%,transparent); }
 .rk-match {
-  --outcome:var(--sg-danger); display:grid; align-items:center; grid-template-columns:30px minmax(0,1fr) auto;
-  column-gap:8px; row-gap:3px; border-left:3px solid var(--outcome); padding:6px 9px; border-radius:8px;
+  --outcome:var(--sg-danger); display:grid; align-items:center; text-align:left; width:100%;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  grid-template-areas:"avatar head gear" "avatar stats when";
+  column-gap:10px; row-gap:3px; border-left:3px solid var(--outcome); padding:7px 10px; border-radius:10px;
   background:linear-gradient(105deg,color-mix(in srgb,var(--outcome) 10%,transparent),transparent 52%),var(--sg-fill-1);
-  flex:none; min-height:44px; text-align:left; font-size:11px;
+  flex:none; min-height:48px; font-size:11px;
 }
-.rk-avatar { grid-column:1; grid-row:1 / span 3; align-self:center; display:flex; }
-.rk-head { grid-column:2; grid-row:1; display:flex; align-items:center; gap:5px; min-width:0; }
-.rk-head b { flex:none; font-size:11.5px; font-weight:700; }
-.rk-head .rk-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12.5px; font-weight:600; color:var(--sg-ink-0); }
-.rk-head small { flex:none; color:var(--sg-ink-2); font-size:10px; }
-.rk-kda { grid-column:3; grid-row:1; justify-self:end; white-space:nowrap; font-size:12.5px; font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums; }
-.rk-meta { grid-column:2 / span 2; grid-row:2; display:flex; align-items:center; gap:8px; min-width:0; overflow:hidden; color:var(--sg-ink-2); font-size:10.5px; white-space:nowrap; }
-.rk-foot { grid-column:2 / span 2; grid-row:3; display:flex; align-items:center; flex-wrap:wrap; gap:3px 8px; min-width:0; }
-.rk-gear { min-width:0; }
-.rk-tags { margin-left:auto; justify-content:flex-end; }
+.rk-avatar { grid-area:avatar; display:flex; align-items:center; gap:4px; }
+.rk-spells { display:flex; }
+.rk-head { grid-area:head; display:flex; align-items:center; gap:6px; min-width:0; }
+.rk-result { flex:none; font-size:11px; font-weight:700; }
+.rk-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13.5px; font-weight:600; color:var(--sg-ink-0); }
+.rk-mode { flex:none; color:var(--sg-ink-2); font-size:10.5px; }
+.rk-gear { grid-area:gear; justify-self:end; display:flex; align-items:center; }
+.rk-gear>div { gap:2px; }
+.rk-gear>div>* { width:18px; height:18px; }
+.rk-stats { grid-area:stats; display:flex; align-items:center; gap:7px; min-width:0; overflow:hidden; white-space:nowrap; }
+.rk-kda { flex:none; font-size:12.5px; font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums; }
+.rk-sep { width:1px; height:11px; flex:none; background:var(--sg-divider); }
+.rk-cs,.rk-dmg { flex:none; color:var(--sg-ink-1); font-size:10.5px; }
+.rk-tags { margin-left:auto; justify-content:flex-end; flex-wrap:nowrap; gap:3px; }
+.rk-when { grid-area:when; justify-self:end; white-space:nowrap; color:var(--sg-ink-2); font-size:10.5px; }
 .rk-kda-hot { color:var(--sg-danger) !important; text-shadow:0 0 10px color-mix(in srgb,var(--sg-danger) 45%,transparent); }
 .rk-kda-clean { color:var(--sg-warning) !important; text-shadow:0 0 10px color-mix(in srgb,var(--sg-warning) 45%,transparent); }
 .rk-kda-good { color:var(--sg-blue-deep) !important; }
@@ -761,30 +774,25 @@ a,
 .rk-match b { color:var(--outcome); }
 .rk-history footer { margin-top:4px; justify-content:center; color:var(--sg-ink-1); gap:14px; }
 .rk-history footer button { padding:4px 10px; background:var(--sg-fill-1); border-radius:5px; }
-@container (max-width:330px) {
-  .rk-match { grid-template-columns:26px minmax(0,1fr) auto; column-gap:6px; padding:5px 7px; }
+@container (max-width:520px) {
+  .rk-match { column-gap:6px; padding:6px 7px; min-height:44px; }
+  .rk-spells { display:none; }
   .rk-head { gap:4px; }
-  .rk-head b { font-size:11px; }
-  .rk-head .rk-name { font-size:12px; }
-  .rk-head small { font-size:9.5px; }
-  .rk-meta { gap:6px; font-size:10px; }
-  .rk-gear>div { gap:2px; }
-  .rk-gear>div>* { width:17px; height:17px; }
+  .rk-name { font-size:12.5px; }
+  .rk-mode { font-size:10px; }
+  .rk-gear>div { gap:1px; }
+  .rk-gear>div>* { width:15px; height:15px; }
+  .rk-stats { gap:5px; }
+  .rk-kda { font-size:11.5px; }
+  .rk-cs { font-size:10px; }
+  .rk-dmg,.rk-sep-dmg { display:none; }
+  .rk-tags { gap:2px; }
+  .rk-when { font-size:10px; }
+}
+@container (max-width:340px) {
+  .rk-gear { display:none; }
+  .rk-when { display:none; }
   .rk-filters button { padding:3px 4px; }
-}
-@container (max-width:259px) {
-  .rk-head small,.rk-gear,.rk-history>header>strong { display:none; }
-}
-
-@container (min-width:680px) {
-  .rk-match { grid-template-columns:34px minmax(0,1fr) auto; column-gap:10px; padding:7px 12px; font-size:11.5px; }
-  .rk-head b { font-size:12px; }
-  .rk-head .rk-name { font-size:13.5px; }
-  .rk-head small { font-size:10.5px; }
-  .rk-kda { font-size:13.5px; }
-  .rk-meta { gap:10px; font-size:11px; }
-  .rk-gear>div { gap:3px; }
-  .rk-gear>div>* { width:20px; height:20px; }
 }
 @media (max-height:420px) {
   .power-dialog { padding:10px 13px; line-height:1.48; font-size:11px; }
@@ -931,6 +939,11 @@ a,
   border:1px solid var(--sg-hairline); border-radius:16px; box-shadow:var(--sg-content-shadow);
 }
 .rk-profile::backdrop {background:rgb(3 10 18 / 60%);}
+@keyframes rk-mark-in {
+  from { opacity:0; transform:translate(-50%, -4px) scale(.97); }
+  to { opacity:1; transform:translate(-50%, 0) scale(1); }
+}
+.rk-mark-pop { animation:rk-mark-in 150ms ease-out; }
 .rk-profile-body {grid-template-columns:minmax(0,1fr) minmax(308px,34%);}
 .rk-profile-list {height:clamp(350px,66vh,640px);}
 .rk-match {text-align:left; width:100%;}

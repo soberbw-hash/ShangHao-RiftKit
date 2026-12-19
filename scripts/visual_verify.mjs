@@ -67,14 +67,14 @@ try {
   await navClick("自动化");
   await page.screenshot({ path: path.join(outDir, "v2-02-autorules-dark.png") });
 
-  // 确认切换「匹配/通用 / 上单 / 打野 / 中单 / 下路 / 辅助」时分路栏与自动选人卡片坐标 0px 位移
+  // 确认切换「通用 / 上单 / 打野 / 中单 / 下路 / 辅助」时分路栏与自动选人卡片坐标 0px 位移
   const getBox = () =>
     page.locator('button[aria-label$="自动选人开关"]').evaluate((el) => {
       const r = el.getBoundingClientRect();
       return { x: Math.round(r.x), y: Math.round(r.y) };
     });
   const basePos = await getBox();
-  for (const laneName of ["上单", "打野", "中单", "下路", "辅助", "匹配/通用"]) {
+  for (const laneName of ["上单", "打野", "中单", "下路", "辅助", "通用"]) {
     await page.getByRole("button", { name: laneName, exact: true }).click();
     await page.waitForTimeout(80);
     const pos = await getBox();
@@ -162,12 +162,12 @@ try {
   await page.screenshot({ path: path.join(outDir, "v2-05e-archmage-modal.png") });
   await page.keyboard.press("Escape");
   await page.waitForTimeout(120);
-  const buildSelectBtn = page.getByRole("button", { name: "选择出装方案" });
-  if (await buildSelectBtn.isEnabled()) {
-    await buildSelectBtn.click();
-    await page.waitForTimeout(160);
-    await page.screenshot({ path: path.join(outDir, "v2-05d-guides-dropdown.png") });
-    await page.keyboard.press("Escape");
+  const styleBtns = page.locator(".guide-build button[aria-expanded]");
+  if ((await styleBtns.count()) > 1) {
+    await styleBtns.nth(1).click();
+    await page.waitForTimeout(180);
+    await page.screenshot({ path: path.join(outDir, "v2-05d-guides-build-styles.png") });
+    await styleBtns.nth(0).click();
   }
   await page.getByRole("button", { name: "装备", exact: true }).click();
   await page.waitForTimeout(260);
@@ -320,7 +320,7 @@ try {
     for (const [w, h] of [[980, 680], [1080, 746], [1366, 768]]) {
       await previewPage.setViewportSize({ width: w, height: h });
       await previewPage.waitForTimeout(200);
-      for (const itemName of ["大厅战绩卡", "队友卡片", "海克斯三选一", "备战席胜率", "本局战力", "战况分析", "出装跟随"]) {
+      for (const itemName of ["大厅战绩卡", "队友卡片", "海克斯三选一", "皮肤区英雄说明", "备战席胜率", "本局战力", "战况分析", "出装跟随"]) {
         await previewPage.getByRole("button", { name: new RegExp(itemName) }).first().click();
         await previewPage.waitForTimeout(120);
         for (const pageName of ["第一页", "第二页"]) {

@@ -14,9 +14,9 @@ import {
 import { OnboardingGuide } from "@/components/OnboardingGuide";
 import { AugmentCrest, ChampionAvatar } from "@/components/LoLAssets";
 import { insightText } from "@/data/haidouData";
-import { GameText } from "@/features/augments/BuildLab";
+import { GameText } from "@/features/augments/GameText";
 import { recommendAugmentsForChampion } from "@/features/augments/championAugmentRecommender";
-import { buildTidyLobbyReport, type ComputedScoutSlot } from "@/features/prophet/chatReportFormatter";
+import type { ComputedScoutSlot } from "@/features/prophet/chatReportFormatter";
 import { DamageMixBar } from "@/features/prophet/DamageMixBar";
 import { MatchHeaderBar } from "@/features/prophet/MatchHeaderBar";
 import { PlayerDetailDrawer } from "@/features/prophet/PlayerDetailDrawer";
@@ -149,26 +149,6 @@ export const ProphetPage = () => {
   const redSlots = computedSlots.filter((x) => x.slot.team === "red");
   const selectedItem = computedSlots.find((x) => x.slot.slotId === selectedSlotId && (x.slot.puuid || x.slot.displayName) === selected?.player) ?? null;
 
-  const copyTidyReport = () => {
-    const lines = buildTidyLobbyReport(computedSlots, {
-      allowedTierIds: new Set(account.prophetConfig.sendTierIds),
-      includeSelf: account.prophetConfig.includeSelfHorse,
-      teamScope: "all",
-      format: account.prophetConfig.lobbyReportFormat,
-      queueId: clientStatus.currentQueueId,
-    });
-    if (lines.length === 0) {
-      pushToast({ tone: "warning", title: "当前没有符合已勾选档位的玩家可生成简报" });
-      return;
-    }
-    void navigator.clipboard?.writeText(lines.join("\n"));
-    pushToast({
-      tone: "success",
-      title: "已复制整齐格式战力简报",
-      detail: `共 ${lines.length - 1} 名召唤师`,
-    });
-  };
-
   const clientLabel = clientStatus.summonerName
     ? `${clientStatus.summonerName}${clientStatus.summonerTag ? ` #${clientStatus.summonerTag}` : ""}`
     : clientStatus.phase === "login"
@@ -275,7 +255,6 @@ export const ProphetPage = () => {
           <div className="mt-2 flex min-h-0 flex-1 flex-col gap-2">
             <MatchHeaderBar
               isRealLobbyActive={isRealLobbyActive}
-              onCopySummary={copyTidyReport}
               onToggleOverlay={() => {
                 void (async () => {
                   const res = await desktopBridge.toggleOverlayWindow();
@@ -314,48 +293,56 @@ export const ProphetPage = () => {
                   </div>
                 </div>
 
-                <div className="grid min-w-0 flex-1 grid-cols-2 gap-1 sm:grid-cols-4">
-                  {[...heroAugRec.prismatic.slice(0, 2), ...heroAugRec.gold.slice(0, 2)].map((aug) => (
-                    <div
-                      key={aug.id}
-                      onMouseEnter={(e) => {
-                        const r = e.currentTarget.getBoundingClientRect();
-                        setAugHover({
-                          name: aug.name,
-                          tier: aug.tier,
-                          grade: "haidouGrade" in aug ? aug.haidouGrade : undefined,
-                          winRate: "haidouWinRate" in aug ? aug.haidouWinRate : undefined,
-                          description: aug.description,
-                          insight: insightText(heroAugRec.champion.id, aug.name),
-                          rect: { left: r.left, top: r.top, bottom: r.bottom },
-                          pointer: { x: e.clientX, y: e.clientY },
-                        });
-                      }}
-                      onMouseMove={(e) => {
-                        const r = e.currentTarget.getBoundingClientRect();
-                        setAugHover((prev) =>
-                          prev && prev.name === aug.name
-                            ? {
-                                ...prev,
-                                rect: { left: r.left, top: r.top, bottom: r.bottom },
-                                pointer: { x: e.clientX, y: e.clientY },
-                              }
-                            : prev,
-                        );
-                      }}
-                      onMouseLeave={() => setAugHover(null)}
-                      className="flex min-w-0 cursor-default items-center gap-1.5 rounded-[8px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-1.5 py-1 text-[11px] transition-colors hover:border-[var(--sg-blue)]/40"
-                    >
-                      <AugmentCrest
-                        augmentId={aug.id}
-                        name={aug.name}
-                        tier={aug.tier}
-                        iconUrl={aug.iconUrl}
-                        cdnFallbackUrl={aug.cdnFallbackUrl}
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1">
-                          <span className="truncate font-semibold leading-tight text-[var(--sg-ink-0)]">{aug.name}</span>
+                <div className="grid min-w-0 flex-1 grid-cols-3 gap-1">
+                  {(
+                    [
+                      ["棱彩", heroAugRec.prismatic],
+                      ["金色", heroAugRec.gold],
+                      ["银色", heroAugRec.silver],
+                    ] as const
+                  ).map(([tier, list]) => (
+                    <div key={tier} className="flex min-w-0 flex-col gap-1">
+                      {list.slice(0, 2).map((aug) => (
+                        <div
+                          key={aug.id}
+                          onMouseEnter={(e) => {
+                            const r = e.currentTarget.getBoundingClientRect();
+                            setAugHover({
+                              name: aug.name,
+                              tier: aug.tier,
+                              grade: "haidouGrade" in aug ? aug.haidouGrade : undefined,
+                              winRate: "haidouWinRate" in aug ? aug.haidouWinRate : undefined,
+                              description: aug.description,
+                              insight: insightText(heroAugRec.champion.id, aug.name),
+                              rect: { left: r.left, top: r.top, bottom: r.bottom },
+                              pointer: { x: e.clientX, y: e.clientY },
+                            });
+                          }}
+                          onMouseMove={(e) => {
+                            const r = e.currentTarget.getBoundingClientRect();
+                            setAugHover((prev) =>
+                              prev && prev.name === aug.name
+                                ? {
+                                    ...prev,
+                                    rect: { left: r.left, top: r.top, bottom: r.bottom },
+                                    pointer: { x: e.clientX, y: e.clientY },
+                                  }
+                                : prev,
+                            );
+                          }}
+                          onMouseLeave={() => setAugHover(null)}
+                          className="flex min-w-0 cursor-default items-center gap-1.5 rounded-[8px] border border-[var(--sg-glass-stroke)] bg-[var(--sg-glass-bg-strong)] px-2 py-1.5 text-[11px] transition-colors hover:border-[var(--sg-blue)]/40"
+                        >
+                          <AugmentCrest
+                            augmentId={aug.id}
+                            name={aug.name}
+                            tier={aug.tier}
+                            iconUrl={aug.iconUrl}
+                            cdnFallbackUrl={aug.cdnFallbackUrl}
+                          />
+                          <span className="min-w-0 flex-1 truncate font-semibold leading-tight text-[var(--sg-ink-0)]">
+                            {aug.name}
+                          </span>
                           {"haidouGrade" in aug && aug.haidouGrade ? (
                             <span
                               className={
@@ -371,9 +358,9 @@ export const ProphetPage = () => {
                               {aug.haidouGrade}
                             </span>
                           ) : null}
+                          <StatusPill tone={aug.tier === "棱彩" ? "danger" : "warning"}>{aug.tier}</StatusPill>
                         </div>
-                        <StatusPill tone={aug.tier === "棱彩" ? "danger" : "warning"}>{aug.tier}</StatusPill>
-                      </div>
+                      ))}
                     </div>
                   ))}
                 </div>

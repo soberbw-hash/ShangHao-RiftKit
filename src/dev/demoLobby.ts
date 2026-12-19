@@ -8,12 +8,27 @@ import { useAppStore } from "@/stores/appStore";
  *
  * 正式构建里通过 `import.meta.env.DEV` 动态导入，不会进入产物。
  */
-const LINES: Array<{ name: string; champ: string; champId: number; role: LobbySlotAnalysis["roleLabel"] }> = [
-  { name: "不进女色#86813", champ: "卡特琳娜", champId: 55, role: "MID" },
-  { name: "召唤师 1", champ: "菲兹", champId: 105, role: "MID" },
-  { name: "召唤师 2", champ: "洛克", champId: 875, role: "TOP" },
-  { name: "召唤师 3", champ: "德莱文", champId: 119, role: "ADC" },
-  { name: "召唤师 4", champ: "莫甘娜", champId: 25, role: "SUPPORT" },
+const BLUE_LINES: Array<{
+  name: string;
+  champ: string;
+  champId: number;
+  role: LobbySlotAnalysis["roleLabel"];
+  damage: LobbySlotAnalysis["damageType"];
+  rank: string;
+  flex: string | null;
+}> = [
+  { name: "不进女色#86813", champ: "卡特琳娜", champId: 55, role: "MID", damage: "AP", rank: "EMERALD IV", flex: "PLATINUM II" },
+  { name: "早睡不熬夜#0412", champ: "菲兹", champId: 105, role: "JUNGLE", damage: "AP", rank: "DIAMOND II", flex: "EMERALD I" },
+  { name: "上分小能手#7710", champ: "瑟提", champId: 875, role: "TOP", damage: "AD", rank: "PLATINUM I", flex: "GOLD II" },
+  { name: "只玩输出#9091", champ: "德莱文", champId: 119, role: "ADC", damage: "AD", rank: "GOLD II", flex: "PLATINUM III" },
+  { name: "保护我方AD#2333", champ: "莫甘娜", champId: 25, role: "SUPPORT", damage: "AP", rank: "EMERALD III", flex: null },
+];
+const RED_LINES = [
+  { name: "对线压力怪#1001", champ: "杰斯", champId: 126, role: "TOP" as const, damage: "AD" as const, rank: "DIAMOND III" },
+  { name: "野区常驻#2002", champ: "盲僧", champId: 64, role: "JUNGLE" as const, damage: "AD" as const, rank: "EMERALD I" },
+  { name: "中路大魔王#3003", champ: "辛德拉", champId: 134, role: "MID" as const, damage: "AP" as const, rank: "DIAMOND I" },
+  { name: "走A怪#4004", champ: "伊泽瑞尔", champId: 81, role: "ADC" as const, damage: "AD" as const, rank: "PLATINUM II" },
+  { name: "钩子很准#5005", champ: "锤石", champId: 412, role: "SUPPORT" as const, damage: "AP" as const, rank: "GOLD I" },
 ];
 
 function buildMatch(index: number, champion: string, championId: number): MatchParticipantStats {
@@ -51,43 +66,62 @@ function buildMatch(index: number, champion: string, championId: number): MatchP
 
 export function seedDemoLobby() {
   const slots: LobbySlotAnalysis[] = [];
-  for (let i = 0; i < 5; i++) {
-    const line = LINES[i];
+  const makeMatches = (seed: number, champion: string, championId: number) =>
+    Array.from({ length: 10 }, (_, k) => {
+      const base = buildMatch(k + seed, champion, championId);
+      const win = ((k * 7 + seed * 3) % 10) < 4 + (seed % 6);
+      return {
+        ...base,
+        win,
+        kills: 3 + ((k * 5 + seed * 2) % 13),
+        deaths: 2 + ((k + seed) % 6),
+        assists: 5 + ((k * 2 + seed) % 11),
+        cs: 110 + ((k * 17 + seed * 9) % 170),
+        playedAt: `2026-12-${String(1 + ((k + seed) % 10)).padStart(2, "0")}T10:00:00Z`,
+      };
+    });
+  BLUE_LINES.forEach((line, i) => {
     slots.push({
       slotId: `b${i}`,
       floorIndex: i + 1,
       team: "blue",
-      puuid: `puuid-${i}`,
+      puuid: `puuid-blue-${i}`,
       displayName: line.name,
-      isAnonymous: i !== 0,
+      isAnonymous: false,
       isSelf: i === 0,
       championId: line.champId,
       championName: line.champ,
       roleLabel: line.role,
-      rankTier: "EMERALD IV",
-      damageType: "AP",
-      summonerSpells: [4, 14],
-      keystoneRune: 8112,
-      matches: Array.from({ length: 10 }, (_, k) => buildMatch(k + i, line.champ, line.champId)),
+      rankTier: line.rank,
+      rankSolo: line.rank,
+      rankFlex: line.flex,
+      damageType: line.damage,
+      summonerSpells: i === 2 ? [4, 12] : i === 4 ? [3, 4] : [4, 14],
+      keystoneRune: i === 2 ? 8437 : i === 4 ? 8214 : 8112,
+      matches: makeMatches(i * 2 + 1, line.champ, line.champId),
     });
-  }
-  for (let i = 0; i < 5; i++) {
+  });
+  RED_LINES.forEach((line, i) => {
     slots.push({
       slotId: `r${i}`,
       floorIndex: i + 1,
       team: "red",
-      displayName: `召唤师 ${i + 1}（匿名保护）`,
-      isAnonymous: true,
+      puuid: `puuid-red-${i}`,
+      displayName: line.name,
+      isAnonymous: false,
       isSelf: false,
-      championId: 0,
-      championName: "待选英雄",
-      roleLabel: "MID",
-      rankTier: "未查询",
-      damageType: "AD",
-      matches: [],
-      noDataReason: "排位选人保护：尊重匿名机制",
+      championId: line.champId,
+      championName: line.champ,
+      roleLabel: line.role,
+      rankTier: line.rank,
+      rankSolo: line.rank,
+      rankFlex: i === 2 ? "MASTER" : null,
+      damageType: line.damage,
+      summonerSpells: i === 4 ? [4, 14] : [4, 12],
+      keystoneRune: 8214,
+      matches: makeMatches(11 + i * 2, line.champ, line.champId),
     });
-  }
+  });
   const state = useAppStore.getState();
   // 仅开发预览：?clientPatch=16.24 可模拟「客户端比资料新」，用来验收落后提醒
   const forcedPatch =
@@ -148,7 +182,7 @@ export function seedDemoLobby() {
       onBench: false,
       cellId: -1,
     })),
-    alliedTeam: LINES.map((l, i) => ({
+    alliedTeam: BLUE_LINES.map((l, i) => ({
       championId: l.champId,
       displayName: l.name,
       puuid: `puuid-${i}`,
@@ -171,6 +205,40 @@ export function seedDemoLobby() {
     myBanActionId: null,
   };
   desktopBridge.getDraftSnapshot = async () => demoDraft;
+  // 开黑档案示例：在线熟人 + 同队记录，便于预览完整页面
+  desktopBridge.getFriendsLiveStatus = async () => [
+    {
+      puuid: "friend-1",
+      name: "早睡不熬夜",
+      availability: "chat",
+      gameStatus: "inGame",
+      gameQueueType: "RANKED_SOLO_5x5",
+      queueLabel: "单双排",
+      rankLabel: "钻石 II",
+      championId: 105,
+      level: 328,
+      startedAtMs: Date.now() - 17 * 60 * 1000,
+      isObservable: true,
+    },
+    {
+      puuid: "friend-2",
+      name: "保护我方AD",
+      availability: "chat",
+      gameStatus: "championSelect",
+      gameQueueType: "ARAM",
+      queueLabel: "极地大乱斗",
+      rankLabel: "翡翠 III",
+      championId: 25,
+      level: 246,
+      startedAtMs: Date.now() - 48 * 1000,
+      isObservable: true,
+    },
+  ];
+  desktopBridge.listTeammates = async () => [
+    { puuid: "puuid-blue-1", displayName: "早睡不熬夜#0412", encounters: 14, lastSeen: "2026-12-18T22:40:00Z", championId: 105, mode: "单双排", wins: 9, decided: 12, completed: 14, firstSeen: "2026-11-02T20:10:00Z" },
+    { puuid: "puuid-blue-4", displayName: "保护我方AD#2333", encounters: 8, lastSeen: "2026-12-17T21:12:00Z", championId: 25, mode: "灵活组排", wins: 5, decided: 8, completed: 8, firstSeen: "2026-11-20T19:30:00Z" },
+    { puuid: "puuid-blue-3", displayName: "只玩输出#9091", encounters: 5, lastSeen: "2026-12-14T23:05:00Z", championId: 119, mode: "极地大乱斗", wins: 2, decided: 4, completed: 5, firstSeen: "2026-12-01T21:00:00Z" },
+  ];
   demoSeedActive = true;
 }
 

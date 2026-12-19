@@ -140,7 +140,7 @@ export const MatchReviewPanel = ({ match }: { match: MatchParticipantStats }) =>
       pushToast({
         tone: "warning",
         title: "还没有选择复盘模型",
-        detail: "到「设置 → 数据 → AI 复盘模型」选 DeepSeek，贴一个 Key 再保存。",
+        detail: "到「设置 → 数据 → AI 复盘模型」选 GLM-4-Flash 免费版或 DeepSeek，贴一个 Key 再保存。",
         action: { label: "去设置", onClick: goToModelSettings },
       });
       return;
@@ -148,8 +148,8 @@ export const MatchReviewPanel = ({ match }: { match: MatchParticipantStats }) =>
     if (!keyConfigured && !isLoopbackEndpoint(aiConfig.endpoint)) {
       pushToast({
         tone: "warning",
-        title: "还没有填 DeepSeek 的 Key",
-        detail: "「设置 → 数据 → AI 复盘模型」粘贴 Key，点一次保存即可。",
+        title: "还没有配置 API Key",
+        detail: "「设置 → 数据 → AI 复盘模型」粘贴 Key（推荐免费的 GLM-4-Flash），点一次保存即可。",
         action: { label: "去设置", onClick: goToModelSettings },
       });
       return;

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
@@ -87,13 +87,33 @@ export const TacticsOverlay = ({ demo = false }: { demo?: boolean } = {}) => {
       void invoke<boolean>("tactics_state")
         .then((show) => { if (alive) applyShow(Boolean(show)); })
         .catch(() => {});
-    }, 120);
+    }, 250);
     return () => {
       alive = false;
       window.clearInterval(timer);
       for (const off of unsubs) void off.then((fn) => fn());
     };
   }, [demo]);
+
+  // 内容渲染完成后通知后端立即显示窗口：Rust 收到 tactics_ready 才 SetWindowPos 显示，
+  // 避免窗口先亮出来、React 过一帧才画出内容造成的空白/卡顿感。
+  useLayoutEffect(() => {
+    if (demo || !view.show) return;
+    let cancelled = false;
+    let raf1 = 0;
+    let raf2 = 0;
+    const ack = () => {
+      if (!cancelled) void invoke("tactics_ready").catch(() => {});
+    };
+    raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(ack);
+    });
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+    };
+  }, [demo, view.show]);
 
   // 可见时直接拉公开对局数据（1s 一次，保持时间/人头/复活倒计时新鲜）
   useEffect(() => {

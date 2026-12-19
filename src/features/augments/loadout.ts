@@ -501,8 +501,9 @@ export async function importLoadout(
     hasError = true;
     results.push("装备失败：" + String(error));
   }
+  // 海斗不需要选择符文：preferSea 时不写入符文页，只导入流派配装
   const plan = options?.runePlan ?? buildRunes(hero);
-  if (plan) {
+  if (!options?.preferSea && plan) {
     try {
       await desktopBridge.applyRunes(
         hero.id,

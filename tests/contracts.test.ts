@@ -106,6 +106,10 @@ describe("AI 模型默认值（少让用户做选择）", () => {
     for (const p of AI_MODEL_PRESETS) {
       if (p.needsKey) expect(p.endpoint.startsWith("https://")).toBe(true);
     }
+    // 推荐零成本方案：智谱 GLM-4-Flash 免费版
+    const glm = AI_MODEL_PRESETS.find((p) => p.id === "glm");
+    expect(glm?.model).toBe("glm-4-flash");
+    expect(glm?.endpoint).toBe("https://open.bigmodel.cn/api/paas/v4/chat/completions");
   });
 
   it("账号默认配置与 DeepSeek 预设保持一致（不会一个说 DeepSeek、一个填 Ollama）", async () => {

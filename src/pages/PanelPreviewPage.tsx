@@ -12,7 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import { Button } from "@/design-system/components";
-import { badge, teamCard } from "@/features/augments/hudBadge";
+import { teamCard } from "@/features/augments/hudBadge";
 import { tabDetailRect } from "@/features/augments/tabNotes";
 import { DraftStageBackdrop, InGameStageBackdrop, LobbyStageBackdrop } from "@/features/hud/GameStageBackdrop";
 import { HudCanvasPreview } from "@/features/hud/HudCanvasPreview";
@@ -21,6 +21,7 @@ import {
   demoBenchBadges,
   demoCardBadges,
   demoLobbyCard,
+  demoSkinInfo,
   demoTabNotes,
   demoTTeamCards,
 } from "@/dev/demoHudBadges";
@@ -34,6 +35,7 @@ type PreviewId =
   | "lobby-card"
   | "team-cards"
   | "augment-badges"
+  | "skin-info"
   | "bench-badges"
   | "tab-compact"
   | "tab-detail"
@@ -58,7 +60,8 @@ const GROUPS: Group[] = [
     icon: <Users className="h-3.5 w-3.5" />,
     items: [
       { id: "team-cards", name: "队友卡片", when: "选人时 · 左侧队友栏", icon: <Users className="h-4 w-4" /> },
-      { id: "augment-badges", name: "海克斯三选一", when: "三选一出现时 · 卡片下方", icon: <Sparkles className="h-4 w-4" /> },
+      { id: "augment-badges", name: "海克斯三选一", when: "三选一出现时 · 卡内评级 + 卡上说明", icon: <Sparkles className="h-4 w-4" /> },
+      { id: "skin-info", name: "皮肤区英雄说明", when: "锁定英雄后 · 皮肤展示区居中浮层", icon: <Info className="h-4 w-4" /> },
       { id: "bench-badges", name: "备战席胜率", when: "大乱斗/斗魂 · 头像下方", icon: <LayoutGrid className="h-4 w-4" /> },
     ],
   },
@@ -66,9 +69,9 @@ const GROUPS: Group[] = [
     label: "局内对局",
     icon: <Swords className="h-3.5 w-3.5" />,
     items: [
-      { id: "tab-compact", name: "本局战力", when: "按住 Tab · 行外胜率/KD + 行内称号", icon: <ShieldCheck className="h-4 w-4" /> },
+      { id: "tab-compact", name: "本局战力", when: "按住 Tab · 名字线简述（胜率/KD）+ 行首称号与段位", icon: <ShieldCheck className="h-4 w-4" /> },
       { id: "tab-detail", name: "战况分析", when: "Tab + Space · 计分板下方同宽长框", icon: <Crosshair className="h-4 w-4" /> },
-      { id: "build-follow", name: "出装跟随", when: "回城 / 阵亡 / 商店 · 左侧中部空区浮窗", icon: <ShoppingBag className="h-4 w-4" /> },
+      { id: "build-follow", name: "出装跟随", when: "回城 / 阵亡 / 复活后 15 秒 / 商店 · 左侧中部空区浮窗", icon: <ShoppingBag className="h-4 w-4" /> },
     ],
   },
 ];
@@ -77,11 +80,12 @@ const GROUPS: Group[] = [
 const BRIEF: Record<PreviewId, string> = {
   "lobby-card": "客户端匹配大厅里贴在自己玩家卡牌（头像 / 名字 / 称号 / 三个徽章）下方：左边胜率、中间 KD、右边最近 5 场红绿点，按当前队列筛选战绩。只在匹配制大厅出现，主页 / 自定义 / 云顶不叠加。",
   "team-cards": "选人阶段贴在左侧队友栏每一行：近 N 场胜率 / 最近 5 场红绿点 / KDA，三块横向排开。",
-  "augment-badges": "海克斯三选一出现时，评级与胜率贴在每张卡正下方；数据不足时回退到全英雄均值。",
+  "augment-badges": "局内海克斯三选一出现时：每张卡内下方有细分隔线 + 大号评级（‹S› 金色 / ‹A› 红色 / ‹B› 青色 / ‹C› 灰色）+ 选取率 + 最次要的一行提示，卡片正上方浮一个短说明框（星标 + 最多两行玩法要点）。主字大、次要字小，一眼看出该选哪张；数据不足时回退到全英雄均值。",
+  "skin-info": "选人锁定英雄后的皮肤展示区：居中一块半透明深色说明浮层，左列右对齐「玩法：流派名 / 层级·胜率 / 一句话怎么玩」，右列左对齐「高选取率海克斯」（非海斗模式显示「主推符文」）；海斗按流派核心海克斯取前三个，峡谷按当前符文方案取基石与常用符文。",
   "bench-badges": "大乱斗/斗魂备战席里，每个头像左上角是 T1~T5 档位角标，正下方一行小胜率（绿高红低），一眼看出该抢哪个。",
-  "tab-compact": "局内按住 Tab 时不弹窗口：每行外侧只写胜率与 KD；档位称号贴在玩家 ID 右侧（敌方行左右镜像），不挡召唤师技能。",
+  "tab-compact": "局内按住 Tab 时不弹窗口：文字全部落在计分板面板内部的名字线固定留白上——胜率与 KD 写在玩家 ID 与英雄头像之间（左列贴 ID 右侧、右列镜像贴 ID 左侧），档位称号固定在每行行首外侧留白（敌方行左右镜像），称号内侧紧跟段位小字（单双排看单双段位、灵活组排看灵活段位，其它模式取最高段位），不越出面板、不挡头像与召唤师技能。",
   "tab-detail": "局内 Tab + Space 时，在计分板正下方展开一个比计分板略窄的长框：胜率预测、人头/经济/等级/存活/龙塔差值、现在怎么打、重点人物、针对出装、小龙大龙刷新倒计时、选手成色（选人前侦察的大腿与软肋）以及带「我」标记和选人前胜率的五路对位。",
-  "build-follow": "回城到达泉水、阵亡或打开商店时自动弹出（Esc 收起，F8 也可手动开关），浮在左侧中部空区，不挡顶部计时条、队友栏、技能栏与小地图；按局势/海克斯逐件推荐下一件装备。",
+  "build-follow": "回城到达泉水、阵亡、复活后 15 秒内或打开商店时自动弹出（死亡期间一直在；Esc 收起商店/回城来源，F8 也可手动开关），浮在左侧中部空区，不挡顶部计时条、队友栏、技能栏与小地图；顶部提示行固定预留空间，复活/回城后在原地待满 5 秒才淡入提醒离开泉水；按局势/海克斯逐件推荐下一件装备。",
 };
 
 /**
@@ -92,7 +96,7 @@ const TAB_DETAIL = tabDetailRect(2560, 1440);
 const BUILD_W = Math.round(2560 * 0.135);
 const PANEL_SIZES: Record<string, { w: number; h: number }> = {
   "tab-detail": { w: TAB_DETAIL.w, h: TAB_DETAIL.h },
-  "build-follow": { w: BUILD_W, h: Math.round((BUILD_W * 136) / 320) },
+  "build-follow": { w: BUILD_W, h: Math.round((BUILD_W * 188) / 320) },
 };
 
 /** 面板在 2560×1440 屏幕上的真实左上角（与 hud.rs place_tactics/place_build_panel 一致） */
@@ -111,7 +115,7 @@ type PreviewPage = "overview" | "closeup";
 function StageFrame({ children, kind, highlight }: {
   children: React.ReactNode;
   kind: StageKind;
-  highlight: "team" | "bench" | "augment" | "panel" | "tabnotes" | "detail" | "lobby-card";
+  highlight: "team" | "bench" | "augment" | "skin" | "panel" | "tabnotes" | "detail" | "lobby-card";
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -235,7 +239,10 @@ export const PanelPreviewPage = () => {
       return demoTTeamCards().map((spec) => ({ ...teamCard(spec), label: `近 ${spec.games} 场 ${spec.rate} · KDA ${spec.kda}` }));
     }
     if (active === "augment-badges") {
-      return demoCardBadges().map((spec) => ({ ...badge(spec), label: spec.first }));
+      return demoCardBadges();
+    }
+    if (active === "skin-info") {
+      return demoSkinInfo();
     }
     if (active === "bench-badges") {
       // demoBenchBadges 已直接返回绘制结果（角标 + 胜率），无需再过 badge()
@@ -248,9 +255,9 @@ export const PanelPreviewPage = () => {
   }, [active]);
 
   const renderPreview = () => {
-    const isBadge = active === "lobby-card" || active === "team-cards" || active === "augment-badges" || active === "bench-badges" || active === "tab-compact";
+    const isBadge = active === "lobby-card" || active === "team-cards" || active === "augment-badges" || active === "skin-info" || active === "bench-badges" || active === "tab-compact";
     if (isBadge) {
-      const highlight = active === "lobby-card" ? "lobby-card" : active === "team-cards" ? "team" : active === "augment-badges" ? "augment" : active === "bench-badges" ? "bench" : "tabnotes";
+      const highlight = active === "lobby-card" ? "lobby-card" : active === "team-cards" ? "team" : active === "augment-badges" ? "augment" : active === "skin-info" ? "skin" : active === "bench-badges" ? "bench" : "tabnotes";
       if (page === "closeup") {
         return (
           <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden">

@@ -47,10 +47,11 @@ fn dismiss(app: &tauri::AppHandle) {
 }
 
 fn clear_badges() {
+    // 复用分层窗口池：清空只隐藏，避免每次更新/收起都 DestroyWindow 再重建造成主线程卡顿与闪烁
     BADGES.with(|windows| {
-        for hwnd in windows.take() {
+        for hwnd in windows.borrow().iter() {
             unsafe {
-                let _ = DestroyWindow(hwnd);
+                let _ = ShowWindow(*hwnd, SW_HIDE);
             }
         }
     });
@@ -103,6 +104,8 @@ static GAME_HWND: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsiz
 static TACTICS_VISIBLE: AtomicBool = AtomicBool::new(false);
 /// 出装跟随浮窗是否可见；前端轮询用，避免隐藏 WebView 漏事件后停在「同步中」
 static BUILD_VISIBLE: AtomicBool = AtomicBool::new(false);
+/// 泉水提示是否该显示（复活/回城后在泉水待满 5 秒且未移动离开时置位）
+static BUILD_FOUNTAIN_HINT: AtomicBool = AtomicBool::new(false);
 /// 当前玩家是否阵亡（由主循环轮询 live client 数据写入；出装跟随在阵亡期间自动显示）
 static LIVE_SELF_DEAD: AtomicBool = AtomicBool::new(false);
 /// 当前模式能不能回城（大乱斗/海斗/斗魂没有回城，按回城键不该触发出装面板）
@@ -119,6 +122,20 @@ pub fn tactics_visible() -> bool {
 pub fn build_visible() -> bool {
     BUILD_VISIBLE.load(Ordering::Relaxed)
 }
+
+/// 供前端轮询：泉水停留提醒是否该显示
+pub fn build_fountain_hint() -> bool {
+    BUILD_FOUNTAIN_HINT.load(Ordering::Relaxed)
+}
+
+/// 在泉水里待满 5 秒才提醒离开：面板可见、当前存活，且从复活/回城落点起已过阈值
+fn fountain_hint_due(present: bool, dead: bool, since: Option<Instant>, now: Instant) -> bool {
+    present
+        && !dead
+        && since.is_some_and(|t| now.saturating_duration_since(t) >= FOUNTAIN_HINT_AFTER)
+}
+
+const FOUNTAIN_HINT_AFTER: Duration = Duration::from_secs(5);
 
 fn game_in_foreground() -> bool {
     let game = GAME_HWND.load(Ordering::Relaxed);
@@ -284,21 +301,56 @@ fn ensure_key_hook() {
     }
 }
 
+static TACTICS_RECT: Mutex<Option<[i32; 4]>> = Mutex::new(None);
+static BUILD_RECT: Mutex<Option<[i32; 4]>> = Mutex::new(None);
+
+/// 主线程内把已排好位置的战况面板显示出来（等前端把内容画好后再调用，避免先亮空窗）。
+fn reveal_tactics_now(app: &tauri::AppHandle) {
+    if !TACTICS_VISIBLE.load(Ordering::Relaxed) {
+        return;
+    }
+    let rect = *TACTICS_RECT.lock().unwrap();
+    let Some(win) = app.get_webview_window("tactics-overlay") else {
+        return;
+    };
+    let Ok(hwnd) = win.hwnd() else {
+        return;
+    };
+    if let Some([px, py, pw, ph]) = rect {
+        unsafe {
+            let _ = SetWindowPos(
+                hwnd,
+                Some(HWND_TOPMOST),
+                px,
+                py,
+                pw,
+                ph,
+                SWP_NOACTIVATE | SWP_SHOWWINDOW,
+            );
+        }
+    }
+}
+
+/// 前端渲染完战况内容后的确认：立刻显示（可重复调用，已隐藏时忽略）。
+pub fn reveal_tactics(app: &tauri::AppHandle) {
+    let app2 = app.clone();
+    let _ = app.run_on_main_thread(move || reveal_tactics_now(&app2));
+}
+
 /// Tab+Space 的「战况分析」长框：紧贴官方计分板下沿、与计分板同宽，像计分板的下半截。
 /// 按住 Tab 的轻量文字注释不由窗口渲染，而是原生分层文字（present_hud kind="tab"）。
 fn place_tactics(app: &tauri::AppHandle, f: &Frame, visible: bool, detail: bool) {
     let app2 = app.clone();
     let (x, y, w, h) = (f.x, f.y, f.width, f.height);
     let _ = app.run_on_main_thread(move || {
-        let Some(win) = app2.get_webview_window("tactics-overlay") else {
-            return;
-        };
-        let Ok(hwnd) = win.hwnd() else {
-            return;
-        };
         if !visible || !detail {
             TACTICS_VISIBLE.store(false, Ordering::Relaxed);
-            hide_hwnd(hwnd);
+            *TACTICS_RECT.lock().unwrap() = None;
+            if let Some(win) = app2.get_webview_window("tactics-overlay") {
+                if let Ok(hwnd) = win.hwnd() {
+                    hide_hwnd(hwnd);
+                }
+            }
             let _ = app2.emit_to(
                 "tactics-overlay",
                 "riftkit://tactics-show",
@@ -313,22 +365,20 @@ fn place_tactics(app: &tauri::AppHandle, f: &Frame, visible: bool, detail: bool)
         let px = x + (w - pw) / 2;
         let py = y + (hh * 0.645).round() as i32 - 2;
         let ph = (hh * 0.21).max(220.0).round() as i32;
-        unsafe {
-            let _ = SetWindowPos(
-                hwnd,
-                Some(HWND_TOPMOST),
-                px,
-                py,
-                pw,
-                ph,
-                SWP_NOACTIVATE | SWP_SHOWWINDOW,
-            );
-        }
+        *TACTICS_RECT.lock().unwrap() = Some([px, py, pw, ph]);
+        // 先把事件送给前端渲染，前端画完会回调 tactics_ready 再真正显示窗口；
+        // 同时留 120ms 兜底，防止隐藏 WebView 漏事件时窗口一直不出来。
         let _ = app2.emit_to(
             "tactics-overlay",
             "riftkit://tactics-show",
             serde_json::json!({ "show": true, "detail": true }),
         );
+        let fallback = app2.clone();
+        tauri::async_runtime::spawn(async move {
+            tokio::time::sleep(std::time::Duration::from_millis(120)).await;
+            let inner = fallback.clone();
+            let _ = fallback.run_on_main_thread(move || reveal_tactics_now(&inner));
+        });
     });
 }
 
@@ -354,12 +404,12 @@ fn push_tab_state(
 
 /// 出装跟随浮窗的位置与尺寸：左侧中部空区（顶部队友栏/计分条下方、聊天框上方、
 /// Tab 计分板左侧之外），不压技能栏与小地图，也不和商店面板抢位置。
-/// 设计稿 320×136；按对局窗口宽度的 13.5% 取宽，最小 300 逻辑像素。
+/// 设计稿 320×188（只加高不加宽，文字与图标等比放大）；按对局窗口宽度的 13.5% 取宽，最小 300 逻辑像素。
 fn build_panel_rect(x: i32, y: i32, w: i32, h: i32, scale: f64) -> (i32, i32, i32, i32) {
     let wf = w as f64;
     let hf = h as f64;
     let pw = (wf * 0.135).max(300.0 * scale).round() as i32;
-    let ph = ((pw as f64) * (136.0 / 320.0)).round() as i32;
+    let ph = ((pw as f64) * (188.0 / 320.0)).round() as i32;
     let px = x + (wf * 0.012).round() as i32;
     let py = y + (hf * 0.44).round() as i32;
     (px, py, pw, ph)
@@ -434,30 +484,18 @@ fn recall_key_mask() -> u32 {
     mask
 }
 
-/// 出装跟随浮窗：左侧中部空区。回城完成 / 阵亡 / 打开商店时自动显示。
-fn place_build_panel(app: &tauri::AppHandle, f: &Frame, visible: bool) {
-    let app2 = app.clone();
-    let (x, y, w, h) = (f.x, f.y, f.width, f.height);
-    let _ = app.run_on_main_thread(move || {
-        let Some(win) = app2.get_webview_window("build-overlay") else {
-            return;
-        };
-        let Ok(hwnd) = win.hwnd() else {
-            return;
-        };
-        if !visible {
-            BUILD_VISIBLE.store(false, Ordering::Relaxed);
-            hide_hwnd(hwnd);
-            let _ = app2.emit_to(
-                "build-overlay",
-                "riftkit://build-show",
-                serde_json::json!({ "show": false }),
-            );
-            return;
-        }
-        let scale = win.scale_factor().unwrap_or(1.0);
-        let (px, py, pw, ph) = build_panel_rect(x, y, w, h, scale);
-        BUILD_VISIBLE.store(true, Ordering::Relaxed);
+fn reveal_build_now(app: &tauri::AppHandle) {
+    if !BUILD_VISIBLE.load(Ordering::Relaxed) {
+        return;
+    }
+    let rect = *BUILD_RECT.lock().unwrap();
+    let Some(win) = app.get_webview_window("build-overlay") else {
+        return;
+    };
+    let Ok(hwnd) = win.hwnd() else {
+        return;
+    };
+    if let Some([px, py, pw, ph]) = rect {
         unsafe {
             let _ = SetWindowPos(
                 hwnd,
@@ -469,11 +507,55 @@ fn place_build_panel(app: &tauri::AppHandle, f: &Frame, visible: bool) {
                 SWP_NOACTIVATE | SWP_SHOWWINDOW,
             );
         }
+    }
+}
+
+/// 前端渲染完出装内容后的确认：立刻显示（已隐藏时忽略）。
+pub fn reveal_build(app: &tauri::AppHandle) {
+    let app2 = app.clone();
+    let _ = app.run_on_main_thread(move || reveal_build_now(&app2));
+}
+
+/// 出装跟随浮窗：左侧中部空区。回城完成 / 阵亡 / 打开商店时自动显示。
+fn place_build_panel(app: &tauri::AppHandle, f: &Frame, visible: bool) {
+    let app2 = app.clone();
+    let (x, y, w, h) = (f.x, f.y, f.width, f.height);
+    let _ = app.run_on_main_thread(move || {
+        if !visible {
+            BUILD_VISIBLE.store(false, Ordering::Relaxed);
+            BUILD_FOUNTAIN_HINT.store(false, Ordering::Relaxed);
+            *BUILD_RECT.lock().unwrap() = None;
+            if let Some(win) = app2.get_webview_window("build-overlay") {
+                if let Ok(hwnd) = win.hwnd() {
+                    hide_hwnd(hwnd);
+                }
+            }
+            let _ = app2.emit_to(
+                "build-overlay",
+                "riftkit://build-show",
+                serde_json::json!({ "show": false }),
+            );
+            return;
+        }
+        let Some(win) = app2.get_webview_window("build-overlay") else {
+            return;
+        };
+        let scale = win.scale_factor().unwrap_or(1.0);
+        let (px, py, pw, ph) = build_panel_rect(x, y, w, h, scale);
+        BUILD_VISIBLE.store(true, Ordering::Relaxed);
+        *BUILD_RECT.lock().unwrap() = Some([px, py, pw, ph]);
+        // 先让前端确认内容已渲染（build_ready 后显示），120ms 兜底
         let _ = app2.emit_to(
             "build-overlay",
             "riftkit://build-show",
             serde_json::json!({ "show": true }),
         );
+        let fallback = app2.clone();
+        tauri::async_runtime::spawn(async move {
+            tokio::time::sleep(std::time::Duration::from_millis(120)).await;
+            let inner = fallback.clone();
+            let _ = fallback.run_on_main_thread(move || reveal_build_now(&inner));
+        });
     });
 }
 
@@ -528,18 +610,20 @@ fn only_hit_visible_portraits() {
     assert_eq!(portrait_at(bounds, POINT { x: 550, y: 632 }), None);
 }
 
-/// 出装跟随浮窗的四个来源：任一成立就显示（F8 手动 / 商店 / 阵亡 / 回城完成）。
+/// 出装跟随浮窗的五个来源：任一成立就显示
+/// （F8 手动 / 商店 / 阵亡 / 回城完成 / 复活后泉水宽限 15 秒）。
 #[derive(Default, Clone, Copy)]
 struct BuildSources {
     manual: bool,
     shop: bool,
     death: bool,
     recall: bool,
+    respawn: bool,
 }
 
 impl BuildSources {
     fn any(&self) -> bool {
-        self.manual || self.shop || self.death || self.recall
+        self.manual || self.shop || self.death || self.recall || self.respawn
     }
 }
 
@@ -560,7 +644,11 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
         let mut prev_recall_down = false;
         let mut recall_due: Option<Instant> = None;
         let mut recall_hide_at: Option<Instant> = None;
+        let mut respawn_hide_at: Option<Instant> = None;
+        // 复活/回城落点时刻：用于「在泉水待满 5 秒」才显示提示；移动或施放后清零
+        let mut fountain_since: Option<Instant> = None;
         let mut prev_cancel_mask: u32 = 0;
+        let mut prev_fountain_input_mask: u32 = 0;
         let mut prev_build_down = false;
         let mut prev_shop_down = false;
         let mut prev_esc_down = false;
@@ -585,6 +673,10 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
                     build_shown = false;
                     recall_due = None;
                     recall_hide_at = None;
+                    respawn_hide_at = None;
+                    fountain_since = None;
+                    prev_fountain_input_mask = 0;
+                    BUILD_FOUNTAIN_HINT.store(false, Ordering::Relaxed);
                     if let Some(lf) = last_frame.as_ref() {
                         place_build_panel(&app, lf, false);
                     }
@@ -667,7 +759,7 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
                 place_tactics(&app, &f, tab_held && tab_detail, tab_detail);
             }
 
-            // ---- 出装跟随：阵亡期间一直显示，复活即收起 ----
+            // ---- 出装跟随：阵亡期间一直显示；复活后保留 15 秒方便买装备并提醒离开泉水 ----
             let dead_now = LIVE_SELF_DEAD.load(Ordering::Relaxed);
             if dead_now != prev_dead {
                 prev_dead = dead_now;
@@ -675,6 +767,16 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
                 if dead_now {
                     recall_due = None;
                     recall_hide_at = None;
+                    respawn_hide_at = None;
+                    build.respawn = false;
+                    fountain_since = None;
+                    prev_fountain_input_mask = 0;
+                    BUILD_FOUNTAIN_HINT.store(false, Ordering::Relaxed);
+                } else {
+                    build.respawn = true;
+                    respawn_hide_at = Some(Instant::now() + Duration::from_secs(15));
+                    fountain_since = Some(Instant::now());
+                    prev_fountain_input_mask = recall_key_mask();
                 }
                 crate::game_ui::diag("keys", &format!("self dead={dead_now}"));
             }
@@ -706,6 +808,8 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
                     recall_due = None;
                     build.recall = true;
                     recall_hide_at = Some(Instant::now() + Duration::from_secs(15));
+                    fountain_since = Some(Instant::now());
+                    prev_fountain_input_mask = recall_key_mask();
                     crate::game_ui::diag("keys", "recall complete -> build panel open");
                 }
             }
@@ -714,6 +818,13 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
                     recall_hide_at = None;
                     build.recall = false;
                     crate::game_ui::diag("keys", "recall panel timeout");
+                }
+            }
+            if let Some(hide_at) = respawn_hide_at {
+                if Instant::now() >= hide_at {
+                    respawn_hide_at = None;
+                    build.respawn = false;
+                    crate::game_ui::diag("keys", "respawn panel timeout");
                 }
             }
 
@@ -725,6 +836,10 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
                     build = BuildSources::default();
                     recall_due = None;
                     recall_hide_at = None;
+                    respawn_hide_at = None;
+                    fountain_since = None;
+                    prev_fountain_input_mask = 0;
+                    BUILD_FOUNTAIN_HINT.store(false, Ordering::Relaxed);
                 } else {
                     build.manual = true;
                 }
@@ -744,21 +859,52 @@ fn spawn_hotkey_task(app: tauri::AppHandle, service: Arc<GameStateService>) {
             }
             prev_shop_down = shop_down;
 
-            // Esc 收起出装跟随（阵亡期间也不会反复弹回来，等下一次阵亡再触发）
+            // Esc 收起商店 / 回城 / 复活宽限 / 手动呼出；阵亡来源保留，死亡期间面板一直在
             let esc_down =
                 HOOK_ESC_DOWN.load(Ordering::Relaxed) || unsafe { GetAsyncKeyState(0x1B) < 0 };
             if esc_down && !prev_esc_down && build.any() {
-                build = BuildSources::default();
+                build.manual = false;
+                build.shop = false;
+                build.recall = false;
+                build.respawn = false;
                 recall_due = None;
                 recall_hide_at = None;
-                crate::game_ui::diag("keys", "esc -> build panel closed");
+                respawn_hide_at = None;
+                fountain_since = None;
+                prev_fountain_input_mask = 0;
+                if !build.death {
+                    BUILD_FOUNTAIN_HINT.store(false, Ordering::Relaxed);
+                }
+                crate::game_ui::diag(
+                    "keys",
+                    &format!("esc -> build panel closed (death={})", build.death),
+                );
             }
             prev_esc_down = esc_down;
+
+            // 泉水计时：一旦点了鼠标移动/施放技能/用物品，就认为已经离开泉水，不再提醒
+            let fountain_input = recall_key_mask();
+            let fountain_new_press = fountain_input & !prev_fountain_input_mask;
+            prev_fountain_input_mask = fountain_input;
+            if fountain_since.is_some() && (fountain_new_press != 0 || dead_now) {
+                fountain_since = None;
+                if fountain_new_press != 0 {
+                    crate::game_ui::diag(
+                        "keys",
+                        &format!("fountain timer cleared by input mask={fountain_new_press}"),
+                    );
+                }
+            }
 
             let visible = build.any();
             if visible != build_shown {
                 build_shown = visible;
                 place_build_panel(&app, &f, visible);
+            }
+            let hint = fountain_hint_due(visible, dead_now, fountain_since, Instant::now());
+            if hint != BUILD_FOUNTAIN_HINT.load(Ordering::Relaxed) {
+                BUILD_FOUNTAIN_HINT.store(hint, Ordering::Relaxed);
+                crate::game_ui::diag("keys", &format!("fountain hint={hint}"));
             }
 
             HOOK_BUILD_TOGGLE.store(false, Ordering::Relaxed);
@@ -973,9 +1119,12 @@ impl Frame {
             "history" => return self.draft && self.team && labels.is_empty(),
             // team：左侧 5 行队友战绩条 + 顶部备战席每个头像的「档位角标 + 小胜率」两个 label（最多 10×2=20），合计上限 25
             "team" if self.draft && self.team && (1..=25).contains(&labels.len()) => {}
-            "cards" if self.scan && (2..=3).contains(&labels.len()) => {}
-            // tab：局内按住计分板键时，行外「胜率 / KD」小字 + 行内 ID 右侧档位称号，最多 10 人 × 2
-            "tab" if !self.draft && self.tab && (1..=20).contains(&labels.len()) => {}
+            // cards：选人牌面徽章 / 局内海克斯三选一（每张卡 2 个图层：卡内大评级 + 卡上短说明），最多 4 张卡
+            "cards" if self.scan && (2..=8).contains(&labels.len()) => {}
+            // skin：选人锁定英雄后的皮肤展示页，英雄简要说明浮层（玩法 / 层级胜率 / 高选取率海克斯或主推符文）
+            "skin" if self.draft && self.team && (1..=4).contains(&labels.len()) => {}
+            // tab：局内按住计分板键时，计分板名字线上的「胜率 / KD」简述 + 行首档位称号 + 段位小字，最多 10 人 × 3
+            "tab" if !self.draft && self.tab && (1..=30).contains(&labels.len()) => {}
             // lobby：客户端匹配大厅玩家卡牌下方的战绩卡（单张）
             "lobby" if self.lobby_card && labels.len() == 1 => {}
             _ => return false,
@@ -1022,6 +1171,24 @@ impl Frame {
                         && l.w <= self.width / 5
                         && l.h <= self.height / 10
                 }
+                "skin" => {
+                    // 皮肤展示区中上部：居中说明浮层（玩法 / 层级胜率 / 符文或海克斯），不能飘到边缘
+                    l.x >= self.width / 6
+                        && l.x + l.w <= self.width * 5 / 6
+                        && l.y >= self.height / 3
+                        && l.y + l.h <= self.height * 4 / 5
+                        && l.w <= self.width / 2
+                        && l.h <= self.height / 5
+                }
+                "cards" => {
+                    // 卡牌区域（中段上下）：卡内评级信息块 + 卡片正上方短说明框
+                    l.w <= self.width / 3
+                        && l.h <= self.height / 5
+                        && l.y >= self.height / 12
+                        && l.y + l.h <= self.height * 92 / 100
+                        && l.x >= self.width / 12
+                        && l.x + l.w <= self.width * 11 / 12
+                }
                 _ => l.w <= self.width / 4 && l.h <= self.height / 10 && l.y >= self.height / 4,
             }
         })
@@ -1029,7 +1196,28 @@ impl Frame {
 }
 
 // 使用独立小位图，既没有跨行的矩形底板，也不依赖 WebView 透明合成或窗口裁剪。
-fn bitmap_window(frame: &Frame, l: &Label) -> windows::core::Result<HWND> {
+// 分层窗口放进线程本地池里复用：更新时只换位图与位置（UpdateLayeredWindow），
+// 不再每次刷新都 CreateWindowEx / DestroyWindow，按住 Tab 时文字条切换更跟手、不闪。
+fn create_badge_window() -> windows::core::Result<HWND> {
+    unsafe {
+        CreateWindowExW(
+            WS_EX_LAYERED | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW,
+            windows::core::w!("STATIC"),
+            windows::core::w!("RiftKit HUD"),
+            WS_POPUP,
+            0,
+            0,
+            1,
+            1,
+            None,
+            None,
+            None,
+            None,
+        )
+    }
+}
+
+fn update_badge_window(hwnd: HWND, frame: &Frame, l: &Label) -> windows::core::Result<()> {
     let mut data = STANDARD
         .decode(&l.pixels)
         .map_err(|_| windows::core::Error::from(windows::Win32::Foundation::E_INVALIDARG))?;
@@ -1078,42 +1266,23 @@ fn bitmap_window(frame: &Frame, l: &Label) -> windows::core::Result<HWND> {
         }
         std::ptr::copy_nonoverlapping(data.as_ptr(), bits.cast(), data.len());
         let prev = SelectObject(dc, bitmap.into());
-        let result = CreateWindowExW(
-            WS_EX_LAYERED | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW,
-            windows::core::w!("STATIC"),
-            windows::core::w!("RiftKit HUD"),
-            WS_POPUP,
-            pos.x,
-            pos.y,
-            l.w,
-            l.h,
+        let result = UpdateLayeredWindow(
+            hwnd,
             None,
-            None,
-            None,
-            None,
-        )
-        .and_then(|hwnd| {
-            let drawn = UpdateLayeredWindow(
-                hwnd,
-                None,
-                Some(&pos),
-                Some(&size),
-                Some(dc),
-                Some(&POINT::default()),
-                COLORREF(0),
-                Some(&blend),
-                ULW_ALPHA,
-            );
-            if drawn.is_err() {
-                let _ = DestroyWindow(hwnd);
-            }
-            drawn.map(|_| hwnd)
-        });
+            Some(&pos),
+            Some(&size),
+            Some(dc),
+            Some(&POINT::default()),
+            COLORREF(0),
+            Some(&blend),
+            ULW_ALPHA,
+        );
         SelectObject(dc, prev);
         let _ = DeleteObject(bitmap.into());
         let _ = DeleteDC(dc);
-        result
+        result?;
     }
+    Ok(())
 }
 
 pub fn present(
@@ -1173,7 +1342,6 @@ pub fn present(
             return;
         }
         *CARDS_AT.lock().unwrap() = None;
-        clear_badges();
         hide_history(&win);
         let accepted = f.accepts(&kind, &labels);
         crate::game_ui::diag(
@@ -1187,9 +1355,11 @@ pub fn present(
             ),
         );
         if !accepted {
+            clear_badges();
             return;
         }
         if kind == "history" {
+            clear_badges();
             if let Ok(hwnd) = win.hwnd() {
                 let w = (f.width * 58 / 100).min(1500);
                 let h = (f.height * 70 / 100).min(1050);
@@ -1207,29 +1377,53 @@ pub fn present(
             }
             return;
         }
-        for label in labels {
-            let Ok(hwnd) = bitmap_window(&f, &label) else {
-                clear_badges();
-                return;
-            };
-            BADGES.with(|v| v.borrow_mut().push(hwnd));
-            if unsafe {
-                SetWindowPos(
-                    hwnd,
-                    Some(HWND_TOPMOST),
-                    0,
-                    0,
-                    0,
-                    0,
-                    SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE | SWP_SHOWWINDOW,
-                )
+        BADGES.with(|pool| {
+            let mut pool = pool.borrow_mut();
+            let mut failed = false;
+            let mut used = 0usize;
+            for label in &labels {
+                if used == pool.len() {
+                    match create_badge_window() {
+                        Ok(hwnd) => pool.push(hwnd),
+                        Err(_) => {
+                            failed = true;
+                            break;
+                        }
+                    }
+                }
+                let hwnd = pool[used];
+                if update_badge_window(hwnd, &f, label).is_err() {
+                    failed = true;
+                    break;
+                }
+                if unsafe {
+                    SetWindowPos(
+                        hwnd,
+                        Some(HWND_TOPMOST),
+                        0,
+                        0,
+                        0,
+                        0,
+                        SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE | SWP_SHOWWINDOW,
+                    )
+                }
+                .is_err()
+                {
+                    failed = true;
+                    break;
+                }
+                used += 1;
             }
-            .is_err()
-            {
-                clear_badges();
+            let visible = if failed { 0 } else { used };
+            for hwnd in pool.iter().skip(visible) {
+                unsafe {
+                    let _ = ShowWindow(*hwnd, SW_HIDE);
+                }
+            }
+            if failed {
                 return;
             }
-        }
+        });
         if kind == "cards" {
             *CARDS_AT.lock().unwrap() = Some(Instant::now());
         }
@@ -1277,6 +1471,99 @@ fn no_draft_badges_in_game() {
     f.scan = true;
     assert!(!f.accepts("cards", &rows[..1]));
     assert!(f.accepts("cards", &rows[1..3]));
+}
+
+/// 局内海克斯三选一：每张卡两个 label（卡内评级信息 + 卡上短说明），四张卡 8 个也放行；越界/超宽拒绝
+#[test]
+fn accepts_ingame_augment_card_layers() {
+    let mut f = Frame {
+        x: 0,
+        y: 0,
+        width: 1920,
+        height: 1080,
+        team: false,
+        draft: false,
+        scan: true,
+        tab: false,
+        champion: None,
+        epoch: 1,
+        generation: 1,
+        lobby: None,
+        lobby_card: false,
+        match_id: None,
+    };
+    let label = |x: i32, y: i32, w: i32, h: i32| Label {
+        x,
+        y,
+        w,
+        h,
+        pixels: String::new(),
+    };
+    let mut two = vec![label(260, 120, 420, 80), label(260, 300, 420, 160)];
+    assert!(f.accepts("cards", &two));
+    // 四张卡 × 2 层 = 8 个放行，超过 8 个拒绝
+    let mut eight: Vec<Label> = (0..8)
+        .map(|i| label(260 + (i % 4) * 300, if i < 4 { 120 } else { 300 }, 280, 100))
+        .collect();
+    assert!(f.accepts("cards", &eight));
+    eight.push(label(260, 120, 280, 100));
+    assert!(!f.accepts("cards", &eight));
+    // 卡内信息块掉到屏幕底部 / 顶部说明框顶出安全带 / 超过 1/3 屏宽都拒绝
+    two[1].y = 900;
+    assert!(!f.accepts("cards", &two));
+    two[1].y = 300;
+    two[0].y = 60;
+    assert!(!f.accepts("cards", &two));
+    two[0].y = 120;
+    two[1].w = 700;
+    assert!(!f.accepts("cards", &two));
+    // 选人阶段没有扫描（scan=false）不接受局内 cards
+    f.scan = false;
+    assert!(!f.accepts("cards", &two));
+}
+
+/// 选人锁定英雄后的皮肤展示区说明浮层：只在 draft+team 接受单个居中浮层
+#[test]
+fn accepts_skin_info_in_draft_team_only() {
+    let mut f = Frame {
+        x: 0,
+        y: 0,
+        width: 1920,
+        height: 1080,
+        team: true,
+        draft: true,
+        scan: false,
+        tab: false,
+        champion: None,
+        epoch: 1,
+        generation: 1,
+        lobby: None,
+        lobby_card: false,
+        match_id: None,
+    };
+    let label = |x: i32, y: i32, w: i32, h: i32| Label {
+        x,
+        y,
+        w,
+        h,
+        pixels: String::new(),
+    };
+    // 2560 屏上 760×137 的说明浮层缩到 1920×1080：宽 570 高 103
+    let skin = vec![label(675, 540, 570, 103)];
+    assert!(f.accepts("skin", &skin));
+    // 高度超过 1/5 屏高或太靠边拒绝
+    assert!(!f.accepts("skin", &[label(675, 540, 570, 260)]));
+    assert!(!f.accepts("skin", &[label(20, 540, 570, 103)]));
+    // 超过 4 个图层 / 0 个拒绝
+    let five: Vec<Label> = (0..5).map(|_| label(675, 540, 570, 103)).collect();
+    assert!(!f.accepts("skin", &five));
+    assert!(!f.accepts("skin", &[]));
+    // 非选人 / 没有队伍界面不接受
+    f.draft = false;
+    assert!(!f.accepts("skin", &skin));
+    f.draft = true;
+    f.team = false;
+    assert!(!f.accepts("skin", &skin));
 }
 
 /// 备战席药丸：顶部安全带内放行，超出 y<=0.18H 或过宽都拒绝
@@ -1504,7 +1791,8 @@ fn native_badge_has_only_its_own_bounds() {
         h: 24,
         pixels: STANDARD.encode(vec![122u8; 264 * 24 * 4]),
     };
-    let hwnd = bitmap_window(&f, &label).unwrap();
+    let hwnd = create_badge_window().unwrap();
+    update_badge_window(hwnd, &f, &label).unwrap();
     unsafe {
         let mut rect = RECT::default();
         GetWindowRect(hwnd, &mut rect).unwrap();
@@ -1556,22 +1844,52 @@ fn native_history_cannot_outlive_draft() {
 #[test]
 fn build_panel_sits_in_left_middle_empty_zone() {
     let (px, py, pw, ph) = build_panel_rect(0, 0, 3840, 2160, 1.5);
-    // 宽取 13.5% 屏宽，高按 320×136 设计稿等比
+    // 宽取 13.5% 屏宽，高按 320×188 设计稿等比
     assert_eq!(pw, (3840.0 * 0.135_f64).round() as i32);
-    assert_eq!(ph, ((pw as f64) * (136.0 / 320.0)).round() as i32);
+    assert_eq!(ph, ((pw as f64) * (188.0 / 320.0)).round() as i32);
     assert_eq!(px, (3840.0 * 0.012_f64).round() as i32);
     assert_eq!(py, (2160.0 * 0.44_f64).round() as i32);
     // 左侧留白、垂直居中偏下：顶部 30% 以上放队友栏/计时条，底部 70% 以下是聊天框/技能栏
     assert!(px > 0 && px + pw < 3840 / 5);
     assert!(py > 2160 * 30 / 100);
     assert!(py + ph < 2160 * 65 / 100);
-    // 小窗口按最小 300 逻辑像素兜底，不缩成看不清
-    let (_, _, pw720, _) = build_panel_rect(0, 0, 1280, 720, 1.0);
+    // 小窗口按最小 300 逻辑像素兜底，不缩成看不清；加高后底边仍不压聊天框/技能栏
+    let (_, py720, pw720, ph720) = build_panel_rect(0, 0, 1280, 720, 1.0);
     assert_eq!(pw720, 300);
+    assert!(py720 + ph720 < 720 * 70 / 100);
     // 多显示器偏移时跟随游戏窗口平移
     let (ox, oy, _, _) = build_panel_rect(1920, 200, 3840, 2160, 1.5);
     assert_eq!(ox - px, 1920);
     assert_eq!(oy - py, 200);
+}
+
+#[test]
+fn build_sources_keep_panel_for_respawn_and_death() {
+    assert!(BuildSources {
+        death: true,
+        ..Default::default()
+    }
+    .any());
+    assert!(BuildSources {
+        respawn: true,
+        ..Default::default()
+    }
+    .any());
+    assert!(!BuildSources::default().any());
+}
+
+#[test]
+fn fountain_hint_only_after_five_seconds_alive_in_fountain() {
+    let now = Instant::now();
+    let fresh = now - Duration::from_millis(4200);
+    let due = now - Duration::from_secs(5);
+    // 不到 5 秒、面板不可见或已阵亡时不提醒
+    assert!(!fountain_hint_due(true, false, Some(fresh), now));
+    assert!(!fountain_hint_due(false, false, Some(due), now));
+    assert!(!fountain_hint_due(true, true, Some(due), now));
+    assert!(!fountain_hint_due(true, false, None, now));
+    // 存活且已待满 5 秒才提醒
+    assert!(fountain_hint_due(true, false, Some(due), now));
 }
 
 #[test]
@@ -1624,7 +1942,7 @@ fn reads_self_dead_from_live_game_data() {
     assert!(game_allows_recall(&serde_json::json!({})));
 }
 
-/// 行外文字 + 行内称号共 20 个 label 仍放行，超过 20 个拒绝
+/// 名字线简述 + 行首称号 + 段位共 30 个 label 仍放行，超过 30 个拒绝
 #[test]
 fn accepts_tab_notes_with_tier_tags() {
     let mut f = Frame {
@@ -1654,9 +1972,9 @@ fn accepts_tab_notes_with_tier_tags() {
             })
             .collect()
     };
-    let labels = many(20);
+    let labels = many(30);
     assert!(f.accepts("tab", &labels));
-    assert!(!f.accepts("tab", &many(21)));
+    assert!(!f.accepts("tab", &many(31)));
     // 称号落在行内 ID 线附近，必须仍在中段安全带内
     let out = vec![Label {
         x: 120,

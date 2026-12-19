@@ -1,4 +1,3 @@
-import { PowerNote } from "@/features/scoring/PowerNote";
 import type { ComputedScoutSlot } from "./chatReportFormatter";
 
 interface RadarMetric {
@@ -40,8 +39,8 @@ function hexPoints(values: number[], cx: number, cy: number, radius: number): Ar
 const fmt = (pts: Array<[number, number]>) => pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
 
 /**
- * 右下角「个人战力总览」：六边形雷达 + 战力数值 + 战力说明。
- * 原本跟在玩家名字后面的「战力 XXX / 战力说明」整体搬到这里。
+ * 右下角「个人战力总览」：六边形雷达 + 战力数值。
+ * 查战绩是快速直接的面板，这里不再放「战力说明」弹窗入口。
  */
 export const PowerRadarCard = ({ item }: { item: ComputedScoutSlot }) => {
   const metrics = radarMetrics(item);
@@ -59,10 +58,7 @@ export const PowerRadarCard = ({ item }: { item: ComputedScoutSlot }) => {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-[12px] font-semibold text-[var(--sg-ink-0)]">个人战力总览</span>
         {item.agg.validCount > 0 ? (
-          <span className="inline-flex items-center gap-2">
-            <strong className="text-[12px] font-semibold text-[var(--sg-blue)]">战力 {item.agg.power}</strong>
-            <PowerNote sample={item.agg} />
-          </span>
+          <strong className="text-[12px] font-semibold text-[var(--sg-blue)]">战力 {item.agg.power}</strong>
         ) : null}
       </div>
 

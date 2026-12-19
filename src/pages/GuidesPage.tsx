@@ -1,9 +1,11 @@
-import { BuildLab, GameText } from "@/features/augments/BuildLab";
+import { BuildLab } from "@/features/augments/BuildLab";
+import { GameText } from "@/features/augments/GameText";
 import { useEffect, useMemo, useState } from "react";
 import { Download, Search, Star, WandSparkles } from "lucide-react";
 import { roleLabel, roleShort } from "@/data/roleLabels";
 import { buildRunePresets, importLoadout, importRunes, matchRunePlanForBuild } from "@/features/augments/loadout";
 import { importShop } from "@/features/augments/shop";
+import { BuildStyleList } from "@/features/augments/BuildStyleList";
 import { modeRecommendation } from "@/features/recommendations/modeRecommendations";
 import { championSkillMechanics, parseSkillPriority } from "@/features/skills/skillMechanics";
 
@@ -237,9 +239,14 @@ export const GuidesPage = ({
       ...sea.map((b) => ({ ...b, label: stripMode(b.label), tag: "海斗" })),
     ];
     const seen = new Set<string>();
+    const seenItems = new Set<string>();
     return list.filter((b) => {
       if (seen.has(b.id)) return false;
       seen.add(b.id);
+      // 大乱斗直接复用峡谷流派时，装备完全一致就只留一条，避免列表里出现两套同名流派
+      const itemsKey = b.items.join("|");
+      if (b.tag === "大乱斗" && seenItems.has(itemsKey)) return false;
+      seenItems.add(itemsKey);
       return true;
     });
   }, [selectedChamp]);
@@ -273,6 +280,15 @@ export const GuidesPage = ({
         [selectedChamp.id]: { buildId: nextBuildId, runeId: nextRuneId },
       },
     }));
+  };
+  const selectBuildPreset = (nextId: string) => {
+    setBuildPresetId(nextId);
+    const nextBuild = champBuildPresets.find((b) => b.id === nextId);
+    // 海斗不需要符文：只有非海斗流派才联动匹配符文页
+    const matched = nextBuild?.isSea ? null : matchRunePlanForBuild(nextBuild, champRunePresets);
+    const nextRuneId = matched ? matched.id : (activeRunePlan?.id ?? runePresetId);
+    if (matched) setRunePresetId(matched.id);
+    saveHeroLoadoutPref(nextId, nextRuneId);
   };
   const gradeClass = (grade?: string) =>
     grade === "S"
@@ -437,7 +453,7 @@ export const GuidesPage = ({
                     onClick={() =>
                       void importLoadout(selectedChamp, {
                         allowOutsideChampSelect: true,
-                        runePlan: activeRunePlan ?? undefined,
+                        runePlan: activeBuildPreset?.isSea ? undefined : (activeRunePlan ?? undefined),
                         buildPresetId: importBuildId,
                         preferSea: activeBuildPreset?.isSea ?? false,
                       })
@@ -487,37 +503,16 @@ export const GuidesPage = ({
                 </div>
               </div>
 
-              <div className="guide-build grid gap-3 md:grid-cols-2">
+              <div className={`guide-build grid gap-3 ${activeBuildPreset?.isSea ? "" : "md:grid-cols-2"}`}>
                 <div className="flex flex-col rounded-[14px] bg-[var(--sg-fill-1)] p-3">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex min-w-0 flex-1 items-center gap-2">
-                      <span className="shrink-0 text-[13px] font-semibold">推荐出装</span>
+                      <span className="shrink-0 text-[13px] font-semibold">推荐出装 · 流派</span>
                       {activeBuildPreset ? (
-                        <PresetSelect
-                          ariaLabel="选择出装方案"
-                          className="max-w-[240px] flex-1"
-                          value={activeBuildPreset.id}
-                          onChange={(nextId) => {
-                            setBuildPresetId(nextId);
-                            const nextBuild = champBuildPresets.find((b) => b.id === nextId);
-                            const matched = matchRunePlanForBuild(nextBuild, champRunePresets);
-                            const nextRuneId = matched ? matched.id : (activeRunePlan?.id ?? runePresetId);
-                            if (matched) setRunePresetId(matched.id);
-                            saveHeroLoadoutPref(nextId, nextRuneId);
-                          }}
-                          options={champBuildPresets.map((b) => ({
-                            id: b.id,
-                            label: b.label,
-                            tag: b.tag,
-                            preview: b.items.slice(0, 6).map((it, idx) => (
-                              <ItemIcon
-                                key={`${it}-${idx}`}
-                                itemRef={it.replace(/\s*[x×]\d+$/, "")}
-                                size="xs"
-                              />
-                            )),
-                          }))}
-                        />
+                        <span className="truncate text-[11px] text-[var(--sg-ink-2)]">
+                          已选：{activeBuildPreset.title ?? activeBuildPreset.label}
+                          {activeBuildPreset.isSea ? "（海斗无需选符文）" : ""}
+                        </span>
                       ) : null}
                     </div>
                     <Button
@@ -532,26 +527,19 @@ export const GuidesPage = ({
                     </Button>
                   </div>
 
-                  <div className="mt-2.5 flex min-h-[62px] flex-1 items-center rounded-[10px] bg-[var(--sg-glass-bg-strong)] px-3 py-2">
-                    {activeBuildPreset ? (
-                      <div className="grid w-full grid-cols-6 gap-2">
-                        {activeBuildPreset.items.slice(0, 6).map((it, idx) => (
-                          <div
-                            key={`${it}-${idx}`}
-                            title={it}
-                            className="flex flex-col items-center gap-1"
-                          >
-                            <ItemIcon itemRef={it.replace(/\s*[x×]\d+$/, "")} size="md" />
-                            <span className="w-full truncate text-center text-[10px] text-[var(--sg-ink-2)]">
-                              {it}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    ) : null}
+                  <div className="mt-2.5 min-h-[62px] flex-1">
+                    <div className="sg-scroll max-h-[228px] overflow-y-auto pr-0.5">
+                      <BuildStyleList
+                        presets={champBuildPresets}
+                        activeId={activeBuildPreset?.id ?? ""}
+                        onSelect={selectBuildPreset}
+                        dense
+                      />
+                    </div>
                   </div>
                 </div>
 
+                {!activeBuildPreset?.isSea ? (
                 <div className="flex flex-col rounded-[14px] bg-[var(--sg-fill-1)] p-3">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -610,6 +598,7 @@ export const GuidesPage = ({
                     ) : null}
                   </div>
                 </div>
+                ) : null}
               </div>
 
               <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5">

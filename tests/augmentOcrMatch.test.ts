@@ -107,6 +107,24 @@ describe("三选一：英雄样本缺失时的兜底", () => {
     expect(typeof result.matches[1].winRate).toBe("number");
   });
 
+  it("英雄样本不足 100 场时退回全英雄均值：不给空档位，也不显示失真的选择率", () => {
+    // 辛德拉 × 转得我眩晕了：英雄样本只有 98 场（45.54%、选取 0.04%），旧版会显示「— · 胜率 45.5% · 选取 0.0%」
+    const result = buildAugmentOcrResult(cap(["转得我眩晕了", "尤里卡"]), 134);
+    const small = result.matches[0];
+    expect(small.matched).toBe(true);
+    expect(small.route).toBe("全英雄均值");
+    expect(small.grade).toBe("C");
+    expect(small.winRate).toBeCloseTo(45.11, 2);
+    expect(small.pick).toBeUndefined();
+    // 同一英雄 × 尤里卡样本充足，仍走英雄实测（54.09%、选取 19.25%），不标均值
+    const hero = result.matches[1];
+    expect(hero.name).toBe("尤里卡");
+    expect(hero.route).toBeUndefined();
+    expect(hero.winRate).toBeCloseTo(54.09, 2);
+    expect(hero.pick).toBeCloseTo(19.25, 2);
+    expect(hero.grade).toBeTruthy();
+  });
+
   it("三张都能匹配时三张都出标签：哪怕某张连全局数据都没有，也不丢掉中间那张", () => {
     const labels = cardLabels(cap(["史莱姆时间", "尤里卡", "歌利亚巨人"]), 103);
     expect(labels).toHaveLength(3);

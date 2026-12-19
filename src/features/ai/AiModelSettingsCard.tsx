@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, KeyRound } from "lucide-react";
+import { Check, KeyRound, Sparkles } from "lucide-react";
 import { Button, Input, SectionCard, StatusPill } from "@/design-system/components";
 import {
   AI_MODEL_PRESETS,
@@ -62,7 +62,11 @@ export const AiModelSettingsCard = () => {
       return;
     }
     if (!md) {
-      pushToast({ tone: "warning", title: "还差模型名称", detail: "DeepSeek 填 deepseek-chat 即可" });
+      pushToast({
+        tone: "warning",
+        title: "还差模型名称",
+        detail: "DeepSeek 填 deepseek-chat；GLM 免费版填 glm-4-flash",
+      });
       return;
     }
 
@@ -79,7 +83,8 @@ export const AiModelSettingsCard = () => {
       pushToast({
         tone: "warning",
         title: "这个地址需要 API Key",
-        detail: "DeepSeek 的 Key 在 platform.deepseek.com 创建，粘贴到上面的输入框再保存",
+        detail:
+          "推荐免费的 GLM-4-Flash：到 open.bigmodel.cn 注册领取 Key；DeepSeek 在 platform.deepseek.com 创建",
       });
       return;
     }
@@ -100,9 +105,20 @@ export const AiModelSettingsCard = () => {
       title="AI 复盘模型"
       description="配置后，可在「战绩」页对单局对局进行 AI 智能复盘。"
       headerAction={
-        <StatusPill tone={keyReady ? "success" : "warning"}>
-          {loopback ? "本地模型 · 无需 Key" : keyState.configured ? `Key ${keyState.masked}` : "缺少 Key"}
-        </StatusPill>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => applyPreset("glm")}
+            title="填入智谱 GLM-4-Flash 免费版；到 open.bigmodel.cn 注册即可领取官方免费 API Key"
+            className="inline-flex items-center gap-1 rounded-full border border-[var(--sg-success)]/30 bg-[var(--sg-success-soft)] px-2.5 py-1 text-[11px] font-medium text-[var(--sg-success)] transition hover:brightness-95"
+          >
+            <Sparkles className="h-3 w-3" />
+            推荐免费：GLM-4-Flash
+          </button>
+          <StatusPill tone={keyReady ? "success" : "warning"}>
+            {loopback ? "本地模型 · 无需 Key" : keyState.configured ? `Key ${keyState.masked}` : "缺少 Key"}
+          </StatusPill>
+        </div>
       }
     >
       {/* 预设按钮：点一下就把地址和模型名填好，不用你背 URL */}
@@ -166,7 +182,7 @@ export const AiModelSettingsCard = () => {
                 ? "本地模型不需要"
                 : keyState.configured
                   ? `已保存 ${keyState.masked}，粘贴新 Key 可替换`
-                  : "粘贴 DeepSeek 的 sk-… Key"
+                  : "粘贴 API Key（推荐免费的 GLM-4-Flash）"
             }
             className="h-8 min-w-0 flex-1 text-[12px]"
           />

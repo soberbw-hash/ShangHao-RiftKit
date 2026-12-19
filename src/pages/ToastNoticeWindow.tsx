@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { CheckCircle2, Sparkles, X } from "lucide-react";
 import { ChampionAvatar } from "@/components/LoLAssets";
-import { CHAMPIONS_DB } from "@/data/knowledgeBase";
+import { CHAMPION_BRIEF } from "@/data/championNames";
 import { applyThemeToDocument } from "@/design-system/tokens";
 import { desktopBridge, isTauriRuntime } from "@/services/bridge";
 import { onConfigChange } from "@/services/configStore";
@@ -17,14 +17,25 @@ export interface DesktopNoticeEvent {
   seq?: number;
 }
 
+const DEMO_NOTICE: DesktopNoticeEvent = {
+  title: "已自动接受对局",
+  detail: "准备进入英雄选择",
+  badge: "自动接受",
+  tone: "success",
+  championId: 55,
+};
+
 export const ToastNoticeWindow = () => {
+  const demo =
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("demo") === "1";
   // 初始不放假文案：以前默认写死「已接受对局」，一旦隐藏窗口漏收事件，任何提醒都会错显示成已接受对局。
-  const [notice, setNotice] = useState<DesktopNoticeEvent | null>(null);
+  const [notice, setNotice] = useState<DesktopNoticeEvent | null>(demo ? DEMO_NOTICE : null);
   const seenEpoch = useRef(0);
 
   useEffect(() => {
     applyThemeToDocument();
-    if (!isTauriRuntime()) return;
+    if (demo || !isTauriRuntime()) return;
     let disposed = false;
     let unlistenConfig: (() => void) | null = null;
     let unlistenNotice: (() => void) | null = null;
@@ -57,7 +68,7 @@ export const ToastNoticeWindow = () => {
       });
       await pullLatest();
       // 轮询兜底：隐藏的 WebView 偶发收不到事件时，用它拿到最新一条提醒的真实内容
-      timer = window.setInterval(() => void pullLatest(), 200);
+      timer = window.setInterval(() => void pullLatest(), 300);
       if (disposed) {
         unlistenConfig?.();
         unlistenNotice?.();
@@ -71,7 +82,25 @@ export const ToastNoticeWindow = () => {
       unlistenNotice?.();
       window.clearInterval(timer);
     };
-  }, []);
+  }, [demo]);
+
+  // 新提醒内容画到隐藏窗口后立刻让后端显示，避免窗口先亮旧内容/空白
+  useLayoutEffect(() => {
+    if (demo || !notice || !isTauriRuntime()) return;
+    let cancelled = false;
+    let raf1 = 0;
+    let raf2 = 0;
+    raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        if (!cancelled) void invoke("notice_ready").catch(() => {});
+      });
+    });
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+    };
+  }, [demo, notice]);
 
   if (!notice) {
     return (
@@ -81,9 +110,7 @@ export const ToastNoticeWindow = () => {
     );
   }
 
-  const champ = notice.championId
-    ? CHAMPIONS_DB.find((c) => c.id === notice.championId)
-    : undefined;
+  const champ = notice.championId ? CHAMPION_BRIEF[notice.championId] : undefined;
   const fullTitle = champ ? `${notice.title} · ${champ.name}` : notice.title;
   const isSuccess = notice.tone !== "warning" && notice.tone !== "info";
   const isWarning = notice.tone === "warning";
@@ -105,7 +132,7 @@ export const ToastNoticeWindow = () => {
 
         {/* 英雄头像或状态图标 */}
         {champ ? (
-          <ChampionAvatar champRef={champ.id} name={champ.name} size="md" />
+          <ChampionAvatar champRef={notice.championId ?? 0} name={champ.name} size="md" />
         ) : (
           <div
             className={

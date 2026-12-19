@@ -1,7 +1,19 @@
 /** 选人 HUD 徽章预览用的示例规格，直接喂给真实的 teamCard / badge 绘制函数。 */
-import { benchBox, benchCornerBox, benchCorner, benchRate, cardBox, teamBox, type TeamCardSpec } from "@/features/augments/hudBadge";
+import {
+  augmentCardBox,
+  augmentCardInfoLabel,
+  augmentTipLabel,
+  benchBox,
+  benchCorner,
+  benchCornerBox,
+  benchRate,
+  champSkinInfoLabel,
+  skinInfoBox,
+  teamBox,
+  type TeamCardSpec,
+} from "@/features/augments/hudBadge";
 import { benchGradeOf, benchToneOf, rateToneOf } from "@/features/augments/benchGrade";
-import { demoNote, demoTierTag, type TabNotePart } from "@/features/augments/tabNotes";
+import { demoNote, demoRankTag, demoTierTag, type TabNotePart } from "@/features/augments/tabNotes";
 import { lobbyCard } from "@/features/augments/lobbyCard";
 
 /** 2560×1440 选人画面 */
@@ -43,43 +55,87 @@ export function demoBenchBadges() {
 }
 
 const CARD_DATA = [
-  { grade: "S", rate: "57.6%", color: "gold" },
-  { grade: "A", rate: "53.1%", color: "aqua" },
-  { grade: "T1", rate: "59.8%", color: "gold" },
+  {
+    grade: "S",
+    color: "gold",
+    pickText: "选取率 68.4%",
+    note: "本英雄强势强化，优先考虑",
+    brief: "攻击与技能会灼烧目标，持续造成最大生命值伤害。",
+  },
+  {
+    grade: "A",
+    color: "danger",
+    pickText: "选取率 41.2%",
+    note: "强度均衡，按阵容选择",
+    brief: "参与击杀后永久获得适应之力，越战越强。",
+  },
+  {
+    grade: "B",
+    color: "aqua",
+    pickText: "选取率 22.6%",
+    note: "低于本英雄平均，谨慎选择",
+    brief: "减少终极技能冷却时间，更频繁地开团。",
+  },
 ];
+/** 局内海克斯三选一：每张卡「卡内下方评级块 + 卡正上方短说明框」两层，喂给真实绘制函数 */
 export function demoCardBadges() {
-  return CARD_DATA.map((c, i) => ({
-    ...cardBox(DEMO_BOUNDS, DEMO_CARD_ANCHORS, i),
-    color: c.color,
-    first: `${c.grade} · 胜率 ${c.rate}`,
-  }));
+  return CARD_DATA.flatMap((c, i) => {
+    const box = augmentCardBox(DEMO_BOUNDS, DEMO_CARD_ANCHORS, i);
+    if (!box) return [];
+    const tip = augmentTipLabel({ ...box.tip, brief: c.brief, color: c.color });
+    const info = augmentCardInfoLabel({ ...box.info, grade: c.grade, color: c.color, pickText: c.pickText, note: c.note });
+    return [
+      { ...tip, label: `卡上说明：${c.brief}` },
+      { ...info, label: `${c.grade} · ${c.pickText} · ${c.note}` },
+    ];
+  });
 }
 
-/** 局内按住计分板键：行外「胜率 + KD」小字与行内 ID 右侧的档位称号示例（几何与实机一致） */
+/** 选人锁定英雄后皮肤展示区的英雄简要说明浮层 */
+export function demoSkinInfo() {
+  return [
+    {
+      ...champSkinInfoLabel({
+        ...skinInfoBox(DEMO_BOUNDS),
+        title: "虚幻武器法坦流",
+        tier: "T1",
+        winRate: 54.32,
+        picksLabel: "高选取率海克斯",
+        picks: ["尤里卡", "任务：心之钢", "潘朵拉的盒子"],
+        summary: "围绕虚幻武器叠层，靠心之钢堆血量后转AP装备收割。",
+      }),
+      label: "皮肤展示区 · 英雄简要说明（玩法 / 层级胜率 / 高选取率海克斯或主推符文）",
+    },
+  ];
+}
+
+/** 局内按住计分板键：名字线上 ID 与头像之间的「胜率 + KD」简述、行首外侧留白的档位称号示例（几何与实机一致） */
 export function demoTabNotes() {
   const rows: Array<{
     name: string;
     tier: string;
     rate: number;
     kd: string;
+    rank: string;
   }> = [
-    { name: "不进女色", tier: "纯大腿", rate: 58, kd: "10.8" },
-    { name: "Hide on bush", tier: "上等马", rate: 54, kd: "6.2" },
-    { name: "上分机器", tier: "中等马", rate: 49, kd: "4.1" },
-    { name: "小猫咪", tier: "下等马", rate: 46, kd: "2.6" },
-    { name: "阿狸", tier: "上等马", rate: 52, kd: "5.4" },
+    { name: "不进女色", tier: "纯大腿", rate: 58, kd: "10.8", rank: "翡翠 IV" },
+    { name: "Hide on bush", tier: "上等马", rate: 54, kd: "6.2", rank: "钻石 II" },
+    { name: "上分机器", tier: "中等马", rate: 49, kd: "4.1", rank: "铂金 I" },
+    { name: "小猫咪", tier: "下等马", rate: 46, kd: "2.6", rank: "黄金 III" },
+    { name: "阿狸", tier: "上等马", rate: 52, kd: "5.4", rank: "翡翠 II" },
   ];
   const enemies: Array<{
     name: string;
     tier: string;
     rate: number;
     kd: string;
+    rank: string;
   }> = [
-    { name: "Faker", tier: "通天代", rate: 62, kd: "12.4" },
-    { name: "T1 Gumayusi", tier: "上等马", rate: 55, kd: "7.1" },
-    { name: "通天代玩家", tier: "中等马", rate: 50, kd: "4.8" },
-    { name: "敌方辅助", tier: "下等马", rate: 47, kd: "2.9" },
-    { name: "中路选手", tier: "中等马", rate: 51, kd: "5.0" },
+    { name: "Faker", tier: "通天代", rate: 62, kd: "12.4", rank: "王者" },
+    { name: "T1 Gumayusi", tier: "上等马", rate: 55, kd: "7.1", rank: "宗师" },
+    { name: "通天代玩家", tier: "中等马", rate: 50, kd: "4.8", rank: "大师" },
+    { name: "敌方辅助", tier: "下等马", rate: 47, kd: "2.9", rank: "钻石 IV" },
+    { name: "中路选手", tier: "中等马", rate: 51, kd: "5.0", rank: "翡翠 I" },
   ];
   const noteOf = (r: { rate: number; kd: string }): TabNotePart[] => [
     { text: "胜率 ", color: "sub" },
@@ -87,12 +143,14 @@ export function demoTabNotes() {
     { text: " · KD ", color: "sub" },
     { text: r.kd, color: "ink" },
   ];
-  const build = (side: "left" | "right", rowIndex: number, r: { name: string; tier: string; rate: number; kd: string }) => {
-    const note = demoNote(DEMO_BOUNDS, side, rowIndex, noteOf(r));
+  const build = (side: "left" | "right", rowIndex: number, r: { name: string; tier: string; rate: number; kd: string; rank: string }) => {
+    const note = demoNote(DEMO_BOUNDS, side, rowIndex, r.name, noteOf(r));
     const tag = demoTierTag(DEMO_BOUNDS, side, rowIndex, r.name, r.tier);
+    const rank = demoRankTag(DEMO_BOUNDS, side, rowIndex, r.name, r.tier, r.rank);
     const out = [];
-    if (note) out.push({ ...note, label: `${r.name} · 外侧：胜率 ${r.rate}% · KD ${r.kd}` });
-    if (tag) out.push({ ...tag, label: `${r.name} · 称号：${r.tier}` });
+    if (note) out.push({ ...note, label: `${r.name} · 名字线简述：胜率 ${r.rate}% · KD ${r.kd}` });
+    if (tag) out.push({ ...tag, label: `${r.name} · 行首称号：${r.tier}` });
+    if (rank) out.push({ ...rank, label: `${r.name} · 段位：${r.rank}` });
     return out;
   };
   return [

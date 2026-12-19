@@ -5,7 +5,7 @@ import { getActiveAccount, useAppStore } from "@/stores/appStore";
 import type { LaneRole } from "@/types/domain";
 
 const LANE_OPTIONS: Array<{ id: LaneRole; label: string }> = [
-  { id: "FLEX", label: "匹配/通用" },
+  { id: "FLEX", label: "通用" },
   { id: "TOP", label: "上单" },
   { id: "JUNGLE", label: "打野" },
   { id: "MID", label: "中单" },
@@ -53,17 +53,21 @@ export const PickBanQuickConfig = () => {
     inheritPick: false,
     customBan: false,
   };
-  const isCustomLanePick = isLaneMode && !lanePreset.inheritPick;
-  const isCustomLaneBan = isLaneMode && Boolean(lanePreset.customBan);
-
-  const activePickIds = isCustomLanePick
+  // 具体分路页签直接编辑本路配置（不再提供「通用 / 本路」切换）；只有「通用」页签编辑全局顺位
+  const activePickIds = isLaneMode
     ? [lanePreset.primary[0] ?? 0, lanePreset.backup[0] ?? 0, lanePreset.backup[1] ?? 0]
     : cfg.autoPickPriorityIds;
-  const activeBanIds = isCustomLaneBan ? lanePreset.bans.slice(0, 3) : cfg.autoBanPriorityIds;
+  const activeBanIds = isLaneMode ? lanePreset.bans.slice(0, 3) : cfg.autoBanPriorityIds;
 
-  const autoPickEnabled = isCustomLanePick ? Boolean(lanePreset.autoPick) : cfg.autoPick;
-  const autoBanEnabled = isCustomLaneBan ? Boolean(lanePreset.autoBan) : cfg.autoBan;
-  const currentLaneLabel = LANE_OPTIONS.find((l) => l.id === editLane)?.label ?? "匹配/通用";
+  // 旧配置里若该路仍标着跟随通用（inheritPick）或共用全局禁选（!customBan），后端并未启用本路配置，
+  // 开关按实际未开启展示；用户一改本路内容或拨动开关就会把本路配置启用
+  const autoPickEnabled = isLaneMode
+    ? Boolean(lanePreset.autoPick) && !lanePreset.inheritPick
+    : cfg.autoPick;
+  const autoBanEnabled = isLaneMode
+    ? Boolean(lanePreset.autoBan) && Boolean(lanePreset.customBan)
+    : cfg.autoBan;
+  const currentLaneLabel = LANE_OPTIONS.find((l) => l.id === editLane)?.label ?? "通用";
 
   const lobbyPrimary: LaneRole = cfg.preferredLane ?? "MID";
   const lobbySecondary: LaneRole = cfg.secondaryLane ?? "FLEX";
@@ -74,13 +78,14 @@ export const PickBanQuickConfig = () => {
     const next = updateSlotList(current, index, id);
 
     if (ban) {
-      if (isCustomLaneBan) {
+      if (isLaneMode) {
         updateActiveAccount((a) => {
           const prev = a.lanePresets[editLane] ?? {
             primary: [],
             backup: [],
             bans: [],
             autoPick: false,
+            inheritPick: false,
             customBan: true,
           };
           return {
@@ -104,13 +109,14 @@ export const PickBanQuickConfig = () => {
       return;
     }
 
-    if (isCustomLanePick) {
+    if (isLaneMode) {
       updateActiveAccount((a) => {
         const prev = a.lanePresets[editLane] ?? {
           primary: [],
           backup: [],
           bans: [],
           autoPick: false,
+          inheritPick: false,
           customBan: false,
         };
         const backup = next.slice(1);
@@ -121,6 +127,7 @@ export const PickBanQuickConfig = () => {
             ...a.lanePresets,
             [editLane]: {
               ...prev,
+              inheritPick: false,
               primary: next[0] ? [next[0]] : [],
               backup,
             },
@@ -142,20 +149,35 @@ export const PickBanQuickConfig = () => {
 
   const togglePickOrBan = (key: "autoPick" | "autoBan", next: boolean) => {
     const label = key === "autoPick" ? "自动选人" : "自动禁选";
-    if (key === "autoPick" && isCustomLanePick) {
+    if (key === "autoPick" && isLaneMode) {
       updateActiveAccount((a) => {
         const prev = a.lanePresets[editLane] ?? {
           primary: [],
           backup: [],
           bans: [],
           autoPick: false,
+          inheritPick: false,
           customBan: false,
         };
+        // 本路还没配过英雄时，先用「通用」顺位垫底，开启即可生效，之后可再改
+        const hasHeroes = prev.primary.some((id) => id > 0) || prev.backup.some((id) => id > 0);
         return {
           ...a,
           lanePresets: {
             ...a.lanePresets,
-            [editLane]: { ...prev, autoPick: next },
+            [editLane]: {
+              ...prev,
+              inheritPick: false,
+              autoPick: next,
+              ...(hasHeroes
+                ? {}
+                : {
+                    primary: a.prophetConfig.autoPickPriorityIds[0]
+                      ? [a.prophetConfig.autoPickPriorityIds[0]]
+                      : [],
+                    backup: a.prophetConfig.autoPickPriorityIds.slice(1, 3),
+                  }),
+            },
           },
         };
       });
@@ -166,26 +188,35 @@ export const PickBanQuickConfig = () => {
       return;
     }
 
-    if (key === "autoBan" && isCustomLaneBan) {
+    if (key === "autoBan" && isLaneMode) {
       updateActiveAccount((a) => {
         const prev = a.lanePresets[editLane] ?? {
           primary: [],
           backup: [],
           bans: [],
           autoPick: false,
+          inheritPick: false,
           customBan: true,
         };
         return {
           ...a,
           lanePresets: {
             ...a.lanePresets,
-            [editLane]: { ...prev, customBan: true, autoBan: next },
+            [editLane]: {
+              ...prev,
+              customBan: true,
+              autoBan: next,
+              // 本路还没填过禁选时，先用「通用」禁选池垫底
+              bans: prev.bans.some((id) => id > 0)
+                ? prev.bans
+                : a.prophetConfig.autoBanPriorityIds.slice(0, 3),
+            },
           },
         };
       });
       pushToast({
         tone: next ? "success" : "info",
-        title: `${currentLaneLabel}单独${label}已${next ? "开启" : "关闭"}`,
+        title: `${currentLaneLabel}${label}已${next ? "开启" : "关闭"}`,
       });
       return;
     }
@@ -196,80 +227,7 @@ export const PickBanQuickConfig = () => {
     }));
     pushToast({
       tone: next ? "success" : "info",
-      title: `${key === "autoBan" ? "排位通用" : "匹配/通用"}${label}已${next ? "开启" : "关闭"}`,
-    });
-  };
-
-  const setLanePickScope = (custom: boolean) => {
-    if (!isLaneMode) return;
-    updateActiveAccount((a) => {
-      const prev = a.lanePresets[editLane] ?? {
-        primary: [],
-        backup: [],
-        bans: [],
-        autoPick: false,
-        inheritPick: false,
-        customBan: false,
-      };
-      if (!custom) {
-        return {
-          ...a,
-          lanePresets: { ...a.lanePresets, [editLane]: { ...prev, inheritPick: true } },
-        };
-      }
-      const hasHeroes = prev.primary.some((id) => id > 0) || prev.backup.some((id) => id > 0);
-      return {
-        ...a,
-        lanePresets: {
-          ...a.lanePresets,
-          [editLane]: {
-            ...prev,
-            inheritPick: false,
-            primary: hasHeroes
-              ? prev.primary
-              : a.prophetConfig.autoPickPriorityIds[0]
-                ? [a.prophetConfig.autoPickPriorityIds[0]]
-                : [],
-            backup: hasHeroes ? prev.backup : a.prophetConfig.autoPickPriorityIds.slice(1, 3),
-          },
-        },
-      };
-    });
-  };
-
-  const setLaneBanScope = (custom: boolean) => {
-    if (!isLaneMode) return;
-    updateActiveAccount((a) => {
-      const prev = a.lanePresets[editLane] ?? {
-        primary: [],
-        backup: [],
-        bans: [],
-        autoPick: false,
-        customBan: false,
-      };
-      if (!custom) {
-        const cleaned = { ...prev, customBan: false };
-        delete cleaned.autoBan;
-        return {
-          ...a,
-          lanePresets: { ...a.lanePresets, [editLane]: cleaned },
-        };
-      }
-      return {
-        ...a,
-        lanePresets: {
-          ...a.lanePresets,
-          [editLane]: {
-            ...prev,
-            customBan: true,
-            autoBan: prev.autoBan ?? a.prophetConfig.autoBan,
-            bans:
-              prev.bans.some((id) => id > 0)
-                ? prev.bans
-                : a.prophetConfig.autoBanPriorityIds.slice(0, 3),
-          },
-        },
-      };
+      title: `${key === "autoBan" ? "排位通用" : "通用"}${label}已${next ? "开启" : "关闭"}`,
     });
   };
 
@@ -352,7 +310,7 @@ export const PickBanQuickConfig = () => {
         <div className="flex min-w-0 flex-nowrap items-center gap-1">
           <span className="mr-1 inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-medium text-[var(--sg-ink-1)]">
             分路预置
-            <InfoHint text="「匹配/通用」作为自选/匹配与通用兜底预设；排位各分路默认独立保护（不常打的分路保持关闭不会乱选），也可切到「通用」直接套用「匹配/通用」。" />
+            <InfoHint text="「通用」作为匹配/无分路与排位兜底预设；排位各分路默认独立保护（不常打的分路保持关闭不会乱选），也可切到「通用」直接套用同一套顺位。" />
           </span>
           {LANE_OPTIONS.map((lane) => {
             const active = editLane === lane.id;
@@ -394,39 +352,11 @@ export const PickBanQuickConfig = () => {
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-1.5 text-[13px] font-semibold text-[var(--sg-ink-0)]">
               <span className="truncate">自动选人</span>
-              {isLaneMode ? (
-                <div className="inline-flex shrink-0 items-center rounded-[6px] bg-[var(--sg-fill-2)] p-0.5 text-[10px] font-medium">
-                  <button
-                    type="button"
-                    onClick={() => setLanePickScope(false)}
-                    className={`rounded-[5px] px-1.5 py-0.5 transition-colors ${
-                      !isCustomLanePick
-                        ? "bg-[var(--sg-surface-elevated)] font-semibold text-[var(--sg-blue-deep)] shadow-xs"
-                        : "text-[var(--sg-ink-2)] hover:text-[var(--sg-ink-0)]"
-                    }`}
-                  >
-                    通用
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setLanePickScope(true)}
-                    className={`rounded-[5px] px-1.5 py-0.5 transition-colors ${
-                      isCustomLanePick
-                        ? "bg-[var(--sg-surface-elevated)] font-semibold text-[var(--sg-blue-deep)] shadow-xs"
-                        : "text-[var(--sg-ink-2)] hover:text-[var(--sg-ink-0)]"
-                    }`}
-                  >
-                    本路
-                  </button>
-                </div>
-              ) : null}
               <InfoHint
                 text={
                   isLaneMode
-                    ? isCustomLanePick
-                      ? `当前为「${currentLaneLabel}」本路独立选人：仅排位分到该分路且开启时生效；不常打的分路保持关闭即防补位乱选。`
-                      : `当前「${currentLaneLabel}」跟随「匹配/通用」：无论匹配还是分到该路，统一按通用顺位选人。`
-                    : "用于匹配/无分路模式，以及设置了「通用」的排位分路；不填满可留空。"
+                    ? `「${currentLaneLabel}」本路选人顺位：仅排位分到该分路且开启时生效；不常打的分路保持关闭就不会乱选。`
+                    : "用于匹配/无分路模式（以及排位里各分路的兜底）；不填满可留空。"
                 }
               />
             </div>
@@ -458,48 +388,18 @@ export const PickBanQuickConfig = () => {
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-1.5 text-[13px] font-semibold text-[var(--sg-ink-0)]">
               <span className="truncate">自动禁选</span>
-              {isLaneMode ? (
-                <div className="inline-flex shrink-0 items-center rounded-[6px] bg-[var(--sg-fill-2)] p-0.5 text-[10px] font-medium">
-                  <button
-                    type="button"
-                    onClick={() => setLaneBanScope(false)}
-                    className={`rounded-[5px] px-1.5 py-0.5 transition-colors ${
-                      !isCustomLaneBan
-                        ? "bg-[var(--sg-surface-elevated)] font-semibold text-[var(--sg-blue-deep)] shadow-xs"
-                        : "text-[var(--sg-ink-2)] hover:text-[var(--sg-ink-0)]"
-                    }`}
-                  >
-                    通用
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setLaneBanScope(true)}
-                    className={`rounded-[5px] px-1.5 py-0.5 transition-colors ${
-                      isCustomLaneBan
-                        ? "bg-[var(--sg-surface-elevated)] font-semibold text-[var(--sg-blue-deep)] shadow-xs"
-                        : "text-[var(--sg-ink-2)] hover:text-[var(--sg-ink-0)]"
-                    }`}
-                  >
-                    本路
-                  </button>
-                </div>
-              ) : (
-                <span className="shrink-0 rounded-[5px] bg-[var(--sg-fill-2)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--sg-ink-1)]">
-                  排位通用
-                </span>
-              )}
               <InfoHint
                 text={
-                  isCustomLaneBan
-                    ? `当前仅针对「${currentLaneLabel}」单独设置禁选顺位；若切回「通用」则全部分路共用同一套常用 Ban 池，且始终避让队友预选。`
-                    : "默认排位全分路通用（无需每个位置重复设一遍 Ban 位）；自动避让队友预选绝不误 Ban，不想填满可留空。"
+                  isLaneMode
+                    ? `「${currentLaneLabel}」本路禁选顺位：仅分到该分路时生效；自动避让队友预选绝不误 Ban，不想填满可留空。`
+                    : "用于匹配/无分路与排位兜底；自动避让队友预选绝不误 Ban，不想填满可留空。"
                 }
               />
             </div>
             <Switch
               checked={autoBanEnabled}
               onChange={(v) => togglePickOrBan("autoBan", v)}
-              ariaLabel={`${isCustomLaneBan ? currentLaneLabel : "全局"}自动禁选开关`}
+              ariaLabel={`${isLaneMode ? currentLaneLabel : "全局"}自动禁选开关`}
             />
           </div>
 
@@ -508,7 +408,7 @@ export const PickBanQuickConfig = () => {
               <div key={label} className="grid min-w-0 grid-cols-[52px_minmax(0,1fr)] items-center gap-1">
                 <span className="text-[11px] text-[var(--sg-ink-2)]">{label}</span>
                 <ChampionPicker
-                  ariaLabel={`${isCustomLaneBan ? currentLaneLabel : "全局"}自动禁用${label}英雄`}
+                  ariaLabel={`${isLaneMode ? currentLaneLabel : "全局"}自动禁用${label}英雄`}
                   value={activeBanIds[index] ?? 0}
                   allowClear
                   emptyLabel="留空（不禁该顺位）"

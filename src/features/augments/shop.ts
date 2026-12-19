@@ -1,22 +1,9 @@
-import { getHaidouCombosForHero, mayhem } from "@/data/haidouData";
 import { resolveItemIdByName } from "@/data/knowledgeBase";
 import snapshot from "@/data/generatedMayhem.json";
 import { desktopBridge } from "@/services/bridge";
 import { useAppStore } from "@/stores/appStore";
 import type { ChampionMeta } from "@/types/domain";
-
-/** 海斗流派只保留成装大件：出门装/散件/草鞋一律剔除 */
-const SEA_SMALL_ITEMS = new Set([
-  "守护者战锤", "守护者之刃", "守护者法球", "守护者号角",
-  "正午箭袋", "遗失的章节", "锯齿短匕", "吸血鬼节杖", "耀光", "十字镐",
-  "暴风之剑", "无用大棒", "班德尔玻璃镜", "斑比的熔渣", "反曲之弓",
-  "恶魔法典", "锁子甲", "负极斗篷", "女神之泪", "鞋子",
-  "红水晶", "生命药水", "复用型药水",
-]);
-function seaBigItems(items: string[]): string[] {
-  const clean = items.filter((name) => !SEA_SMALL_ITEMS.has(name.replace(/\s*[xX×]\s*\d+$/, "")));
-  return (clean.length ? clean : items).slice(0, 6);
-}
+import { canyonGrade, canyonSummary, haidouStylesForHero, type StyleGrade } from "./buildStyles";
 
 const seaIds: Record<string, number> = snapshot.shop;
 
@@ -26,6 +13,18 @@ export interface BuildPreset {
   tag: string;
   items: string[];
   isSea: boolean;
+  /** 流派评级（SSS / SS / S / A / B / C） */
+  grade?: StyleGrade;
+  /** 流派名称（不带模式前缀，如「虚幻武器法坦流」） */
+  title?: string;
+  /** 一句话玩法说明 */
+  summary?: string;
+  /** 完整玩法说明（含锻体优先度等） */
+  brief?: string;
+  /** 核心海克斯名称（海斗流派） */
+  coreAugments?: string[];
+  /** 核心出装（只含核心装，最多 6 件） */
+  coreItems?: string[];
 }
 
 const CURATED_ALT_BUILDS: Record<
@@ -164,27 +163,19 @@ export function dedupeBuildPresets(presets: BuildPreset[]): BuildPreset[] {
  * 并自动合并高度重复的出装方案，每套直接以「最多 6 枚核心装备图标」呈现。
  */
 export function buildPresets(champ: ChampionMeta, preferSea = false): BuildPreset[] {
-  const seaList: BuildPreset[] = [];
-  const sample = mayhem(champ.id);
-  if (sample?.items?.length) {
-    seaList.push({
-      id: "sea-main",
-      label: `海斗 · ${sample.route || "实测推荐"}`,
-      tag: "海斗 16.24",
-      items: seaBigItems(sample.items),
-      isSea: true,
-    });
-  }
-  for (const [idx, combo] of getHaidouCombosForHero(champ.id).entries()) {
-    const labelName = combo.variantName || combo.comboName;
-    seaList.push({
-      id: `sea-combo-${idx}`,
-      label: `海斗 · ${labelName}`,
-      tag: "流派",
-      items: seaBigItems(combo.items),
-      isSea: true,
-    });
-  }
+  const seaList: BuildPreset[] = haidouStylesForHero(champ.id).map((style) => ({
+    id: style.id,
+    label: `海斗 · ${style.title}`,
+    tag: "海斗",
+    items: style.items,
+    isSea: true,
+    grade: style.grade,
+    title: style.title,
+    summary: style.summary,
+    brief: style.brief,
+    coreAugments: style.coreAugments,
+    coreItems: style.coreItems,
+  }));
 
   const { core, situational } = champ.recommendedBuilds;
   const srCoreItems = [...core, ...situational].slice(0, 6);
@@ -195,6 +186,12 @@ export function buildPresets(champ: ChampionMeta, preferSea = false): BuildPrese
       tag: "常规",
       items: srCoreItems,
       isSea: false,
+      grade: canyonGrade(champ, true),
+      title: "常规六神",
+      summary: canyonSummary(champ, "常规六神"),
+      brief: `出门装：${champ.recommendedBuilds.starter.join("、") || "按局势"}；核心装：${srCoreItems.join("、")}。`,
+      coreAugments: [],
+      coreItems: srCoreItems,
     },
   ];
 
@@ -206,6 +203,12 @@ export function buildPresets(champ: ChampionMeta, preferSea = false): BuildPrese
       tag: alt.tag,
       items: alt.items.slice(0, 6),
       isSea: false,
+      grade: canyonGrade(champ, false),
+      title: alt.label,
+      summary: canyonSummary(champ, alt.label),
+      brief: `走「${alt.label}」路线，优先出齐：${alt.items.slice(0, 6).join("、")}。`,
+      coreAugments: [],
+      coreItems: alt.items.slice(0, 6),
     });
   }
 
@@ -255,7 +258,8 @@ export function shopBlocks(
 ) {
   // 海斗页面只导海斗流派（纯大件），峡谷页面只导峡谷流派，互不串场
   const presets = buildPresets(champ, preferSea).filter((p) => p.isSea === preferSea);
-  const picked = selectedPresetId ? presets.find((p) => p.id === selectedPresetId) : presets[0];
+  // 选中的流派排在第一栏；若传进来的 id 不属于当前模式（例如跨模式保留了旧选择），退回该模式默认首个流派
+  const picked = (selectedPresetId ? presets.find((p) => p.id === selectedPresetId) : undefined) ?? presets[0];
 
   const toShopItems = (names: string[], isSea: boolean) =>
     names.map((name) => {
@@ -276,20 +280,26 @@ export function shopBlocks(
       items: starterItems,
     });
   }
+  const others = picked ? presets.filter((p) => p.id !== picked.id) : presets;
   if (picked) {
     blocks.push({
       type: starterItems.length > 0 ? `★ ${picked.label}` : `★ ${champ.name} · ${picked.label}`,
       items: toShopItems(picked.items, picked.isSea),
     });
   }
-  for (const preset of presets) {
-    if (picked && preset.id === picked.id) continue;
+  if (picked && others.length) {
+    // 选中流派与「其他流派」之间留出明显空行（客户端里空 items 的栏只显示栏标题，形成空白间隔）
+    blocks.push({ type: " ", items: [] });
+    blocks.push({ type: " ", items: [] });
+    blocks.push({ type: "── 其他流派装备（备选）──", items: [] });
+  }
+  for (const preset of others) {
     blocks.push({
       type: preset.label,
       items: toShopItems(preset.items, preset.isSea),
     });
   }
-  return blocks.filter((b) => b.items.length);
+  return blocks.filter((b) => b.items.length > 0 || b.type === " " || b.type.startsWith("── 其他流派"));
 }
 
 /** 写入游戏客户端商店的配装方案页名称（与软件名保持一致；底层已按 champion_id 隔离，无需再拼接英雄名） */

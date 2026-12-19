@@ -1,16 +1,20 @@
 /**
- * 局内按住计分板键（Tab）时叠加在官方计分板上的两类原生分层标签：
- * 1. 每行外侧的小字：只写「胜率 + KD」，贴着计分板对应行的外侧；
- * 2. 每行玩家 ID 右侧的档位称号（如「上等马」）：跟着 ID 走，敌方行左右镜像。
+ * 局内按住计分板键（Tab）时叠加在官方计分板上的原生分层标签，全部画在计分板
+ * 面板内部的固定留白带上（不越出面板、不遮挡头像 / 装备 / 召唤师技能）：
+ * 1. 每行名字线上的小字：只写「胜率 + KD」，落在玩家 ID 与英雄头像之间的留白带
+ *    （左列在 ID 右侧，右列镜像在 ID 左侧）；
+ * 2. 每行行首外侧留白：档位称号（如「上等马」）+ 紧跟其内侧的段位小字（如「翡翠 IV」），
+ *    与 ID 同一条名字线，敌方行左右镜像；段位按当前队列取（单双 / 灵活 / 其它模式取最高段）。
  *
  * 都由原生分层小窗口（present_hud kind="tab"）绘制，不弹独立窗口。
  *
  * 几何按实战截图校准（3840×2160）：计分板水平居中、宽 1.07H；行高 0.058H、
  * 首行中心 0.323H、面板底 0.645H。行内玩家 ID 在行的上半行、居中于整行内容区上方
- * （ID 中心距外侧边 0.2242×面板宽，实测 4 字 ID 宽 ≈ 0.0128H/字）。
+ * （ID 中心距外侧边 0.2242×面板宽，实测 4 字 ID 宽 ≈ 0.0128H/字；头像左缘 ≈ 0.397×面板宽）。
  */
 import { aggregateScoutScore, selectQueueMatches } from "@/features/scoring/engine";
 import { mayhem } from "@/data/haidouData";
+import { formatRankTier } from "@/data/lolAssets";
 import { findSelfPlayer, type LiveGame, type LiveTeam } from "@/features/prophet/liveTactics";
 import type { LobbySlotAnalysis } from "@/features/prophet/types";
 import type { HorseTierRule } from "@/types/domain";
@@ -56,6 +60,79 @@ const ID_CENTER_RATIO = 0.2242;
 const ID_LINE_OFFSET = -0.277;
 /** 称号字号相对行高 */
 const TIER_FONT_RATIO = 0.22;
+/** 名字线内侧留白带的终点（距面板外侧边的比例）：再往内就是英雄头像（左缘 ≈ 0.397），不可越界 */
+const INNER_LIMIT_RATIO = 0.385;
+/** 行首称号胶囊距面板外侧边的固定留白（相对面板宽） */
+const OUTER_PAD_RATIO = 0.012;
+/** 行内简述的高度相对行高 */
+const NOTE_HEIGHT_RATIO = 0.42;
+/** 行首段位小字字号相对行高（略小于称号胶囊） */
+const RANK_FONT_RATIO = 0.2;
+
+const RANK_TIER_ORDER = [
+  "IRON",
+  "BRONZE",
+  "SILVER",
+  "GOLD",
+  "PLATINUM",
+  "EMERALD",
+  "DIAMOND",
+  "MASTER",
+  "GRANDMASTER",
+  "CHALLENGER",
+];
+const RANK_DIV_ORDER: Record<string, number> = { IV: 1, III: 2, II: 3, I: 4 };
+
+/** 段位强弱比较值：大段为主序，小段 IV<I 递增；大师以上不分小段 */
+function rankStrength(raw: string): number {
+  const [tier = "", div = ""] = raw.trim().toUpperCase().split(/\s+/);
+  const tierIdx = RANK_TIER_ORDER.indexOf(tier);
+  if (tierIdx < 0) return -1;
+  return tierIdx * 10 + (RANK_DIV_ORDER[div] ?? 0);
+}
+
+function cleanRankText(raw?: string | null): string | null {
+  const text = (raw ?? "").trim();
+  if (!text || /未定级|未查询|隐藏|排位活跃/.test(text)) return null;
+  return text;
+}
+
+interface TabRankSource {
+  rankSolo?: string | null;
+  rankFlex?: string | null;
+  rankTier?: string;
+  rankQueried?: boolean;
+}
+
+/**
+ * Tab 计分板每行展示的段位（已本地化为中文，如「翡翠 IV」）：
+ * - 单双排（队列 420）→ 单双段位，未定级显示「未定级」；
+ * - 灵活组排（队列 440）→ 灵活段位，未定级显示「未定级」；
+ * - 其它模式（匹配 / 大乱斗 / 海斗等）→ 单双与灵活里取最高的段位（同高优先单双）。
+ * 未查询 / 隐藏 / 查询失败返回 null；老缓存没有分队列字段时退回 rankTier。
+ */
+export function tabRankFor(
+  source: TabRankSource | undefined,
+  queueId: number | null | undefined,
+): string | null {
+  if (!source || source.rankQueried === false) return null;
+  const rawTier = (source.rankTier ?? "").trim();
+  if (/未查询|隐藏|排位活跃/.test(rawTier)) return null;
+  const solo = cleanRankText(source.rankSolo);
+  const flex = cleanRankText(source.rankFlex);
+  const legacy = cleanRankText(rawTier);
+  const hasQueueFields = source.rankSolo !== undefined || source.rankFlex !== undefined;
+  if (queueId === 420) {
+    const picked = solo ?? (!hasQueueFields ? legacy : null);
+    return picked ? formatRankTier(picked) : formatRankTier("未定级");
+  }
+  if (queueId === 440) {
+    const picked = flex ?? (!hasQueueFields ? legacy : null);
+    return picked ? formatRankTier(picked) : formatRankTier("未定级");
+  }
+  if (solo && flex) return formatRankTier(rankStrength(flex) > rankStrength(solo) ? flex : solo);
+  return formatRankTier(solo ?? flex ?? legacy ?? "未定级");
+}
 
 export function tabGeometry(width: number, height: number): TabGeometry {
   const panelW = Math.round(height * PANEL_W_RATIO);
@@ -161,35 +238,71 @@ function fitLastPart(ctx: CanvasRenderingContext2D, parts: TabNotePart[], maxW: 
   return out;
 }
 
+/** 按游戏字体量一下玩家 ID 的像素宽（名字线校准用） */
+function measureNameWidth(name: string, rowH: number): number {
+  const font = Math.max(12, Math.round(rowH * TIER_FONT_RATIO));
+  const probe = document.createElement("canvas");
+  const ctx = probe.getContext("2d");
+  if (!ctx) return name.length * font;
+  ctx.font = `600 ${font}px ${GAME_FONT}`;
+  return ctx.measureText(name).width;
+}
+
 /**
- * 画一条文字注释：透明底 + 深色细描边，按侧边左/右对齐。
- * side=left 贴在计分板左侧（文字右对齐），side=right 贴在右侧（文字左对齐）。
+ * 行内简述的位置：玩家 ID（名字线）与英雄头像之间的固定留白带。
+ * 左列在 ID 右侧（文字左对齐），右列镜像在 ID 左侧（文字右对齐）。
+ */
+export function noteSlot(
+  bounds: { width: number; height: number },
+  side: "left" | "right",
+  rowIndex: number,
+  nameWidth: number,
+): { x: number; y: number; w: number; h: number; align: "left" | "right" } | null {
+  const geo = tabGeometry(bounds.width, bounds.height);
+  const yCenter = geo.rows[rowIndex];
+  if (yCenter === undefined) return null;
+  const font = Math.max(12, Math.round(geo.rowH * TIER_FONT_RATIO));
+  const gap = Math.max(5, Math.round(font * 0.4));
+  const h = Math.max(18, Math.round(geo.rowH * NOTE_HEIGHT_RATIO));
+  const y = Math.round(yCenter + geo.rowH * ID_LINE_OFFSET - h / 2);
+  const nameHalf = nameWidth / 2;
+  if (side === "left") {
+    const x = Math.round(geo.panelLeft + geo.panelW * ID_CENTER_RATIO + nameHalf + gap);
+    const limit = Math.round(geo.panelLeft + geo.panelW * INNER_LIMIT_RATIO);
+    return { x, y, w: Math.max(0, limit - x), h, align: "left" };
+  }
+  const right = Math.round(geo.panelRight - geo.panelW * ID_CENTER_RATIO - nameHalf - gap);
+  const limit = Math.round(geo.panelRight - geo.panelW * INNER_LIMIT_RATIO);
+  return { x: limit, y, w: Math.max(0, right - limit), h, align: "right" };
+}
+
+/**
+ * 画一条文字注释：透明底 + 深色细描边，落在名字线的行内留白带里。
+ * 左列（align=left）从 ID 右边开始向右排；右列（align=right）贴 ID 左边向左排。
  */
 function tabNote(
   bounds: { width: number; height: number },
-  geo: TabGeometry,
   side: "left" | "right",
   rowIndex: number,
+  nameWidth: number,
   parts: TabNotePart[],
 ): HudLabel | null {
-  const yCenter = geo.rows[rowIndex];
-  if (yCenter === undefined || parts.length === 0) return null;
-  const h = Math.max(16, Math.round(geo.rowH * 0.54));
-  const size = Math.max(11, Math.round(h * 0.44));
-  const pad = Math.max(4, Math.round(h * 0.08));
-  const maxAvail = side === "left"
-    ? geo.panelLeft - geo.gap
-    : bounds.width - geo.panelRight - geo.gap;
-  if (maxAvail <= pad * 2 + 20) return null;
+  const slot = noteSlot(bounds, side, rowIndex, nameWidth);
+  if (!slot || parts.length === 0) return null;
+  const { h } = slot;
+  const size = Math.max(11, Math.round(h * 0.5));
+  const pad = Math.max(3, Math.round(h * 0.14));
+  const maxW = slot.w - pad * 2;
+  if (maxW < 24) return null;
 
   const probe = document.createElement("canvas");
   const measure = probe.getContext("2d")!;
-  const fitted = fitLastPart(measure, parts, maxAvail - pad * 2, size);
+  const fitted = fitLastPart(measure, parts, maxW, size);
   const widths = measureParts(measure, fitted, size);
   const total = widths.reduce((a, b) => a + b, 0);
-  const w = Math.min(maxAvail, Math.ceil(total) + pad * 2);
-  const x = side === "left" ? geo.panelLeft - geo.gap - w : geo.panelRight + geo.gap;
-  const y = Math.round(yCenter - h / 2);
+  const w = Math.min(slot.w, Math.ceil(total) + pad * 2);
+  const x = slot.align === "left" ? slot.x : slot.x + slot.w - w;
+  const y = slot.y;
 
   const canvas = document.createElement("canvas");
   canvas.width = w;
@@ -199,13 +312,13 @@ function tabNote(
   ctx.textBaseline = "middle";
   ctx.textAlign = "left";
   ctx.lineJoin = "round";
-  let cx = side === "left" ? w - pad - total : pad;
+  let cx = slot.align === "left" ? pad : w - pad - total;
   const cy = h * 0.52;
   const theme = getComputedStyle(document.documentElement);
   for (let i = 0; i < fitted.length; i++) {
     const color = theme.getPropertyValue(`--hud-${fitted[i].color}`).trim() || theme.getPropertyValue("--hud-ink").trim();
     if (!color) continue;
-    // 先描深色边再填字：压在明亮游戏画面上也读得清
+    // 先描深色边再填字：压在面板底纹上也读得清
     ctx.lineWidth = Math.max(1.5, Math.round(size * 0.16));
     ctx.strokeStyle = "rgba(3, 12, 18, 0.88)";
     ctx.strokeText(fitted[i].text, cx, cy);
@@ -217,8 +330,8 @@ function tabNote(
 }
 
 /**
- * 称号标签的位置：紧贴玩家 ID 右侧（左侧面板 ID 左对齐向右长，右侧面板镜像为右对齐向左长，
- * 所以右侧面板的称号落在 ID 左侧）。
+ * 称号胶囊的位置：每行行首的固定留白（左列贴面板左缘，右列贴右缘），与玩家 ID 同一条名字线；
+ * 名字特别长时会往内收，避免压到 ID。
  */
 export function tierTagBox(
   bounds: { width: number; height: number },
@@ -232,21 +345,21 @@ export function tierTagBox(
   if (yCenter === undefined) return null;
   const font = Math.max(12, Math.round(geo.rowH * TIER_FONT_RATIO));
   const padX = Math.max(5, Math.round(font * 0.5));
-  const gap = Math.max(4, Math.round(font * 0.42));
+  const gap = Math.max(5, Math.round(font * 0.4));
   const h = Math.max(18, Math.round(font * 1.5));
   const w = Math.ceil(tagWidth) + padX * 2;
   const y = Math.round(yCenter + geo.rowH * ID_LINE_OFFSET - h / 2);
-  const centerOffset = geo.panelW * ID_CENTER_RATIO;
+  const outerPad = Math.max(8, Math.round(geo.panelW * OUTER_PAD_RATIO));
   const nameHalf = nameWidth / 2;
-  const mid = geo.panelLeft + geo.panelW / 2;
-  let x: number;
   if (side === "left") {
-    x = Math.round(geo.panelLeft + centerOffset + nameHalf + gap);
-    x = Math.max(geo.panelLeft + 4, Math.min(x, Math.round(mid - gap - w)));
-  } else {
-    x = Math.round(geo.panelRight - centerOffset - nameHalf - gap - w);
-    x = Math.min(geo.panelRight - 4 - w, Math.max(x, Math.round(mid + gap)));
+    const edge = Math.round(geo.panelLeft + outerPad);
+    const nameLeft = Math.round(geo.panelLeft + geo.panelW * ID_CENTER_RATIO - nameHalf - gap);
+    const x = Math.min(edge, Math.max(geo.panelLeft + 2, nameLeft - w));
+    return { x, y, w, h };
   }
+  const edge = Math.round(geo.panelRight - outerPad - w);
+  const nameRight = Math.round(geo.panelRight - geo.panelW * ID_CENTER_RATIO + nameHalf + gap);
+  const x = Math.max(edge, Math.min(geo.panelRight - 2 - w, nameRight));
   return { x, y, w, h };
 }
 
@@ -256,21 +369,98 @@ interface TierTagSpec {
   tone: TabColor;
 }
 
-/** 玩家 ID 右侧的称号小胶囊：深色半透明底 + 档位色描边与字色。 */
+function tierTagTextWidth(geo: TabGeometry, tier: string): number {
+  const font = Math.max(12, Math.round(geo.rowH * TIER_FONT_RATIO));
+  const probe = document.createElement("canvas");
+  const measure = probe.getContext("2d")!;
+  measure.font = `700 ${font}px ${NOTE_FONT}`;
+  return Math.ceil(measure.measureText(tier).width);
+}
+
+/**
+ * 行首段位小字的位置：紧跟在档位胶囊内侧（没有胶囊时贴外侧边同一位置），与 ID 同一条名字线；
+ * 会撞到玩家 ID 时返回 null（宁可不显示也不压名字）。
+ */
+export function rankTagBox(
+  bounds: { width: number; height: number },
+  side: "left" | "right",
+  rowIndex: number,
+  nameWidth: number,
+  pillWidth: number,
+  textWidth: number,
+): { x: number; y: number; w: number; h: number } | null {
+  const geo = tabGeometry(bounds.width, bounds.height);
+  const yCenter = geo.rows[rowIndex];
+  if (yCenter === undefined) return null;
+  const font = Math.max(12, Math.round(geo.rowH * RANK_FONT_RATIO));
+  const padX = Math.max(4, Math.round(font * 0.25));
+  const gap = Math.max(5, Math.round(font * 0.4));
+  const h = Math.max(18, Math.round(font * 1.5));
+  const w = Math.ceil(textWidth) + padX * 2;
+  const y = Math.round(yCenter + geo.rowH * ID_LINE_OFFSET - h / 2);
+  const outerPad = Math.max(8, Math.round(geo.panelW * OUTER_PAD_RATIO));
+  const offset = pillWidth > 0 ? pillWidth + gap : 0;
+  const nameHalf = nameWidth / 2;
+  if (side === "left") {
+    const x = Math.round(geo.panelLeft + outerPad + offset);
+    const nameLeft = Math.round(geo.panelLeft + geo.panelW * ID_CENTER_RATIO - nameHalf - gap);
+    if (x + w > nameLeft) return null;
+    return { x, y, w, h };
+  }
+  const rightEdge = Math.round(geo.panelRight - outerPad - offset);
+  const nameRight = Math.round(geo.panelRight - geo.panelW * ID_CENTER_RATIO + nameHalf + gap);
+  const x = rightEdge - w;
+  if (x < nameRight) return null;
+  return { x, y, w, h };
+}
+
+/** 每行行首的段位小字：浅色字 + 深色描边，压在计分板底纹上也读得清。 */
+function rankTag(
+  bounds: { width: number; height: number },
+  geo: TabGeometry,
+  side: "left" | "right",
+  rowIndex: number,
+  nameWidth: number,
+  pillWidth: number,
+  text: string,
+): HudLabel | null {
+  const font = Math.max(12, Math.round(geo.rowH * RANK_FONT_RATIO));
+  const measure = document.createElement("canvas").getContext("2d")!;
+  measure.font = `600 ${font}px ${GAME_FONT}`;
+  const textWidth = Math.ceil(measure.measureText(text).width);
+  const box = rankTagBox(bounds, side, rowIndex, nameWidth, pillWidth, textWidth);
+  if (!box) return null;
+  const { w, h } = box;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d")!;
+  const theme = getComputedStyle(document.documentElement);
+  const color = theme.getPropertyValue("--hud-ink").trim();
+  if (!color) return null;
+  ctx.font = `600 ${font}px ${GAME_FONT}`;
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "center";
+  ctx.lineJoin = "round";
+  ctx.lineWidth = Math.max(1.5, Math.round(font * 0.16));
+  ctx.strokeStyle = "rgba(3, 12, 18, 0.88)";
+  ctx.strokeText(text, w / 2, h * 0.52);
+  ctx.fillStyle = color;
+  ctx.fillText(text, w / 2, h * 0.52);
+  return { ...box, pixels: encodePixels(canvas) };
+}
+
+/** 每行行首的称号小胶囊：深色半透明底 + 档位色描边与字色。 */
 function tierTag(
   bounds: { width: number; height: number },
   geo: TabGeometry,
   side: "left" | "right",
   rowIndex: number,
+  nameWidth: number,
   spec: TierTagSpec,
 ): HudLabel | null {
   const font = Math.max(12, Math.round(geo.rowH * TIER_FONT_RATIO));
-  const probe = document.createElement("canvas");
-  const measure = probe.getContext("2d")!;
-  measure.font = `600 ${font}px ${GAME_FONT}`;
-  const nameWidth = measure.measureText(spec.name).width;
-  measure.font = `700 ${font}px ${NOTE_FONT}`;
-  const tagWidth = Math.ceil(measure.measureText(spec.tier).width);
+  const tagWidth = tierTagTextWidth(geo, spec.tier);
   const box = tierTagBox(bounds, side, rowIndex, nameWidth, tagWidth);
   if (!box) return null;
   const { w, h } = box;
@@ -328,18 +518,43 @@ function noteTeam(
     }
     const heroWin = mayhem(p.championName)?.win;
     const parts = tabNoteParts(scout, heroWin);
-    const label = tabNote(bounds, geo, side, i, parts);
+    const nameWidth = measureNameWidth(p.name, geo.rowH);
+    const label = tabNote(bounds, side, i, nameWidth, parts);
     if (label) out.push(label);
+    let pillWidth = 0;
     if (scout) {
-      const tag = tierTag(bounds, geo, side, i, { name: p.name, tier: scout.tier, tone: tierColor(scout.tier) });
+      pillWidth = tierTagBox(bounds, side, i, nameWidth, tierTagTextWidth(geo, scout.tier))?.w ?? 0;
+      const tag = tierTag(bounds, geo, side, i, nameWidth, { name: p.name, tier: scout.tier, tone: tierColor(scout.tier) });
       if (tag) out.push(tag);
+    }
+    const rankText = tabRankFor(slot, opts.queueId);
+    if (rankText) {
+      const rank = rankTag(bounds, geo, side, i, nameWidth, pillWidth, rankText);
+      if (rank) out.push(rank);
     }
   });
 }
 
 /**
+ * 计分板两列归属：
+ * - 游戏默认开启「记分板使用镜像布局」（`game.cfg` `[HUD] MirroredScoreboard=1`）时，
+ *   计分板按己方视角镜像，己方永远在左列、敌方在右列；
+ * - 关掉镜像布局（=0）时按固定蓝左红右排：ORDER 在左、CHAOS 在右。
+ * （旧实现把 1 当成「己方去右列」，正好和游戏实际相反，导致简述和称号都跑到对面。）
+ */
+export function tabSidesFor(
+  allyTeam: LiveTeam,
+  mirrored: boolean,
+): { allySide: "left" | "right"; enemySide: "left" | "right" } {
+  const allyOnLeft = mirrored || allyTeam === "ORDER";
+  return allyOnLeft
+    ? { allySide: "left", enemySide: "right" }
+    : { allySide: "right", enemySide: "left" };
+}
+
+/**
  * 生成整局 10 人的 Tab 注释 + 档位称号（原生 label 列表）。
- * ORDER / CHAOS 各占一列；mirrored 时左右互换（与游戏内「计分板左右镜像」一致）。
+ * ORDER / CHAOS 各占一列，己方默认在左列（详见 tabSidesFor）。
  */
 export function buildTabLabels(
   bounds: { width: number; height: number },
@@ -352,9 +567,7 @@ export function buildTabLabels(
     live.players.find((p) => opts.slots.some((s) => s.isSelf && s.championName === p.championCn));
   const allyTeam: LiveTeam = selfPlayer?.team ?? "ORDER";
   const enemyTeam: LiveTeam = allyTeam === "ORDER" ? "CHAOS" : "ORDER";
-  // 计分板默认把「自己这边」放在左列（开启左右镜像时相反）
-  const allySide: "left" | "right" = opts.mirrored ? "right" : "left";
-  const enemySide: "left" | "right" = opts.mirrored ? "left" : "right";
+  const { allySide, enemySide } = tabSidesFor(allyTeam, Boolean(opts.mirrored));
   const out: HudLabel[] = [];
   noteTeam(allyTeam, allySide, live, opts, geo, bounds, out);
   noteTeam(enemyTeam, enemySide, live, opts, geo, bounds, out);
@@ -366,9 +579,11 @@ export function demoNote(
   bounds: { width: number; height: number },
   side: "left" | "right",
   rowIndex: number,
+  name: string,
   parts: TabNotePart[],
 ): HudLabel | null {
-  return tabNote(bounds, tabGeometry(bounds.width, bounds.height), side, rowIndex, parts);
+  const geo = tabGeometry(bounds.width, bounds.height);
+  return tabNote(bounds, side, rowIndex, measureNameWidth(name, geo.rowH), parts);
 }
 
 /** 供预览中心渲染示例称号标签（真实几何 + 真实画字函数） */
@@ -379,9 +594,27 @@ export function demoTierTag(
   name: string,
   tier: string,
 ): HudLabel | null {
-  return tierTag(bounds, tabGeometry(bounds.width, bounds.height), side, rowIndex, {
+  const geo = tabGeometry(bounds.width, bounds.height);
+  return tierTag(bounds, geo, side, rowIndex, measureNameWidth(name, geo.rowH), {
     name,
     tier,
     tone: tierColor(tier),
   });
+}
+
+/** 供预览中心渲染示例段位标签（真实几何 + 真实画字函数；pillTier 为空时贴外侧边） */
+export function demoRankTag(
+  bounds: { width: number; height: number },
+  side: "left" | "right",
+  rowIndex: number,
+  name: string,
+  pillTier: string,
+  rankText: string,
+): HudLabel | null {
+  const geo = tabGeometry(bounds.width, bounds.height);
+  const nameWidth = measureNameWidth(name, geo.rowH);
+  const pillWidth = pillTier
+    ? tierTagBox(bounds, side, rowIndex, nameWidth, tierTagTextWidth(geo, pillTier))?.w ?? 0
+    : 0;
+  return rankTag(bounds, geo, side, rowIndex, nameWidth, pillWidth, rankText);
 }

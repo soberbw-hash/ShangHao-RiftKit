@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Check, Sparkles, WandSparkles } from "lucide-react";
-import { ItemIcon, RuneBadge } from "@/components/LoLAssets";
+import { RuneBadge } from "@/components/LoLAssets";
 import { PresetSelect } from "@/components/PresetSelect";
 import { Button } from "@/design-system/components";
 import { getSpellDisplayName, getSpellIconUrl } from "@/data/lolAssets";
@@ -9,6 +9,7 @@ import { getActiveAccount, useAppStore } from "@/stores/appStore";
 import type { ChampionMeta } from "@/types/domain";
 import { buildRunePresets, matchRunePlanForBuild, spellPair } from "./loadout";
 import { buildPresets, ITEM_SET_TITLE, shopBlocks, suggestComplementaryBuild } from "./shop";
+import { BuildStyleList } from "./BuildStyleList";
 
 /** 下拉预览固定 6 个 20px 槽位：不管这套方案有几件，所有选项一样大、一样齐 */
 function previewSlots(nodes: ReactNode[]) {
@@ -73,7 +74,9 @@ export function LoadoutPanel({
     });
   }, [buildList, savedLoadout?.buildId]);
 
-  const activeRune = runePlans.find((r) => r.id === runeId) ?? runePlans[0] ?? null;
+  // 符文只在排位 / 匹配 / 大乱斗（非海斗）需要选择；海斗不显示符文、导入时也不写符文
+  const runesEnabled = !sea;
+  const activeRune = runesEnabled ? (runePlans.find((r) => r.id === runeId) ?? runePlans[0] ?? null) : null;
   const activeBuild = buildList.find((b) => b.id === buildId) ?? buildList[0] ?? null;
   const spells = spellPair(hero, lane, sea);
   const skillOrder = hero.recommendedBuilds.skillOrder || "暂无可靠加点";
@@ -109,7 +112,7 @@ export function LoadoutPanel({
   const handleBuildChange = (nextId: string) => {
     setBuildId(nextId);
     const nextBuild = buildList.find((b) => b.id === nextId);
-    const matchedRune = matchRunePlanForBuild(nextBuild, runePlans);
+    const matchedRune = runesEnabled ? matchRunePlanForBuild(nextBuild, runePlans) : null;
     const nextRuneId = matchedRune ? matchedRune.id : (activeRune?.id ?? runeId);
     if (matchedRune) setRuneId(matchedRune.id);
     savePreferredLoadout(nextId, nextRuneId);
@@ -125,7 +128,7 @@ export function LoadoutPanel({
     setOutcome([]);
     const status: string[] = [];
     try {
-      if (withRunes && activeRune) {
+      if (withRunes && runesEnabled && activeRune) {
         try {
           await desktopBridge.applyRunes(
             hero.id,
@@ -144,7 +147,7 @@ export function LoadoutPanel({
         hero.id,
         shopBlocks(hero, activeBuild?.id, sea),
       );
-      status.push(set ? "全流派配装已导入" : "配装未确认");
+      status.push(set ? "已导入所选流派（附其他流派备选）" : "配装未确认");
     } catch (error) {
       status.push("配装 · " + String(error));
     } finally {
@@ -187,49 +190,21 @@ export function LoadoutPanel({
         ) : null}
 
         {activeBuild ? (
-          <div title="导入时会自动把全部流派一起写入商店，当前选中的流派排在第一栏">
-            <b>出装</b>
+          <div title="选中的流派会排在第一栏导入商店，其他流派放在空行下方作为备选">
+            <b>出装流派</b>
             <div className="min-w-0 space-y-1.5">
-            <PresetSelect
-              inline
-              ariaLabel="选择出装流派"
-              value={activeBuild.id}
-              onChange={handleBuildChange}
-              icons={Array.from({ length: 6 }, (_, i) => {
-                const it = activeBuild.items[i];
-                return it ? (
-                  <span key={`${it}-${i}`} title={it} className="flex shrink-0 items-center">
-                    <ItemIcon itemRef={it.replace(/\s*[x×]\d+$/, "")} size="xs" />
-                  </span>
-                ) : (
-                  <span
-                    key={`empty-${i}`}
-                    className="h-5 w-5 shrink-0 rounded-[5px] border border-dashed border-[var(--sg-divider)]/70"
-                  />
-                );
-              })}
-              options={buildList.map((b) => ({
-                id: b.id,
-                label: b.label,
-                tag: b.tag,
-                preview: previewSlots(
-                  b.items.slice(0, 6).map((it, idx) => (
-                    <ItemIcon key={`${it}-${idx}`} itemRef={it.replace(/\s*[x×]\d+$/, "")} size="xs" />
-                  )),
-                ),
-              }))}
-            />
-            {compSuggestion ? (
-              <button
-                type="button"
-                onClick={() => handleBuildChange(compSuggestion.preset.id)}
-                className="flex h-7 w-full items-center gap-1.5 rounded-[8px] bg-[var(--sg-blue-soft)] px-2 text-left text-[11px] font-medium text-[var(--sg-blue-deep)] transition-colors hover:opacity-90"
-                title="点击切换至该流派及匹配符文"
-              >
-                <Sparkles className="h-3 w-3 shrink-0" />
-                <span className="truncate">{compSuggestion.reason}</span>
-              </button>
-            ) : null}
+              <BuildStyleList presets={buildList} activeId={activeBuild.id} onSelect={handleBuildChange} dense />
+              {compSuggestion ? (
+                <button
+                  type="button"
+                  onClick={() => handleBuildChange(compSuggestion.preset.id)}
+                  className="flex h-7 w-full items-center gap-1.5 rounded-[8px] bg-[var(--sg-blue-soft)] px-2 text-left text-[11px] font-medium text-[var(--sg-blue-deep)] transition-colors hover:opacity-90"
+                  title="点击切换至该流派及匹配符文"
+                >
+                  <Sparkles className="h-3 w-3 shrink-0" />
+                  <span className="truncate">{compSuggestion.reason}</span>
+                </button>
+              ) : null}
             </div>
           </div>
         ) : null}
